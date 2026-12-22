@@ -72,6 +72,10 @@ def tea_is_over(village, event):
     match = compatibility(a, b) + village.rng.gauss(0.6, 1.5)
     for one, other in ((a, b), (b, a)):
         village.adjust(one, other, match * 5)
+        if match > 1.5:
+            village.recall(one, other, 6, f"{a.first} and {b.first} had tea and laughed until closing")
+        elif match <= -0.8:
+            village.recall(one, other, -6, f"{a.first} and {b.first} had that dreadful tea")
     rng = village.rng
     if match > 1.5:
         text = rng.choice(["{a} and {b} had tea together, and stayed until the chairs were put up.",

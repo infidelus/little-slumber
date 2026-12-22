@@ -80,6 +80,18 @@ class LivingVillage(unittest.TestCase):
             for i, version in enumerate(story["versions"][1:], 1):
                 self.assertLess(version["parent"], i)
 
+    def test_feuds_have_reasons(self):
+        everybody = self.village.people.values()
+        self.assertTrue(any(p.memories for p in everybody))
+        for p in everybody:
+            for _, other, amount, what in p.memories:
+                self.assertIn(other, self.village.people)
+                self.assertNotEqual(other, p.id)
+                self.assertTrue(what.startswith("the time "))
+        for bond in self.village.bonds.values():
+            if bond["kind"] == "feud":
+                self.assertTrue(bond["cause"])
+
     def test_christmas_was_well_attended(self):
         lines = [l["text"] for l in self.village.chronicle if l["kind"] == "event"]
         self.assertGreaterEqual(len(lines), 6)
@@ -169,6 +181,8 @@ class Meddling(unittest.TestCase):
         old = json.loads(self.village.dumps())
         for name in ("annals", "invitations", "last_meddle"):
             del old[name]
+        for person in old["people"]:
+            del person["memories"]
         self.assertEqual(Village.from_dict(old).last_meddle, -1)
 
 

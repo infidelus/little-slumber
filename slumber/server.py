@@ -184,6 +184,8 @@ def person(keeper, query):
                      else "out of sorts" if mood > -12 else "in a proper sulk",
                 family=family, likes=[named(q) for s, q in others[:3] if s > 10],
                 dislikes=[named(q) for s, q in others[::-1][:3] if s < -10], bonds=bonds,
+                memories=[dict(named(v.people[who]), good=amount > 0, text=what, when=when(v, t))
+                          for t, who, amount, what in p.memories[::-1] if v.people[who].alive][:6],
                 diary=[dict(when=when(v, t), text=text) for t, text in p.diary[::-1][:12]])
 
 

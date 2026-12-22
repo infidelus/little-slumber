@@ -65,6 +65,7 @@ class Person:
     wake: float = 7
     bed: float = 22.5
     diary: list = field(default_factory=list)        # [minute, sentence]
+    memories: list = field(default_factory=list)     # [minute, person id, how good or bad, "the time ..."]
     log: list = field(default_factory=list)          # [minute, place], for alibis
 
     @property

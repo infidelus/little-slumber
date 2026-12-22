@@ -159,6 +159,33 @@ class Village:
         """Change what a thinks of b."""
         a.relations[b.id] = max(-100, min(100, a.relations.get(b.id, 0) + amount))
 
+    def recall(self, person, other, amount, what):
+        """
+        Give somebody a memory of somebody else, good or bad, and let it colour their opinion.
+
+        The words should follow "the time", as in "the time Percy laughed at the hat".
+        """
+        if person is other or not other.alive:
+            return
+        person.memories.append([self.minute, other.id, amount, f"the time {what}"])
+        del person.memories[:-14]
+        self.adjust(person, other, amount)
+        bond = self.bonds.get("|".join(sorted((person.id, other.id))))
+        if amount >= 13 and bond and bond["kind"] == "feud":
+            # Kindness from somebody you are not speaking to is very hard to argue with.
+            self.adjust(person, other, 45)
+            self.adjust(other, person, 45)
+
+    def strongest_memory(self, a, b, good):
+        """The best (or worst) thing either of these two remembers about the other, if there is one."""
+        found = []
+        for one, other in ((a, b), (b, a)):
+            for when, who, amount, what in one.memories:
+                if who == other.id and (amount > 0) == good:
+                    fading = 1 + (self.minute - when) / (30 * DAY)
+                    found.append((abs(amount) / fading, what))
+        return max(found)[1] if found else ""
+
     # -- the clock ------------------------------------------------------------
     def run(self, minutes):
         for _ in range(int(minutes)):
@@ -416,11 +443,12 @@ class Village:
         if kind == "feud":
             if warmth > -12:
                 del self.bonds[key]
-                self.tell(f"{a.name} and {b.name} are speaking again. Neither will say who apologised.",
-                          "friendship", 5, [a, b])
+                reason = self.strongest_memory(a, b, good=True)
+                why = f"It was {reason} that did it." if reason else "Neither will say who apologised."
+                self.tell(f"{a.name} and {b.name} are speaking again. {why}", "friendship", 6, [a, b])
             return
         if warmth < -48 and self.is_adult(a) == self.is_adult(b):
-            cause = rng.choice(["a borrowed ladder", "the height of a hedge", "a remark about gravy",
+            cause = self.strongest_memory(a, b, good=False) or rng.choice(["a borrowed ladder", "the height of a hedge", "a remark about gravy",
                                 "whose turn it was to do the church flowers", "the correct way to make tea",
                                 "something said in 1998", "a parking space", "the cribbage score",
                                 "an unreturned casserole dish"])
@@ -428,8 +456,10 @@ class Village:
             self.tell(f"{a.name} and {b.name} have fallen out over {cause}.", "feud", 6, [a, b])
             return
         if not kind and warmth > 62 and self.is_adult(a) == self.is_adult(b):
-            self.bonds[key] = dict(kind="friends", since=self.minute)
-            self.tell(f"{a.name} and {b.name} have become firm friends.", "friendship", 3, [a, b])
+            reason = self.strongest_memory(a, b, good=True)
+            self.bonds[key] = dict(kind="friends", since=self.minute, cause=reason)
+            since = f" It goes back to {reason}." if reason else ""
+            self.tell(f"{a.name} and {b.name} have become firm friends.{since}", "friendship", 4 if reason else 3, [a, b])
             return
         today = self.today()
         free = self._might_court(a, b)
@@ -474,6 +504,31 @@ class Village:
         story = gossip.new_story(self, incident, person, witnesses)
         person.mood += incident["mood"]
         self.tell(gossip.wording(self.people, story["versions"][0]) + ".", "incident", 4, [person])
+        self._bystanders(person, incident, witnesses)
+
+    def _bystanders(self, person, incident, witnesses):
+        """How the people who saw it behaved, which will be remembered long after the thing itself."""
+        rng = self.rng
+        what = f"{incident['did'][0]} {incident['thing'][0]}"
+        for w in witnesses:
+            if self.related(person, w) or w.age(self.today()) < 5:
+                continue
+            if incident["key"] in ("loaf", "biscuit", "queue", "sprouts"):
+                # These are only funny if it wasn't you who went without.
+                if rng.random() < 0.5 and "kind" not in w.traits:
+                    self.recall(w, person, -9, f"{person.first} {what}")
+            elif incident["mood"] < 0:
+                helpful = 0.35 + 0.4 * ("kind" in w.traits) - 0.25 * ("grumpy" in w.traits)
+                helpful += person.relations.get(w.id, 0) / 200
+                if rng.random() < helpful:
+                    self.recall(person, w, 13, f"{w.first} was kind when {person.first} {what}")
+                    self.adjust(w, person, 5)
+                elif rng.random() < 0.6:
+                    self.recall(person, w, -11, f"{w.first} laughed when {person.first} {what}")
+            elif "proud" in w.traits and rng.random() < 0.5:
+                self.recall(w, person, -8, f"{person.first} {what} and would not stop mentioning it")
+            elif rng.random() < 0.25:
+                self.recall(person, w, 8, f"{w.first} was there when {person.first} {what}")
 
     def _event_ends(self, event):
         if not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
@@ -516,6 +571,13 @@ class Village:
                       "quiz": f"{star.name} won the pub quiz. {loser} maintains that the capital of Australia is Sydney.",
                       "dartsnight": f"{star.name} won darts night. {loser} hit the clock."}[event["key"]]
             self.scores[event["key"]] = [self.minute, result]
+        contest = dict(quiz="at the pub quiz", dartsnight="on darts night", fete="at the fete",
+                       pancake="in the Pancake Race", sport="to player of the match")
+        if event["key"] in contest and not self.related(star, other):
+            if "proud" in other.traits or "grumpy" in other.traits:
+                self.recall(other, star, -12, f"{star.first} beat {other.first} {contest[event['key']]}")
+            elif rng.random() < 0.3:
+                self.recall(star, other, 9, f"{other.first} was gracious about losing to {star.first}")
 
     # -- each new day -------------------------------------------------------------------
     def _new_day(self):

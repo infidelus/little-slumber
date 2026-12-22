@@ -89,8 +89,9 @@ def pass_on(village, teller, listener):
                 and (invented or how_wrong(version) >= 3)):
             story["confronted"] = True
             listener.mood -= 12
-            village.adjust(listener, teller, -14)
             told = wording(village.people, version)
+            said = told.replace(listener.name, listener.first, 1)
+            village.recall(listener, teller, -14, f"{teller.first} went about saying that {said}")
             if invented:
                 village.tell(f"{listener.name} has told {teller.name} that it is simply not true that \u201c{told}\u201d, "
                              f"and would like to know who started it.", "gossip", 6, [listener, teller])

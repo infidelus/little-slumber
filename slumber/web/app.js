@@ -90,8 +90,8 @@ async function drawPerson() {
   const p = await get("person?id=" + chosen);
   if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy")) return;
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
-  const bonds = p.bonds.filter(b => b.kind !== "friends").map(b =>
-    fact({ feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, over ${b.cause}` : ""));
+  const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
+    fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
   fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
     el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. Lives at ${p.home}.`),
     p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, "Much missed."),
@@ -100,6 +100,8 @@ async function drawPerson() {
       p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
       p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
     p.alive ? meddler(p) : null,
+    p.memories.length ? el("h3", {}, "Hasn't forgotten") : null,
+    p.memories.map(m => el("div", { className: "line" }, el("time", {}, `${m.good ? "Fondly" : "Darkly"}, ${m.when}`), m.text[0].toUpperCase() + m.text.slice(1) + ".")),
     p.diary.length ? el("h3", {}, "Lately") : null,
     p.diary.map(d => el("div", { className: "line" }, el("time", {}, d.when), d.text)));
 }

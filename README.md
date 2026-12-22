@@ -42,7 +42,8 @@ village is saved in the `saves` folder.
 - **Meddle.** Once a village day, click on somebody and start a rumour, arrange
   an awkward tea, or leave a pie on their doorstep.
 - **See who likes whom.** It's under *People*: friends, sweethearts and feuds,
-  with the reason for each feud.
+  with the reason for each feud. The reasons are real: villagers remember who
+  helped them out of the pond, and who stood there and laughed.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.

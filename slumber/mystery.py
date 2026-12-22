@@ -9,6 +9,14 @@ from . import words
 from .almanac import WET
 
 
+def _tidings_reach_the_owner(village, case):
+    """Whoever looks after the place takes a dim view of whoever robbed it."""
+    culprit = village.people[case["culprit"]]
+    for p in village.living():
+        if p.job and p is not culprit and village.workplace(p) == case["place"]:
+            village.recall(p, culprit, -20, f"{culprit.first} took {case['item']}")
+
+
 def plan(village):
     """Choose a culprit and a target for tonight."""
     rng = village.rng
@@ -166,6 +174,7 @@ def accuse(village, person):
         case["closed"] = village.minute
         village.solved += 1
         culprit.mood -= 10
+        _tidings_reach_the_owner(village, case)
         village.tell(f"You worked it out: {culprit.name} took {case['item']}. {case['motive']} It has been returned.",
                      "mystery", 10, [culprit])
         return True
@@ -182,5 +191,6 @@ def give_up(village, opening):
     culprit = village.people[case["culprit"]]
     case["status"] = "unsolved"
     case["closed"] = village.minute
+    _tidings_reach_the_owner(village, case)
     village.tell(f"{opening} {culprit.name} owned up to taking {case['item']}. {case['motive']}",
                  "mystery", 8, [culprit])
