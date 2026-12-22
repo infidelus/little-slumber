@@ -1,0 +1,437 @@
+/* Runs the page: asks Python for news of the village, draws it, and fills in the panel. */
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+const canvas = $("#map"), pen = canvas.getContext("2d"), content = $("#content");
+const sound = new Soundscape();
+let world, state, painter, tab = "news", chosen = null, followed = null;
+let news = [], lastLine = 0, seenPaper = 0, seenCase = 0, statements = {}, crossed = new Set(), wetness = [];
+const view = { x: 0, y: 0, zoom: 1 }, figures = new Map();
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- talking to Python -------------------------------------------------- */
+async function get(path) { const r = await fetch("/api/" + path); if (!r.ok) throw new Error(path); return r.json(); }
+async function post(path, body) {
+  const r = await fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(path); return r.json();
+}
+
+/* Build a page element. Text always goes in as text, never as HTML. */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in node ? node[k] = v : node.setAttribute(k, v);
+  node.append(...children.flat().filter(c => c !== null && c !== undefined));
+  return node;
+}
+const link = (p) => el("button", { className: "link", onclick: () => showPerson(p.id) }, p.name);
+const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(p)]);
+const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };
+
+/* ---- the panel ----------------------------------------------------------- */
+function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat().filter(Boolean)); }
+
+function openTab(name) {
+  tab = name; chosen = null;
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === name);
+  content.scrollTop = 0;
+  return render();
+}
+
+async function render() {
+  const was = tab;
+  if (chosen) return drawPerson();
+  if (tab === "news") return drawNews();
+  const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
+  if (was !== tab || chosen) return;
+  if (tab === "people") drawPeople(data);
+  if (tab === "gossip") drawGossip(data);
+  if (tab === "paper") drawPaper(data);
+  if (tab === "case") drawCase(data, await get("people"));
+}
+
+function drawNews() {
+  const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
+  fill(el("h2", {}, "What's been going on"),
+    lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
+    el("p", { className: "quiet gap" }, "Tired of this lot? "),
+    el("button", { className: "action plain gap", onclick: newVillage }, "Found a new village"));
+}
+
+/* Turn the first name mentioned in a line of news into a link to that person. */
+function withNames(line) {
+  const parts = [line.text];
+  for (const id of line.who || []) {
+    const name = (figures.get(id) || {}).full; if (!name) continue;
+    const i = parts.findIndex(p => typeof p === "string" && p.includes(name)); if (i < 0) continue;
+    const [before, ...rest] = parts[i].split(name);
+    parts.splice(i, 1, before, link({ id, name }), rest.join(name));
+  }
+  return el("span", {}, parts);
+}
+
+async function newVillage() {
+  if (!confirm("Leave this village and start another? This one will be kept as saves/previous-village.json, replacing any older one there.")) return;
+  await post("new", {}); location.reload();
+}
+
+let search = "";
+function drawPeople(people) {
+  const list = el("div");
+  const show = () => list.replaceChildren(...people.filter(p => (p.name + p.title + p.hobby + p.coat).toLowerCase().includes(search.toLowerCase()))
+    .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, dot(p.coat), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
+  const box = el("input", { type: "search", placeholder: "Search by name, job, hobby or coat", value: search, oninput: () => { search = box.value; show(); } });
+  box.setAttribute("aria-label", "Search the villagers");
+  show(); fill(el("h2", {}, `${people.length} residents`), box, list);
+}
+
+function showPerson(id) { chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
+
+async function drawPerson() {
+  const p = await get("person?id=" + chosen);
+  if (p.id !== chosen) return;
+  const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
+  const bonds = p.bonds.filter(b => b.kind !== "friends").map(b =>
+    fact({ feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, over ${b.cause}` : ""));
+  fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
+    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. Lives at ${p.home}.`),
+    p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, "Much missed."),
+    el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
+      fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
+      p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
+      p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
+    p.diary.length ? el("h3", {}, "Lately") : null,
+    p.diary.map(d => el("div", { className: "line" }, el("time", {}, d.when), d.text)));
+}
+
+function drawGossip(stories) {
+  const open = new Set([...content.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  fill(el("h2", {}, "They're saying..."), el("p", { className: "quiet" }, "Open a rumour to trace it back to what really happened."),
+    stories.map(s => {
+      const d = el("details", { "data-id": s.id, open: open.has(String(s.id)) },
+        el("summary", {}, el("div", { className: "say" }, s.wildest + "."),
+          el("div", { className: "quiet" }, s.versions === 1 ? `True, for now. ${s.heard} of ${s.of} have heard.`
+            : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`)),
+        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : `What happened, ${c.when}`), c.text + "."))));
+      return d;
+    }));
+}
+
+function drawPaper(p) {
+  if (!p) return fill(el("p", {}, "The first Gazette comes out on Saturday."));
+  seenPaper = Math.max(seenPaper, p.number); badges();
+  const turn = (n, words) => el("button", { className: "link", disabled: n < p.first || n > p.last, onclick: async () => { drawPaper(await get("paper?n=" + n)); content.scrollTop = 0; } }, words);
+  const story = (a) => el("div", {}, el("h3", {}, a.head), el("p", {}, `${a.when}: ${a.text}`, a.quote ? ` \u201c${a.quote[0]}${/[?!]$/.test(a.quote[0]) ? "" : ","}\u201d said ${a.quote[1]}.` : ""));
+  const part = (title, items, cls = "") => items.length ? el("section", { className: cls }, el("h3", {}, title), items.map(i => el("p", {}, i))) : null;
+  const lead = story(p.articles[0] || { head: "NO NEWS", when: "All week", text: "Nothing happened." }); lead.className = "lead";
+  fill(el("div", { className: "pager" }, turn(p.number - 1, "Earlier issue"), turn(p.number + 1, "Later issue")),
+    el("div", { className: "masthead" }, el("h2", {}, p.title), el("p", {}, `${p.date}. No. ${p.number}. Price: one biscuit.`)),
+    lead, p.articles.slice(1).map(story),
+    el("div", { className: "cols" }, part("Overheard", p.overheard), part("Corrections", p.corrections), part("Letters", p.letters),
+      part("Sport", p.sport), part("Weather", [p.weather]), part("The week ahead", p.ahead), part("Small ads", p.ads, "ads"),
+      part("Thought for the week", [`\u201c${p.thought[0]}\u201d`, p.thought[1]])));
+}
+
+function drawCase(data, people) {
+  const c = data.case;
+  const record = el("p", { className: "quiet" }, `Your record: ${data.solved} solved out of ${data.total}.`);
+  if (!c) return fill(el("h2", {}, "Nothing is missing"), el("p", {}, "Everything is where it should be. It won't last."));
+  seenCase = Math.max(seenCase, c.id); badges();
+  const title = el("h2", {}, `The case of ${c.item}`);
+  if (c.status !== "open") return fill(title, el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
+    el("p", { className: "gap" }, "Something else will go missing before long."));
+  const adults = people.filter(p => p.adult);
+  fill(title, el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
+    el("h3", {}, "Clues"), el("ul", { className: "clues" }, c.clues.map(x => el("li", {}, x))),
+    el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} days left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
+    el("h3", {}, "Suspects"),
+    adults.map(p => {
+      const out = crossed.has(p.id) || c.accused.includes(p.id);
+      return el("div", { className: "suspect" + (out ? " out" : "") },
+        el("div", { className: "top" }, dot(p.coat), el("span", {}, p.name, el("br"), el("small", {}, `${p.height}, ${p.coat} coat, ${p.hobby}`)),
+          el("button", { className: "link", onclick: () => { crossed.has(p.id) ? crossed.delete(p.id) : crossed.add(p.id); drawCase(data, people); } }, out ? "Put back" : "Rule out")),
+        statements[c.id + p.id] ? el("blockquote", {}, statements[c.id + p.id].join(" ")) : null,
+        out ? null : el("div", { className: "row" },
+          statements[c.id + p.id] ? null : el("button", { className: "action plain", onclick: async () => { statements[c.id + p.id] = (await post("ask", { id: p.id })).said; drawCase(data, people); } }, "Question"),
+          el("button", { className: "action plain", onclick: () => accuse(p, c) }, "Accuse")));
+    }), record);
+}
+
+async function accuse(p, c) {
+  if (!confirm(`Accuse ${p.name} of taking ${c.item}?`)) return;
+  const { right } = await post("accuse", { id: p.id });
+  crossed.add(p.id); if (right) crossed.clear();
+  await render(); content.scrollTop = 0;
+  if (!right) content.prepend(el("div", { className: "verdict" }, `It wasn't ${p.name}, who is now telling everybody about you.`));
+}
+
+function badges() {
+  const mark = (name, on) => $(`nav [data-tab=${name}]`).classList.toggle("fresh", on);
+  mark("paper", state.papers > seenPaper); mark("case", state.case > seenCase);
+}
+
+/* ---- the map ---------------------------------------------------------------- */
+function fitView() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, W = painter.w * CELL, H = painter.h * CELL;
+  view.zoom = Math.max(w / W, h / H); view.x = W / 2 - w / 2 / view.zoom; view.y = H / 2 - h / 2 / view.zoom; clampView();
+}
+function clampView() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, W = painter.w * CELL, H = painter.h * CELL;
+  view.zoom = Math.min(5, Math.max(Math.max(w / W, h / H), view.zoom));
+  view.x = Math.max(0, Math.min(W - w / view.zoom, view.x)); view.y = Math.max(0, Math.min(H - h / view.zoom, view.y));
+}
+function resize() { const r = devicePixelRatio || 1; canvas.width = canvas.clientWidth * r; canvas.height = canvas.clientHeight * r; if (painter) clampView(); }
+
+/* 0 at midday, 1 in the dead of night. */
+function darkness() {
+  const n = state.now, dusk = 50;
+  const night = n < 720 ? (state.rise + 15 - n) / dusk : (n - state.down + 15) / dusk;
+  return Math.max(0, Math.min(1, night));
+}
+
+function drawFigure(f, time) {
+  const child = f.age < 16, k = (child ? .55 + f.age * .02 : { short: .88, middling: 1, tall: 1.13 }[f.height]) * 1.15;
+  const step = f.moving && !calm ? Math.sin(time / 90 + f.seed * 9) : 0;
+  pen.save(); pen.translate(f.x, f.y);
+  if (f.id === followed) { pen.strokeStyle = "#fff"; pen.lineWidth = 1.6; pen.beginPath(); pen.ellipse(0, 0, 9, 4.5, 0, 0, 7); pen.stroke(); }
+  pen.fillStyle = "rgba(30,30,50,.28)"; pen.beginPath(); pen.ellipse(1, 0, 5 * k, 2 * k, 0, 0, 7); pen.fill();
+  pen.scale(k, k); pen.translate(0, -Math.abs(step) * .9);
+  pen.strokeStyle = INK; pen.lineWidth = 1.7; pen.beginPath(); pen.moveTo(-1.5, -5); pen.lineTo(-1.5 + step * 1.8, 0); pen.moveTo(1.5, -5); pen.lineTo(1.5 - step * 1.8, 0); pen.stroke();
+  pen.lineWidth = .8; pen.fillStyle = world.coats[f.coat]; pen.beginPath(); pen.moveTo(-3.8, -4); pen.lineTo(-2.6, -11.5); pen.lineTo(2.6, -11.5); pen.lineTo(3.8, -4); pen.closePath(); pen.fill(); pen.stroke();
+  pen.fillStyle = f.skin; pen.beginPath(); pen.arc(0, -13.8, 2.9, 0, 7); pen.fill(); pen.stroke();
+  if (f.hat === "no hat at all") { pen.fillStyle = f.age > 62 ? "#dcdad4" : f.hair; pen.beginPath(); pen.arc(0, -14.6, 3, Math.PI, 0); pen.fill(); }
+  else if (f.hat === "a bobble hat") { pen.fillStyle = "#c4553f"; pen.beginPath(); pen.arc(0, -14.6, 3.1, Math.PI, 0); pen.fill(); pen.fillStyle = "#fff"; pen.beginPath(); pen.arc(0, -18.2, 1.3, 0, 7); pen.fill(); }
+  else { pen.fillStyle = f.hat === "a flat cap" ? "#5c5548" : "#dcb964"; pen.fillRect(-2.5, -18, 5, 3.4); pen.fillRect(f.hat === "a flat cap" ? -3.2 : -4.8, -15.6, f.hat === "a flat cap" ? 7 : 9.6, 1.5); }
+  pen.restore();
+  if (f.dog) animal(f.x + 10, f.y + 1.5, ["#8a5a35", "#e6dccb", "#3b3532"][Math.floor(f.seed * 3)], 1.15, time + f.seed * 999, f.moving);
+}
+
+function animal(x, y, colour, k, time, moving) {
+  pen.save(); pen.translate(x, y); pen.scale(k, k);
+  const s = moving && !calm ? Math.sin(time / 70) * 1.4 : 0;
+  pen.strokeStyle = colour; pen.lineWidth = 1.3; pen.lineCap = "round"; pen.beginPath();
+  pen.moveTo(-3, -3); pen.lineTo(-3 + s, 0); pen.moveTo(2.4, -3); pen.lineTo(2.4 - s, 0); pen.moveTo(-3.6, -4); pen.quadraticCurveTo(-6.5, -5, -6, -8); pen.stroke();
+  pen.fillStyle = colour; pen.beginPath(); pen.ellipse(0, -4, 4, 2.2, 0, 0, 7); pen.fill(); pen.beginPath(); pen.arc(4.2, -6, 2.1, 0, 7); pen.fill();
+  pen.beginPath(); pen.moveTo(2.8, -7.2); pen.lineTo(3.2, -9.8); pen.lineTo(4.4, -8); pen.lineTo(5.6, -9.6); pen.lineTo(6, -7); pen.fill(); pen.restore();
+}
+
+function glow(x, y, r, strength, colour = "255,196,105") {
+  const g = pen.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${colour},${strength})`); g.addColorStop(1, `rgba(${colour},0)`);
+  pen.fillStyle = g; pen.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+let lastFrame = 0;
+function frame(time) {
+  requestAnimationFrame(frame);
+  if (!state || !painter) return;
+  const dt = Math.min(.1, (time - lastFrame) / 1000), ratio = devicePixelRatio || 1; lastFrame = time;
+  painter.refresh(state);
+  // Glide everybody towards where Python says they are.
+  for (const f of figures.values()) {
+    const dx = f.tx - f.x, dy = f.ty - f.y, far = Math.hypot(dx, dy);
+    f.moving = far > 1.2 && state.speed > 0;
+    if (far > CELL * 14) { f.x = f.tx; f.y = f.ty; } else { const p = Math.min(1, dt * 4.5); f.x += dx * p; f.y += dy * p; }
+  }
+  const star = followed && figures.get(followed);
+  if (star && !drag) { const z = view.zoom, gx = star.x - canvas.clientWidth / 2 / z, gy = star.y - canvas.clientHeight / 2 / z; view.x += (gx - view.x) * Math.min(1, dt * 3); view.y += (gy - view.y) * Math.min(1, dt * 3); clampView(); }
+
+  pen.setTransform(ratio * view.zoom, 0, 0, ratio * view.zoom, -view.x * ratio * view.zoom, -view.y * ratio * view.zoom);
+  pen.drawImage(painter.sheet, 0, 0, painter.w * CELL, painter.h * CELL);
+  // The church clock tells the right time.
+  const [cx, cy] = painter.clockFace; pen.strokeStyle = INK; pen.lineCap = "round";
+  for (const [turn, len, wide] of [[state.now / 720, 3.6, 1.4], [state.now / 60, 5.6, .9]]) { const a = turn * Math.PI * 2 - Math.PI / 2; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); pen.stroke(); }
+  if (!state.frozen) ducks(time);
+  for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
+  [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
+  bonfire(time);
+  smoke(time);
+
+  const dark = darkness();
+  const W = painter.w * CELL, H = painter.h * CELL;
+  const murk = { storm: .3, rain: .2, drizzle: .12, fog: .06, snow: .06, cloud: .07 }[state.sky] || 0;
+  pen.globalCompositeOperation = "multiply";
+  if (murk) { pen.fillStyle = `rgba(110,125,150,${murk * 1.6})`; pen.fillRect(0, 0, W, H); }
+  if (dark > 0) {
+    if (dark < .9) { pen.fillStyle = `rgba(255,170,110,${Math.sin(dark * Math.PI) * .32})`; pen.fillRect(0, 0, W, H); }
+    pen.fillStyle = `rgba(38,48,98,${dark * .76})`; pen.fillRect(0, 0, W, H);
+  }
+  pen.globalCompositeOperation = "source-over";
+  if (dark > .25) lights(dark);
+  if (painter.christmas) fairyLights(time, dark);
+  bubbles(time);
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  weather(time, dt);
+}
+
+function lights(dark) {
+  for (const id of state.lit) for (const [x, y, w, h] of painter.windows[id] || []) { pen.fillStyle = `rgba(255,211,122,${dark})`; pen.fillRect(x + .6, y + .6, w - 1.2, h - 1.2); }
+  pen.globalCompositeOperation = "lighter";
+  for (const id of state.lit) { const wins = painter.windows[id]; if (wins) for (const [x, y, w, h] of wins) glow(x + w / 2, y + h / 2 + 4, 24, .2 * dark); }
+  for (const f of figures.values()) if (!f.inside) glow(f.x + 4, f.y - 6, 22, .3 * dark);     // everybody carries a torch
+  pen.globalCompositeOperation = "source-over";
+}
+
+function fairyLights(time, dark) {
+  painter.baubles.forEach(([x, y, colour], i) => { pen.globalAlpha = calm ? 1 : .55 + .45 * Math.sin(time / 420 + i * 2); pen.fillStyle = colour; pen.beginPath(); pen.arc(x, y, 1.6, 0, 7); pen.fill(); });
+  pen.globalAlpha = 1; const [x, y] = painter.star; pen.fillStyle = "#ffe28a"; pen.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.8 : 4.4, a = i * Math.PI / 5 - Math.PI / 2; pen.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } pen.fill();
+  if (dark > .2) { pen.globalCompositeOperation = "lighter"; glow(x, y + 24, 46, .3 * dark); pen.globalCompositeOperation = "source-over"; }
+}
+
+function bonfire(time) {
+  if (!(state.month === 11 && state.day === 5 && state.now > 18 * 60 && state.now < 21 * 60)) return;
+  const p = world.places.field, x = p.x * CELL, y = p.y * CELL;
+  for (let i = 0; i < 14; i++) { const t = (time / 700 + i / 14) % 1; pen.fillStyle = ["#f6c945", "#ef8b32", "#d9532c"][i % 3]; pen.globalAlpha = 1 - t; pen.beginPath(); pen.arc(x + Math.sin(i * 5 + t * 4) * 7, y - t * 34, 7 * (1 - t) + 1, 0, 7); pen.fill(); }
+  pen.globalAlpha = 1;
+}
+
+function ducks(time) {
+  const p = world.places.pond, x = p.x * CELL + 8, y = (p.y - 2) * CELL + 8;
+  for (let i = 0; i < 4; i++) {
+    const a = (calm ? 0 : time / 9000) * (i % 2 ? 1 : -1) + i * 1.7, dx = x + Math.cos(a) * (18 + i * 5), dy = y + Math.sin(a) * (7 + i * 2), face = -Math.sin(a) * (i % 2 ? 1 : -1) > 0 ? 1 : -1;
+    pen.fillStyle = i ? "#8a6a4b" : "#f7f4ea"; pen.beginPath(); pen.ellipse(dx, dy, 3.6, 2, 0, 0, 7); pen.fill();
+    pen.fillStyle = i ? "#3d6b4c" : "#f7f4ea"; pen.beginPath(); pen.arc(dx + face * 3.2, dy - 2.2, 1.6, 0, 7); pen.fill(); pen.fillStyle = "#e39a35"; pen.fillRect(dx + face * 4.4 - .8, dy - 2.4, 1.6, .9);
+  }
+}
+
+/* Smoke from every chimney with somebody at home on a cold day. */
+function smoke(time) {
+  if (state.temp > 12) return;
+  const inside = new Set([...figures.values()].filter(f => f.inside && f.activity !== "asleep").map(f => f.inside));
+  const lean = state.sky === "wind" || state.sky === "storm" ? 26 : 9;
+  for (const id of inside) { const c = painter.chimneys[id]; if (!c) continue;
+    for (let i = 0; i < 5; i++) { const t = ((calm ? 0 : time / 4200) + i / 5 + c[0] * .013) % 1; pen.fillStyle = `rgba(235,235,238,${.42 * (1 - t)})`; pen.beginPath(); pen.arc(c[0] + t * lean + Math.sin(t * 6 + i) * 2, c[1] - t * 28, 2 + t * 5, 0, 7); pen.fill(); } }
+}
+
+function bubbles(time) {
+  if (state.speed > 12) return;
+  const spots = new Map();
+  for (const [t, a] of state.chats) { const f = figures.get(a); if (!f) continue; const p = f.inside && world.places[f.inside]; spots.set(p ? p.id : a, p ? [(p.x + p.w / 2) * CELL, p.y * CELL - 6] : [f.x, f.y - 24]); }
+  for (const [x, y] of spots.values()) {
+    pen.fillStyle = "#fffdf5"; pen.strokeStyle = INK; pen.lineWidth = .9; pen.beginPath(); pen.ellipse(x, y, 8, 5.4, 0, .75, Math.PI * 2 + .35); pen.lineTo(x + 2, y + 9); pen.closePath(); pen.fill(); pen.stroke();
+    pen.fillStyle = INK; for (let i = -1; i < 2; i++) { pen.beginPath(); pen.arc(x + i * 3.6, y + (calm ? 0 : Math.sin(time / 160 + i) * .8), 1, 0, 7); pen.fill(); }
+  }
+}
+
+function weather(time, dt) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, sky = state.sky, still = calm || state.speed === 0;
+  const count = { drizzle: 70, rain: 220, storm: 380, snow: 210 }[sky] || 0;
+  while (wetness.length < count) wetness.push({ x: Math.random(), y: Math.random(), s: .6 + Math.random() * .8 });
+  wetness.length = count;
+  if (sky === "snow") pen.fillStyle = "rgba(255,255,255,.88)"; else { pen.strokeStyle = "rgba(215,228,242,.5)"; pen.lineWidth = 1.1; pen.beginPath(); }
+  for (const d of wetness) {
+    if (!still) { d.y += dt * d.s * (sky === "snow" ? .09 : 1.25); d.x += dt * (sky === "snow" ? Math.sin(time / 1300 + d.s * 20) * .02 : sky === "storm" ? .3 : .05); }
+    if (d.y > 1) { d.y = 0; d.x = Math.random(); } if (d.x > 1) d.x -= 1;
+    const x = d.x * w, y = d.y * h;
+    if (sky === "snow") { pen.beginPath(); pen.arc(x, y, d.s * 1.9, 0, 7); pen.fill(); } else { pen.moveTo(x, y); pen.lineTo(x + (sky === "storm" ? 5 : 1), y + 13 * d.s); }
+  }
+  if (count && sky !== "snow") pen.stroke();
+  if (sky === "fog") for (let i = 0; i < 6; i++) { const x = ((time / 60000 * (still ? 0 : 1) + i / 6) % 1.4 - .2) * w, y = (i * .37 % 1) * h, r = w * .42, g = pen.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(226,230,230,.5)"); g.addColorStop(1, "rgba(226,230,230,0)"); pen.fillStyle = g; pen.fillRect(0, 0, w, h); }
+}
+
+/* ---- mouse and touch -------------------------------------------------------------- */
+let drag = null; const touches = new Map();
+const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / view.zoom + view.x, (e.clientY - r.top) / view.zoom + view.y]; };
+function under([x, y]) {
+  let best = null, near = 14;
+  for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
+  if (best) return best;
+  for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
+  return null;
+}
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, e); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; });
+canvas.addEventListener("pointermove", e => {
+  if (!world || !state) return;
+  if (touches.size === 2) {
+    const [a, b] = [...touches.values()], before = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); touches.set(e.pointerId, e);
+    const [c, d] = [...touches.values()]; zoomAt((c.clientX + d.clientX) / 2, (c.clientY + d.clientY) / 2, Math.hypot(c.clientX - d.clientX, c.clientY - d.clientY) / before); drag.moved = true; return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 5) { drag.moved = true; followed = null; canvas.classList.add("dragging"); }
+    if (drag.moved) { view.x = drag.vx - dx / view.zoom; view.y = drag.vy - dy / view.zoom; clampView(); }
+    return;
+  }
+  const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
+  if (!hit) return;
+  if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), `, ${hit.person.activity}`);
+  else { const n = [...figures.values()].filter(f => f.inside === hit.place.id).length; tip.replaceChildren(el("b", {}, hit.place.name[0].toUpperCase() + hit.place.name.slice(1)), n ? `, ${n} inside` : ", nobody in"); }
+  const r = $("#stage").getBoundingClientRect(), half = tip.offsetWidth / 2;
+  tip.style.left = Math.max(half + 4, Math.min(r.width - half - 4, e.clientX - r.left)) + "px"; tip.style.top = Math.max(34, e.clientY - r.top - 14) + "px";
+});
+function lift(e) {
+  touches.delete(e.pointerId); canvas.classList.remove("dragging");
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  drag = null;
+}
+canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
+canvas.addEventListener("pointerleave", () => { $("#tip").hidden = true; });
+function zoomAt(cx, cy, by) {
+  const r = canvas.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, mx = x / view.zoom + view.x, my = y / view.zoom + view.y;
+  view.zoom *= by; clampView(); view.x = mx - x / view.zoom; view.y = my - y / view.zoom; clampView();
+}
+canvas.addEventListener("wheel", e => { e.preventDefault(); if (painter) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); }, { passive: false });
+
+function showPlace(p) {
+  followed = null; chosen = null; tab = "place";
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
+  const inside = [...figures.values()].filter(f => f.inside === p.id);
+  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), el("p", { className: "quiet" }, inside.length ? "Inside just now:" : "Nobody in at the moment."),
+    inside.map(f => el("div", { className: "line" }, link({ id: f.id, name: f.full }), `, ${f.activity}`)));
+}
+
+/* ---- keeping up with the village ------------------------------------------------------ */
+const SKIES = { clear: "Clear", cloud: "Cloudy", drizzle: "Drizzle", rain: "Rain", storm: "Stormy", fog: "Fog", snow: "Snow", wind: "Windy" };
+const names = new Map();
+async function update() {
+  const s = await get("state?since=" + lastLine);
+  if (state && s.seed !== world.seed) return location.reload();
+  const first = !state; state = s;
+  if (s.people.some(p => !names.has(p[0])) || (s.lines.some(l => l.kind === "romance"))) for (const p of await get("people")) names.set(p.id, p.name);
+  const present = new Set();
+  for (const [id, name, x, y, place, activity, coat, hat, height, age, dog] of s.people) {
+    present.add(id);
+    let f = figures.get(id);
+    if (!f) { const n = Number(id.slice(1)); f = { id, seed: scatter(n, 3), skin: ["#f0cfae", "#e8bd95", "#c99266", "#9a6844", "#f3d9c0"][Math.floor(scatter(n, 5) * 5)], hair: ["#5b3a24", "#2f2622", "#b98a4a", "#8d4a2b"][Math.floor(scatter(n, 6) * 4)] }; figures.set(id, f); }
+    const p = place && world.places[place];
+    Object.assign(f, { full: names.get(id) || name, activity, coat, hat, height, age, dog, inside: p && !p.outdoors ? place : "" });
+    // Stand a little apart, so that a crowd looks like a crowd.
+    f.tx = (x + .5 + (scatter(f.seed * 99, 1) - .5) * .7) * CELL; f.ty = (y + .6 + (scatter(f.seed * 99, 2) - .5) * .6) * CELL;
+    if (f.x === undefined) { f.x = f.tx; f.y = f.ty; }
+  }
+  for (const id of figures.keys()) if (!present.has(id)) figures.delete(id);
+  if (s.lines.length) { news.push(...s.lines); news = news.slice(-200); lastLine = s.lines.at(-1).id; if (tab === "news" && !chosen) drawNews(); }
+  $("#clock").textContent = s.clock; $("#date").textContent = s.date;
+  $("#weather").textContent = `${SKIES[s.sky]}, ${s.temp}\u00b0`;
+  const e = s.events[0]; $("#today").textContent = e ? (e.on ? `Now: ${e.name}` : `Today: ${e.name}, ${e.at}`) : "";
+  for (const b of document.querySelectorAll("#speeds button")) b.setAttribute("aria-pressed", Number(b.dataset.speed) === s.speed);
+  if (first) { seenPaper = Math.max(0, s.papers - 1); badges(); }
+  badges(); sound.update(s);
+}
+let failures = 0;
+async function heartbeat() {
+  try { await update(); failures = 0; } catch { if (++failures === 4) $("#weather").textContent = "The village has stopped. Start village.py again."; }
+  setTimeout(heartbeat, failures > 3 ? 2000 : 260);
+}
+
+function showWelcome(away) {
+  const box = $("#welcome"), close = el("button", { className: "action", onclick: () => box.close() }, "See for yourself");
+  box.replaceChildren(el("h2", {}, "While you were away"), el("p", { className: "quiet" }, `${away.days} village day${away.days === 1 ? "" : "s"} went by since ${away.since}.`),
+    ...away.lines.map(l => el("div", { className: "line" }, el("time", {}, l.when), l.text)), el("p", { className: "gap quiet" }, away.more ? `And ${away.more} smaller matters.` : ""), close);
+  box.showModal(); box.scrollTop = 0;
+}
+
+async function begin() {
+  world = await get("world"); painter = new Painter(world);
+  document.title = $("#village-name").textContent = world.names.village;
+  resize(); fitView();
+  await update(); openTab("news"); requestAnimationFrame(frame); heartbeat();
+  const away = await get("welcome"); if (away) showWelcome(away);
+  // Keep an open person's page up to date, without disturbing anybody mid-read.
+  setInterval(() => { if (chosen && content.scrollTop < 40) drawPerson().catch(() => {}); }, 3000);
+}
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => openTab(b.dataset.tab);
+for (const b of document.querySelectorAll("#speeds button")) b.onclick = () => post("speed", { speed: Number(b.dataset.speed) }).catch(() => {});
+$("#sound").onclick = () => { const on = sound.toggle(); $("#sound").setAttribute("aria-pressed", on); $("#sound").textContent = on ? "Sound on" : "Sound off"; };
+$("#recentre").onclick = () => { followed = null; fitView(); };
+addEventListener("resize", resize);
+begin().catch(() => { $("#weather").textContent = "The village is not answering. Is village.py running?"; });

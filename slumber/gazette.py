@@ -1,0 +1,125 @@
+"""
+The Gazette: a weekly newspaper, written by the village about itself.
+"""
+from . import almanac, gossip, words
+
+DAY = 1440
+
+HEADLINES = {
+    "romance": ["WEDDING BELLS", "LOVE IN THE LANES", "HATS TO BE WORN"],
+    "farewell": ["A SAD FAREWELL", "THE VILLAGE REMEMBERS"],
+    "birth": ["IT'S A BABY", "POPULATION RISES BY ONE"],
+    "mystery": ["THIEF AT LARGE", "SHOCK THEFT ROCKS VILLAGE", "WHERE HAS IT GONE?"],
+    "event": ["A GOOD TIME HAD BY MOST", "CROWDS FLOCK", "RECORD TURNOUT, SAY ORGANISERS"],
+    "feud": ["HARSH WORDS EXCHANGED", "PEACE TALKS COLLAPSE", "THEY ARE NOT SPEAKING"],
+    "friendship": ["HANDS SHAKEN", "CORDIALITY BREAKS OUT"],
+    "arrival": ["NEW FACES", "REMOVAL VAN SEEN"],
+    "gossip": ["RUMOUR DENIED", "'I NEVER DID,' SAYS LOCAL"],
+    "incident": ["INCIDENT IN VILLAGE", "'IT COULD HAVE BEEN WORSE'", "WITNESSES SPEAK"],
+    "birthday": ["MANY HAPPY RETURNS"],
+    "village": ["ALL CHANGE"],
+}
+SKY_WORDS = dict(clear="bright", cloud="grey", drizzle="drizzle", rain="rain", storm="storms", fog="fog",
+                 snow="snow", wind="a stiff wind")
+
+
+def make_issue(village):
+    """Gather up the last seven days and turn them into a front page and some small print."""
+    rng = village.rng
+    since = village.minute - 7 * DAY
+    week = [line for line in village.chronicle if line["t"] >= since and line["kind"] != "paper"]
+    people = village.people
+    # Best stories first, newest first among equals.
+    news = sorted((l for l in week if l["weight"] >= 4), key=lambda l: (-l["weight"], -l["t"]))
+    lead = news[0] if news else dict(text="Nothing happened this week. Residents are advised to remain calm.",
+                                     kind="village", t=village.minute)
+    used_heads, articles, kinds = set(), [], {}
+    for line in [lead] + news[1:]:
+        if kinds.get(line["kind"], 0) >= 2 or len(articles) >= 7:
+            continue
+        kinds[line["kind"]] = kinds.get(line["kind"], 0) + 1
+        options = [h for h in HEADLINES.get(line["kind"], ["NEWS"]) if h not in used_heads]
+        head = rng.choice(options or ["ALSO THIS WEEK"])
+        used_heads.add(head)
+        articles.append(dict(head=head, text=line["text"], when=f"{village.date_of(line['t']):%A}",
+                             quote=_quote(village, line)))
+
+    rumours, corrections = [], []
+    for story in village.stories:
+        if story["t"] < since:
+            continue
+        version = story["versions"][gossip.most_told(story)]
+        if gossip.how_wrong(version) >= 2 or version["who"] != story["who"]:
+            rumours.append((gossip.how_wrong(version), gossip.wording(people, version), story))
+    rumours.sort(key=lambda r: -r[0])
+    overheard = [f"They are saying that {text}." for _, text, _ in rumours[:3]]
+    for _, text, story in rumours[3:5]:
+        truth = gossip.wording(people, story["versions"][0])
+        corrections.append(f"We may have suggested that {text}. In fact {truth}. We are happy to make this clear.")
+
+    adults = [p for p in village.living() if village.is_adult(p)]
+    grumblers = [p for p in adults if "grumpy" in p.traits or "proud" in p.traits] or adults
+    letters = []
+    stories = [s for s in village.stories if s["t"] >= since]
+    writers = rng.sample(grumblers, min(2, len(grumblers)))
+    for writer in writers:
+        about = [s for s in stories if s["who"] != writer.id]
+        if about:
+            fact = gossip.wording(people, rng.choice(about)["versions"][0])
+            letters.append(rng.choice(words.LETTERS).format(fact=fact, name=writer.name))
+        elif not letters:
+            letters.append(words.FALLBACK_LETTER.format(name=writer.name))
+    ads = [ad.format(name=rng.choice(adults).name, pub=village.names["pub"])
+           for ad in rng.sample(words.SMALL_ADS, 4)]
+
+    today = village.today()
+    ahead = []
+    for i in range(7):
+        day = today + almanac.timedelta(days=i)
+        for event in almanac.events_on(day):
+            if event["grand"] or event["key"] in ("sport", "quiz", "service"):
+                place = village.place_name(event["place"])
+                where = "" if place in event["name"] else f", {place}"
+                ahead.append(f"{day:%A} {village.clock(event['start'])}: {event['name']}{where}")
+    for wedding in village.weddings:
+        a, b = (people[i] for i in wedding["pair"])
+        ahead.append(f"{almanac.date.fromisoformat(wedding['date']):%-d %B}: the wedding of {a.name} and {b.name}")
+    temps = [d["temp"] for d in village.almanac_log[-7:]] or [village.weather["temp"]]
+    skies = [SKY_WORDS[d["pm"]] for d in village.almanac_log[-7:]] or ["weather"]
+    common = max(set(skies), key=skies.count)
+    vicar = next((p.name for p in adults if p.job == "vicar"), "the churchwarden")
+    return dict(
+        number=village.new_id("issue"), date=f"{today:%A} {today.day} {today:%B %Y}", t=village.minute,
+        title=f"The {village.names['village']} Gazette", articles=articles, overheard=overheard,
+        corrections=corrections, letters=letters, ads=ads, ahead=ahead[:7],
+        sport=[text for t, text in village.scores.values() if t >= since],
+        weather=f"The week was mostly {common}, between {min(temps)}\u00b0 and {max(temps)}\u00b0. "
+                f"Tomorrow: {SKY_WORDS[village.tomorrow['am']]}, {village.tomorrow['temp']}\u00b0. "
+                f"The Gazette accepts no responsibility.",
+        thought=[rng.choice(words.THOUGHTS), vicar])
+
+
+def _quote(village, line):
+    """A bystander's opinion, coloured by whether they like the person concerned."""
+    rng = village.rng
+    subject = next((village.people[i] for i in line["who"]), None) if line.get("who") else None
+    others = [p for p in village.living() if village.is_adult(p) and p.id not in line.get("who", [])]
+    if not subject or not others or rng.random() < 0.25:
+        return None
+    speaker = rng.choice(others)
+    fondness = speaker.relations.get(subject.id, 0)
+    if line["kind"] == "farewell":
+        text = f"We shall miss {subject.them}. The bench looks very long"
+    elif line["kind"] == "mystery":
+        text = rng.choice(["I have started locking my shed", "I was in bed, before you ask",
+                           "It's always the quiet ones, and we have a lot of quiet ones"])
+    elif fondness > 15:
+        text = rng.choice([f"I've always said {subject.first} was a marvel", f"Good for {subject.first}, I say",
+                           f"It couldn't happen to a nicer person", f"I only wish I had been there to help"])
+    elif fondness < -10:
+        text = rng.choice([f"Typical {subject.first}", "I am saying nothing. But I am saying it loudly",
+                           "I'm not surprised, and you may print that", f"I'd like to hear {subject.first} explain it"])
+    else:
+        text = rng.choice(["I had my back to it at the time", "You don't expect it here, do you",
+                           "I thought it was a Tuesday", "Is this going to be in the paper?"])
+    return [text, speaker.name]

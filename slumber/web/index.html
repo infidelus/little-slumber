@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Slumber</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23223f3a'/><path d='M6 17 16 8l10 9v9H6z' fill='%23f1ead8'/><path d='M4 18 16 7l12 11' fill='none' stroke='%23d9a441' stroke-width='3'/><rect x='13' y='19' width='6' height='7' fill='%23d9a441'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="map" aria-label="Map of the village"></canvas>
+  <header id="sign">
+    <h1 id="village-name">&nbsp;</h1>
+    <p><span id="clock"></span> <span id="date"></span></p>
+    <p id="weather"></p>
+    <p id="today"></p>
+  </header>
+  <div id="controls">
+    <div id="speeds" role="group" aria-label="Speed">
+      <button data-speed="0">Pause</button>
+      <button data-speed="2">Stroll</button>
+      <button data-speed="12">Trot</button>
+      <button data-speed="90">Gallop</button>
+    </div>
+    <button id="sound" aria-pressed="false">Sound off</button>
+    <button id="recentre">Whole village</button>
+  </div>
+  <div id="tip" hidden></div>
+</main>
+<aside id="panel">
+  <nav role="tablist" aria-label="Village business">
+    <button role="tab" data-tab="news">News</button>
+    <button role="tab" data-tab="people">People</button>
+    <button role="tab" data-tab="gossip">Gossip</button>
+    <button role="tab" data-tab="case">Mystery</button>
+    <button role="tab" data-tab="paper">Gazette</button>
+  </nav>
+  <div id="content" role="tabpanel" tabindex="-1"></div>
+</aside>
+<dialog id="welcome"></dialog>
+<script src="paint.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

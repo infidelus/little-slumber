@@ -1,0 +1,328 @@
+"""
+A very small web server, so that you can watch the village in your browser.
+
+It only listens to your own computer (127.0.0.1), and it uses nothing beyond
+what comes with Python. One thread keeps the village clock ticking; the others
+answer the browser's questions.
+"""
+import json
+import mimetypes
+import os
+import random
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import almanac, gossip, mystery, words
+from .sim import DAY, Village
+
+WEB = Path(__file__).parent / "web"
+SPEEDS = [0, 2, 12, 90]              # village minutes per real second
+MOST_DAYS_AWAY = 45
+
+
+class Keeper:
+    """Looks after one village: winds the clock, saves it, and lets it catch up after a break."""
+
+    def __init__(self, save_file, new=False, seed=None):
+        self.save_file = Path(save_file)
+        self.lock = threading.RLock()
+        self.speed = 2
+        self.away = None
+        self.running = True
+        self.owed = 0.0
+        self.village = None
+        if not new and self.save_file.exists():
+            self._load()
+        if self.village is None:
+            self.found_village(seed)
+
+    def found_village(self, seed=None):
+        with self.lock:
+            if self.save_file.exists():
+                # The old village is put away rather than thrown away.
+                self.save_file.replace(self.save_file.with_name("previous-village.json"))
+            self.village = Village(seed if seed is not None else random.randrange(1, 100000))
+            # Begin at a civilised hour rather than midnight.
+            self.village.run(8 * 60 + 20)
+            self.away = None
+            self.save()
+
+    def _load(self):
+        try:
+            data = json.loads(self.save_file.read_text(encoding="utf-8"))
+            village = Village.from_dict(data["village"])
+        except (ValueError, KeyError, TypeError) as problem:
+            # Never throw a village away: put the file to one side and start afresh.
+            spare = self.save_file.with_suffix(f".{int(time.time())}.old.json")
+            self.save_file.rename(spare)
+            print(f"I could not read the saved village ({problem}). I have kept it as {spare.name}.")
+            return
+        # One real hour away is one village day.
+        hours = max(0, time.time() - data["saved_at"]) / 3600
+        minutes = int(min(hours, MOST_DAYS_AWAY) * DAY)
+        before, line = village.minute, village.counters.get("line", 0)
+        village.run(minutes)
+        if minutes >= DAY / 4:
+            news = [l for l in village.chronicle if l["id"] > line and l["kind"] != "paper"]
+            news.sort(key=lambda l: -l["weight"])
+            best = sorted(news[:9], key=lambda l: l["t"])
+            self.away = dict(days=round(minutes / DAY, 1), since=f"{village.date_of(before):%A %-d %B}",
+                             lines=[dict(l, when=when(village, l["t"])) for l in best], more=max(0, len(news) - 9))
+        self.village = village
+
+    def save(self):
+        """Write to a temporary file first, so that a power cut cannot spoil the real one."""
+        with self.lock:
+            text = json.dumps(dict(saved_at=time.time(), village=self.village.to_dict()))
+        self.save_file.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.save_file.with_suffix(".tmp")
+        temporary.write_text(text, encoding="utf-8")
+        os.replace(temporary, self.save_file)
+
+    def wind_the_clock(self):
+        last = saved = time.monotonic()
+        while self.running:
+            time.sleep(0.05)
+            now = time.monotonic()
+            # If the computer has been asleep, do not try to do it all at once.
+            self.owed += min(now - last, 0.5) * self.speed
+            last = now
+            with self.lock:
+                whole = int(self.owed)
+                self.owed -= whole
+                self.village.run(whole)
+            if now - saved > 60:
+                self.save()
+                saved = now
+
+
+def when(village, minute):
+    day = village.date_of(minute)
+    gone = (village.today() - day).days
+    name = {0: "today", 1: "yesterday"}.get(gone, f"{day:%a} {day.day} {day:%b}")
+    return f"{name}, {village.clock(minute)}"
+
+
+# ---------------------------------------------------------------------------
+# The answers to the browser's questions. Each returns something JSON can hold.
+# ---------------------------------------------------------------------------
+def world(keeper, query):
+    v = keeper.village
+    return dict(names=v.names, seed=v.seed, map=v.map.rows(), places=v.map.places, coats=words.COATS,
+                speeds=SPEEDS)
+
+
+def state(keeper, query):
+    v = keeper.village
+    since = int(query.get("since", ["0"])[0])
+    today, now = v.today(), v.minute % DAY
+    rise, down = almanac.sun_times(today)
+    dark = v.is_dark()
+    people, lit = [], set()
+    for p in v.living():
+        people.append([p.id, p.first, p.x, p.y, p.place, p.activity, p.coat, p.hat, p.height,
+                       p.age(today), p.dog if p.activity.startswith("walking ") else ""])
+        if dark and p.place and p.activity != "asleep":
+            lit.add(p.place)
+    lines = [dict(l, when=when(v, l["t"])) for l in v.chronicle if l["id"] > since][-60:]
+    case = mystery.open_case(v)
+    events = [dict(name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
+                   on=e["start"] <= now < e["end"]) for e in v.events if now < e["end"]]
+    return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
+                now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
+                temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
+                people=people, cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
+                chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
+                papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0)
+
+
+def roll(keeper, query):
+    """Everybody, for the People tab."""
+    v = keeper.village
+    return [dict(id=p.id, name=p.name, title=p.title(v.today()), age=p.age(v.today()), coat=p.coat,
+                 height=p.height, hobby=p.hobby, adult=v.is_adult(p))
+            for p in sorted(v.living(), key=lambda p: (p.last, -p.age(v.today())))]
+
+
+def person(keeper, query):
+    v = keeper.village
+    p = v.people[query["id"][0]]
+    today = v.today()
+
+    def named(q):
+        return dict(id=q.id, name=q.name)
+
+    family = [dict(named(q), how="housemate") for q in v.living() if q.home == p.home and q is not p]
+    for f in family:
+        q = v.people[f["id"]]
+        if p.partner == q.id:
+            f["how"] = "partner" if p.partner else ""
+        elif q.id in p.parents:
+            f["how"] = "mother" if q.she else "father"
+        elif p.id in q.parents:
+            f["how"] = "daughter" if q.she else "son"
+        elif set(p.parents) & set(q.parents):
+            f["how"] = "sister" if q.she else "brother"
+    others = [(p.relations.get(q.id, 0), q) for q in v.living() if q.home != p.home]
+    others.sort(key=lambda x: -x[0])
+    bonds = []
+    for key, bond in v.bonds.items():
+        pair = key.split("|")
+        if p.id in pair:
+            q = v.people[pair[0] if pair[1] == p.id else pair[1]]
+            if q.alive:
+                bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
+    mood = p.mood
+    return dict(id=p.id, name=p.name, age=p.age(today), title=p.title(today), alive=p.alive, coat=p.coat, hat=p.hat,
+                height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
+                traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
+                place="at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
+                mood="delighted" if mood > 16 else "cheerful" if mood > 6 else "all right" if mood > -3
+                     else "out of sorts" if mood > -12 else "in a proper sulk",
+                family=family, likes=[named(q) for s, q in others[:3] if s > 10],
+                dislikes=[named(q) for s, q in others[::-1][:3] if s < -10], bonds=bonds,
+                diary=[dict(when=when(v, t), text=text) for t, text in p.diary[::-1][:12]])
+
+
+def rumours(keeper, query):
+    v = keeper.village
+    answer = []
+    for story in v.stories[::-1][:25]:
+        told, wild = gossip.most_told(story), gossip.wildest(story)
+        believers = sum(1 for i in story["heard"].values() if i == wild)
+        # Follow the wildest version back to the truth, one slip at a time.
+        chain, index = [], wild
+        while index >= 0:
+            version = story["versions"][index]
+            chain.append(dict(text=gossip.wording(v.people, version), when=when(v, version["t"]),
+                              by=v.people[version["by"]].name if version["by"] else "",
+                              to=v.people[version["to"]].name if version["to"] else ""))
+            index = version["parent"]
+        answer.append(dict(id=story["id"], truth=chain[-1]["text"], wildest=chain[0]["text"], believers=believers, told=gossip.wording(v.people, story["versions"][told]),
+                           chain=chain[::-1], heard=len(story["heard"]), of=len(v.living()),
+                           when=when(v, story["t"]), versions=len(story["versions"]), straight=told == 0))
+    return answer
+
+
+def paper(keeper, query):
+    v = keeper.village
+    if not v.papers:
+        return None
+    wanted = int(query.get("n", ["0"])[0])
+    issue = next((p for p in v.papers if p["number"] == wanted), v.papers[-1])
+    return dict(issue, first=v.papers[0]["number"], last=v.papers[-1]["number"])
+
+
+def case(keeper, query):
+    v = keeper.village
+    answer = dict(solved=v.solved, total=len([c for c in v.cases if c["status"] != "open"]), case=None)
+    if v.cases:
+        c = v.cases[-1]
+        # The culprit's name stays on the server until the case is closed.
+        answer["case"] = dict(id=c["id"], item=c["item"], place=v.place_name(c["place"]), taken=v.clock(c["taken"]),
+                              found=when(v, c["found"]), finder=v.people[c["finder"]].name, clues=c["clues"],
+                              status=c["status"], guesses=c["guesses"], asked=c["asked"], accused=c["accused"],
+                              days_left=max(0, 7 - (v.minute - c["found"]) // DAY))
+        if c["status"] != "open":
+            answer["case"].update(culprit=v.people[c["culprit"]].name, motive=c["motive"])
+    return answer
+
+
+def welcome(keeper, query):
+    away, keeper.away = keeper.away, None
+    return away
+
+
+def set_speed(keeper, body):
+    if body["speed"] in SPEEDS:
+        keeper.speed = body["speed"]
+    return dict(speed=keeper.speed)
+
+
+def ask(keeper, body):
+    v = keeper.village
+    return dict(name=v.people[body["id"]].name, said=mystery.interview(v, v.people[body["id"]]))
+
+
+def accuse(keeper, body):
+    v = keeper.village
+    return dict(right=mystery.accuse(v, v.people[body["id"]]))
+
+
+def new_village(keeper, body):
+    seed = body.get("seed")
+    keeper.found_village(int(seed) if seed is not None else None)
+    return dict(seed=keeper.village.seed)
+
+
+GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/welcome": welcome}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village}
+
+
+class Handler(BaseHTTPRequestHandler):
+    keeper = None
+
+    def log_message(self, *args):
+        pass                                     # keep the terminal peaceful
+
+    def _reply(self, status, body, kind):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, value, status=200):
+        self._reply(status, json.dumps(value).encode(), "application/json")
+
+    def _is_local(self):
+        """Only answer pages served from this computer, not other websites poking about."""
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def _answer(self, table, path, argument):
+        if path not in table:
+            return self._json(dict(error="There is nothing at that address."), 404)
+        try:
+            with self.keeper.lock:
+                value = table[path](self.keeper, argument)
+        except (KeyError, ValueError, IndexError, TypeError):
+            return self._json(dict(error="That did not make sense."), 400)
+        self._json(value)
+
+    def do_GET(self):
+        if not self._is_local():
+            return self._json(dict(error="Local visitors only."), 403)
+        url = urlparse(self.path)
+        if url.path.startswith("/api/"):
+            return self._answer(GET, url.path, parse_qs(url.query))
+        file = (WEB / (url.path.lstrip("/") or "index.html")).resolve()
+        if not file.is_relative_to(WEB.resolve()) or not file.is_file():
+            return self._json(dict(error="Not found."), 404)
+        kind = "font/woff2" if file.suffix == ".woff2" else mimetypes.guess_type(file.name)[0] or "text/plain"
+        self._reply(200, file.read_bytes(), kind)
+
+    def do_POST(self):
+        if not self._is_local() or self.headers.get("Content-Type") != "application/json":
+            return self._json(dict(error="Local visitors only."), 403)
+        try:
+            body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 10000)) or "{}")
+        except ValueError:
+            return self._json(dict(error="That did not make sense."), 400)
+        self._answer(POST, urlparse(self.path).path, body)
+
+
+def open_server(keeper, port):
+    """Start listening, trying the next few ports along if the first is busy."""
+    handler = type("VillageHandler", (Handler,), dict(keeper=keeper))
+    for candidate in range(port, port + 20):
+        try:
+            return ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+        except OSError:
+            continue
+    raise SystemExit(f"Ports {port} to {port + 19} are all busy. Try: python3 village.py --port 9000")

@@ -1,0 +1,186 @@
+"""
+The mysteries: once a week or so, something goes missing.
+
+Nothing here is faked. The culprit really does get up in the night, walk across
+the map and take the thing, and anybody who tells you where they were is reading
+from a genuine record of their movements. Only the culprit lies.
+"""
+from . import words
+from .almanac import WET
+
+
+def plan(village):
+    """Choose a culprit and a target for tonight."""
+    rng = village.rng
+    adults = [p for p in village.living() if village.is_adult(p) and p.age(village.today()) < 80
+              and p.job not in ("constable",)]
+
+    def looks(p):
+        return p.hobby, p.coat, p.height
+
+    # The three clues (hobby, coat, height) must point at exactly one adult.
+    everyone = [looks(p) for p in village.living() if village.is_adult(p)]
+    suspects = [p for p in adults if everyone.count(looks(p)) == 1]
+    if not suspects:
+        return
+    culprit = rng.choice(suspects)
+    used = [m["item"] for m in village.cases[-8:]]
+    loot = [l for l in words.LOOT if l[0] not in used
+            and not (culprit.job and village.workplace(culprit) == l[1])]
+    if village.season() != "autumn":
+        loot = [l for l in loot if "pumpkin" not in l[0]]
+    item, place = rng.choice(loot)
+    # Late, but on the same calendar day: between ten past eleven and twenty to midnight.
+    village.heist = dict(culprit=culprit.id, item=item, place=place,
+                         t=village.minute - village.minute % 1440 + rng.randint(23 * 60 + 10, 23 * 60 + 40),
+                         stage="waiting", seen=[])
+
+
+def watch(village):
+    """Called every minute while a theft is under way, to notice who notices."""
+    heist = village.heist
+    culprit = village.people[heist["culprit"]]
+    if not culprit.alive:
+        village.heist = None
+        return
+    if heist["stage"] == "waiting":
+        if village.minute >= heist["t"]:
+            heist["stage"] = "going"
+            culprit.until = 0
+        return
+    if not culprit.place:
+        for p in village.living():
+            if p is culprit or p.id in heist["seen"] or p.home == culprit.home or not village.is_adult(p):
+                continue
+            close = abs(p.x - culprit.x) + abs(p.y - culprit.y)
+            if (not p.place and close < 9) or (p.activity != "asleep" and close < 6):
+                heist["seen"].append(p.id)
+    elif heist["stage"] == "going" and culprit.place == heist["place"]:
+        heist["taken"] = village.minute
+        heist["stage"] = "home"
+        heist["where"] = {p.id: (p.place, p.activity) for p in village.living()}
+        culprit.until = village.minute + 3
+    elif heist["stage"] == "home" and culprit.place == culprit.home:
+        heist["stage"] = "done"
+
+
+def discover(village):
+    """Morning comes, and somebody notices the gap on the shelf."""
+    heist = village.heist
+    culprit = village.people[heist["culprit"]]
+    rng = village.rng
+    place = village.map.places[heist["place"]]
+    staff = [p for p in village.living() if p.job and village.workplace(p) == heist["place"]]
+    constable = [p for p in village.living() if p.job == "constable"]
+    finder = rng.choice([p for p in (staff or constable or village.living()) if p is not culprit] or [culprit])
+
+    clue_words = {
+        "hobby": f"Found at the scene: {words.HOBBIES[culprit.hobby][2]}.",
+        "coat": f"A thread of {culprit.coat} wool was caught on the door latch.",
+        "height": {"tall": "It was taken from the very top shelf, without a chair.",
+                   "middling": "A smudged handprint on the door frame was at a very average height.",
+                   "short": "A small stool had been dragged across the floor to reach it."}[culprit.height],
+    }
+    kinds = ["hobby", "coat", "height"]
+    held_back = rng.choice(["coat", "height"])       # the clue only a witness can give you
+    at_scene = [clue_words[k] for k in kinds if k != held_back]
+    weather = village.weather["pm"]
+    if weather in WET:
+        at_scene.append("There were wet footprints, but there are always wet footprints.")
+    witnesses = [pid for pid in heist["seen"] if village.people[pid].alive]
+    if not witnesses:
+        # Nobody was out, so the lightest sleeper nearby looked out of the window.
+        others = [p for p in village.living() if village.is_adult(p) and p.home != culprit.home]
+        others.sort(key=lambda p: abs(p.x - place["door"][0]) + abs(p.y - place["door"][1]))
+        witnesses = [others[0].id]
+    case = dict(id=village.new_id("case"), item=heist["item"], place=heist["place"], culprit=culprit.id,
+                taken=heist["taken"], found=village.minute, finder=finder.id, clues=at_scene,
+                held_back=held_back, witnesses=witnesses[:4], where=heist["where"],
+                motive=rng.choice(words.MOTIVES), status="open", guesses=3, asked=[], accused=[])
+    village.cases.append(case)
+    village.heist = None
+    village.tell(f"{finder.name} arrived at {place['name']} to find that {heist['item']} had gone.",
+                 "mystery", 9, [finder])
+
+
+def open_case(village):
+    return village.cases[-1] if village.cases and village.cases[-1]["status"] == "open" else None
+
+
+def interview(village, person):
+    """What somebody says when you ask them about the night in question."""
+    case = open_case(village)
+    if not case:
+        return []
+    if person.id not in case["asked"]:
+        case["asked"].append(person.id)
+    culprit = village.people[case["culprit"]]
+    clock = village.clock(case["taken"])
+    said = []
+    place, activity = case["where"].get(person.id, ("", ""))
+    if person is culprit:
+        said.append(f"At {clock}? In bed. Fast asleep. Why, who's been talking?")
+    elif not village.is_adult(person):
+        said.append("I was in bed, but I wasn't asleep, but don't tell.")
+    elif place == person.home and activity == "asleep" and person.id in case["witnesses"]:
+        said.append(f"I was in bed, but something woke me at about {clock}, so I looked out of the window.")
+    elif place == person.home:
+        said.append(f"At {clock} I was at home, {'fast asleep' if activity == 'asleep' else 'still up, as it happens'}.")
+        others = [village.people[i] for i, (where, _) in case["where"].items()
+                  if where == place and i != person.id and i != culprit.id]
+        if others:
+            said.append(f"{others[0].first} can vouch for me. Snoring like a tractor.")
+    elif place:
+        company = [village.people[i].name for i, (where, _) in case["where"].items()
+                   if where == place and i != person.id and i != culprit.id]
+        said.append(f"At {clock} I was at {village.place_name(place, person)}.")
+        said.append(f"Ask {company[0]}, who was there too." if company else "On my own, I'm afraid. Convenient, I know.")
+    else:
+        said.append(f"At {clock} I was walking home, minding my own business.")
+    if person.home == culprit.home and person is not culprit and village.is_adult(person):
+        said.append("Funny thing, though. I'm sure I heard our front door go, late on.")
+    if person.id in case["witnesses"]:
+        if case["held_back"] == "coat":
+            said.append(f"I did see somebody hurrying along in the dark. Couldn't see a face, but the coat was {culprit.coat}.")
+        else:
+            build = {"tall": "Tall, they were. Ducked under the lamp bracket.",
+                     "middling": "Neither tall nor short. Annoyingly middling.",
+                     "short": "A short person. I nearly took them for a child."}[culprit.height]
+            said.append(f"I did see somebody hurrying along in the dark. {build}")
+    elif person is not culprit and "honest" not in person.traits:
+        foes = sorted((p for p in village.living() if p is not person and village.is_adult(p)),
+                      key=lambda p: person.relations.get(p.id, 0))
+        if foes and person.relations.get(foes[0].id, 0) < -8:
+            said.append(f"If you ask me, it was {foes[0].name}. No evidence. I just don't like {foes[0].them}.")
+    return said
+
+
+def accuse(village, person):
+    case = open_case(village)
+    if not case or person.id in case["accused"]:
+        return None
+    case["accused"].append(person.id)
+    culprit = village.people[case["culprit"]]
+    if person is culprit:
+        case["status"] = "solved"
+        case["closed"] = village.minute
+        village.solved += 1
+        culprit.mood -= 10
+        village.tell(f"You worked it out: {culprit.name} took {case['item']}. {case['motive']} It has been returned.",
+                     "mystery", 10, [culprit])
+        return True
+    case["guesses"] -= 1
+    person.mood -= 15
+    person.remember(village.minute, f"Was accused of taking {case['item']}. The nerve!")
+    if case["guesses"] <= 0:
+        give_up(village, "You ran out of guesses, and the constable went home for tea.")
+    return False
+
+
+def give_up(village, opening):
+    case = village.cases[-1]
+    culprit = village.people[case["culprit"]]
+    case["status"] = "unsolved"
+    case["closed"] = village.minute
+    village.tell(f"{opening} {culprit.name} owned up to taking {case['item']}. {case['motive']}",
+                 "mystery", 8, [culprit])

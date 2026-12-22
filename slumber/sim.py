@@ -1,0 +1,708 @@
+"""
+The village itself: the clock, and everything that happens when it ticks.
+
+One tick is one village minute. Village.tick() is the heart of the program: it
+moves people about, starts conversations, lets small incidents happen, and at
+midnight turns over a new day.
+"""
+import json
+import random
+from datetime import date, timedelta
+
+from . import almanac, gazette, gossip, mystery, words
+from .mapmaker import VillageMap
+from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
+
+DAY = 1440
+SAVE_VERSION = 1
+
+
+class Village:
+    def __init__(self, seed, today=None, warm_up=15):
+        """Found a new village, then let it run for a fortnight so it has some history."""
+        self.seed = seed
+        self.rng = random.Random(seed)
+        today = today or date.today()
+        self.start = today - timedelta(days=warm_up)
+        self.minute = 0
+        self.names = self._choose_names()
+        self.map = VillageMap(random.Random(seed), self.names)
+        self.people = {}
+        self.cats = []
+        self.weather = almanac.next_weather(self.rng, self.start, {})
+        self.tomorrow = almanac.next_weather(self.rng, self.start + timedelta(days=1), self.weather)
+        self.chronicle = []        # everything of note: {id, t, kind, text, weight, who}
+        self.stories = []
+        self.cases = []
+        self.heist = None
+        self.solved = 0
+        self.bonds = {}            # "p1|p2" -> {"kind": "friends", "since": minute}
+        self.weddings = []
+        self.papers = []
+        self.events = []
+        self.incident_times = []
+        self.almanac_log = []      # one line of weather per day, for the newspaper
+        self.scores = {}           # results of matches and quizzes, for the newspaper
+        self.counters = {}
+        self.chats = []            # who has just been nattering to whom (for the speech bubbles)
+        self._populate()
+        self._plan_day()
+        self.run(warm_up * DAY)
+
+    def _choose_names(self):
+        rng = self.rng
+        cottages = words.COTTAGES[:]
+        rng.shuffle(cottages)
+        return dict(village=f"{rng.choice(words.VILLAGE_FIRST)} {rng.choice(words.VILLAGE_SECOND)}",
+                    river=f"River {rng.choice(words.RIVERS)}", pub=rng.choice(words.PUBS),
+                    church=f"{rng.choice(words.SAINTS)} church",
+                    cottages=[c if c == "Mole End" else f"{c} Cottage" for c in cottages[:20]])
+
+    def _populate(self):
+        rng, today = self.rng, self.today()
+        maker = PeopleMaker(rng)
+        surnames = words.SURNAMES[:]
+        rng.shuffle(surnames)
+        homes = self.homes()
+        # Leave one cottage empty: somebody will want it.
+        for i, home in enumerate(homes[:-1]):
+            sort = ["family", "elders", "single", "couple"][i] if i < 4 else None
+            for person in maker.household(today, home, surnames[i % len(surnames)], sort):
+                self.people[person.id] = person
+        self.counters["person"] = maker.next_id
+        workers = [p for p in self.people.values() if 20 <= p.age(today) < 67]
+        rng.shuffle(workers)
+        for job, person in zip(JOBS, workers):
+            person.job = job
+            maker.set_hours(person, person.age(today))
+        everyone = list(self.people.values())
+        for a in everyone:
+            for b in everyone:
+                if a is not b and b.id not in a.relations:
+                    a.relations[b.id] = max(-60, min(60, rng.gauss(compatibility(a, b) * 8 + 5, 12)))
+            door = self.map.places[a.home]["door"]
+            a.x, a.y, a.place, a.spot = door[0], door[1], a.home, list(door)
+        names = words.CATS[:]
+        rng.shuffle(names)
+        for name, home in zip(names[:5], rng.sample(homes[:-1], 5)):
+            x, y = self.map.places[home]["door"]
+            self.cats.append(dict(name=name, home=home, x=x, y=y, colour=rng.choice(
+                ["#d98a3d", "#3b3532", "#8d8a86", "#efe6d6", "#6d5140"])))
+
+    # -- handy questions ----------------------------------------------------
+    def new_id(self, kind):
+        self.counters[kind] = self.counters.get(kind, 0) + 1
+        return self.counters[kind]
+
+    def today(self):
+        return self.start + timedelta(days=self.minute // DAY)
+
+    def date_of(self, minute):
+        return self.start + timedelta(days=minute // DAY)
+
+    def hour(self):
+        return (self.minute % DAY) / 60
+
+    def season(self):
+        return almanac.season_of(self.today())
+
+    def clock(self, minute):
+        hour, mins = divmod(minute % DAY, 60)
+        return f"{hour % 12 or 12}.{mins:02d}{'am' if hour < 12 else 'pm'}"
+
+    def sky(self):
+        return self.weather["am"] if self.hour() < 13 else self.weather["pm"]
+
+    def is_dark(self):
+        rise, down = almanac.sun_times(self.today())
+        return not rise <= self.minute % DAY <= down
+
+    def living(self):
+        return [p for p in self.people.values() if p.alive]
+
+    def is_adult(self, person):
+        return person.age(self.today()) >= 18
+
+    def homes(self):
+        return [k for k, p in self.map.places.items() if p["kind"] == "home"]
+
+    def workplace(self, person):
+        place = JOBS[person.job][1]
+        return person.home if place == "home" else place
+
+    def place_name(self, place, speaker=None):
+        if speaker and place == speaker.home:
+            return "home"
+        return self.map.places[place]["name"]
+
+    def related(self, a, b):
+        return (a.partner == b.id or a.id in b.parents or b.id in a.parents
+                or bool(set(a.parents) & set(b.parents)) or a.home == b.home)
+
+    # -- writing things down --------------------------------------------------
+    def tell(self, text, kind="village", weight=3, who=()):
+        """Add a line to the village chronicle. Heavier lines make the front page."""
+        text = text[0].upper() + text[1:]
+        self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
+                                   weight=weight, who=[p.id for p in who]))
+        del self.chronicle[:-900]
+        for p in who:
+            p.remember(self.minute, text)
+
+    def adjust(self, a, b, amount):
+        """Change what a thinks of b."""
+        a.relations[b.id] = max(-100, min(100, a.relations.get(b.id, 0) + amount))
+
+    # -- the clock ------------------------------------------------------------
+    def run(self, minutes):
+        for _ in range(int(minutes)):
+            self.tick()
+
+    def tick(self):
+        self.minute += 1
+        now = self.minute % DAY
+        if now == 0:
+            self._new_day()
+        for event in self.events:
+            # Count heads before anybody has a chance to slip off home.
+            if now == event["end"]:
+                self._event_ends(event)
+        for person in self.people.values():
+            if not person.alive:
+                continue
+            if not person.place:
+                self._walk(person)
+            elif self.minute >= person.until:
+                self._decide(person)
+        if now % 10 == 0:
+            self._conversations()
+            if now % 20 == 0:
+                self._cats_prowl()
+        if self.incident_times and now >= self.incident_times[0]:
+            self.incident_times.pop(0)
+            self._incident()
+        for event in self.events:
+            if now == event["start"] - 25:
+                # Down tools: it is time to set off.
+                for pid in event["going"]:
+                    if self.people[pid].place:
+                        self.people[pid].until = self.minute
+        if self.heist:
+            mystery.watch(self)
+            if now == 8 * 60 and self.heist and "taken" in self.heist:
+                mystery.discover(self)
+        if now == 6 * 60 and self.today().weekday() == 5:
+            self.papers.append(gazette.make_issue(self))
+            del self.papers[:-30]
+            self.tell(f"The {self.names['village']} Gazette arrived, still warm.", "paper", 2)
+
+    # -- getting about ----------------------------------------------------------
+    def _walk(self, person):
+        steps = 1 if person.age(self.today()) > 76 or person.age(self.today()) < 5 else 2
+        way = self.map.directions_to(person.spot)
+        for _ in range(steps):
+            if [person.x, person.y] == person.spot:
+                break
+            person.x, person.y = way.get((person.x, person.y), tuple(person.spot))
+        if [person.x, person.y] == person.spot:
+            person.place, person.going = person.going, ""
+            person.log.append([self.minute, person.place])
+            del person.log[:-40]
+
+    def _send(self, person, place, activity, minutes):
+        """Set somebody off towards a place. The minutes count from when they leave."""
+        person.activity = activity
+        person.until = self.minute + max(1, int(minutes))
+        if person.place == place:
+            return
+        person.going, person.place = place, ""
+        person.spot = list(self.map.spot_in(self.map.places[place], self.rng))
+
+    def _decide(self, p):
+        """What shall I do now? The rules are tried in order, and the first that fits wins."""
+        rng, now, today = self.rng, self.minute % DAY, self.today()
+        hour, age = now / 60, p.age(today)
+
+        # 0. Up to no good.
+        if self.heist and self.heist["culprit"] == p.id and self.heist["stage"] in ("going", "home"):
+            if self.heist["stage"] == "going":
+                return self._send(p, self.heist["place"], "just stretching the legs", 240)
+            return self._send(p, p.home, "hurrying home", 30)
+
+        # 1. The very young stay with their family.
+        if age < 4:
+            parents = [self.people[i] for i in p.parents if i in self.people and self.people[i].alive]
+            guide = next((q for q in parents if q.place and q.place != q.home
+                          and self.map.places[q.place]["outdoors"]), None)
+            if guide and 9 < hour < 17:
+                return self._send(p, guide.place, "being pushed about in a pram", 45)
+            return self._send(p, p.home, "asleep" if hour < 7 or hour > 18.5 else "making a mess", 45)
+
+        # 2. Something is on.
+        for event in self.events:
+            if p.id in event["going"] and event["start"] - 25 <= now < event["end"] - 5:
+                return self._send(p, event["place"], f"at {event['name']}", event["end"] - now)
+
+        # 3. Bed.
+        if hour < p.wake or hour >= p.bed:
+            wake = p.wake * 60 - now if hour < p.wake else p.wake * 60 + DAY - now
+            if p.place == p.home:
+                return self._send(p, p.home, "asleep", wake)
+            return self._send(p, p.home, "heading home to bed", 1)
+
+        # 4. School and work.
+        if 4 <= age < 18 and self._school_is_open(today):
+            if 8.3 <= hour < 15.4:
+                return self._send(p, "school", "at school", 15.5 * 60 - now)
+        if p.job:
+            _, place, days, start, end = JOBS[p.job]
+            if today.weekday() in days and start - 0.4 <= hour < end and not self._bank_holiday(today, p):
+                if place == "rounds":
+                    return self._rounds(p, end * 60 - now)
+                lunch = 12.5 + (int(p.id[1:]) % 4) * 0.25
+                if hour < lunch and start < 11:
+                    return self._send(p, self.workplace(p), "at work", lunch * 60 - now)
+                if hour < lunch + 0.6 and start < 11 and end > 14:
+                    where = rng.choice(["bakery", "green", p.home]) if self._pleasant() else p.home
+                    return self._send(p, where, "having lunch", 35)
+                return self._send(p, self.workplace(p), "at work", min(120, end * 60 - now))
+
+        # 5. Free time.
+        self._leisure(p, hour, age)
+
+    def _school_is_open(self, day):
+        md = (day.month, day.day)
+        holiday = (md >= (12, 20) or md <= (1, 4) or (7, 22) <= md <= (9, 2)
+                   or abs((day - almanac.easter(day.year)).days) <= 7)
+        return day.weekday() < 5 and not holiday
+
+    def _bank_holiday(self, day, person):
+        return (day.month, day.day) in ((12, 25), (12, 26), (1, 1)) and person.job not in ("vicar", "farmer")
+
+    def _pleasant(self):
+        return self.sky() in ("clear", "cloud", "wind") and self.weather["temp"] > 3
+
+    def _rounds(self, p, left):
+        """The postie, the gardener and the constable are always on their way somewhere."""
+        if p.job == "postie":
+            place, doing = self.rng.choice(self.homes() + ["shop", "pub", "church"]), "delivering the post"
+        elif p.job == "gardener":
+            place, doing = self.rng.choice(["green", "churchyard", "allotments", "pond"]), "tidying the edges"
+        else:
+            place, doing = self.rng.choice(["green", "bridge", "shop", "pub", "school", "churchyard"]), "on the beat"
+        return self._send(p, place, doing, min(left, self.rng.randint(12, 30) if p.job == "postie" else 60))
+
+    def _leisure(self, p, hour, age):
+        rng, outside = self.rng, self._pleasant()
+        dark = self.is_dark()
+        fine = 1.0 if outside else 0.15
+        if dark:
+            fine *= 0.12
+        options = [(3 + 3 * dark + 2 * ("shy" in p.traits), p.home, None)]
+        spot, doing, _ = words.HOBBIES[p.hobby]
+        if spot == "home":
+            options.append((2.5, p.home, doing))
+        elif spot == "pub":
+            if age >= 18 and 17 <= hour < 22.5:
+                options.append((3, "pub", doing))
+        elif spot == "church":
+            options.append((1.2, "church", doing))
+        else:
+            options.append((4 * fine, spot, doing))
+        options += [(1.5 * fine, "green", "sitting on the bench"), (1.2 * fine, "pond", "feeding the ducks"),
+                    (0.8 * fine, "wood", "walking in the wood"), (0.4 * fine, "bridge", "leaning on the bridge"),
+                    (0.5 * fine, "churchyard", "reading the headstones")]
+        if age < 16:
+            options += [(5 * fine, "green", "playing"), (2 * fine, "wood", "building a den"),
+                        (1.5 * fine, "bridge", "playing Pooh sticks")]
+        if self.weather["snow"] > 3 and 8 < hour < 17:
+            options.append((6 if age < 16 else 1.5, "green", "throwing snowballs"))
+        if 9 <= hour < 17 and self.today().weekday() < 6:
+            options.append((1.8, "shop", "buying a few bits"))
+        if 8 <= hour < 13.5 and self.today().weekday() in (1, 2, 3, 4, 5):
+            options.append((1.2, "bakery", "choosing a bun"))
+        if age >= 18 and (12 <= hour < 14 or 17.5 <= hour < 22.3):
+            options.append((1.6 + 2 * ("chatty" in p.traits), "pub", "having a quiet half"))
+        if p.dog and 7 < hour < 21:
+            options.append((5, rng.choice(["wood", "green", "field", "bridge"]), f"walking {p.dog}"))
+        if 10 < hour < 20.5:
+            friends = [self.people[i] for i, v in p.relations.items()
+                       if v > 45 and i in self.people and self.people[i].alive]
+            friends = [q for q in friends if q.home != p.home and q.place == q.home and q.activity != "asleep"]
+            if friends:
+                friend = rng.choice(friends)
+                options.append((2.2, friend.home, f"visiting {friend.first}"))
+        weights = [max(0.01, o[0]) for o in options]
+        _, place, doing = rng.choices(options, weights)[0]
+        doing = doing or rng.choice(["pottering", "having a cup of tea", "reading the paper", "doing the crossword",
+                                     "listening to the wireless", "looking for the other sock"]
+                                    if age >= 16 else ["drawing", "building something", "being noisy", "reading"])
+        stay = rng.randint(35, 110)
+        self._send(p, place, doing, min(stay, max(10, p.bed * 60 - self.minute % DAY)))
+
+    def _cats_prowl(self):
+        night = self.is_dark()
+        for cat in self.cats:
+            home = self.map.places[cat["home"]]["door"]
+            for _ in range(self.rng.randint(0, 4 if night else 2)):
+                dx, dy = self.rng.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
+                x, y = cat["x"] + dx, cat["y"] + dy
+                if self.map.get(x, y) in tuple("#,.g^aT=") and abs(x - home[0]) + abs(y - home[1]) < 11:
+                    cat["x"], cat["y"] = x, y
+
+    # -- talking ------------------------------------------------------------------
+    def _conversations(self):
+        together = {}
+        for p in self.people.values():
+            if p.alive and p.place and p.activity not in ("asleep", "just stretching the legs"):
+                together.setdefault(p.place, []).append(p)
+        for group in together.values():
+            if len(group) < 2:
+                continue
+            for _ in range(min(6, 1 + len(group) // 4)):
+                if self.rng.random() < 0.4:
+                    a, b = self.rng.sample(group, 2)
+                    self._chat(a, b)
+
+    def _chat(self, a, b):
+        today = self.today()
+        if a.age(today) < 5 or b.age(today) < 5:
+            return
+        rng = self.rng
+        self.chats.append([self.minute, a.id, b.id])
+        del self.chats[:-30]
+        like = compatibility(a, b)
+        if self._might_court(a, b):
+            like += 1.4          # hope makes everybody better company
+        for one, other in ((a, b), (b, a)):
+            pull = like * 0.32 + rng.gauss(0.12, 1.3)
+            now = one.relations.get(other.id, 0)
+            # Extreme feelings are hard to push further.
+            pull *= 1 - abs(now) / 130 if pull * now > 0 else 1
+            self.adjust(one, other, pull)
+            one.mood += 0.4 if pull > 0 else -0.4
+        if rng.random() < 0.38:
+            gossip.pass_on(self, a, b)
+        if rng.random() < 0.22:
+            gossip.pass_on(self, b, a)
+        self._check_bond(a, b)
+
+    def _might_court(self, a, b):
+        """Are these two both single, both grown up, and each other's sort of person?"""
+        if a.partner or b.partner or self.related(a, b):
+            return False
+        today = self.today()
+        ages = a.age(today), b.age(today)
+        return (min(ages) >= 20 and abs(ages[0] - ages[1]) <= 14
+                and a.fancies in ("either", b.they) and b.fancies in ("either", a.they))
+
+    def _check_bond(self, a, b):
+        """Have these two become friends, enemies, or something more?"""
+        if self.related(a, b):
+            return
+        rng = self.rng
+        key = "|".join(sorted((a.id, b.id)))
+        bond = self.bonds.get(key)
+        kind = bond["kind"] if bond else ""
+        warmth = (a.relations[b.id] + b.relations[a.id]) / 2
+        if kind == "feud":
+            if warmth > -12:
+                del self.bonds[key]
+                self.tell(f"{a.name} and {b.name} are speaking again. Neither will say who apologised.",
+                          "friendship", 5, [a, b])
+            return
+        if warmth < -48 and self.is_adult(a) == self.is_adult(b):
+            cause = rng.choice(["a borrowed ladder", "the height of a hedge", "a remark about gravy",
+                                "whose turn it was to do the church flowers", "the correct way to make tea",
+                                "something said in 1998", "a parking space", "the cribbage score",
+                                "an unreturned casserole dish"])
+            self.bonds[key] = dict(kind="feud", since=self.minute, cause=cause)
+            self.tell(f"{a.name} and {b.name} have fallen out over {cause}.", "feud", 6, [a, b])
+            return
+        if not kind and warmth > 62 and self.is_adult(a) == self.is_adult(b):
+            self.bonds[key] = dict(kind="friends", since=self.minute)
+            self.tell(f"{a.name} and {b.name} have become firm friends.", "friendship", 3, [a, b])
+            return
+        today = self.today()
+        free = self._might_court(a, b)
+        if kind == "friends" and free and warmth > 64 and rng.random() < 0.06:
+            if any(v["kind"] in ("courting", "engaged") and set(k.split("|")) & {a.id, b.id}
+                   for k, v in self.bonds.items()):
+                return
+            self.bonds[key] = dict(kind="courting", since=self.minute)
+            self.tell(f"{a.name} and {b.name} were seen sharing an umbrella. It was not raining.",
+                      "romance", 6, [a, b])
+        elif kind == "courting" and free and self.minute - bond["since"] > 18 * DAY and rng.random() < 0.05:
+            bond["kind"] = "engaged"
+            day = today + timedelta(days=rng.randint(14, 28))
+            day += timedelta(days=(5 - day.weekday()) % 7)
+            self.weddings.append(dict(date=day.isoformat(), pair=[a.id, b.id]))
+            self.tell(f"{a.name} and {b.name} are engaged! The wedding is on {day.day} {day:%B}.",
+                      "romance", 8, [a, b])
+
+    # -- small events ----------------------------------------------------------------
+    def _incident(self):
+        """Something small happens to somebody, somewhere it could really have happened."""
+        rng, season, sky = self.rng, self.season(), self.sky()
+        recent = [s["versions"][0]["key"] for s in self.stories[-7:]]
+        possible = []
+        for p in self.living():
+            if not p.place or p.activity == "asleep" or p.age(self.today()) < 5:
+                continue
+            kind = self.map.places[p.place]["kind"]
+            for incident in words.INCIDENTS:
+                needs = incident.get("needs", {})
+                if (incident["where"] == kind and incident["key"] not in recent
+                        and season in needs.get("season", [season]) and sky in needs.get("weather", [sky])
+                        and (not needs.get("adult") or self.is_adult(p))
+                        and (not needs.get("cold") or self.weather["frozen"])
+                        and not (incident["key"] in ("pond", "swan") and self.weather["frozen"])):
+                    possible.append((3 if kind != "home" else 0.25, p, incident))
+        if not possible:
+            return
+        _, person, incident = rng.choices(possible, [w for w, _, _ in possible])[0]
+        witnesses = [q for q in self.living() if q.place == person.place and q is not person
+                     and q.activity != "asleep"][:4]
+        story = gossip.new_story(self, incident, person, witnesses)
+        person.mood += incident["mood"]
+        self.tell(gossip.wording(self.people, story["versions"][0]) + ".", "incident", 4, [person])
+
+    def _event_ends(self, event):
+        if not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
+            return
+        there = [p for p in self.living() if p.place == event["place"]]
+        for p in there:
+            p.mood += 6
+        rng = self.rng
+        adults = [p for p in there if self.is_adult(p)]
+        if len(adults) < 2:
+            if event["grand"]:
+                self.tell(f"Hardly anybody came to {event['name']}. The biscuits were not wasted.", "event", 5)
+            return
+        star, other = rng.sample(adults, 2)
+        lines = {
+            "newyear": "{n} people walked off the mince pies. {a} led the way, confidently, into a bog.",
+            "wassail": "{n} people sang to the apple trees. {a} insists the trees joined in.",
+            "pancake": "{a} won the Pancake Race by a nose, and by a pancake. {b} has asked for a recount.",
+            "eggs": "The egg hunt was won by {a}, who is rather old for it. Four eggs are still unaccounted for.",
+            "mayday": "{n} people danced round the maypole. {a} had to be unwound from it.",
+            "midsummer": "{n} people stayed up for the longest day. {a} fell asleep before the sandwiches.",
+            "fete": "{a} took first prize at the Village Fete, to the visible distress of {b}. {n} people came.",
+            "harvest": "{n} people sat down to the Harvest Supper. {a} and {b} both brought the same pie.",
+            "halloween": "{a} won best costume at the Hallowe'en party and has explained that it was not a costume.",
+            "bonfire": "{n} people watched the bonfire. {a} was in charge of the matches, and will not be again.",
+            "carols": "{n} people sang carols on the green. {a} held the last note until asked to put it down.",
+            "midnight": "{n} people walked home from church by lantern. {a} wished everybody a merry Christmas, twice.",
+            "christmas": "{n} people came to church on Christmas morning. {a} wore the jumper. {b} averted their eyes.",
+            "boxing": "Boxing Day football: The Top End {x}, The Bottom End {y}. {a} scored with a thermos flask.",
+            "nye": "{n} people saw the old year out. {a} knew all the words to Auld Lang Syne, or some words, anyway.",
+            "wedding": "{n} people threw confetti. {a} caught the bouquet. {b} caught a cold.",
+        }
+        if event["key"] in lines:
+            text = lines[event["key"]].format(a=star.name, b=other.name, n=len(there),
+                                              x=rng.randint(0, 6), y=rng.randint(0, 6))
+            self.tell(text, "event", 8, [star])
+        else:
+            loser = other.name
+            result = {"sport": f"{star.name} was player of the match at {event['name']}. {loser} is resting an ankle.",
+                      "quiz": f"{star.name} won the pub quiz. {loser} maintains that the capital of Australia is Sydney.",
+                      "dartsnight": f"{star.name} won darts night. {loser} hit the clock."}[event["key"]]
+            self.scores[event["key"]] = [self.minute, result]
+
+    # -- each new day -------------------------------------------------------------------
+    def _new_day(self):
+        today, rng = self.today(), self.rng
+        self.almanac_log.append(dict(t=self.minute - 1, **self.weather))
+        del self.almanac_log[:-14]
+        self.weather = self.tomorrow
+        self.tomorrow = almanac.next_weather(rng, today + timedelta(days=1), self.weather)
+        for p in self.living():
+            p.mood *= 0.8
+            for other in p.relations:
+                p.relations[other] *= 0.997
+            self._birthday(p, today)
+        self._life_and_death(today)
+        self._fill_jobs(today)
+        self._plan_day()
+        case = mystery.open_case(self)
+        if case and self.minute - case["found"] > 7 * DAY:
+            mystery.give_up(self, "The mystery went unsolved for a week, and guilt did the rest.")
+        last = self.cases[-1]["found"] if self.cases else 6 * DAY
+        if not case and not self.heist and self.minute - last > 3 * DAY and rng.random() < 0.4:
+            mystery.plan(self)
+
+    def _plan_day(self):
+        today, rng = self.today(), self.rng
+        self.events = almanac.events_on(today)
+        for wedding in self.weddings[:]:
+            if wedding["date"] <= today.isoformat():
+                self.weddings.remove(wedding)
+                a, b = (self.people[i] for i in wedding["pair"])
+                if a.alive and b.alive:
+                    self._marry(a, b)
+                    self.events = [e for e in self.events if e["place"] != "church" and e["key"] != "sport"]
+                    self.events.append(dict(key="wedding", name=f"{a.first} and {b.first}'s wedding", place="church",
+                                            start=13 * 60, end=15 * 60, keen=0.9, grand=True))
+        for event in self.events:
+            going = []
+            for p in self.living():
+                keen = event["keen"]
+                if p.age(today) < 16 and (event["place"] == "pub" or event["start"] > 21 * 60):
+                    keen = 0
+                if "shy" in p.traits:
+                    keen *= 0.7
+                if event["key"] in ("choir", "service") and p.hobby == "bell-ringing":
+                    keen += 0.4
+                if event["key"] == "circle":
+                    keen = 0.8 if p.hobby == "knitting" else keen * (not p.job) * 0.6
+                if event["key"] == "dartsnight" and p.hobby == "darts":
+                    keen += 0.5
+                if p.job == "vicar" and event["place"] == "church":
+                    keen = 1
+                if p.age(today) >= 4 and rng.random() < keen:
+                    going.append(p.id)
+            event["going"] = going
+        self.incident_times = sorted(rng.randint(8 * 60, 21 * 60) for _ in range(rng.choice([1, 1, 2, 2, 3])))
+
+    def _birthday(self, p, today):
+        if p.born[5:] == f"{today:%m-%d}" and p.born != today.isoformat():
+            age = p.age(today)
+            p.mood += 15
+            note = " A telegram from the King is expected." if age == 100 else ""
+            self.tell(f"{p.name} is {age} today.{note}", "birthday", 5 if age % 10 == 0 else 2, [p])
+            if age == 66 and p.job:
+                title = JOBS[p.job][0]
+                p.job = ""
+                self.tell(f"{p.name} has retired as {title}. There was a clock.", "village", 6, [p])
+
+    def _marry(self, a, b):
+        a.partner, b.partner = b.id, a.id
+        self.bonds.pop("|".join(sorted((a.id, b.id))), None)
+        crowd = {p.id: len([q for q in self.living() if q.home == p.home]) for p in (a, b)}
+        mover, stayer = (a, b) if crowd[a.id] < crowd[b.id] else (b, a)
+        old_last = mover.last
+        mover.home = stayer.home
+        if self.rng.random() < 0.6:
+            mover.last = stayer.last
+        for one, other in ((a, b), (b, a)):
+            one.relations[other.id] = 95
+        extra = f" {mover.first} was formerly {mover.first} {old_last}." if mover.last != old_last else ""
+        self.tell(f"{a.name} and {b.name} are to be married today at {self.names['church']}, and will live at "
+                  f"{self.place_name(stayer.home)}.{extra}", "romance", 10, [a, b])
+
+    def _life_and_death(self, today):
+        rng = self.rng
+        for p in self.living():
+            age = p.age(today)
+            if age > 76 and rng.random() < (age - 75) * 0.02 / 365:
+                self._farewell(p, age)
+        for p in self.living():
+            if p.she and p.partner and 22 <= p.age(today) <= 41:
+                partner = self.people[p.partner]
+                housemates = [q for q in self.living() if q.home == p.home]
+                babies = [q for q in housemates if q.age(today) < 2]
+                if partner.alive and not partner.she and len(housemates) < 6 and not babies \
+                        and rng.random() < 0.16 / 365:
+                    self._baby(p, partner, today)
+        occupied = {p.home for p in self.living()}
+        empty = [h for h in self.homes() if h not in occupied]
+        if empty and rng.random() < 0.07:
+            self._newcomers(empty[0], today)
+
+    def _farewell(self, p, age):
+        p.alive = False
+        for q in self.living():
+            fond = q.relations.get(p.id, 0)
+            q.mood -= max(0, fond / 5)
+        if p.partner:
+            self.people[p.partner].partner = ""
+            p_partner = self.people[p.partner]
+            p_partner.mood -= 30
+        self.bonds = {k: v for k, v in self.bonds.items() if p.id not in k.split("|")}
+        known = {"vegetables": "leeks", "fishing": "patience", "darts": "double top", "knitting": "scarves",
+                 "baking": "sponge", "cribbage": "sharp cribbage", "poetry": "one good poem"}.get(p.hobby, "good company")
+        self.tell(f"{p.name} has died peacefully in {p.their} sleep, aged {age}. {p.first} will be remembered for "
+                  f"{known}.", "farewell", 10, [p])
+
+    def _maker(self):
+        return PeopleMaker(self.rng, [p.first for p in self.people.values()], self.counters["person"])
+
+    def _settle(self, newcomers):
+        """Introduce new arrivals to everybody else."""
+        for p in newcomers:
+            self.people[p.id] = p
+            door = self.map.places[p.home]["door"]
+            p.x, p.y, p.place, p.spot, p.until = door[0], door[1], p.home, list(door), self.minute
+        for p in newcomers:
+            for q in self.living():
+                if q is not p and q.id not in p.relations:
+                    p.relations[q.id] = self.rng.gauss(4, 8)
+                    q.relations[p.id] = self.rng.gauss(4, 8)
+
+    def _baby(self, mother, father, today):
+        maker = self._maker()
+        baby = maker.person(today, 0, mother.last, mother.home)
+        baby.born = today.isoformat()
+        baby.parents = [mother.id, father.id]
+        self.counters["person"] = maker.next_id
+        for q in self.living():
+            if q.home == mother.home:
+                baby.relations[q.id] = q.relations[baby.id] = 90
+        self._settle([baby])
+        self.tell(f"{mother.name} and {father.name} have a baby {'girl' if baby.she else 'boy'}, {baby.first}. "
+                  f"All are well, if a little tired.", "birth", 10, [mother, father, baby])
+
+    def _newcomers(self, home, today):
+        maker = self._maker()
+        taken = {p.last for p in self.living()}
+        last = self.rng.choice([s for s in words.SURNAMES if s not in taken] or words.SURNAMES)
+        people = maker.household(today, home, last, self.rng.choice(["family", "couple", "single"]))
+        self.counters["person"] = maker.next_id
+        self._settle(people)
+        names = " and ".join(p.first for p in people if p.age(today) >= 18)
+        self.tell(f"{names} {last} moved into {self.place_name(home)}. The curtains have been discussed.",
+                  "arrival", 7, people)
+
+    def _fill_jobs(self, today):
+        held = {p.job for p in self.living() if p.job}
+        for job in JOBS:
+            if job in held or (job not in ESSENTIAL and self.rng.random() > 0.02):
+                continue
+            free = [p for p in self.living() if not p.job and 19 <= p.age(today) < 66]
+            if not free and job in ESSENTIAL:
+                # Somebody with a less pressing job steps up.
+                free = [p for p in self.living() if p.job and p.job not in ESSENTIAL and p.age(today) < 66]
+            if free:
+                p = self.rng.choice(free)
+                p.job = job
+                self._maker().set_hours(p, p.age(today))
+                self.tell(f"{p.name} has started work as the village's new {JOBS[job][0]}.", "village", 5, [p])
+
+    # -- saving and loading -----------------------------------------------------------
+    KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
+            "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters"]
+
+    def to_dict(self):
+        data = {name: getattr(self, name) for name in self.KEEP}
+        data.update(version=SAVE_VERSION, start=self.start.isoformat(), rng=self.rng.getstate(),
+                    people=[p.to_dict() for p in self.people.values()])
+        return data
+
+    @classmethod
+    def from_dict(cls, data):
+        if data.get("version") != SAVE_VERSION:
+            raise ValueError("This village was saved by a different version of the program.")
+        village = cls.__new__(cls)
+        for name in cls.KEEP:
+            setattr(village, name, data[name])
+        village.chats = []
+        village.start = date.fromisoformat(data["start"])
+        kind, numbers, gauss = data["rng"]
+        village.rng = random.Random()
+        village.rng.setstate((kind, tuple(numbers), gauss))
+        village.map = VillageMap(random.Random(village.seed), village.names)
+        village.people = {p["id"]: Person.from_dict(p) for p in data["people"]}
+        return village
+
+    def dumps(self):
+        return json.dumps(self.to_dict())

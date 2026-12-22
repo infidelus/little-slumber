@@ -1,1 +1,75 @@
-# claude
+# Little Slumber
+
+A small English village that lives on your computer.
+
+![The village on a snowy morning, with the gossip tab open](docs/morning.jpg)
+
+About forty people live here. They get up, go to work, walk the dog, fall in the
+pond, make friends, fall out over ladders, get married, and talk about each
+other. Nobody tells them what to do: it all comes from a few simple rules, a
+clock, and their personalities.
+
+It starts on today's date, with today's season. And when you close it, the
+village carries on without you: one village day for every hour you are away.
+
+## Starting it
+
+You need Python 3.9 or newer, which Linux Mint already has. There is nothing to
+install. In a terminal, in this folder:
+
+```bash
+python3 village.py
+```
+
+Your browser opens on the village. Press `Ctrl+C` in the terminal to stop. The
+village is saved in the `saves` folder.
+
+| Command | What it does |
+| --- | --- |
+| `python3 village.py` | Carry on with your village |
+| `python3 village.py --new` | Found a different village (the old one is kept as `saves/previous-village.json`) |
+| `python3 village.py --seed 1066` | Found a particular village; the same number on the same day makes the same place |
+| `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
+
+## What to do there
+
+- **Watch.** Drag to move, scroll to zoom, click on anybody to follow them.
+  *Gallop* gets through a day in sixteen seconds.
+- **Read the gossip.** Every rumour starts with something that really happened.
+  Each time it is retold it may slip a little. Open one to see exactly who
+  changed what.
+- **Solve the mystery.** Every week or so something is stolen. Somebody really
+  did get up in the night and take it. Question people, rule them out, and
+  accuse somebody. Everyone tells the truth about where they were, except one.
+- **Take the Gazette.** The village paper comes out every Saturday.
+
+![The same village in the evening, with the Gazette open](docs/evening.jpg)
+
+## Fiddling with it
+
+If you know a little Python, start with `slumber/words.py`. It is nearly all
+lists: names, hobbies, small ads, and the incidents that gossip grows from. Add
+something, start a new village, and wait for it to turn up.
+
+| File | What is in it |
+| --- | --- |
+| `village.py` | The program you run |
+| `slumber/words.py` | All the names and phrases |
+| `slumber/people.py` | What a villager is, the jobs, and who gets on with whom |
+| `slumber/sim.py` | The clock, and what everybody decides to do next |
+| `slumber/gossip.py` | How stories spread and go wrong |
+| `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/gazette.py` | The newspaper |
+| `slumber/almanac.py` | Seasons, weather, sunrise and village events |
+| `slumber/mapmaker.py` | The map, and how people find their way |
+| `slumber/server.py` | The link between Python and your browser |
+| `slumber/web/` | The drawing, the sounds and the page |
+
+To check that everything still works after a change:
+
+```bash
+python3 -m unittest
+```
+
+The program only listens to your own computer and never uses the internet.
+The fonts are Alegreya and IM Fell English, both under the SIL Open Font Licence.
