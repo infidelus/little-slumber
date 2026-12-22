@@ -18,6 +18,8 @@ HEADLINES = {
     "incident": ["INCIDENT IN VILLAGE", "'IT COULD HAVE BEEN WORSE'", "WITNESSES SPEAK"],
     "birthday": ["MANY HAPPY RETURNS"],
     "village": ["ALL CHANGE"],
+    "tea": ["TEA IS TAKEN", "TABLE FOR TWO"],
+    "pie": ["MYSTERY PIE", "WHO BAKED IT?"],
 }
 SKY_WORDS = dict(clear="bright", cloud="grey", drizzle="drizzle", rain="rain", storm="storms", fog="fog",
                  snow="snow", wind="a stiff wind")
@@ -48,25 +50,29 @@ def make_issue(village):
     for story in village.stories:
         if story["t"] < since:
             continue
-        version = story["versions"][gossip.most_told(story)]
+        version = story["versions"][gossip.wildest(story)]      # accuracy has never sold a newspaper
         if gossip.how_wrong(version) >= 2 or version["who"] != story["who"]:
             rumours.append((gossip.how_wrong(version), gossip.wording(people, version), story))
     rumours.sort(key=lambda r: -r[0])
     overheard = [f"They are saying that {text}." for _, text, _ in rumours[:3]]
     for _, text, story in rumours[3:5]:
+        if story.get("invented"):
+            corrections.append(f"We may have suggested that {text}. We now understand that nothing of the kind took place.")
+            continue
         truth = gossip.wording(people, story["versions"][0])
         corrections.append(f"We may have suggested that {text}. In fact {truth}. We are happy to make this clear.")
 
     adults = [p for p in village.living() if village.is_adult(p)]
     grumblers = [p for p in adults if "grumpy" in p.traits or "proud" in p.traits] or adults
     letters = []
-    stories = [s for s in village.stories if s["t"] >= since]
+    stories = [s for s in village.stories if s["t"] >= since and not s.get("invented")]
     writers = rng.sample(grumblers, min(2, len(grumblers)))
-    for writer in writers:
+    openings = rng.sample(words.LETTERS, len(writers))
+    for writer, opening in zip(writers, openings):
         about = [s for s in stories if s["who"] != writer.id]
         if about:
             fact = gossip.wording(people, rng.choice(about)["versions"][0])
-            letters.append(rng.choice(words.LETTERS).format(fact=fact, name=writer.name))
+            letters.append(opening.format(fact=fact, name=writer.name))
         elif not letters:
             letters.append(words.FALLBACK_LETTER.format(name=writer.name))
     ads = [ad.format(name=rng.choice(adults).name, pub=village.names["pub"])

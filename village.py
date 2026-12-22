@@ -6,15 +6,19 @@ Little Slumber - a small English village that lives on your computer.
     python3 village.py --new        found a new village
     python3 village.py --seed 1066  found a particular village; the same number always
                                     makes the same place
+    python3 village.py --menu       add the village to your Linux applications menu
     python3 village.py --days 30    no window: run for 30 days and print the news
 
 Press Ctrl+C in the terminal to stop. The village is saved, and carries on in
 your absence at one village day for every real hour.
 """
 import argparse
+import json
+import os
 import signal
 import sys
 import threading
+import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -32,6 +36,7 @@ def main():
     parser.add_argument("--new", action="store_true", help="found a new village, replacing the saved one")
     parser.add_argument("--seed", type=int, help="found the village with this number")
     parser.add_argument("--days", type=int, help="run for this many days, print the news, and stop")
+    parser.add_argument("--menu", action="store_true", help="add the village to your Linux applications menu")
     parser.add_argument("--port", type=int, default=8642, help="where to listen (default 8642)")
     parser.add_argument("--save", type=Path, default=SAVE_FILE, help="where to keep the village")
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser window")
@@ -40,7 +45,19 @@ def main():
     if choices.days is not None:
         return print_news(choices.seed or 1, choices.days)
 
+    if choices.menu:
+        return add_to_menu()
+
     new = choices.new or choices.seed is not None
+    address = f"http://127.0.0.1:{choices.port}/"
+    if already_open(address, choices.save):
+        # Two copies would overwrite each other's saves, so just show the one that is running.
+        if new:
+            sys.exit("Your village is open in another terminal. Stop that one first (Ctrl+C), then try again.")
+        print(f"The village is already awake, at {address}")
+        if not choices.no_browser:
+            webbrowser.open(address)
+        return
     if new and choices.save.exists():
         print("Your previous village has been kept as previous-village.json, next to the new one.")
     print("Waking the village...")
@@ -66,6 +83,34 @@ def main():
         clock.join(2)
         keeper.save()
         print("\nSaved. The village will carry on without you.")
+
+
+def already_open(address, save_file):
+    """Is there already a village at this address, using this save file?"""
+    try:
+        with urllib.request.urlopen(address + "api/world", timeout=2) as reply:
+            return json.load(reply).get("save") == str(save_file.resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def add_to_menu():
+    """Write the small file that Linux desktops use to describe an application."""
+    here = Path(__file__).resolve()
+    folder = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "applications"
+    folder.mkdir(parents=True, exist_ok=True)
+    entry = folder / "little-slumber.desktop"
+    entry.write_text(f"""[Desktop Entry]
+Type=Application
+Name=Little Slumber
+Comment=A small English village that lives on your computer
+Exec="{sys.executable}" "{here}"
+Path={here.parent}
+Icon={here.parent / 'slumber' / 'web' / 'icon.svg'}
+Terminal=true
+Categories=Game;Simulation;
+""", encoding="utf-8")
+    print(f"Added. Look for Little Slumber in your menu, under Games.\n(To remove it, delete {entry})")
 
 
 def print_news(seed, days):

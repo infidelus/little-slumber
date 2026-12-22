@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, gossip, mystery, words
+from . import almanac, gossip, meddling, mystery, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -112,7 +112,7 @@ def when(village, minute):
 def world(keeper, query):
     v = keeper.village
     return dict(names=v.names, seed=v.seed, map=v.map.rows(), places=v.map.places, coats=words.COATS,
-                speeds=SPEEDS)
+                speeds=SPEEDS, save=str(keeper.save_file.resolve()))
 
 
 def state(keeper, query):
@@ -129,14 +129,14 @@ def state(keeper, query):
             lit.add(p.place)
     lines = [dict(l, when=when(v, l["t"])) for l in v.chronicle if l["id"] > since][-60:]
     case = mystery.open_case(v)
-    events = [dict(name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
+    events = [dict(key=e["key"], name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
                    on=e["start"] <= now < e["end"]) for e in v.events if now < e["end"]]
     return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
                 people=people, cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
-                papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0)
+                decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0)
 
 
 def roll(keeper, query):
@@ -176,7 +176,7 @@ def person(keeper, query):
             if q.alive:
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
     mood = p.mood
-    return dict(id=p.id, name=p.name, age=p.age(today), title=p.title(today), alive=p.alive, coat=p.coat, hat=p.hat,
+    return dict(meddle=meddling.may_meddle(v), adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, coat=p.coat, hat=p.hat,
                 height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
                 place="at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
@@ -203,7 +203,7 @@ def rumours(keeper, query):
             index = version["parent"]
         answer.append(dict(id=story["id"], truth=chain[-1]["text"], wildest=chain[0]["text"], believers=believers, told=gossip.wording(v.people, story["versions"][told]),
                            chain=chain[::-1], heard=len(story["heard"]), of=len(v.living()),
-                           when=when(v, story["t"]), versions=len(story["versions"]), straight=told == 0))
+                           invented=story.get("invented", False), when=when(v, story["t"]), versions=len(story["versions"]), straight=told == 0))
     return answer
 
 
@@ -229,6 +229,44 @@ def case(keeper, query):
         if c["status"] != "open":
             answer["case"].update(culprit=v.people[c["culprit"]].name, motive=c["motive"])
     return answer
+
+
+def register(keeper, query):
+    """The parish register, newest first."""
+    v = keeper.village
+    return [dict(year=v.date_of(l["t"]).year, date=f"{v.date_of(l['t']).day} {v.date_of(l['t']):%B}", kind=l["kind"],
+                 text=l["text"]) for l in v.annals[::-1]]
+
+
+def bonds(keeper, query):
+    """Everybody and their attachments, for the 'who likes whom' picture."""
+    v = keeper.village
+    people = sorted(v.living(), key=lambda p: (int(p.home[4:]), p.born))
+    ties = [dict(a=key.split("|")[0], b=key.split("|")[1], kind=b["kind"], cause=b.get("cause", ""))
+            for key, b in v.bonds.items()]
+    ties += [dict(a=p.id, b=p.partner, kind="married", cause="") for p in people if p.partner and p.id < p.partner]
+    alive = {p.id for p in people}
+    return dict(people=[dict(id=p.id, name=p.name, home=p.home, coat=p.coat) for p in people],
+                ties=[t for t in ties if t["a"] in alive and t["b"] in alive])
+
+
+def sayable(keeper, query):
+    v = keeper.village
+    return meddling.rumours_about(v, v.people[query["id"][0]])
+
+
+def meddle(keeper, body):
+    v = keeper.village
+    person, how = v.people[body["id"]], body["how"]
+    if not person.alive:
+        raise ValueError("Too late.")
+    if how == "pie":
+        said = meddling.leave_a_pie(v, person)
+    elif how == "tea":
+        said = meddling.invite_to_tea(v, person, v.people[body["other"]])
+    else:
+        said = meddling.whisper(v, person, v.people[body["other"]], body["key"])
+    return dict(said=said or "You have meddled enough for one day.")
 
 
 def welcome(keeper, query):
@@ -259,8 +297,9 @@ def new_village(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village}
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds,
+       "/api/sayable": sayable, "/api/welcome": welcome}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle}
 
 
 class Handler(BaseHTTPRequestHandler):

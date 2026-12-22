@@ -43,12 +43,13 @@ class Painter {
 
   /* Repaint only if the look of the land has changed. */
   refresh(state) {
-    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12].join();
+    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12, state.decor].join();
     if (key === this.key) return;
     this.key = key;
     this.snow = state.snow;
     this.frozen = state.frozen;
     this.christmas = state.month === 12;
+    const has = (k) => state.decor.includes(k);
     this.pal = PALETTES[state.season];
     const c = this.c = this.sheet.getContext("2d");
     c.setTransform(SHARP, 0, 0, SHARP, 0, 0);
@@ -73,6 +74,17 @@ class Painter {
     upright.push([a.y - 2, () => this.shed(43 * CELL + 6, 32 * CELL)]);
     upright.push([33, () => this.scarecrow(69.5 * CELL, 36 * CELL)]);
     if (this.christmas) upright.push([g.y + 1.1, () => this.christmasTree(g.x * CELL - 14, g.y * CELL + 26)]);
+    // Decorations for whatever is on today.
+    const gx = g.x * CELL, gy = g.y * CELL;
+    if (has("fete") || has("harvest")) {
+      upright.push([g.y - 1, () => this.tent(gx - 62, gy + 6, 44, "#c4453a")], [g.y + .3, () => this.tent(gx + 48, gy + 18, 32, "#3d6690")], [g.y + 2, () => this.tent(gx + 8, gy + 48, 26, "#4d7a45")]);
+      upright.push([g.y + 3.4, () => this.bunting(gx - 74, gy - 12, gx + 86, gy - 4)]);
+    }
+    if (has("mayday")) upright.push([g.y + 1.5, () => this.maypole(gx - 12, gy + 34)]);
+    if (has("sport") || has("boxing")) upright.push([g.y - 1, () => state.month >= 5 && state.month <= 9 ? this.wickets(gx, gy + 30) : this.goals(gx, gy + 28)]);
+    if (has("halloween")) for (const p of Object.values(this.world.places)) if (p.kind === "home" || p.kind === "hall") upright.push([p.y + p.h, () => this.pumpkin((p.door[0] + 1.1) * CELL, p.y * CELL + p.h * CELL + 4)]);
+    if (state.snow > 4) upright.push([g.y + .4, () => this.snowman(gx + 60, gy + 14)]);
+    if (has("wedding")) upright.push([this.world.places.church.y + 9, () => { const c = this.world.places.church; this.bunting(c.x * CELL + 26, (c.y + c.h) * CELL - 30, (c.x + c.w) * CELL, (c.y + c.h) * CELL - 30); }]);
     upright.sort((p, q) => p[0] - q[0]).forEach(u => u[1]());
   }
 
@@ -88,7 +100,8 @@ class Painter {
       c.fillStyle = wash; c.fillRect(x - r, y - r, r * 2, r * 2);
     }
     const g = this.world.places.green;
-    this.region("g", pal.green, 10);
+    c.fillStyle = pal.green; c.beginPath(); c.ellipse(27.5 * CELL, 28.5 * CELL, 10 * CELL, 5.1 * CELL, 0, 0, 7); c.fill();
+    c.strokeStyle = pal.fleck; c.lineWidth = 1; c.globalAlpha = .5; c.stroke(); c.globalAlpha = 1;
     c.strokeStyle = pal.fleck; c.lineWidth = .9;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
       if (!".g^T".includes(this.at(x, y))) continue;
@@ -129,12 +142,17 @@ class Painter {
     const c = this.c;
     const shade = this.frozen ? ["#8fa3ad", "#c9d8de", "#dce7ea"] : ["#54727a", "#7fa8ad", "#93b9ba"];
     const bank = this.snow > 2 ? "#aebcc6" : "#7d8050";
-    const rows = this.rows;
-    this.rows = rows.map((row, y) => [...row].map((t, x) => t === "~" && this.isPond(x, y) ? "g" : t).join(""));
-    this.region("~=", bank, 5, 6);
-    this.region("~=", shade[0], 5, 3);
-    this.region("~=", shade[1], 5, 0);
-    this.rows = rows;
+    // The river follows the middle of each row of water, as one flowing curve.
+    const middle = this.rows.map((row, y) => {
+      const wet = [...row].map((t, x) => (t === "~" || t === "=") && !this.isPond(x, y) ? x : -1).filter(x => x >= 0);
+      return [(wet.reduce((a, b) => a + b, 0) / wet.length + .5) * CELL, (y + .5) * CELL];
+    });
+    for (const [colour, width] of [[bank, 58], [shade[0], 53], [shade[1], 48]]) {
+      c.strokeStyle = colour; c.lineWidth = width; c.lineCap = "butt"; c.beginPath(); c.moveTo(middle[0][0], -20);
+      for (let i = 0; i < middle.length - 3; i += 3) { const [a, b] = middle[i], [d, e] = middle[i + 3]; c.quadraticCurveTo(a, b, (a + d) / 2, (b + e) / 2); }
+      c.lineTo(middle.at(-1)[0], this.h * CELL + 20); c.stroke();
+    }
+    c.lineCap = "round";
     const p = this.world.places.pond, px = (p.x + .5) * CELL, py = (p.y - 1.5) * CELL;
     for (const [colour, grow] of [[bank, 5], [shade[0], 2.5], [shade[1], 0]]) {
       const a = 54 + grow, b = 26 + grow; c.fillStyle = colour; c.beginPath();
@@ -187,8 +205,8 @@ class Painter {
   crops() {
     const { c, pal } = this;
     const cover = this.snow > 3;
-    this.region("f", cover ? "#dfe2e2" : pal.field, 6);
-    this.region("a", cover ? "#dcdcd8" : "#94784f", 6);
+    this.region("f", cover ? "#dfe2e2" : pal.field, 1);
+    this.region("a", cover ? "#dcdcd8" : "#94784f", 1);
     c.lineWidth = 2.4;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
       const t = this.at(x, y), px = x * CELL, py = y * CELL;
@@ -381,6 +399,36 @@ class Painter {
     }
   }
 
+  tent(x, y, w, colour) {
+    const c = this.c, h = w * .5, n = 6; this.shadow(x + w / 2 + 4, y + h, w * .6, 5);
+    this.box(x, y, w, h, "#f6f0e2"); c.fillStyle = colour;
+    for (let i = 0; i < n; i += 2) c.fillRect(x + i * w / n, y, w / n, h);
+    this.shape([[x - 4, y + 2], [x + w / 2, y - h * .85], [x + w + 4, y + 2]], colour);
+    c.fillStyle = "#f6f0e2"; c.beginPath(); c.moveTo(x + w * .3, y + 1.4); c.lineTo(x + w / 2, y - h * .8); c.lineTo(x + w * .7, y + 1.4); c.fill();
+    c.fillStyle = "#4a3b32"; c.beginPath(); c.moveTo(x + w * .38, y + h); c.lineTo(x + w / 2, y + 4); c.lineTo(x + w * .62, y + h); c.fill();
+    c.strokeStyle = INK; c.beginPath(); c.moveTo(x + w / 2, y - h * .85); c.lineTo(x + w / 2, y - h * .85 - 9); c.stroke();
+    this.shape([[x + w / 2, y - h * .85 - 9], [x + w / 2 + 8, y - h * .85 - 6.5], [x + w / 2, y - h * .85 - 4]], "#e0ae4d");
+  }
+  bunting(x, y, u, v) {
+    const c = this.c, n = Math.round(Math.hypot(u - x, v - y) / 9), sag = 12, at = (t) => [x + (u - x) * t, y + (v - y) * t + Math.sin(t * Math.PI) * sag];
+    c.strokeStyle = INK; c.lineWidth = .9; c.beginPath(); for (let i = 0; i <= 20; i++) c.lineTo(...at(i / 20)); c.stroke();
+    for (let i = 0; i < n; i++) { const [a, b] = at((i + .2) / n), [d, e] = at((i + .8) / n); c.fillStyle = ["#c4453a", "#e0ae4d", "#3d6690", "#f6f0e2", "#4d7a45"][i % 5]; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo((a + d) / 2, (b + e) / 2 + 7); c.fill(); }
+  }
+  maypole(x, y) {
+    const c = this.c; this.shadow(x + 3, y, 6, 2.5); c.strokeStyle = "#f6f0e2"; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 58); c.stroke();
+    ["#c4453a", "#e0ae4d", "#3d6690", "#79446b", "#4d7a45", "#d97d9a"].forEach((k, i) => { const a = i / 6 * Math.PI * 2; c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 56); c.quadraticCurveTo(x + Math.cos(a) * 18, y - 40, x + Math.cos(a) * 32, y - 6 + Math.sin(a) * 11); c.stroke(); });
+    for (let i = 0; i < 9; i++) { c.fillStyle = ["#f3b6c5", "#fff", "#f4d35e"][i % 3]; c.beginPath(); c.arc(x + Math.cos(i * .7) * 5, y - 57 + Math.sin(i * .7) * 2.4, 2.1, 0, 7); c.fill(); }
+  }
+  goals(x, y) { const c = this.c; c.strokeStyle = "#f8f5ec"; c.lineWidth = 2; for (const s of [-1, 1]) { const g = x + s * 78; c.beginPath(); c.moveTo(g, y + 12); c.lineTo(g, y - 6); c.lineTo(g + s * 7, y - 20); c.lineTo(g + s * 7, y - 2); c.stroke(); } c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 16, 8, 0, 0, 7); c.moveTo(x, y - 24); c.lineTo(x, y + 26); c.stroke(); }
+  wickets(x, y) { const c = this.c; c.fillStyle = "#cbbd80"; c.fillRect(x - 32, y - 5, 64, 10); c.strokeStyle = "#7d5a36"; c.lineWidth = 1.2; c.beginPath(); for (const s of [-28, 28]) for (const d of [-2.4, 0, 2.4]) { c.moveTo(x + s + d, y + 2); c.lineTo(x + s + d, y - 9); } c.stroke(); }
+  pumpkin(x, y) { const c = this.c; c.fillStyle = "#d9792b"; c.strokeStyle = INK; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y, 5, 4, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#ffe07a"; c.fillRect(x - 2.6, y - 1.6, 1.6, 1.5); c.fillRect(x + 1, y - 1.6, 1.6, 1.5); c.fillRect(x - 2, y + 1.2, 4, 1); c.fillStyle = "#4d6b35"; c.fillRect(x - .7, y - 5.6, 1.5, 2); }
+  snowman(x, y) {
+    const c = this.c; this.shadow(x + 4, y + 1, 10, 3); c.strokeStyle = "#9fb0c0"; c.lineWidth = 1; c.fillStyle = "#fff";
+    for (const [d, r] of [[-6, 8], [-17, 5.8], [-26, 4.2]]) { c.beginPath(); c.arc(x, y + d, r, 0, 7); c.fill(); c.stroke(); }
+    c.strokeStyle = "#5b4736"; c.beginPath(); c.moveTo(x - 5, y - 18); c.lineTo(x - 13, y - 23); c.moveTo(x + 5, y - 18); c.lineTo(x + 13, y - 22); c.stroke();
+    c.fillStyle = INK; for (const [a, b] of [[-1.5, -27], [1.5, -27], [0, -18], [0, -14]]) { c.beginPath(); c.arc(x + a, y + b, .8, 0, 7); c.fill(); }
+    this.shape([[x, y - 26], [x + 6, y - 25], [x, y - 24.6]], "#e08a35"); c.fillStyle = "#b8412f"; c.fillRect(x - 5, y - 22.6, 10, 2.4); c.fillStyle = INK; c.fillRect(x - 5.5, y - 30.6, 11, 1.5); c.fillRect(x - 3.4, y - 36, 6.8, 6);
+  }
   bench(x, y) { this.shadow(x + 9, y + 9, 12, 2.5); this.box(x, y, 18, 3, "#8a6240"); this.box(x, y + 4, 18, 3, "#8a6240"); this.c.fillStyle = INK; this.c.fillRect(x + 2, y + 7, 1.5, 3); this.c.fillRect(x + 14, y + 7, 1.5, 3); }
   headstone(x, y) { const c = this.c; this.shadow(x + 5, y + 10, 6, 2); c.fillStyle = "#b9b6aa"; c.strokeStyle = INK; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + 10); c.lineTo(x, y + 3); c.arc(x + 4, y + 3, 4, Math.PI, 0); c.lineTo(x + 8, y + 10); c.closePath(); c.fill(); c.stroke(); if (this.snow > 1) { c.fillStyle = "#fff"; c.beginPath(); c.arc(x + 4, y + 2.4, 4, Math.PI, 0); c.fill(); } }
   shed(x, y) { this.box(x, y, 18, 15, "#8a6a4b"); this.shape([[x - 2, y + 1], [x + 9, y - 9], [x + 20, y + 1]], this.snow > 1 ? "#f3f6f8" : "#5e5148"); this.box(x + 6, y + 5, 6, 10, "#5a4632"); }

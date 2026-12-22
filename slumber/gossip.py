@@ -35,7 +35,7 @@ def new_story(village, incident, person, witnesses):
 def slip(village, version, teller):
     """Maybe get a story slightly wrong. Returns a new version, or None if it was told straight."""
     rng = village.rng
-    chance = 0.16
+    chance = 0.25
     chance += 0.12 * ("chatty" in teller.traits) + 0.08 * ("dreamy" in teller.traits)
     chance += 0.07 * ("nosy" in teller.traits) - 0.12 * ("honest" in teller.traits)
     if rng.random() > chance:
@@ -73,20 +73,28 @@ def pass_on(village, teller, listener):
     """The teller shares one story the listener has not heard. Returns the story, or None."""
     fresh = [s for s in village.stories
              if village.minute - s["t"] < SHELF_LIFE and teller.id in s["heard"]
-             and (listener.id not in s["heard"] or listener.id == s["who"])]
+             and (listener.id not in s["heard"] or (listener.id == s["who"] and not s["confronted"]))]
     if not fresh:
         return None
-    story = village.rng.choice(fresh)
+    # A story nobody can vouch for is always the most tempting one to repeat.
+    story = village.rng.choices(fresh, [3 if s.get("invented") else 1 for s in fresh])[0]
     index = story["heard"][teller.id]
     if listener.id == story["who"]:
         # Awkward: this is the very person the story is about.
         version = story["versions"][index]
-        if (teller.id != listener.id and not story["confronted"] and how_wrong(version) >= 3
-                and version["who"] == listener.id):
+        invented = story.get("invented")
+        if invented:
+            story["heard"].setdefault(listener.id, index)
+        if (not story["confronted"] and version["who"] == listener.id
+                and (invented or how_wrong(version) >= 3)):
             story["confronted"] = True
             listener.mood -= 12
             village.adjust(listener, teller, -14)
             told = wording(village.people, version)
+            if invented:
+                village.tell(f"{listener.name} has told {teller.name} that it is simply not true that \u201c{told}\u201d, "
+                             f"and would like to know who started it.", "gossip", 6, [listener, teller])
+                return None
             village.tell(f"{listener.name} was surprised to learn from {teller.name} that \u201c{told}\u201d.",
                          "gossip", 5, [listener, teller])
         return None

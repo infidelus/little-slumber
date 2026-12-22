@@ -13,7 +13,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, gossip, mystery
+from slumber import almanac, gossip, meddling, mystery
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -124,6 +124,54 @@ class Mysteries(unittest.TestCase):
         self.assertEqual(case["status"], "solved")
 
 
+class Meddling(unittest.TestCase):
+    def setUp(self):
+        self.village = Village(7, WINTER, warm_up=2)
+        self.village.run(9 * 60)
+        self.a, self.b, self.c = [p for p in self.village.living() if self.village.is_adult(p)][:9:4]
+
+    def test_only_once_a_day(self):
+        self.assertTrue(meddling.leave_a_pie(self.village, self.a))
+        self.assertIsNone(meddling.leave_a_pie(self.village, self.b))
+        self.village.run(DAY)
+        self.assertTrue(meddling.leave_a_pie(self.village, self.b))
+
+    def test_a_rumour_spreads_and_its_subject_objects(self):
+        self.assertTrue(meddling.whisper(self.village, self.a, self.b, "swan"))
+        story = self.village.stories[-1]
+        self.assertNotIn(self.b.id, story["heard"])
+        # Put the gossip and the subject in a room together. The subject finds out, and is not pleased.
+        copy = Village.from_dict(json.loads(self.village.dumps()))
+        copy.stories = copy.stories[-1:]
+        gossip.pass_on(copy, copy.people[self.a.id], copy.people[self.b.id])
+        self.assertIn("simply not true", copy.chronicle[-1]["text"])
+        # Meanwhile, left to itself, the story gets about.
+        self.village.run(5 * DAY)
+        self.assertGreater(len(story["heard"]), 5)
+
+    def test_tea_really_happens(self):
+        for other in (self.b, self.c):
+            self.assertTrue(meddling.invite_to_tea(self.village, self.a, other))
+            self.village.run(DAY)
+        lines = [l["text"] for l in self.village.chronicle if l["kind"] == "tea"]
+        self.assertEqual(len(lines), 2)
+        self.assertFalse([l for l in lines if "never came" in l])
+
+    def test_every_incident_has_a_full_ladder(self):
+        from slumber.words import INCIDENTS
+        self.assertEqual(len({i["key"] for i in INCIDENTS}), len(INCIDENTS))
+        kinds = {p["kind"] for p in self.village.map.places.values()}
+        for incident in INCIDENTS:
+            self.assertEqual((len(incident["did"]), len(incident["thing"])), (4, 4), incident["key"])
+            self.assertIn(incident["where"], kinds)
+
+    def test_villages_saved_before_meddling_still_open(self):
+        old = json.loads(self.village.dumps())
+        for name in ("annals", "invitations", "last_meddle"):
+            del old[name]
+        self.assertEqual(Village.from_dict(old).last_meddle, -1)
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -153,7 +201,8 @@ class Server(unittest.TestCase):
 
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
-                     "/api/gossip", "/api/paper", "/api/case", "/api/welcome"]:
+                     "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
+                     "/api/register", "/api/bonds", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

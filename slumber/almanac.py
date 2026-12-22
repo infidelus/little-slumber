@@ -50,7 +50,7 @@ def sun_times(day):
 
 def next_weather(rng, day, previous):
     """Tomorrow is usually a bit like today, which is most of what forecasting is."""
-    swing = previous.get("swing", 0) * 0.75 + rng.gauss(-0.2, 2.1)
+    swing = previous.get("swing", 0) * 0.75 + rng.gauss(-0.1, 1.7)
     temperature = round(AVERAGE_TEMPERATURE[day.month - 1] + swing)
     odds = SKIES[season_of(day)]
     halves = []

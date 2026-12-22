@@ -53,8 +53,8 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   fill(el("h2", {}, "What's been going on"),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
-    el("p", { className: "quiet gap" }, "Tired of this lot? "),
-    el("button", { className: "action plain gap", onclick: newVillage }, "Found a new village"));
+    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: () => drawRegister().catch(() => {}) }, "Open the parish register"),
+      el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
 }
 
 /* Turn the first name mentioned in a line of news into a link to that person. */
@@ -81,14 +81,14 @@ function drawPeople(people) {
     .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, dot(p.coat), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
   const box = el("input", { type: "search", placeholder: "Search by name, job, hobby or coat", value: search, oninput: () => { search = box.value; show(); } });
   box.setAttribute("aria-label", "Search the villagers");
-  show(); fill(el("h2", {}, `${people.length} residents`), box, list);
+  show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), box, list);
 }
 
 function showPerson(id) { chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
 
 async function drawPerson() {
   const p = await get("person?id=" + chosen);
-  if (p.id !== chosen) return;
+  if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy")) return;
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const bonds = p.bonds.filter(b => b.kind !== "friends").map(b =>
     fact({ feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, over ${b.cause}` : ""));
@@ -99,8 +99,76 @@ async function drawPerson() {
       fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
       p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
       p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
+    p.alive ? meddler(p) : null,
     p.diary.length ? el("h3", {}, "Lately") : null,
     p.diary.map(d => el("div", { className: "line" }, el("time", {}, d.when), d.text)));
+}
+
+/* Three ways to interfere, once a day. */
+function meddler(p) {
+  const box = el("div", { className: "meddle" });
+  if (!p.meddle) return box.append(el("h3", {}, "Meddle"), el("p", { className: "quiet" }, "You have done enough for one day. Try again tomorrow.")), box;
+  const done = async (body) => { const { said } = await post("meddle", { id: p.id, ...body }); box.replaceChildren(el("div", { className: "verdict" }, said)); };
+  const others = [...figures.values()].filter(f => f.id !== p.id).sort((a, b) => a.full.localeCompare(b.full));
+  const choose = (list, label) => { const s = el("select", {}, list.map(f => el("option", { value: f.id }, f.full))); s.setAttribute("aria-label", label); return s; };
+  const back = el("button", { className: "link", onclick: () => box.replaceWith(meddler(p)) }, "Never mind");
+  const rumour = async () => {
+    box.classList.add("busy");
+    const who = choose(others, "Who the rumour is about"), what = el("select"); what.setAttribute("aria-label", "What they did");
+    const load = async () => what.replaceChildren(...(await get("sayable?id=" + who.value)).map(r => el("option", { value: r.key }, r.text + ".")));
+    who.onchange = load; await load();
+    box.replaceChildren(el("h3", {}, `Tell ${p.first} that...`), who, what, el("div", { className: "row" }, el("button", { className: "action", onclick: () => done({ how: "whisper", other: who.value, key: what.value }) }, "Whisper it"), back));
+    who.focus();
+  };
+  const tea = () => {
+    box.classList.add("busy");
+    const who = choose(others.filter(f => f.age >= 18), "Who to invite");
+    box.replaceChildren(el("h3", {}, `Invite ${p.first} to tea with...`), who, el("div", { className: "row" }, el("button", { className: "action", onclick: () => done({ how: "tea", other: who.value }) }, "Send the notes"), back));
+    who.focus();
+  };
+  box.append(el("h3", {}, "Meddle"), el("p", { className: "quiet" }, "One small interference a day. Choose wisely, or don't."),
+    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: rumour }, "Start a rumour"),
+      p.adult ? el("button", { className: "action plain", onclick: tea }, "Arrange a tea") : null, el("button", { className: "action plain", onclick: () => done({ how: "pie" }) }, "Leave a pie")));
+  return box;
+}
+
+async function drawRegister() {
+  const lines = await get("register"); let year = null; tab = "register"; content.scrollTop = 0;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The parish register"),
+    el("p", { className: "quiet" }, "Arrivals, weddings, births, farewells and high days, for as long as the village has been going."),
+    lines.map(l => [l.year !== year ? el("h3", {}, String(year = l.year)) : null, el("div", { className: "line" }, el("time", {}, l.date), l.text)]).flat());
+}
+
+/* Everybody sits round a big table, next to the people they live with. */
+async function drawBonds() {
+  const { people, ties } = await get("bonds"); tab = "bonds"; content.scrollTop = 0;
+  const NS = "http://www.w3.org/2000/svg", R = 128, spot = {};
+  const make = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const svg = make("svg", { viewBox: "-186 -186 372 372", class: "table", role: "img", "aria-label": "Friendships and feuds between villagers" });
+  const homes = new Set(people.map(p => p.home)).size, slots = people.length + homes * .7; let at = 0, last = null;
+  for (const p of people) { if (last && last !== p.home) at += .7; last = p.home; const a = at++ / slots * Math.PI * 2 - Math.PI / 2; spot[p.id] = [Math.cos(a) * R, Math.sin(a) * R, a]; }
+  const caption = el("p", { className: "quiet" }, "Point at somebody, or click a name to visit them.");
+  const colours = { friends: "#8fc7a4", feud: "#eb937a", courting: "#e0ae4d", engaged: "#e0ae4d", married: "#e0ae4d" };
+  const lines = ties.map(t => { const [x, y] = spot[t.a], [u, v] = spot[t.b]; const n = make("path", { d: `M${x} ${y}Q${(x + u) * .18} ${(y + v) * .18} ${u} ${v}`, fill: "none", stroke: colours[t.kind], "stroke-width": t.kind === "friends" ? 1 : 1.8, "stroke-dasharray": t.kind === "feud" ? "5 3" : "none", opacity: .6 }); svg.append(n); return [t, n]; });
+  const name = Object.fromEntries(people.map(p => [p.id, p.name]));
+  const light = (id) => {
+    for (const [t, n] of lines) n.setAttribute("opacity", !id ? .6 : t.a === id || t.b === id ? 1 : .07);
+    if (!id) return caption.replaceChildren("Point at somebody, or click a name to visit them.");
+    const says = { friends: "friends with", feud: "not speaking to", courting: "courting", engaged: "engaged to", married: "with" }, mine = lines.map(l => l[0]).filter(t => t.a === id || t.b === id);
+    caption.replaceChildren(el("b", {}, name[id]), mine.length ? ": " + Object.keys(says).map(k => { const w = mine.filter(t => t.kind === k).map(t => name[t.a === id ? t.b : t.a] + (t.cause ? ` (${t.cause})` : "")); return w.length ? `${says[k]} ${w.join(", ")}` : null; }).filter(Boolean).join("; ") + "." : " keeps out of it.");
+  };
+  for (const p of people) {
+    const [x, y, a] = spot[p.id], flip = Math.cos(a) < 0, g = make("g", { tabindex: 0, role: "button", "aria-label": p.name });
+    g.append(make("circle", { cx: x, cy: y, r: 4.2, fill: world.coats[p.coat], stroke: "#f1ead8", "stroke-width": .8 }));
+    const label = make("text", { transform: `translate(${Math.cos(a) * (R + 8)} ${Math.sin(a) * (R + 8)}) rotate(${a * 180 / Math.PI + (flip ? 180 : 0)})`, "text-anchor": flip ? "end" : "start", "dominant-baseline": "middle" });
+    label.textContent = p.name.split(" ")[0]; g.append(label);
+    g.addEventListener("pointerenter", () => light(p.id)); g.addEventListener("focus", () => light(p.id)); g.addEventListener("pointerleave", () => light(null));
+    const visit = () => { tab = "people"; showPerson(p.id); }; g.addEventListener("click", visit); g.addEventListener("keydown", e => { if (e.key === "Enter") visit(); });
+    svg.append(g);
+  }
+  const key = (c, t) => { const s = el("span", { className: "key" }); s.style.background = c; return el("span", { className: "row" }, s, t); };
+  fill(el("button", { className: "link", onclick: () => openTab("people") }, "Back"), el("h2", { className: "gap" }, "Who likes whom"), svg,
+    el("div", { className: "row keys" }, key(colours.friends, "Friends"), key(colours.married, "Sweethearts"), key(colours.feud, "Not speaking")), el("div", { className: "caption" }, caption));
 }
 
 function drawGossip(stories) {
@@ -109,9 +177,9 @@ function drawGossip(stories) {
     stories.map(s => {
       const d = el("details", { "data-id": s.id, open: open.has(String(s.id)) },
         el("summary", {}, el("div", { className: "say" }, s.wildest + "."),
-          el("div", { className: "quiet" }, s.versions === 1 ? `True, for now. ${s.heard} of ${s.of} have heard.`
+          el("div", { className: "quiet" }, s.versions === 1 ? `${s.invented ? "Entirely your doing" : "True, for now"}. ${s.heard} of ${s.of} have heard.`
             : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`)),
-        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : `What happened, ${c.when}`), c.text + "."))));
+        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : s.invented ? `You made this up, ${c.when}` : `What happened, ${c.when}`), c.text + "."))));
       return d;
     }));
 }

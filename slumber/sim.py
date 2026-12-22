@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, gazette, gossip, mystery, words
+from . import almanac, gazette, gossip, meddling, mystery, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -44,9 +44,13 @@ class Village:
         self.almanac_log = []      # one line of weather per day, for the newspaper
         self.scores = {}           # results of matches and quizzes, for the newspaper
         self.counters = {}
+        self.annals = []           # the parish register: the things worth remembering for ever
+        self.invitations = []      # teas arranged for another day
+        self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
         self._plan_day()
+        self.annals.append(dict(t=0, kind="village", text=f"This register was opened, with {len(self.people)} names in it."))
         self.run(warm_up * DAY)
 
     def _choose_names(self):
@@ -146,6 +150,8 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
+        if kind in ("romance", "farewell", "birth", "arrival", "event") and weight >= 7:
+            self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:
             p.remember(self.minute, text)
 
@@ -166,7 +172,10 @@ class Village:
         for event in self.events:
             # Count heads before anybody has a chance to slip off home.
             if now == event["end"]:
-                self._event_ends(event)
+                if event["key"] == "tea":
+                    meddling.tea_is_over(self, event)
+                else:
+                    self._event_ends(event)
         for person in self.people.values():
             if not person.alive:
                 continue
@@ -185,8 +194,7 @@ class Village:
             if now == event["start"] - 25:
                 # Down tools: it is time to set off.
                 for pid in event["going"]:
-                    if self.people[pid].place:
-                        self.people[pid].until = self.minute
+                    self.people[pid].until = self.minute
         if self.heist:
             mystery.watch(self)
             if now == 8 * 60 and self.heist and "taken" in self.heist:
@@ -562,6 +570,10 @@ class Village:
                 if p.age(today) >= 4 and rng.random() < keen:
                     going.append(p.id)
             event["going"] = going
+        for tea in self.invitations[:]:
+            if tea["day"] <= self.minute // DAY:
+                self.invitations.remove(tea)
+                self.events.append(tea)
         self.incident_times = sorted(rng.randint(8 * 60, 21 * 60) for _ in range(rng.choice([1, 1, 2, 2, 3])))
 
     def _birthday(self, p, today):
@@ -680,7 +692,10 @@ class Village:
 
     # -- saving and loading -----------------------------------------------------------
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
-            "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters"]
+            "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
+            "annals", "invitations", "last_meddle"]
+    # Things added since the first villages were saved, and what to assume for those.
+    NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
@@ -694,7 +709,7 @@ class Village:
             raise ValueError("This village was saved by a different version of the program.")
         village = cls.__new__(cls)
         for name in cls.KEEP:
-            setattr(village, name, data[name])
+            setattr(village, name, data[name] if name in data or name not in cls.NEWER else cls.NEWER[name]())
         village.chats = []
         village.start = date.fromisoformat(data["start"])
         kind, numbers, gauss = data["rng"]

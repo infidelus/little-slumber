@@ -29,6 +29,7 @@ village is saved in the `saves` folder.
 | `python3 village.py` | Carry on with your village |
 | `python3 village.py --new` | Found a different village (the old one is kept as `saves/previous-village.json`) |
 | `python3 village.py --seed 1066` | Found a particular village; the same number on the same day makes the same place |
+| `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games |
 | `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
 
 ## What to do there
@@ -38,12 +39,20 @@ village is saved in the `saves` folder.
 - **Read the gossip.** Every rumour starts with something that really happened.
   Each time it is retold it may slip a little. Open one to see exactly who
   changed what.
+- **Meddle.** Once a village day, click on somebody and start a rumour, arrange
+  an awkward tea, or leave a pie on their doorstep.
+- **See who likes whom.** It's under *People*: friends, sweethearts and feuds,
+  with the reason for each feud.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.
 - **Take the Gazette.** The village paper comes out every Saturday.
+- **Stay for the year.** There are carols, a pancake race, a maypole, a fete,
+  bonfire night and more, all on their proper dates.
 
 ![The same village in the evening, with the Gazette open](docs/evening.jpg)
+
+![The Village Fete in July, with one villager's page open](docs/fete.jpg)
 
 ## Fiddling with it
 
@@ -59,6 +68,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/meddling.py` | What you can do to interfere |
 | `slumber/gazette.py` | The newspaper |
 | `slumber/almanac.py` | Seasons, weather, sunrise and village events |
 | `slumber/mapmaker.py` | The map, and how people find their way |
