@@ -6,6 +6,7 @@ Little Slumber - a small English village that lives on your computer.
     python3 village.py --new        found a new village
     python3 village.py --seed 1066  found a particular village; the same number always
                                     makes the same place
+    python3 village.py --mine       check your own additions, in my_village.py
     python3 village.py --menu       add the village to your Linux applications menu
     python3 village.py --days 30    no window: run for 30 days and print the news
 
@@ -26,9 +27,11 @@ from pathlib import Path
 if sys.version_info < (3, 9):
     sys.exit("Little Slumber needs Python 3.9 or newer.")
 
+from slumber import mine
 from slumber.server import Keeper, open_server
 from slumber.sim import Village
 
+MY_VILLAGE = Path(__file__).resolve().parent / "my_village.py"
 SAVE_FILE = Path(__file__).resolve().parent / "saves" / "village.json"
 
 
@@ -49,10 +52,18 @@ def main():
     parser.add_argument("--date", type=a_date, help="found the village on this day, such as 2026-10-31")
     parser.add_argument("--days", type=int, help="run for this many days, print the news, and stop")
     parser.add_argument("--menu", action="store_true", help="add the village to your Linux applications menu")
+    parser.add_argument("--mine", action="store_true", help="check my_village.py, and show what it adds")
     parser.add_argument("--port", type=int, default=8642, help="where to listen (default 8642)")
     parser.add_argument("--save", type=Path, default=SAVE_FILE, help="where to keep the village")
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     choices = parser.parse_args()
+
+    added, wrong = mine.load(MY_VILLAGE)
+    for problem in wrong:
+        print(f"In my_village.py - {problem}")
+    if choices.mine:
+        print("\n".join(added) or "There is nothing in my_village.py yet.")
+        return
 
     if choices.days is not None:
         return print_news(choices.seed or 1, choices.days, choices.date)

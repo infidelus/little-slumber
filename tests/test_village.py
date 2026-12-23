@@ -6,6 +6,7 @@ Checks that the village behaves itself. Run them with:
 import contextlib
 import io
 import json
+import re
 import random
 import tempfile
 import threading
@@ -16,7 +17,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, quiz, sport, stranger, wildlife, words
+from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -383,6 +384,52 @@ class Quiz(unittest.TestCase):
                     quiz.answer(village, 0, 0)
                 village.run(DAY)
             self.assertEqual(quiz.paper(village)["best"], quiz.ROUND)
+
+
+class MyVillage(unittest.TestCase):
+    def setUp(self):
+        self.lists = [words.INCIDENTS, words.DOGS, words.SURNAMES, words.LETTERS, words.FEMALE, words.YOUNG_FEMALE, words.GIFTS["anybody"]]
+        self.before = [l[:] for l in self.lists]
+        self.folder = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        for words_list, old in zip(self.lists, self.before):
+            words_list[:] = old
+        self.folder.cleanup()
+
+    def load(self, text):
+        file = Path(self.folder.name) / "my_village.py"
+        file.write_text(text, encoding="utf-8")
+        return mine.load(file)
+
+    def test_the_file_as_it_comes(self):
+        added, wrong = mine.load(Path(__file__).parents[1] / "my_village.py")
+        self.assertEqual(wrong, [])
+
+    def test_the_examples_in_it_work(self):
+        text = (Path(__file__).parents[1] / "my_village.py").read_text(encoding="utf-8")
+        added, wrong = self.load(re.sub(r"(?m)^    # (?=[\"(])", "    ", text))
+        self.assertEqual((wrong, len(added)), ([], 7))
+        self.assertIn("Mabel", words.FEMALE)
+
+    def test_mistakes_are_explained(self):
+        for text, clue in [('DOGS = ["Rex"\nLETTERS = []', "line"), ("DOGS = [Rex]", "Line 1"), ("DOGS = 7", "list"), ("DOGS = [7]", "speech marks"),
+                           ('LETTERS = ["Dear {sir}"]', "curly"), ('PRESENTS = ["a hat"]', "round"),
+                           ('MISHAPS = [dict(where="moon")]', "where"), ('MISHAPS = [dict(where="pub", did=["a"], thing=["b"])]', "four")]:
+            added, wrong = self.load(text)
+            self.assertFalse(added, text)
+            self.assertIn(clue, wrong[0], text)
+
+    def test_a_mishap_can_be_taken_out_again(self):
+        self.load('MISHAPS = [dict(where="green", did=["a"] * 4, thing=["cheese"] * 4)]')
+        village = Village(5, date(2026, 6, 1), warm_up=2)
+        incident, person = words.INCIDENTS[-1], village.living()[0]
+        gossip.new_story(village, incident, person, [])
+        saved = json.loads(village.dumps())
+        words.INCIDENTS.pop()
+        village = Village.from_dict(saved)
+        self.assertNotIn(incident["key"], [s["versions"][0]["key"] for s in village.stories])
+        village.run(DAY)
 
 
 class Churchyard(unittest.TestCase):

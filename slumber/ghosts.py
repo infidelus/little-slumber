@@ -10,6 +10,8 @@ import random
 
 from . import words
 
+# Copied before anybody adds names of their own, so that old headstones never change.
+WOMEN, MEN, FAMILIES = tuple(words.FEMALE), tuple(words.MALE), tuple(words.SURNAMES)
 DAY = 1440
 RISE, FADE = 20 * 60, 5 * 60          # from eight in the evening until five in the morning
 A_NIGHT = 3                           # how many get up in any one year
@@ -30,9 +32,9 @@ def headstones(village):
     causes, wants = rng.sample(words.EPITAPHS, 6), rng.sample(list(words.WANTS), 6)
     for i in range(6):
         she = rng.random() < 0.5
-        first = rng.choice(words.FEMALE if she else words.MALE)
+        first = rng.choice(WOMEN if she else MEN)
         born = rng.randint(1690, 1850)
-        stones.append(dict(id=f"stone{i}", name=f"{first} {rng.choice(words.SURNAMES)}", years=f"{born} to {born + rng.randint(31, 88)}",
+        stones.append(dict(id=f"stone{i}", name=f"{first} {rng.choice(FAMILIES)}", years=f"{born} to {born + rng.randint(31, 88)}",
                            epitaph=causes[i], want=wants[i]))
     for p in village.people.values():
         if not p.alive and not p.moved and not p.guest:

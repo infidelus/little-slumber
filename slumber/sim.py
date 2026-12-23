@@ -908,6 +908,9 @@ class Village:
         village = cls.__new__(cls)
         for name in cls.KEEP:
             setattr(village, name, data[name] if name in data or name not in cls.NEWER else cls.NEWER[name]())
+        # If you have taken a mishap out of my_village.py, the stories about it go too.
+        known = {i["key"] for i in words.INCIDENTS}
+        village.stories = [s for s in village.stories if s["versions"][0]["key"] in known]
         village.chats = []
         village.start = date.fromisoformat(data["start"])
         kind, numbers, gauss = data["rng"]

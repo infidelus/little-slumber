@@ -95,6 +95,15 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 
 ## Fiddling with it
 
+**Start with `my_village.py`.** It is a short file for your own names, dogs, presents,
+letters and mishaps, with an example of each. Change it, then check it with:
+
+```bash
+python3 village.py --mine
+```
+
+A mistake is explained, and left out.
+
 If you know a little Python, start with `slumber/words.py`. It is nearly all
 lists: names, hobbies, small ads, and the incidents that gossip grows from. Add
 something, start a new village, and wait for it to turn up.
@@ -109,6 +118,8 @@ something, start a new village, and wait for it to turn up.
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
 | `slumber/resident.py` | Moving in yourself |
+| `my_village.py` | Your own additions |
+| `slumber/mine.py` | Reads them, and explains any mistakes |
 | `slumber/quiz.py` | The quiz |
 | `slumber/ghosts.py` | The churchyard and Hallowe'en |
 | `slumber/stranger.py` | Strangers at the pub, and theories about them |
