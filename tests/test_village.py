@@ -332,7 +332,7 @@ class Mishaps(unittest.TestCase):
                 clock.join(5)
             self.assertGreater(keeper.village.minute, before + 20)
             self.assertIn("carrying on", said.getvalue())
-            self.assertIn("the pond has gone", (Path(folder) / "problems.txt").read_text())
+            self.assertIn("the pond has gone", (Path(folder) / "problems.txt").read_text(encoding="utf-8"))
 
 
 class MovingIn(unittest.TestCase):
@@ -510,7 +510,7 @@ class Churchyard(unittest.TestCase):
             keeper.found_village(9, date(2026, 10, 31), 17.5)
             self.assertEqual((keeper.village.today(), keeper.village.minute % DAY), (date(2026, 10, 31), 1050))
             keeper.found_village(10)                             # two moves must not lose the first
-            home = next(a["file"] for f, a in keeper.put_away() if json.loads(f.read_text())["village"]["seed"] == 4)
+            home = next(a["file"] for f, a in keeper.put_away() if json.loads(f.read_text(encoding="utf-8"))["village"]["seed"] == 4)
             keeper.go_back(home)
             self.assertEqual(keeper.village.seed, 4)
             self.assertAlmostEqual(keeper.village.minute, minute, delta=5)
@@ -630,10 +630,10 @@ class Server(unittest.TestCase):
 
     def test_the_village_catches_up_after_a_night_away(self):
         self.keeper.save()
-        data = json.loads(self.save.read_text())
+        data = json.loads(self.save.read_text(encoding="utf-8"))
         data["saved_at"] = time.time() - 8 * 3600
         other = Path(self.folder.name) / "slept.json"
-        other.write_text(json.dumps(data))
+        other.write_text(json.dumps(data), encoding="utf-8")
         keeper = Keeper(other)
         gone = keeper.village.minute - data["village"]["minute"]
         self.assertAlmostEqual(gone / DAY, 8, delta=0.1)

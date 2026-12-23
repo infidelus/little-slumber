@@ -6,7 +6,6 @@ what comes with Python. One thread keeps the village clock ticking; the others
 answer the browser's questions.
 """
 import json
-import mimetypes
 import os
 import random
 import threading
@@ -22,6 +21,9 @@ from . import almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resid
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
+# Spelt out, because some computers have odd ideas about what a .js file is.
+KINDS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 SPEEDS = [0, 2, 12, 90]              # village minutes per real second
 MOST_DAYS_AWAY = 45
 
@@ -110,7 +112,7 @@ class Keeper:
             news = [l for l in village.chronicle if l["id"] > line and l["kind"] != "paper"]
             news.sort(key=lambda l: -l["weight"])
             best = sorted(news[:9], key=lambda l: l["t"])
-            self.away = dict(days=round(minutes / DAY, 1), since=f"{village.date_of(before):%A %-d %B}",
+            self.away = dict(days=round(minutes / DAY, 1), since=f"{(left := village.date_of(before)):%A} {left.day} {left:%B}",
                              lines=[dict(l, when=when(village, l["t"])) for l in best], more=max(0, len(news) - 9))
         self.village = village
 
@@ -557,7 +559,7 @@ class Handler(BaseHTTPRequestHandler):
         file = (WEB / (url.path.lstrip("/") or "index.html")).resolve()
         if not file.is_relative_to(WEB.resolve()) or not file.is_file():
             return self._json(dict(error="Not found."), 404)
-        kind = "font/woff2" if file.suffix == ".woff2" else mimetypes.guess_type(file.name)[0] or "text/plain"
+        kind = KINDS.get(file.suffix, "text/plain")
         self._reply(200, file.read_bytes(), kind)
 
     def do_POST(self):
@@ -572,6 +574,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    allow_reuse_address = os.name != "nt"        # on Windows this would let two programs share a port
 
     def handle_error(self, request, client_address):
         """A browser tab closed half way through an answer is nothing to worry anybody about."""

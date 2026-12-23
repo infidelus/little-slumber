@@ -14,17 +14,19 @@ village carries on without you: one village day for every hour you are away.
 
 ## Starting it
 
-You need Python 3.9 or newer, which Linux Mint already has. There is nothing to
-install.
+You need Python 3.9 or newer, and nothing else. Most kinds of Linux have it already.
+On Windows or a Mac, get it from [python.org](https://www.python.org/downloads/).
 
 1. On the GitHub page, press the green **Code** button, then **Download ZIP**.
-2. In your Downloads folder, right-click the ZIP and choose **Extract Here**.
-3. Open the new folder, right-click an empty part of it, and choose **Open in
-   Terminal**. Then type:
+2. In your Downloads folder, right-click the ZIP and extract it.
+3. Open the new folder in a terminal (on Linux Mint and Windows, right-click an empty
+   part of the folder and choose **Open in Terminal**). Then type:
 
 ```bash
 python3 village.py
 ```
+
+On Windows, type `py village.py` instead. The same goes for the other commands below.
 
 Your browser opens on the village. Press `Ctrl+C` in the terminal to stop. The
 village is saved in the `saves` folder, so keep the folder somewhere permanent.
@@ -79,6 +81,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Choose your day.** *Found a new village*, at the bottom of *News*, will start one on
   Hallowe'en, Christmas Eve or any day you like. The one you leave is put away safely:
   *Your other villages*, in the same place, takes you back.
+![Hallowe'en in Nether Snoring, with three ghosts about](docs/halloween.jpg)
+
 - **Enjoy Christmas.** The whole village does a Secret Santa. Feel the parcels under
   *News*, find out who gave whom what on Christmas afternoon, and stay up late on
   Christmas Eve if you can. If you have moved in, you choose what you give.
@@ -136,6 +140,20 @@ To check that everything still works after a change:
 ```bash
 python3 -m unittest
 ```
+
+GitHub also runs these tests on Linux, Windows and a Mac whenever something changes.
+
+## Getting a newer version
+
+Download the ZIP again. Then copy your old `saves` folder into the new one, and
+`my_village.py` too if you have changed it. Older villages open in newer versions.
+
+## Where it came from
+
+The village was written by Claude, Anthropic's AI, mostly overnight, after somebody
+with credit to use up said it could make anything it liked. This is what it liked.
+
+## The small print
 
 The program only listens to your own computer and never uses the internet.
 The fonts are Alegreya and IM Fell English, both under the SIL Open Font Licence.

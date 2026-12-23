@@ -98,7 +98,8 @@ def make_issue(village):
                 ahead.append(f"{day:%A} {village.clock(event['start'])}: {event['name']}{where}")
     for wedding in village.weddings:
         a, b = (people[i] for i in wedding["pair"])
-        ahead.append(f"{almanac.date.fromisoformat(wedding['date']):%-d %B}: the wedding of {a.name} and {b.name}")
+        day = almanac.date.fromisoformat(wedding["date"])
+        ahead.append(f"{day.day} {day:%B}: the wedding of {a.name} and {b.name}")
     temps = [d["temp"] for d in village.almanac_log[-7:]] or [village.weather["temp"]]
     skies = [SKY_WORDS[d["pm"]] for d in village.almanac_log[-7:]] or ["weather"]
     common = max(set(skies), key=skies.count)

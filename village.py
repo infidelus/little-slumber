@@ -119,6 +119,8 @@ def already_open(address, save_file):
 
 def add_to_menu():
     """Write the small file that Linux desktops use to describe an application."""
+    if not sys.platform.startswith("linux"):
+        sys.exit("Only Linux has the sort of menu this knows about.")
     here = Path(__file__).resolve()
     folder = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "applications"
     folder.mkdir(parents=True, exist_ok=True)
