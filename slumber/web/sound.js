@@ -1,9 +1,10 @@
-/* Sounds, made from scratch in the browser: bells, rain, birds and an owl.
+/* Sounds, made from scratch in the browser: bells, weather, birds, ducks,
+ * an owl, and carols on the proper evening.
  * There are no recordings; everything is built from simple waves and noise. */
 "use strict";
 
 class Soundscape {
-  constructor() { this.on = false; this.lastHour = null; }
+  constructor() { this.on = false; this.lastHour = null; this.singing = 0; }
 
   toggle() {
     this.on = !this.on;
@@ -21,6 +22,7 @@ class Soundscape {
       this.rain = loop("highpass", 2200); this.wind = loop("lowpass", 320);
     }
     if (this.audio) this.on ? this.audio.resume() : this.audio.suspend();
+    if (this.on) { this.lastHour = null; this.bell(.1); }          // so that you know it is working
     return this.on;
   }
 
@@ -33,11 +35,28 @@ class Soundscape {
 
   bell(start) { for (const [ratio, volume, length] of [[.5, .16, 4], [1, .2, 3], [1.19, .1, 2.2], [1.5, .07, 1.7], [2, .09, 1.4], [2.74, .04, .8]]) this.tone(330 * ratio, start, length, volume); }
 
+  quack(start) { for (let i = 0, n = 2 + Math.random() * 3; i < n; i++) this.tone(310 - i * 14, start + i * .19, .13, .05, 215, "sawtooth"); }
+
+  caw(start) { for (let i = 0; i < 3; i++) this.tone(640, start + i * .42, .26, .028, 470, "sawtooth"); }
+
+  /* Good King Wenceslas, one verse, on something like a small organ. Each note is a pitch and how long to hold it. */
+  carol() {
+    const G = 392, D = 293.66, E = 329.63, F = 369.99, A = 440, B = 493.88, C = 523.25, high = 587.33, beat = .42;
+    const line = [[G, 1], [G, 1], [G, 1], [A, 1], [G, 1], [G, 1], [D, 2], [E, 1], [D, 1], [E, 1], [F, 1], [G, 2], [G, 2]];
+    const rest = [[high, 1], [C, 1], [B, 1], [A, 1], [B, 1], [A, 1], [G, 2], [E, 1], [D, 1], [E, 1], [F, 1], [G, 2], [G, 2],
+      [D, 1], [D, 1], [E, 1], [F, 1], [G, 1], [G, 1], [A, 2], [high, 1], [C, 1], [B, 1], [A, 1], [G, 2], [C, 2], [G, 4]];
+    let when = .2;
+    for (const [pitch, beats] of [...line, ...line, ...rest]) {
+      this.tone(pitch, when, beats * beat * 1.5, .11, pitch, "triangle"); this.tone(pitch / 2, when, beats * beat * 1.5, .06); when += beats * beat;
+    }
+    this.singing = this.audio.currentTime + when + 4;
+  }
+
   /* Called several times a second with the latest news from the village. */
   update(state) {
     if (!this.on || !this.audio) return;
     const now = this.audio.currentTime, wet = { drizzle: .035, rain: .09, storm: .15 }[state.sky] || 0;
-    this.rain.gain.setTargetAtTime(wet, now, 1); this.wind.gain.setTargetAtTime({ wind: .3, storm: .4, snow: .08 }[state.sky] || .02, now, 2);
+    this.rain.gain.setTargetAtTime(wet, now, 1); this.wind.gain.setTargetAtTime({ wind: .3, storm: .4, snow: .16 }[state.sky] || .1, now, 1);
     const hour = Math.floor(state.now / 60);
     if (this.lastHour !== null && hour !== this.lastHour && state.speed > 0 && state.speed <= 12) {
       const strokes = state.speed <= 2 ? (hour % 12 || 12) : 1;
@@ -45,11 +64,15 @@ class Soundscape {
     }
     this.lastHour = hour;
     if (state.speed === 0) return;
+    const carols = state.speed <= 12 && state.events.some(e => e.key === "carols" && e.on);
+    if (carols && now > this.singing) this.carol();
     const day = state.now > state.rise - 40 && state.now < state.down;
-    if (day && !wet && state.sky !== "snow" && Math.random() < (state.season === "winter" ? .015 : .05)) {
+    if (day && !wet && state.sky !== "snow" && Math.random() < (state.season === "winter" ? .03 : .06)) {
       const base = 2400 + Math.random() * 1700;
       for (let i = 0, n = 2 + Math.random() * 4; i < n; i++) this.tone(base * (1 + Math.random() * .2), i * .11, .08, .035, base * (.8 + Math.random() * .5));
     }
+    if (day && !state.frozen && Math.random() < .012) this.quack(0);
+    if (day && state.season !== "summer" && Math.random() < .008) this.caw(0);
     if (!day && !wet && Math.random() < .006) { this.tone(420, 0, .35, .06, 390); this.tone(420, .65, .12, .05, 410); this.tone(430, .85, .7, .07, 370); }
   }
 }

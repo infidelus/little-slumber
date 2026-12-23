@@ -798,7 +798,7 @@ async function begin() {
 }
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => openTab(b.dataset.tab);
 for (const b of document.querySelectorAll("#speeds button")) b.onclick = () => post("speed", { speed: Number(b.dataset.speed) }).catch(() => {});
-$("#sound").onclick = () => { const on = sound.toggle(); $("#sound").setAttribute("aria-pressed", on); $("#sound").textContent = on ? "Sound on" : "Sound off"; };
+$("#sound").onclick = () => { $("#sound").textContent = sound.toggle() ? "Turn sound off" : "Turn sound on"; };
 $("#postcard").onclick = () => postcard().catch(() => {});
 $("#recentre").onclick = () => { followed = null; fitView(); };
 addEventListener("resize", resize);

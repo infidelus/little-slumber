@@ -50,7 +50,7 @@ p { margin: 0; }
 #controls button { padding: 8px 14px; min-height: 40px; }
 #controls button:hover { background: var(--enamel-light); }
 #speeds { display: flex; overflow: hidden; }
-#speeds button[aria-pressed=true], #sound[aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+#speeds button[aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
 
 #tip {
   position: absolute; pointer-events: none; background: var(--enamel-deep); padding: 4px 10px;
