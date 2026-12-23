@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), state.presents ? also("Under the tree", drawPresents) : null),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), state.presents ? also("Under the tree", drawPresents) : null),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -117,6 +117,8 @@ async function drawPerson() {
       fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
       p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
       p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
+    p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
+    p.talk.length ? talker(p) : null,
     p.alive ? meddler(p) : null,
     p.memories.length ? el("h3", {}, "Hasn't forgotten") : null,
     p.memories.map(m => el("div", { className: "line" }, el("time", {}, `${m.good ? "Fondly" : "Darkly"}, ${m.when}`), m.text[0].toUpperCase() + m.text.slice(1) + ".")),
@@ -181,6 +183,47 @@ async function drawNotebook(latest) {
       const name = p.name.replace(/^(a|the) /, "") || "?";
       return el("div", { className: "page" + (p.found ? "" : " missing") }, art, el("div", {}, el("b", {}, name[0].toUpperCase() + name.slice(1)), p.when ? el("span", { className: "quiet" }, `, ${p.when}`) : null, el("p", {}, p.text)));
     }));
+}
+
+/* Living here yourself. */
+function talker(p) {
+  const box = el("div", { className: "meddle" });
+  box.append(el("h3", {}, `Go and talk to ${p.first}`), el("div", { className: "row" }, p.talk.map(([how, label]) => el("button", { className: "action plain", onclick: async () => {
+    box.classList.add("busy"); const { said } = await post("talk", { id: p.id, how }).catch(() => ({ said: "They were not in the mood." }));
+    box.replaceChildren(el("div", { className: "verdict" }, said)); setTimeout(() => box.classList.remove("busy"), 9000);
+  } }, label))));
+  return box;
+}
+async function drawYou(said) {
+  const y = await get("you"); tab = "you"; chosen = null; content.scrollTop = 0;
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back");
+  if (!y.id) return drawMoveIn(y, back);
+  followed = y.id;
+  const send = (place) => async () => { const r = await post("go", { place }).catch(() => ({ said: "" })); drawYou(r.said).catch(() => {}); };
+  const leave = el("button", { className: "link quiet", onclick: async () => { if (leave.sure) { await post("moveout", {}).catch(() => {}); followed = null; openTab("news"); } else { leave.sure = true; leave.textContent = "Really pack up and leave?"; } } }, "Move out");
+  fill(back, el("h2", { className: "gap" }, y.name), el("p", { className: "quiet" }, `Of ${y.home}, for ${y.days ? `${y.days} day${y.days === 1 ? "" : "s"}` : "a few hours"}. You will be considered local in ${y.local}.`),
+    el("p", { className: "gap" }, y.rank), said ? el("p", { className: "answer" }, said) : null,
+    el("p", {}, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
+    el("h3", {}, "Go somewhere"), el("div", { className: "row" }, y.outings.map(o => el("button", { className: "action plain", onclick: send(o.place) }, o.name[0].toUpperCase() + o.name.slice(1)))),
+    el("p", { className: "quiet gap" }, "To talk to somebody, click on them. Left to yourself, you will potter about."),
+    el("h3", {}, "What they are saying about you"), y.gossip.length ? y.gossip.map(g => el("div", { className: "line" }, g.text + ".", el("div", { className: "quiet" }, `${g.believe} ${g.believe === 1 ? "person believes" : "people believe"} this. ${g.true ? "It is true." : g.innocent ? "It was nothing to do with you." : "It has grown a little."}`))) : el("p", { className: "quiet" }, "Nothing yet. Give it a day or two."),
+    y.fond.length ? [el("h3", {}, "They like you"), el("p", {}, ...listed(y.fond))] : null, y.cool.length ? [el("h3", {}, "They don't"), el("p", {}, ...listed(y.cool))] : null,
+    y.memories.length ? el("h3", {}, "They haven't forgotten") : null, y.memories.map(m => el("div", { className: "line" }, link(m.by), `, ${m.good ? "fondly" : "darkly"}: ${m.text}.`)),
+    el("p", { className: "gap" }, leave));
+}
+function drawMoveIn(y, back) {
+  const pick = (list, name) => el("select", { name }, list.map(o => Array.isArray(o) ? el("option", { value: o[0] }, o[1]) : el("option", { value: o }, o[0].toUpperCase() + o.slice(1))));
+  const text = (name, max) => el("input", { type: "text", name, maxLength: max, required: true, autocomplete: "off" }), age = el("input", { type: "number", name: "age", min: 18, max: 100, value: 45, required: true });
+  const traits = y.traits.map(([t, d]) => [t, { early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1)]), one = pick(traits, "one"), two = pick(traits, "two"); two.selectedIndex = 2;
+  const row = (label, input) => el("label", {}, label, input), trouble = el("p", { className: "answer", hidden: true });
+  const form = el("form", { className: "movein", onsubmit: async (e) => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(form)); f.traits = [f.one, f.two];
+    const r = f.one === f.two ? { problem: "choose two different things about yourself" } : await post("movein", f).catch(() => ({ problem: "that did not make sense" }));
+    if (r.problem) { trouble.hidden = false; trouble.textContent = r.problem[0].toUpperCase() + r.problem.slice(1) + "."; } else { await update(); drawYou("The boxes are in. Somebody across the road is pretending to water a plant.").catch(() => {}); }
+  } }, row("First name", text("first", 20)), row("Surname", text("last", 20)), row("Age", age), row("People should say", pick([["they", "They"], ["she", "She"], ["he", "He"]], "pronoun")),
+    row("One thing about you", one), row("And another", two), row("Hobby", pick(y.hobbies, "hobby")), row("Coat", pick(y.coats, "coat")), row("Hat", pick(y.hats, "hat")), row("Height", pick(y.heights, "height")), trouble, el("button", { className: "action", type: "submit" }, "Move in"));
+  fill(back, el("h2", { className: "gap" }, "Move in yourself"), el("p", { className: "quiet" }, "You will live here like anybody else. People will like you or they won't, and either way they will talk about you."), form);
 }
 
 /* The churchyard: headstones to read, and on Hallowe'en, their owners. */
@@ -379,6 +422,7 @@ function drawFigure(f, time) {
   const child = f.age < 16, k = (child ? .55 + f.age * .02 : { short: .88, middling: 1, tall: 1.13 }[f.height]) * 1.15;
   const step = f.moving && !calm ? Math.sin(time / 90 + f.seed * 9) : 0;
   pen.save(); pen.translate(f.x, f.y);
+  if (f.id === state.you) { const y = (calm ? 0 : Math.sin(time / 350) * 1.5) - 30; pen.fillStyle = "#e0ae4d"; pen.strokeStyle = INK; pen.lineWidth = .8; pen.beginPath(); pen.moveTo(-4, y); pen.lineTo(4, y); pen.lineTo(0, y + 5.5); pen.closePath(); pen.fill(); pen.stroke(); }
   if (f.id === followed) { pen.strokeStyle = "#fff"; pen.lineWidth = 1.6; pen.beginPath(); pen.ellipse(0, 0, 9, 4.5, 0, 0, 7); pen.stroke(); }
   pen.fillStyle = "rgba(30,30,50,.28)"; pen.beginPath(); pen.ellipse(1, 0, 5 * k, 2 * k, 0, 0, 7); pen.fill();
   pen.scale(k, k); pen.translate(0, -Math.abs(step) * .9);
@@ -669,6 +713,11 @@ async function update() {
     w.tx = (x + scatter(id, 4)) * CELL; w.ty = (y + .3 + scatter(id, 5) * .6) * CELL;
   }
   for (const id of creatures.keys()) if (!about.has(id)) creatures.delete(id);
+  const said = !first && s.you && s.lines.findLast(l => l.kind === "resident");
+  if (said) {
+    const note = $("#spotted"); note.textContent = said.text; note.onclick = () => { note.hidden = true; openTab("news"); }; note.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 9000);
+  }
   if (s.lines.length) { news.push(...s.lines); news = news.slice(-200); lastLine = s.lines.at(-1).id; if (tab === "news" && !chosen) drawNews(); }
   $("#clock").textContent = s.clock; $("#date").textContent = s.date;
   $("#weather").textContent = `${SKIES[s.sky]}, ${s.temp}\u00b0`;

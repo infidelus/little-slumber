@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, christmas, gazette, ghosts, gossip, meddling, mystery, sport, stranger, wildlife, words
+from . import almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -55,6 +55,7 @@ class Village:
         self.presents = None       # the latest Secret Santa (see christmas.py)
         self.haunting = None       # the latest Hallowe'en (see ghosts.py)
         self.at_rest = {}          # headstone -> who settled its business, and when
+        self.you = None            # you, if you have moved in (see resident.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -236,6 +237,8 @@ class Village:
                 self._walk(person)
             elif self.minute >= person.until:
                 self._decide(person)
+        if self.you:
+            resident.watch(self)
         if now % 3 == 0:
             wildlife.stir(self)
             ghosts.watch(self)
@@ -467,7 +470,7 @@ class Village:
 
     def _might_court(self, a, b):
         """Are these two both single, both grown up, and each other's sort of person?"""
-        if a.partner or b.partner or a.guest or b.guest or self.related(a, b):
+        if a.partner or b.partner or a.guest or b.guest or a.you or b.you or self.related(a, b):
             return False
         today = self.today()
         ages = a.age(today), b.age(today)
@@ -718,7 +721,7 @@ class Village:
         rng = self.rng
         for p in self.living():
             age = p.age(today)
-            if age > 76 and rng.random() < (age - 75) * 0.02 / 365:
+            if age > 76 and not p.you and rng.random() < (age - 75) * 0.02 / 365:
                 self._farewell(p, age)
         for p in self.living():
             if p.she and p.partner and 22 <= p.age(today) <= 41:
@@ -752,7 +755,7 @@ class Village:
         """Nobody may leave in the middle of a mystery they are guilty of, or just before their own wedding."""
         case = mystery.open_case(self)
         guilty = (self.heist and self.heist["culprit"] == p.id) or (case and case["culprit"] == p.id)
-        return not guilty and not p.guest and not any(p.id in w["pair"] for w in self.weddings)
+        return not guilty and not p.guest and not p.you and not any(p.id in w["pair"] for w in self.weddings)
 
     def _departs(self, p, where):
         p.alive, p.moved, p.left, p.job = False, where, self.minute, ""
@@ -871,7 +874,7 @@ class Village:
         for job in JOBS:
             if job in held or (job not in ESSENTIAL and self.rng.random() > 0.02):
                 continue
-            free = [p for p in self.living() if not p.job and not p.guest and 19 <= p.age(today) < 66]
+            free = [p for p in self.living() if not p.job and not p.guest and not p.you and 19 <= p.age(today) < 66]
             if not free and job in ESSENTIAL:
                 # Somebody with a less pressing job steps up.
                 free = [p for p in self.living() if p.job and p.job not in ESSENTIAL and p.age(today) < 66]
@@ -885,11 +888,11 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
-                 haunting=lambda: None, at_rest=dict)
+                 haunting=lambda: None, at_rest=dict, you=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

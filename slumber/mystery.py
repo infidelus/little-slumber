@@ -21,7 +21,7 @@ def plan(village):
     """Choose a culprit and a target for tonight."""
     rng = village.rng
     adults = [p for p in village.living() if village.is_adult(p) and p.age(village.today()) < 80
-              and p.job not in ("constable",) and not p.guest]
+              and p.job not in ("constable",) and not p.guest and not p.you]
 
     def looks(p):
         return p.hobby, p.coat, p.height

@@ -67,6 +67,9 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   see it as a proper newspaper page, which will print on one sheet of A4.
 - **Stay for years.** People marry, have children, retire, move away and die. The
   young leave to seek their fortunes in Grimsby, and some of them come back.
+- **Move in yourself.** It's under *News*. Choose a name, a hat and two failings, and you
+  get a cottage. Go to the pub, pay compliments, offer opinions, and see what people
+  say about you afterwards.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
   up, each with something left unfinished, and each needing one particular sort of
   villager to put it right.
@@ -100,6 +103,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
+| `slumber/resident.py` | Moving in yourself |
 | `slumber/ghosts.py` | The churchyard and Hallowe'en |
 | `slumber/stranger.py` | Strangers at the pub, and theories about them |
 | `slumber/wildlife.py` | Creatures, and when they appear |

@@ -257,3 +257,8 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .grave select, input[type=date] { font: inherit; padding: 9px 10px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; color-scheme: dark; }
 .grave select { width: 100%; margin-bottom: 10px; }
 .answer { padding: 12px 14px; border-radius: 5px; background: var(--enamel-light); }
+
+/* Moving in */
+.movein label { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; margin: 9px 0; color: var(--quiet); }
+.movein input, .movein select { width: 100%; font: inherit; padding: 8px 10px; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
+.movein .action { margin-top: 14px; }

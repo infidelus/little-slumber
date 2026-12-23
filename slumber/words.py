@@ -121,6 +121,38 @@ THANKS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Moving in yourself (see resident.py). For each way of starting a conversation:
+# who likes it, who can't bear it, and what comes of it, from bad to good.
+# ---------------------------------------------------------------------------
+OPENINGS = {
+    "weather": dict(label="Mention the weather", did="mentioned the weather to", likes=["chatty", "dreamy", "shy"], hates=["daring"],
+        replies=[["{name} said that yes, there was some.", "{name} has lost relatives to weather, it turns out."],
+                 ["{name} agreed that it was.", "{name} thought it might do something later."],
+                 ["{name} had been hoping somebody would bring that up. It took forty minutes.", "It turns out {name} keeps records."]]),
+    "praise": dict(label="Pay a compliment", did="paid a compliment to", likes=["proud", "kind", "tidy"], hates=["grumpy", "honest"],
+        replies=[["{name} asked what you were after.", "{name} said it was only an old thing, and went indoors."],
+                 ["{name} said \u201cOh,\u201d and then \u201cOh\u201d again.", "{name} thanked you, warily."],
+                 ["{name} went pink, and walked home the long way round so as to be seen.", "{name} told you where it came from, what it cost, and what it would cost now."]]),
+    "truth": dict(label="Say exactly what you think", did="said exactly what was on everybody's mind to", likes=["honest", "daring", "grumpy"], hates=["proud", "shy", "kind"],
+        replies=[["{name} will be thinking of a reply until about Thursday.", "{name} had been quite happy up to then."],
+                 ["{name} said you were entitled to your opinion, in the tone people use for that.", "{name} blinked, and changed the subject to gravel."],
+                 ["{name} laughed so much that a window was opened to see what it was.", "\u201cAt last,\u201d said {name}."]]),
+    "news": dict(label="Ask what they've heard", did="asked for the latest from", likes=["nosy", "chatty", "early"], hates=["honest", "shy"],
+        replies=[["{name} does not hold with gossip, and has told several people so.", "{name} said it was none of anybody's business, least of all yours."],
+                 ["{name} looked both ways.", "{name} said they weren't one to talk, and talked."],
+                 ["{name} put the kettle on and shut the window.", "{name} had been waiting all day to be asked."]]),
+    "help": dict(label="Offer a hand", did="offered a hand to", likes=["kind", "tidy", "dreamy"], hates=["proud", "grumpy"],
+        replies=[["{name} can manage, thank you.", "{name} asked whether it looked as though help was needed. It did, but still."],
+                 ["{name} let you hold something for a while.", "{name} said to come back on Tuesday. It was not clear which."],
+                 ["You were given a ladder to hold, and are now considered sound.", "{name} was so pleased that you left with half a cake."]]),
+}
+# How you are regarded, by the average of what everybody thinks of you.
+STANDING = [(35, "The village would be lost without you, and has nearly said so."), (22, "You are thought well of, even behind your back."),
+            (12, "You have been nodded at in the shop."), (5, "People know which house is yours."),
+            (-2, "You are new, and it is being watched with interest."), (-999, "There has been some talk. Try offering somebody a hand.")]
+GONE_HOME = "back to wherever it was before"
+
+# ---------------------------------------------------------------------------
 # The churchyard (see ghosts.py).
 # ---------------------------------------------------------------------------
 EPITAPHS = [

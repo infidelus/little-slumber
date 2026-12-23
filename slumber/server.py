@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, christmas, ghosts, gossip, meddling, mystery, sport, stranger, wildlife, words
+from . import almanac, christmas, ghosts, gossip, meddling, mystery, resident, sport, stranger, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -223,7 +223,7 @@ def state(keeper, query):
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
                             and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
-                ghosts=ghosts.about(v), haunted=bool(ghosts.tonight(v)),
+                you=v.you["id"] if v.you else "", ghosts=ghosts.about(v), haunted=bool(ghosts.tonight(v)),
                 presents=bool(christmas.this_year(v)),
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
@@ -265,7 +265,7 @@ def person(keeper, query):
             if q.alive:
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
     mood = p.mood
-    return dict(meddle=meddling.may_meddle(v), adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
+    return dict(meddle=meddling.may_meddle(v), you=p.you, talk=[[k, o["label"]] for k, o in words.OPENINGS.items()] if v.you and p.alive and p.age(today) >= 5 and resident.may_talk(v, p) else [], adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
                 height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
                 place="at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
@@ -360,6 +360,34 @@ def churchyard(keeper, query):
 def bring(keeper, body):
     v = keeper.village
     return ghosts.bring(v, body["stone"], v.people[body["id"]])
+
+
+def you(keeper, query):
+    """How you are getting on, or if you have not moved in, what there is to choose from."""
+    here = resident.standing(keeper.village)
+    return here or dict(id="", traits=[[t, d] for t, d in words.TRAITS.items()], hobbies=list(words.HOBBIES), coats=list(words.COATS),
+                        hats=words.HATS, heights=words.HEIGHTS)
+
+
+def move_in(keeper, body):
+    try:
+        return dict(id=resident.move_in(keeper.village, body).id)
+    except ValueError as problem:
+        return dict(problem=str(problem))
+
+
+def move_out(keeper, body):
+    resident.move_out(keeper.village)
+    return dict(id="")
+
+
+def outing(keeper, body):
+    return dict(said=resident.go(keeper.village, body["place"]))
+
+
+def talk(keeper, body):
+    v = keeper.village
+    return dict(said=resident.talk(v, v.people[body["id"]], body["how"]))
 
 
 def presents(keeper, query):
@@ -459,9 +487,9 @@ def go_back(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

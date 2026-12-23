@@ -55,6 +55,8 @@ class Person:
     moved: str = ""                # where they went, if they left on their own two feet
     left: int = 0                  # the minute they went
     guest: bool = False            # staying at the pub, purpose unknown (see stranger.py)
+    you: bool = False              # the villager who is you, if you have moved in (see resident.py)
+    plural: bool = False           # "they" rather than "she" or "he"
     relations: dict = field(default_factory=dict)    # person id -> -100 (loathing) to 100 (devotion)
     # Where they are and what they are up to.
     x: int = 0
@@ -77,15 +79,15 @@ class Person:
 
     @property
     def they(self):
-        return "she" if self.she else "he"
+        return "they" if self.plural else "she" if self.she else "he"
 
     @property
     def them(self):
-        return "her" if self.she else "him"
+        return "them" if self.plural else "her" if self.she else "him"
 
     @property
     def their(self):
-        return "her" if self.she else "his"
+        return "their" if self.plural else "her" if self.she else "his"
 
     def age(self, today):
         born = date.fromisoformat(self.born)
@@ -95,6 +97,8 @@ class Person:
         age = self.age(today)
         if self.guest:
             return "stranger"
+        if self.you:
+            return "newcomer"
         if self.job:
             return JOBS[self.job][0]
         if age < 4:

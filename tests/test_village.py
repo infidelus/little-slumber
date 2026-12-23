@@ -16,7 +16,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, christmas, ghosts, gossip, meddling, mystery, sport, stranger, wildlife, words
+from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -318,6 +318,54 @@ class Mishaps(unittest.TestCase):
             self.assertIn("the pond has gone", (Path(folder) / "problems.txt").read_text())
 
 
+class MovingIn(unittest.TestCase):
+    FORM = dict(first="Mary-Lou", last="O'Dowd", age="52", traits=["kind", "nosy"], hobby="darts", coat="red", hat="no hat at all",
+                height="tall", pronoun="they")
+
+    def test_a_year_in_the_village(self):
+        village = Village(21, date(2026, 5, 1), warm_up=5)
+        me = resident.move_in(village, self.FORM)
+        self.assertEqual((me.name, me.their), ("Mary-Lou O'Dowd", "their"))
+        with self.assertRaises(ValueError):
+            resident.move_in(village, self.FORM)
+        village = Village.from_dict(json.loads(village.dumps()))
+        for day in range(60):
+            village.run(DAY)
+            up = [p for p in village.living() if p.activity != "asleep" and p.age(village.today()) > 5 and not p.you]
+            if up:
+                resident.talk(village, village.rng.choice(up), village.rng.choice(list(words.OPENINGS)))
+        village.run(305 * DAY)
+        me = resident.you(village)
+        self.assertTrue(me.alive and not me.job and not me.partner)
+        self.assertTrue([l for l in village.chronicle if me.id in l["who"]])
+        self.assertTrue(resident.standing(village)["memories"])
+        self.assertNotIn(me.id, [c["culprit"] for c in village.cases])
+        resident.move_out(village)
+        self.assertIsNone(resident.standing(village))
+        village.run(5 * DAY)
+        resident.move_in(village, self.FORM)                     # you may always change your mind
+
+    def test_you_go_where_you_are_told(self):
+        village = Village(21, date(2026, 5, 1), warm_up=5)
+        me = resident.move_in(village, self.FORM)
+        village.run(12 * 60)
+        resident.go(village, "pond")
+        village.run(45)
+        self.assertEqual(me.place, "pond")
+        other = next(p for p in village.living() if p.activity == "at work")
+        resident.talk(village, other, "news")
+        village.run(60)
+        self.assertFalse(resident.may_talk(village, other))
+        self.assertIn("said enough", resident.talk(village, other, "news"))
+
+    def test_silly_names_are_refused(self):
+        for name in ("", "<b>", "{name}", "x" * 30, "7", " - "):
+            with self.assertRaises(ValueError, msg=name):
+                resident.tidy_name(name)
+        for name in ("Zo\u00eb", "O'Dowd", "Mary-Lou", "van der Berg", "X"):
+            self.assertEqual(resident.tidy_name(name), name)
+
+
 class Churchyard(unittest.TestCase):
     def test_every_want_can_be_met_by_somebody(self):
         self.assertEqual(set(words.WANTS), set(words.HOBBIES) | set(words.TRAITS) | {"oldest"})
@@ -461,7 +509,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
