@@ -53,6 +53,7 @@ def move_in(village, form):
     maker.set_hours(person, age)
     village.counters["person"] = maker.next_id
     village._settle([person])
+    person.activity, person.until = "unpacking boxes", village.minute + 40
     village.you = dict(id=person.id, since=village.minute, errand=None, spoken={})
     where = village.place_name(home)
     if empty:

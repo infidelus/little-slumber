@@ -204,7 +204,7 @@ async function drawYou(said) {
   const leave = el("button", { className: "link quiet", onclick: async () => { if (leave.sure) { await post("moveout", {}).catch(() => {}); followed = null; openTab("news"); } else { leave.sure = true; leave.textContent = "Really pack up and leave?"; } } }, "Move out");
   fill(back, el("h2", { className: "gap" }, y.name), el("p", { className: "quiet" }, `Of ${y.home}, for ${y.days ? `${y.days} day${y.days === 1 ? "" : "s"}` : "a few hours"}. You will be considered local in ${y.local}.`),
     el("p", { className: "gap" }, y.rank), said ? el("p", { className: "answer" }, said) : null,
-    el("p", {}, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
+    el("p", { id: "doing" }, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
     el("h3", {}, "Go somewhere"), el("div", { className: "row" }, y.outings.map(o => el("button", { className: "action plain", onclick: send(o.place) }, o.name[0].toUpperCase() + o.name.slice(1)))),
     el("p", { className: "quiet gap" }, "To talk to somebody, click on them. Left to yourself, you will potter about."),
     el("h3", {}, "What they are saying about you"), y.gossip.length ? y.gossip.map(g => el("div", { className: "line" }, g.text + ".", el("div", { className: "quiet" }, `${g.believe} ${g.believe === 1 ? "person believes" : "people believe"} this. ${g.true ? "It is true." : g.innocent ? "It was nothing to do with you." : "It has grown a little."}`))) : el("p", { className: "quiet" }, "Nothing yet. Give it a day or two."),
@@ -754,6 +754,7 @@ async function update() {
   const e = s.events[0]; $("#today").textContent = e ? (e.on ? `Now: ${e.name}` : `Today: ${e.name}, ${e.at}`) : "";
   for (const b of document.querySelectorAll("#speeds button")) b.setAttribute("aria-pressed", Number(b.dataset.speed) === s.speed);
   if (first) { seenPaper = Math.max(0, s.papers - 1); badges(); }
+  if (tab === "you" && !chosen && $("#doing") && figures.has(s.you)) $("#doing").textContent = `Now: ${figures.get(s.you).activity}${figures.get(s.you).inside || figures.get(s.you).moving ? "" : ", out and about"}.`;
   badges(); sound.update(s);
 }
 let failures = 0;

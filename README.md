@@ -95,7 +95,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 
 ## Fiddling with it
 
-**Start with `my_village.py`.** It is a short file for your own names, dogs, presents,
+**If you know a little Python, start with `my_village.py`.** It is a short file for your own names, dogs, presents,
 letters and mishaps, with an example of each. Change it, then check it with:
 
 ```bash
@@ -104,9 +104,8 @@ python3 village.py --mine
 
 A mistake is explained, and left out.
 
-If you know a little Python, start with `slumber/words.py`. It is nearly all
-lists: names, hobbies, small ads, and the incidents that gossip grows from. Add
-something, start a new village, and wait for it to turn up.
+After that, look at `slumber/words.py`. It is nearly all lists: hobbies, small ads,
+epitaphs, and the incidents that gossip grows from.
 
 | File | What is in it |
 | --- | --- |
