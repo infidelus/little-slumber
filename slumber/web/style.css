@@ -168,3 +168,17 @@ dialog .action { margin-top: 20px; }
 .keys { gap: 20px; }
 .key { width: 20px; height: 4px; border-radius: 2px; }
 .caption { min-height: 100px; margin-top: 12px; }
+
+/* Scorecards and league tables */
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-variant-numeric: tabular-nums lining-nums; }
+th { font-weight: 400; color: var(--quiet); text-align: right; }
+td, th { padding: 4px 0 4px 8px; vertical-align: top; }
+td:first-child { padding-left: 0; }
+td:last-child:not(:first-child) { text-align: right; }
+tr.ours td { font-weight: 700; }
+table:has(th) td:not(:first-child) { text-align: right; width: 34px; }
+tr + tr td { border-top: 1px solid var(--enamel-light); }
+.newsprint tr + tr td { border-color: #c4c0b7; }
+.newsprint th { color: inherit; }
+.newsprint .match { border-top: 1px solid var(--ink); margin-top: 16px; }
+.newsprint .match table { font-size: 15.5px; }

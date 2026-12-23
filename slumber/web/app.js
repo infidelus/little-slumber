@@ -54,6 +54,7 @@ function drawNews() {
   fill(el("h2", {}, "What's been going on"),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: () => drawRegister().catch(() => {}) }, "Open the parish register"),
+      el("button", { className: "action plain", onclick: () => drawLeague().catch(() => {}) }, "See the league"),
       el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
 }
 
@@ -141,6 +142,22 @@ async function drawRegister() {
     lines.map(l => [l.year !== year ? el("h3", {}, String(year = l.year)) : null, el("div", { className: "line" }, el("time", {}, l.date), l.text)]).flat());
 }
 
+function tableOf(rows, head, bold) {
+  return el("table", {}, head ? el("tr", {}, head.map(h => el("th", {}, h))) : null,
+    rows.map(r => el("tr", { className: r[0] === bold ? "ours" : "" }, r.map(c => el("td", {}, String(c))))));
+}
+const leagueTable = (rows) => tableOf(rows, ["", "P", "W", "D", "L", "Pts"], world.names.village);
+const matchCard = (m) => [el("p", {}, `${m.date}. ${m.result}`), m.card.length ? tableOf(m.card, null, "Total") : null, m.notes ? el("p", {}, m.notes) : null];
+
+async function drawLeague() {
+  const l = await get("league"); tab = "league"; content.scrollTop = 0;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, `The ${l.sport} league, ${l.year}`),
+    el("p", { className: "quiet" }, `Next: ${l.next}, on the green at two o'clock on Saturday, unless there is something better on.`), leagueTable(l.table),
+    l.top.length ? el("h3", {}, "Top scorers") : null,
+    l.top.map(p => el("div", { className: "line" }, link(p), `, ${p.score} ${l.sport === "cricket" ? "run" : "goal"}${p.score === 1 ? "" : "s"}`)),
+    l.last ? el("h3", {}, "Last match") : null, l.last ? matchCard(l.last) : null);
+}
+
 /* Everybody sits round a big table, next to the people they live with. */
 async function drawBonds() {
   const { people, ties } = await get("bonds"); tab = "bonds"; content.scrollTop = 0;
@@ -196,6 +213,7 @@ function drawPaper(p) {
   fill(el("div", { className: "pager" }, turn(p.number - 1, "Earlier issue"), turn(p.number + 1, "Later issue")),
     el("div", { className: "masthead" }, el("h2", {}, p.title), el("p", {}, `${p.date}. No. ${p.number}. Price: one biscuit.`)),
     lead, p.articles.slice(1).map(story),
+    p.match ? el("div", { className: "match" }, el("h3", {}, `${p.match.sport === "cricket" ? "Cricket" : "Football"}: ${p.match.opponent}`), matchCard(p.match), p.league.length ? leagueTable(p.league) : null) : null,
     el("div", { className: "cols" }, part("Overheard", p.overheard), part("Corrections", p.corrections), part("Letters", p.letters),
       part("Sport", p.sport), part("Weather", [p.weather]), part("The week ahead", p.ahead), part("Small ads", p.ads, "ads"),
       part("Thought for the week", [`\u201c${p.thought[0]}\u201d`, p.thought[1]])));
@@ -312,6 +330,7 @@ function frame(time) {
   if (!state.frozen) ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
+  if (state.match) visitors(time);
   bonfire(time);
   smoke(time);
 
@@ -345,6 +364,22 @@ function fairyLights(time, dark) {
   pen.globalAlpha = 1; const [x, y] = painter.star; pen.fillStyle = "#ffe28a"; pen.beginPath();
   for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.8 : 4.4, a = i * Math.PI / 5 - Math.PI / 2; pen.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } pen.fill();
   if (dark > .2) { pen.globalCompositeOperation = "lighter"; glow(x, y + 24, 46, .3 * dark); pen.globalCompositeOperation = "source-over"; }
+}
+
+/* The other side, who came on the bus. They exist only for the afternoon. */
+function visitors(time) {
+  const g = world.places.green, cricket = state.month >= 5 && state.month <= 9, side = world.places.pond.x < g.x ? 2.9 : -2.9, strip = cricket ? "#f4f0e4" : "#2f2d33";
+  for (let i = 0; i < 11; i++) {
+    const t = calm || !state.speed ? i : time / 1900 + i * 2.4, reach = cricket ? .25 : 1;
+    const x = (g.x + side + Math.cos(i * 1.9) * 2.8 + Math.sin(t * .9 + i) * 1.6 * reach) * CELL, y = (g.y + 1.8 + Math.sin(i * 2.7) * 2.6 + Math.cos(t * .7 + i * 2) * reach) * CELL;
+    pen.fillStyle = "rgba(30,30,50,.28)"; pen.beginPath(); pen.ellipse(x + 1, y, 5, 2, 0, 0, 7); pen.fill();
+    pen.strokeStyle = INK; pen.lineWidth = 1.6; const s = calm || !state.speed ? 0 : Math.sin(time / 90 + i) * 1.8 * reach; pen.beginPath(); pen.moveTo(x - 1.5, y - 5); pen.lineTo(x - 1.5 + s, y); pen.moveTo(x + 1.5, y - 5); pen.lineTo(x + 1.5 - s, y); pen.stroke();
+    pen.lineWidth = .8; pen.fillStyle = strip; pen.beginPath(); pen.rect(x - 3, y - 12, 6, 7.5); pen.fill(); pen.stroke();
+    if (!cricket) { pen.fillStyle = "#e0ae4d"; pen.fillRect(x - 2.6, y - 9.4, 5.2, 2); }
+    pen.fillStyle = ["#f0cfae", "#c99266", "#9a6844", "#e8bd95"][i % 4]; pen.beginPath(); pen.arc(x, y - 14.4, 2.8, 0, 7); pen.fill(); pen.stroke();
+  }
+  const b = calm ? 0 : time / 700, bx = (g.x + side + Math.sin(b) * 3) * CELL, by = (g.y + 2 + Math.cos(b * .7) * 1.6) * CELL, up = Math.abs(Math.sin(b * 2)) * 9;
+  pen.fillStyle = cricket ? "#a5291f" : "#fff"; pen.strokeStyle = INK; pen.lineWidth = .7; pen.beginPath(); pen.arc(bx, by - up, cricket ? 1.7 : 2.7, 0, 7); pen.fill(); pen.stroke();
 }
 
 function bonfire(time) {

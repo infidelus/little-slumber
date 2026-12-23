@@ -13,7 +13,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, gossip, meddling, mystery
+from slumber import almanac, gossip, meddling, mystery, sport
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -179,11 +179,43 @@ class Meddling(unittest.TestCase):
 
     def test_villages_saved_before_meddling_still_open(self):
         old = json.loads(self.village.dumps())
-        for name in ("annals", "invitations", "last_meddle"):
+        for name in ("annals", "invitations", "last_meddle", "league"):
             del old[name]
         for person in old["people"]:
             del person["memories"]
         self.assertEqual(Village.from_dict(old).last_meddle, -1)
+
+
+class League(unittest.TestCase):
+    def check(self, day, kind):
+        village = Village(9, day, warm_up=1)
+        village.run(50 * DAY)
+        league = village.league
+        self.assertEqual(league["sport"], kind)
+        self.assertGreaterEqual(league["round"], 4)
+        for name, row in league["teams"].items():
+            self.assertEqual(row["played"], league["round"], name)
+            self.assertEqual(row["points"], row["won"] * 3 + row["drawn"])
+        self.assertEqual(sum(r["scored"] for r in league["teams"].values()),
+                         sum(r["conceded"] for r in league["teams"].values()))
+        self.assertTrue(village.papers[-1]["league"])
+        return village
+
+    def test_football(self):
+        self.check(date(2026, 10, 3), "football")
+
+    def test_cricket_scorecards_add_up(self):
+        village = self.check(date(2027, 5, 3), "cricket")
+        card = village.league["last"]["card"]
+        if card:
+            self.assertEqual(sum(row[2] or 0 for row in card[:-1]), card[-1][2])
+            self.assertEqual(len(card), 13)
+
+    def test_the_season_is_settled(self):
+        village = Village(9, date(2027, 9, 1), warm_up=1)
+        village.run(45 * DAY)
+        self.assertEqual(village.league["sport"], "football")
+        self.assertTrue([l for l in village.annals if l["kind"] == "sport" and "league" in l["text"]])
 
 
 class Server(unittest.TestCase):
@@ -216,7 +248,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

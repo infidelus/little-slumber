@@ -47,6 +47,10 @@ village is saved in the `saves` folder.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.
+- **Follow the league.** Every Saturday the village plays one of its neighbours at
+  football or cricket, with whoever turns up on the green. If too few do, there
+  is always the labrador. Results and scorecards are in the Gazette, and the
+  table is under *News*.
 - **Take the Gazette.** The village paper comes out every Saturday.
 - **Stay for the year.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
@@ -69,6 +73,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/sport.py` | Football, cricket and the league |
 | `slumber/meddling.py` | What you can do to interfere |
 | `slumber/gazette.py` | The newspaper |
 | `slumber/almanac.py` | Seasons, weather, sunrise and village events |

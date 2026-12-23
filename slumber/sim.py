@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, gazette, gossip, meddling, mystery, words
+from . import almanac, gazette, gossip, meddling, mystery, sport, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -46,6 +46,7 @@ class Village:
         self.counters = {}
         self.annals = []           # the parish register: the things worth remembering for ever
         self.invitations = []      # teas arranged for another day
+        self.league = None         # this season's football or cricket (see sport.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -150,7 +151,7 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
-        if kind in ("romance", "farewell", "birth", "arrival", "event") and weight >= 7:
+        if kind in ("romance", "farewell", "birth", "arrival", "event", "sport") and weight >= 7:
             self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:
             p.remember(self.minute, text)
@@ -198,6 +199,8 @@ class Village:
             self._new_day()
         for event in self.events:
             # Count heads before anybody has a chance to slip off home.
+            if event["key"] == "sport" and event["start"] < now < event["end"] - 20 and now % 4 == 0:
+                self._run_about(event)
             if now == event["end"]:
                 if event["key"] == "tea":
                     meddling.tea_is_over(self, event)
@@ -375,6 +378,14 @@ class Village:
         stay = rng.randint(35, 110)
         self._send(p, place, doing, min(stay, max(10, p.bed * 60 - self.minute % DAY)))
 
+    def _run_about(self, event):
+        """Keep the players moving, with or without purpose."""
+        for pid in event["going"]:
+            p = self.people[pid]
+            if p.place == event["place"] and self.rng.random() < 0.5:
+                p.place, p.going = "", event["place"]
+                p.spot = list(self.map.spot_in(self.map.places[event["place"]], self.rng))
+
     def _cats_prowl(self):
         night = self.is_dark()
         for cat in self.cats:
@@ -534,6 +545,8 @@ class Village:
         if not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
             return
         there = [p for p in self.living() if p.place == event["place"]]
+        if event["key"] == "sport":
+            return sport.play(self, event, [p for p in there if p.id in event["going"]])
         for p in there:
             p.mood += 6
         rng = self.rng
@@ -567,12 +580,11 @@ class Village:
             self.tell(text, "event", 8, [star])
         else:
             loser = other.name
-            result = {"sport": f"{star.name} was player of the match at {event['name']}. {loser} is resting an ankle.",
-                      "quiz": f"{star.name} won the pub quiz. {loser} maintains that the capital of Australia is Sydney.",
+            result = {"quiz": f"{star.name} won the pub quiz. {loser} maintains that the capital of Australia is Sydney.",
                       "dartsnight": f"{star.name} won darts night. {loser} hit the clock."}[event["key"]]
             self.scores[event["key"]] = [self.minute, result]
         contest = dict(quiz="at the pub quiz", dartsnight="on darts night", fete="at the fete",
-                       pancake="in the Pancake Race", sport="to player of the match")
+                       pancake="in the Pancake Race")
         if event["key"] in contest and not self.related(star, other):
             if "proud" in other.traits or "grumpy" in other.traits:
                 self.recall(other, star, -12, f"{star.first} beat {other.first} {contest[event['key']]}")
@@ -614,6 +626,9 @@ class Village:
                     self.events.append(dict(key="wedding", name=f"{a.first} and {b.first}'s wedding", place="church",
                                             start=13 * 60, end=15 * 60, keen=0.9, grand=True))
         for event in self.events:
+            if event["key"] == "sport":
+                event["opponent"] = sport.next_opponent(self)
+                event["name"] = f"the {self.league['sport']} against {event['opponent']}"
             going = []
             for p in self.living():
                 keen = event["keen"]
@@ -755,9 +770,10 @@ class Village:
     # -- saving and loading -----------------------------------------------------------
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
-            "annals", "invitations", "last_meddle"]
+            "annals", "invitations", "last_meddle", "league"]
     # Things added since the first villages were saved, and what to assume for those.
-    NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1)
+    NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
+                 league=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

@@ -1,7 +1,7 @@
 """
 The Gazette: a weekly newspaper, written by the village about itself.
 """
-from . import almanac, gossip, words
+from . import almanac, gossip, sport, words
 
 DAY = 1440
 
@@ -18,6 +18,7 @@ HEADLINES = {
     "incident": ["INCIDENT IN VILLAGE", "'IT COULD HAVE BEEN WORSE'", "WITNESSES SPEAK"],
     "birthday": ["MANY HAPPY RETURNS"],
     "village": ["ALL CHANGE"],
+    "sport": ["FROM THE GREEN", "FULL TIME", "OUR SPORTS CORRESPONDENT WRITES"],
     "tea": ["TEA IS TAKEN", "TABLE FOR TWO"],
     "pie": ["MYSTERY PIE", "WHO BAKED IT?"],
 }
@@ -98,6 +99,9 @@ def make_issue(village):
         number=village.new_id("issue"), date=f"{today:%A} {today.day} {today:%B %Y}", t=village.minute,
         title=f"The {village.names['village']} Gazette", articles=articles, overheard=overheard,
         corrections=corrections, letters=letters, ads=ads, ahead=ahead[:7],
+        match=village.league["last"] if village.league else None,
+        league=[[name, r["played"], r["won"], r["drawn"], r["lost"], r["points"]]
+                for name, r in sport.table(village.league)] if village.league and village.league["round"] else [],
         sport=[text for t, text in village.scores.values() if t >= since],
         weather=f"The week was mostly {common}, between {min(temps)}\u00b0 and {max(temps)}\u00b0. "
                 f"Tomorrow: {SKY_WORDS[village.tomorrow['am']]}, {village.tomorrow['temp']}\u00b0. "

@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, gossip, meddling, mystery, words
+from . import almanac, gossip, meddling, mystery, sport, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -136,6 +136,8 @@ def state(keeper, query):
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
                 people=people, cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
+                match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
+                            and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0)
 
 
@@ -240,6 +242,15 @@ def register(keeper, query):
                  text=l["text"]) for l in v.annals[::-1]]
 
 
+def league(keeper, query):
+    v = keeper.village
+    now = sport.current_league(v)
+    top = sorted(now["tally"].items(), key=lambda t: -t[1])[:5]
+    return dict(sport=now["sport"], year=now["year"], home=v.names["village"], last=now["last"],
+                next=sport.next_opponent(v), top=[dict(id=i, name=v.people[i].name, score=n) for i, n in top],
+                table=[[name, r["played"], r["won"], r["drawn"], r["lost"], r["points"]] for name, r in sport.table(now)])
+
+
 def bonds(keeper, query):
     """Everybody and their attachments, for the 'who likes whom' picture."""
     v = keeper.village
@@ -299,7 +310,7 @@ def new_village(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds, "/api/league": league,
        "/api/sayable": sayable, "/api/welcome": welcome}
 POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle}
 

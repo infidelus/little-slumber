@@ -75,13 +75,13 @@ class Painter {
     upright.push([33, () => this.scarecrow(69.5 * CELL, 36 * CELL)]);
     if (this.christmas) upright.push([g.y + 1.1, () => this.christmasTree(g.x * CELL - 14, g.y * CELL + 26)]);
     // Decorations for whatever is on today.
-    const gx = g.x * CELL, gy = g.y * CELL;
+    const gx = g.x * CELL, gy = g.y * CELL, dry = this.world.places.pond.x < g.x ? 46 : -46;   // away from the pond
     if (has("fete") || has("harvest")) {
       upright.push([g.y - 1, () => this.tent(gx - 62, gy + 6, 44, "#c4453a")], [g.y + .3, () => this.tent(gx + 48, gy + 18, 32, "#3d6690")], [g.y + 2, () => this.tent(gx + 8, gy + 48, 26, "#4d7a45")]);
       upright.push([g.y + 3.4, () => this.bunting(gx - 74, gy - 12, gx + 86, gy - 4)]);
     }
     if (has("mayday")) upright.push([g.y + 1.5, () => this.maypole(gx - 12, gy + 34)]);
-    if (has("sport") || has("boxing")) upright.push([g.y - 1, () => state.month >= 5 && state.month <= 9 ? this.wickets(gx, gy + 30) : this.goals(gx, gy + 28)]);
+    if (has("sport") || has("boxing")) upright.push([g.y - 1, () => state.month >= 5 && state.month <= 9 ? this.wickets(gx + dry, gy + 30) : this.goals(gx + dry, gy + 28)]);
     if (has("halloween")) for (const p of Object.values(this.world.places)) if (p.kind === "home" || p.kind === "hall") upright.push([p.y + p.h, () => this.pumpkin((p.door[0] + 1.1) * CELL, p.y * CELL + p.h * CELL + 4)]);
     if (state.snow > 4) upright.push([g.y + .4, () => this.snowman(gx + 60, gy + 14)]);
     if (has("wedding")) upright.push([this.world.places.church.y + 9, () => { const c = this.world.places.church; this.bunting(c.x * CELL + 26, (c.y + c.h) * CELL - 30, (c.x + c.w) * CELL, (c.y + c.h) * CELL - 30); }]);
@@ -419,7 +419,7 @@ class Painter {
     ["#c4453a", "#e0ae4d", "#3d6690", "#79446b", "#4d7a45", "#d97d9a"].forEach((k, i) => { const a = i / 6 * Math.PI * 2; c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 56); c.quadraticCurveTo(x + Math.cos(a) * 18, y - 40, x + Math.cos(a) * 32, y - 6 + Math.sin(a) * 11); c.stroke(); });
     for (let i = 0; i < 9; i++) { c.fillStyle = ["#f3b6c5", "#fff", "#f4d35e"][i % 3]; c.beginPath(); c.arc(x + Math.cos(i * .7) * 5, y - 57 + Math.sin(i * .7) * 2.4, 2.1, 0, 7); c.fill(); }
   }
-  goals(x, y) { const c = this.c; c.strokeStyle = "#f8f5ec"; c.lineWidth = 2; for (const s of [-1, 1]) { const g = x + s * 78; c.beginPath(); c.moveTo(g, y + 12); c.lineTo(g, y - 6); c.lineTo(g + s * 7, y - 20); c.lineTo(g + s * 7, y - 2); c.stroke(); } c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 16, 8, 0, 0, 7); c.moveTo(x, y - 24); c.lineTo(x, y + 26); c.stroke(); }
+  goals(x, y) { const c = this.c; for (const [ink, wide] of [[INK, 3.6], ["#f8f5ec", 1.8]]) for (const s of [-1, 1]) { const g = x + s * 64; c.strokeStyle = ink; c.lineWidth = wide; c.beginPath(); c.moveTo(g, y + 12); c.lineTo(g, y - 6); c.lineTo(g + s * 7, y - 20); c.lineTo(g + s * 7, y - 2); c.stroke(); } c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 16, 8, 0, 0, 7); c.moveTo(x, y - 24); c.lineTo(x, y + 26); c.stroke(); }
   wickets(x, y) { const c = this.c; c.fillStyle = "#cbbd80"; c.fillRect(x - 32, y - 5, 64, 10); c.strokeStyle = "#7d5a36"; c.lineWidth = 1.2; c.beginPath(); for (const s of [-28, 28]) for (const d of [-2.4, 0, 2.4]) { c.moveTo(x + s + d, y + 2); c.lineTo(x + s + d, y - 9); } c.stroke(); }
   pumpkin(x, y) { const c = this.c; c.fillStyle = "#d9792b"; c.strokeStyle = INK; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y, 5, 4, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#ffe07a"; c.fillRect(x - 2.6, y - 1.6, 1.6, 1.5); c.fillRect(x + 1, y - 1.6, 1.6, 1.5); c.fillRect(x - 2, y + 1.2, 4, 1); c.fillStyle = "#4d6b35"; c.fillRect(x - .7, y - 5.6, 1.5, 2); }
   snowman(x, y) {

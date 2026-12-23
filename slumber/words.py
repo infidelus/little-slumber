@@ -12,6 +12,9 @@ VILLAGE_SECOND = ["Slumber", "Dozing", "Nodding", "Snoring", "Yawning", "Napping
 RIVERS = ["Doze", "Trickle", "Dribble", "Mumble", "Amble", "Lull", "Wend", "Murmur"]
 PUBS = ["The Drowsy Badger", "The Dog & Bucket", "The Lost Marrow", "The Quiet Woman's Brother",
         "The Reluctant Swan", "The Three-Legged Mare", "The Bishop's Elbow", "The Sleeping Fox"]
+# The neighbours, who are all in a mood about something.
+RIVALS = ["Nether Grumbling", "Upper Muttering", "Great Huffing", "Long Sulking", "Much Fretting", "Little Bickering",
+          "Old Scowling", "Lower Tutting", "Moping-in-the-Marsh", "Wrangle St Mary"]
 SAINTS = ["St Swithin's", "St Mildred's", "St Cuthbert's", "St Werburgh's", "St Osyth's", "St Botolph's"]
 
 FEMALE = ["Agnes", "Beryl", "Cynthia", "Doreen", "Edith", "Florence", "Gwen", "Hilda", "Iris",
