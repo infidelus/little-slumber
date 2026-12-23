@@ -46,7 +46,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   *Gallop* gets through a day in sixteen seconds.
 - **Listen.** *Turn sound on*, under the map, for birds, weather and an owl, and church bells
   when there is a reason for them.
-  There is a proper carol on the evening of 23 December.
+  There are proper carols on the evening of 23 December, and in church at Christmas.
 - **Read the gossip.** Every rumour starts with something that really happened.
   Each time it is retold it may slip a little. Open one to see exactly who
   changed what.

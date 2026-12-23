@@ -3,8 +3,22 @@
  * There are no recordings; everything is built from simple waves and noise. */
 "use strict";
 
+/* The carols, all old enough to belong to everybody. A small letter is a low note, and a capital with a dash is a high one.
+ * The number is how many beats to hold it, and a note without one lasts a single beat. */
+const PITCH = { g: 196, a: 220, b: 246.94, c: 261.63, d: 293.66, e: 329.63, f: 369.99, G: 392, A: 440, B: 493.88, C: 523.25, "D-": 587.33 };
+const CAROLS = {
+  "Good King Wenceslas": { beat: .36, tune: "G G G A G G d2 e d e f G2 G2  G G G A G G d2 e d e f G2 G2" },
+  "Deck the Halls": { beat: .3, tune: "D-1.5 C.5 B A G A B G A.5 B.5 C.5 A.5 B1.5 A.5 G f G2  D-1.5 C.5 B A G A B G A.5 B.5 C.5 A.5 B1.5 A.5 G f G2" },
+  "We Wish You a Merry Christmas": { beat: .4, tune: "d G G.5 A.5 G.5 f.5 e e e A A.5 B.5 A.5 G.5 f d d B B.5 C.5 B.5 A.5 G e d.5 d.5 e A f G2" },
+  "Jingle Bells": { beat: .28, tune: "B B B2 B B B2 B D- G1.5 A.5 B4 C C C1.5 C.5 C B B B.5 B.5 D- D- C A G4" },
+  "Silent Night": { beat: .33, tune: "d1.5 e.5 d b3 d1.5 e.5 d b3 A2 A f3 G2 G d3 e2 e G1.5 f.5 e d1.5 e.5 d b3 e2 e G1.5 f.5 e d1.5 e.5 d b3 "
+    + "A2 A C1.5 A.5 f G3 B3 G1.5 d.5 b d1.5 c.5 a g3" },
+};
+const carolNotes = (tune) => tune.trim().split(/\s+/).map(n => { const [, note, beats] = n.match(/^([a-gA-G]-?)([\d.]*)$/); return [note, Number(beats) || 1]; });
+const carolLength = (name) => carolNotes(CAROLS[name].tune).reduce((sum, [, beats]) => sum + beats, 0) * CAROLS[name].beat;
+
 class Soundscape {
-  constructor() { this.on = false; this.lastMinute = null; this.calling = ""; this.singing = 0; }
+  constructor() { this.on = false; this.lastMinute = null; this.calling = ""; this.singing = 0; this.sung = []; }
 
   toggle() {
     this.on = !this.on;
@@ -42,17 +56,17 @@ class Soundscape {
 
   caw(start) { for (let i = 0; i < 3; i++) this.tone(640, start + i * .42, .26, .028, 470, "sawtooth"); }
 
-  /* Good King Wenceslas, one verse, on something like a small organ. Each note is a pitch and how long to hold it. */
-  carol() {
-    const G = 392, D = 293.66, E = 329.63, F = 369.99, A = 440, B = 493.88, C = 523.25, high = 587.33, beat = .42;
-    const line = [[G, 1], [G, 1], [G, 1], [A, 1], [G, 1], [G, 1], [D, 2], [E, 1], [D, 1], [E, 1], [F, 1], [G, 2], [G, 2]];
-    const rest = [[high, 1], [C, 1], [B, 1], [A, 1], [B, 1], [A, 1], [G, 2], [E, 1], [D, 1], [E, 1], [F, 1], [G, 2], [G, 2],
-      [D, 1], [D, 1], [E, 1], [F, 1], [G, 1], [G, 1], [A, 2], [high, 1], [C, 1], [B, 1], [A, 1], [G, 2], [C, 2], [G, 4]];
+  /* Sing something that will be finished before everybody goes home, and has not been sung this evening. */
+  carol(seconds) {
+    const fits = Object.keys(CAROLS).filter(name => !this.sung.includes(name) && carolLength(name) < seconds);
+    if (!fits.length) return;
+    const name = fits[Math.floor(Math.random() * fits.length)], { beat, tune } = CAROLS[name];
     let when = .2;
-    for (const [pitch, beats] of [...line, ...line, ...rest]) {
-      this.tone(pitch, when, beats * beat * 1.5, .11, pitch, "triangle"); this.tone(pitch / 2, when, beats * beat * 1.5, .06); when += beats * beat;
+    for (const [note, beats] of carolNotes(tune)) {
+      const pitch = PITCH[note], hold = beats * beat * 1.4;
+      this.tone(pitch, when, hold, .11, pitch, "triangle"); this.tone(pitch / 2, when, hold, .06); when += beats * beat;
     }
-    this.singing = this.audio.currentTime + when + 4;
+    this.sung.push(name); this.singing = this.audio.currentTime + when + 1.2;
   }
 
   /* Called several times a second with the latest news from the village. */
@@ -65,12 +79,12 @@ class Soundscape {
     const minute = state.now, before = this.lastMinute, calling = state.events.filter(e => e.on && ["service", "midnight", "christmas", "wedding"].includes(e.key)).map(e => e.key).join();
     if (before !== null && state.speed > 0 && state.speed <= 2) {
       if (before < 720 && minute >= 720 && minute < 730) for (let i = 0; i < 3; i++) this.bell(i * 1.6);
-      if (calling && calling !== this.calling) this.peal(calling.includes("wedding") ? 5 : 2);
+      if (calling && calling !== this.calling) { this.peal(calling.includes("wedding") ? 5 : 2); this.singing = Math.max(this.singing, now + 6); }
     }
     this.lastMinute = minute; this.calling = calling;
     if (state.speed === 0) return;
-    const carols = state.speed <= 12 && state.events.some(e => e.key === "carols" && e.on);
-    if (carols && now > this.singing) this.carol();
+    const singing = state.events.find(e => e.on && ["carols", "midnight", "christmas"].includes(e.key));
+    if (!singing) this.sung = []; else if (now > this.singing && state.speed <= 12) this.carol(singing.left / state.speed + 1);
     const day = state.now > state.rise - 40 && state.now < state.down;
     if (day && !wet && state.sky !== "snow" && Math.random() < (state.season === "winter" ? .03 : .06)) {
       const base = 2400 + Math.random() * 1700;

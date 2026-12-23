@@ -215,7 +215,7 @@ def state(keeper, query):
     lines = [dict(l, when=when(v, l["t"])) for l in v.chronicle if l["id"] > since][-60:]
     case = mystery.open_case(v)
     events = [dict(key=e["key"], name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
-                   on=e["start"] <= now < e["end"]) for e in v.events if now < e["end"]]
+                   on=e["start"] <= now < e["end"], left=e["end"] - now) for e in v.events if now < e["end"]]
     return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
