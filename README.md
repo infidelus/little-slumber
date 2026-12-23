@@ -56,7 +56,8 @@ village is saved in the `saves` folder.
   football or cricket, with whoever turns up on the green. If too few do, there
   is always the labrador. Results and scorecards are in the Gazette, and the
   table is under *News*.
-- **Take the Gazette.** The village paper comes out every Saturday.
+- **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to
+  see it as a proper newspaper page, which will print on one sheet of A4.
 - **Stay for years.** People marry, have children, retire, move away and die. The
   young leave to seek their fortunes in Grimsby, and some of them come back.
 - **Enjoy the calendar.** There are carols, a pancake race, a maypole, a fete,
@@ -65,6 +66,8 @@ village is saved in the `saves` folder.
 ![The same village in the evening, with the Gazette open](docs/evening.jpg)
 
 ![The Village Fete in July, with one villager's page open](docs/fete.jpg)
+
+![A page of the Gazette, opened out](docs/gazette.jpg)
 
 ## Fiddling with it
 

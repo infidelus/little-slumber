@@ -235,7 +235,7 @@ function drawPaper(p) {
   const story = (a) => el("div", {}, el("h3", {}, a.head), el("p", {}, `${a.when}: ${a.text}`, a.quote ? ` \u201c${a.quote[0]}${/[?!]$/.test(a.quote[0]) ? "" : ","}\u201d said ${a.quote[1]}.` : ""));
   const part = (title, items, cls = "") => items.length ? el("section", { className: cls }, el("h3", {}, title), items.map(i => el("p", {}, i))) : null;
   const lead = story(p.articles[0] || { head: "NO NEWS", when: "All week", text: "Nothing happened." }); lead.className = "lead";
-  fill(el("div", { className: "pager" }, turn(p.number - 1, "Earlier issue"), turn(p.number + 1, "Later issue")),
+  fill(el("div", { className: "pager" }, turn(p.number - 1, "Earlier issue"), el("button", { className: "link", onclick: () => openBroadsheet(p) }, "Open it out"), turn(p.number + 1, "Later issue")),
     el("div", { className: "masthead" }, el("h2", {}, p.title), el("p", {}, `${p.date}. No. ${p.number}. Price: one biscuit.`)),
     lead, p.articles.slice(1).map(story),
     p.match ? el("div", { className: "match" }, el("h3", {}, `${p.match.sport === "cricket" ? "Cricket" : "Football"}: ${p.match.opponent}`), matchCard(p.match), p.league.length ? leagueTable(p.league) : null) : null,

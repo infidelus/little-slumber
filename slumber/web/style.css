@@ -202,3 +202,46 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .stranger select { width: 100%; font: inherit; padding: 9px 10px; margin-bottom: 8px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
 .poll { display: grid; grid-template-columns: 1fr auto; padding: 6px 0; }
 .poll i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--brass); margin-top: 3px; }
+
+/* The Gazette, opened out on the table. The sheet is exactly A4. */
+#reader { position: fixed; inset: 0; z-index: 20; overflow: auto; background: #14211f; padding: 18px; }
+#reader .tools { position: sticky; top: 0; left: 0; z-index: 1; justify-content: center; margin-bottom: 16px; }
+.broadsheet {
+  width: 210mm; height: 297mm; margin: 0 auto; padding: 11mm 12mm; overflow: hidden; background: #f0eee8; color: var(--ink);
+  display: flex; flex-direction: column; font: 13px/1.32 Alegreya, Georgia, serif; box-shadow: 0 6px 30px #0009;
+}
+.broadsheet p { margin: 0 0 .35em; hyphens: auto; }
+.broadsheet header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.broadsheet h1 { font-size: 45px; line-height: 1; text-align: center; white-space: nowrap; }
+.broadsheet .ear { font-size: 12px; line-height: 1.25; font-style: italic; margin: 0; hyphens: none; white-space: nowrap; }
+.broadsheet .ear:last-child { text-align: right; }
+.broadsheet .dateline { display: flex; justify-content: space-between; border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); margin: 7px 0 10px; padding: 3px 0; font-size: 13px; }
+.broadsheet h2 { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+.broadsheet h3 { font: 700 1.14em/1.15 Alegreya, Georgia, serif; margin: 0 0 .2em; }
+.broadsheet .front { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.broadsheet .splash > p { font-size: 1.22em; }
+.broadsheet .side { border-left: 1px solid #a9a59c; padding-left: 15px; }
+.broadsheet .side section { margin-bottom: .9em; }
+.broadsheet figure { margin: 0 0 8px; }
+.broadsheet figure canvas { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+.broadsheet figcaption { font-style: italic; font-size: .95em; margin-top: 3px; }
+.broadsheet .columns { flex: 1; min-height: 0; columns: 3; column-gap: 22px; column-rule: 1px solid #a9a59c; margin-top: 10px; }
+.broadsheet .columns section { break-inside: avoid; padding-bottom: .85em; }
+.broadsheet .columns .sums { break-inside: auto; }
+.broadsheet tr { break-inside: avoid; }
+.broadsheet .columns h3 { break-after: avoid; }
+.broadsheet table { margin: .3em 0; }
+.broadsheet th { color: inherit; }
+.broadsheet td, .broadsheet th { padding: .1em 0 .1em .4em; font-size: .92em; }
+.broadsheet td:first-child { padding-left: 0; }
+.broadsheet tr + tr td { border-color: #c4c0b7; }
+.broadsheet table:has(th) td:not(:first-child) { width: 2em; }
+.broadsheet .ads p { border: 1px solid var(--ink); padding: .3em .5em; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body:has(#reader) { display: block; height: auto; background: none; }
+  body:has(#reader) > :not(#reader), #reader .tools { display: none; }
+  #reader { position: static; padding: 0; overflow: visible; background: none; }
+  .broadsheet { box-shadow: none; background: none; margin: 0; height: 296.5mm; }
+}
