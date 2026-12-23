@@ -1,7 +1,7 @@
 """
 The Gazette: a weekly newspaper, written by the village about itself.
 """
-from . import almanac, gossip, sport, words
+from . import almanac, gossip, sport, wildlife, words
 
 DAY = 1440
 
@@ -19,6 +19,7 @@ HEADLINES = {
     "incident": ["INCIDENT IN VILLAGE", "'IT COULD HAVE BEEN WORSE'", "WITNESSES SPEAK"],
     "birthday": ["MANY HAPPY RETURNS"],
     "village": ["ALL CHANGE"],
+    "nature": ["NATURE STIRS", "SEEN IN THE HEDGEROW"],
     "sport": ["FROM THE GREEN", "FULL TIME", "OUR SPORTS CORRESPONDENT WRITES"],
     "tea": ["TEA IS TAKEN", "TABLE FOR TWO"],
     "pie": ["MYSTERY PIE", "WHO BAKED IT?"],
@@ -107,6 +108,7 @@ def make_issue(village):
         weather=f"The week was mostly {common}, between {min(temps)}\u00b0 and {max(temps)}\u00b0. "
                 f"Tomorrow: {SKY_WORDS[village.tomorrow['am']]}, {village.tomorrow['temp']}\u00b0. "
                 f"The Gazette accepts no responsibility.",
+        nature=wildlife.notes(village, since),
         thought=[rng.choice(words.THOUGHTS), vicar])
 
 

@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, gazette, gossip, meddling, mystery, sport, words
+from . import almanac, gazette, gossip, meddling, mystery, sport, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -47,6 +47,10 @@ class Village:
         self.annals = []           # the parish register: the things worth remembering for ever
         self.invitations = []      # teas arranged for another day
         self.league = None         # this season's football or cricket (see sport.py)
+        self.wild = []             # creatures about at the moment (see wildlife.py)
+        self.nature = []           # recent sightings by villagers: [minute, kind, person id]
+        self.seen = {}             # when each kind was last seen by anybody
+        self.notebook = {}         # what you have spotted yourself: kind -> minute
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -228,6 +232,8 @@ class Village:
                 self._walk(person)
             elif self.minute >= person.until:
                 self._decide(person)
+        if now % 3 == 0:
+            wildlife.stir(self)
         if now % 10 == 0:
             self._conversations()
             if now % 20 == 0:
@@ -865,10 +871,11 @@ class Village:
     # -- saving and loading -----------------------------------------------------------
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
-            "annals", "invitations", "last_meddle", "league"]
+            "annals", "invitations", "last_meddle", "league",
+            "wild", "nature", "seen", "notebook"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
-                 league=lambda: None)
+                 league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

@@ -6,7 +6,7 @@ const canvas = $("#map"), pen = canvas.getContext("2d"), content = $("#content")
 const sound = new Soundscape();
 let world, state, painter, tab = "news", chosen = null, followed = null;
 let news = [], lastLine = 0, seenPaper = 0, seenCase = 0, statements = {}, crossed = new Set(), wetness = [];
-const view = { x: 0, y: 0, zoom: 1 }, figures = new Map();
+const view = { x: 0, y: 0, zoom: 1 }, figures = new Map(), creatures = new Map();
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- talking to Python -------------------------------------------------- */
@@ -55,6 +55,7 @@ function drawNews() {
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: () => drawRegister().catch(() => {}) }, "Open the parish register"),
       el("button", { className: "action plain", onclick: () => drawLeague().catch(() => {}) }, "See the league"),
+      el("button", { className: "action plain", onclick: () => drawNotebook().catch(() => {}) }, "Open your nature notebook"),
       el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
 }
 
@@ -94,7 +95,7 @@ async function drawPerson() {
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
   fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
-    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. Lives at ${p.home}.`),
+    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.alive ? "Lives" : "Lived"} at ${p.home}.`),
     p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
     el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
       fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
@@ -148,6 +149,30 @@ function tableOf(rows, head, bold) {
 }
 const leagueTable = (rows) => tableOf(rows, ["", "P", "W", "D", "L", "Pts"], world.names.village);
 const matchCard = (m) => [el("p", {}, `${m.date}. ${m.result}`), m.card.length ? tableOf(m.card, null, "Total") : null, m.notes ? el("p", {}, m.notes) : null];
+
+/* Your own record of the wildlife, with sketches. */
+async function drawNotebook(latest) {
+  const pages = await get("notebook"), n = pages.filter(p => p.found).length; tab = "notebook"; content.scrollTop = 0;
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  chosen = null;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "Your nature notebook"),
+    el("p", { className: "quiet" }, `${n} of ${pages.length} found. Click on a creature on the map to write it down.`),
+    [...pages].sort((a, b) => (b.kind === latest) - (a.kind === latest) || b.found - a.found).map(p => {
+      const art = el("canvas", { width: 128, height: 112 }), c = art.getContext("2d"); c.translate(64, ({ geese: 56, swallow: 56, bat: 56, owl: 62, butterfly: 56 }[p.kind] || 92)); const k = { geese: .9, stag: 1.7, deer: 2, heron: 2.6, fox: 2.6, owl: 2.8 }[p.kind] || 4; c.scale(k, k); c.lineCap = "round";
+      if (p.kind === "geese") c.translate(26, 0);
+      CREATURE_ART[p.kind](c, p.kind === "butterfly" ? 160 : 60, 0);
+      if (!p.found) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#182e2a"; c.fillRect(0, 0, 128, 112); }
+      const name = p.name.replace(/^(a|the) /, "") || "?";
+      return el("div", { className: "page" + (p.found ? "" : " missing") }, art, el("div", {}, el("b", {}, name[0].toUpperCase() + name.slice(1)), p.when ? el("span", { className: "quiet" }, `, ${p.when}`) : null, el("p", {}, p.text)));
+    }));
+}
+
+let toastTimer;
+async function spotCreature(w) {
+  const found = await post("spot", { id: w.id }), note = $("#spotted"); if (found.gone) return;
+  note.textContent = found.new ? `You spotted ${found.name}! It's in your notebook.` : `${found.name[0].toUpperCase() + found.name.slice(1)}. You've met before.`;
+  note.onclick = () => { note.hidden = true; drawNotebook(found.kind); }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000);
+}
 
 async function drawLeague() {
   const l = await get("league"); tab = "league"; content.scrollTop = 0;
@@ -215,7 +240,7 @@ function drawPaper(p) {
     lead, p.articles.slice(1).map(story),
     p.match ? el("div", { className: "match" }, el("h3", {}, `${p.match.sport === "cricket" ? "Cricket" : "Football"}: ${p.match.opponent}`), matchCard(p.match), p.league.length ? leagueTable(p.league) : null) : null,
     el("div", { className: "cols" }, part("Overheard", p.overheard), part("Corrections", p.corrections), part("Letters", p.letters),
-      part("Sport", p.sport), part("Weather", [p.weather]), part("The week ahead", p.ahead), part("Small ads", p.ads, "ads"),
+      part("Sport", p.sport), part("Nature notes", p.nature || []), part("Weather", [p.weather]), part("The week ahead", p.ahead), part("Small ads", p.ads, "ads"),
       part("Thought for the week", [`\u201c${p.thought[0]}\u201d`, p.thought[1]])));
 }
 
@@ -319,6 +344,10 @@ function frame(time) {
     f.moving = far > 1.2 && state.speed > 0;
     if (far > CELL * 14) { f.x = f.tx; f.y = f.ty; } else { const p = Math.min(1, dt * 4.5); f.x += dx * p; f.y += dy * p; }
   }
+  for (const w of creatures.values()) {
+    const dx = w.tx - w.x, dy = w.ty - w.y, p = Math.min(1, dt * (FLYING[w.kind] ? 1.6 : 2.4)); w.moving = Math.hypot(dx, dy) > 1.5 && state.speed > 0;
+    if (Math.abs(dx) > 2) w.face = Math.sign(dx); w.x += dx * p; w.y += dy * p;
+  }
   const star = followed && figures.get(followed);
   if (star && !drag) { const z = view.zoom, gx = star.x - canvas.clientWidth / 2 / z, gy = star.y - canvas.clientHeight / 2 / z; view.x += (gx - view.x) * Math.min(1, dt * 3); view.y += (gy - view.y) * Math.min(1, dt * 3); clampView(); }
 
@@ -330,6 +359,7 @@ function frame(time) {
   if (!state.frozen) ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
+  for (const w of creatures.values()) if (!NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed);
   if (state.match) visitors(time);
   bonfire(time);
   smoke(time);
@@ -346,6 +376,8 @@ function frame(time) {
   pen.globalCompositeOperation = "source-over";
   if (dark > .25) lights(dark);
   if (painter.christmas) fairyLights(time, dark);
+  // Creatures of the night are drawn by moonlight, on top of the dark.
+  pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
   bubbles(time);
   pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   weather(time, dt);
@@ -439,6 +471,7 @@ const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clie
 function under([x, y]) {
   let best = null, near = 14;
   for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
+  for (const w of creatures.values()) { const d = Math.hypot(w.x - x, w.y - (FLYING[w.kind] || 6) - y); if (d < Math.min(near, w.kind === "geese" ? 50 : 14) || (w.kind === "geese" && d < 50)) { near = d; best = { creature: w }; } }
   if (best) return best;
   for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
   return null;
@@ -458,14 +491,15 @@ canvas.addEventListener("pointermove", e => {
   }
   const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
   if (!hit) return;
-  if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), `, ${hit.person.activity}`);
+  if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
+  else if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), `, ${hit.person.activity}`);
   else { const n = [...figures.values()].filter(f => f.inside === hit.place.id).length; tip.replaceChildren(el("b", {}, hit.place.name[0].toUpperCase() + hit.place.name.slice(1)), n ? `, ${n} inside` : ", nobody in"); }
   const r = $("#stage").getBoundingClientRect(), half = tip.offsetWidth / 2;
   tip.style.left = Math.max(half + 4, Math.min(r.width - half - 4, e.clientX - r.left)) + "px"; tip.style.top = Math.max(34, e.clientY - r.top - 14) + "px";
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
@@ -504,6 +538,13 @@ async function update() {
     if (f.x === undefined) { f.x = f.tx; f.y = f.ty; }
   }
   for (const id of figures.keys()) if (!present.has(id)) figures.delete(id);
+  const about = new Set();
+  for (const [id, kind, x, y] of s.wild) {
+    about.add(id); let w = creatures.get(id);
+    if (!w) creatures.set(id, w = { id, kind, face: scatter(id, 2) > .5 ? 1 : -1, x: (x + scatter(id, 4)) * CELL, y: (y + .3 + scatter(id, 5) * .6) * CELL }); if (kind === "geese") w.face = 1;
+    w.tx = (x + scatter(id, 4)) * CELL; w.ty = (y + .3 + scatter(id, 5) * .6) * CELL;
+  }
+  for (const id of creatures.keys()) if (!about.has(id)) creatures.delete(id);
   if (s.lines.length) { news.push(...s.lines); news = news.slice(-200); lastLine = s.lines.at(-1).id; if (tab === "news" && !chosen) drawNews(); }
   $("#clock").textContent = s.clock; $("#date").textContent = s.date;
   $("#weather").textContent = `${SKIES[s.sky]}, ${s.temp}\u00b0`;

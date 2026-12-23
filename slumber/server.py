@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, gossip, meddling, mystery, sport, words
+from . import almanac, gossip, meddling, mystery, sport, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -135,6 +135,7 @@ def state(keeper, query):
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
                 people=people, cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
+                wild=[[w["id"], w["kind"], w["x"], w["y"]] for w in v.wild],
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
                             and e["start"] - 10 <= now < e["end"]), ""),
@@ -251,6 +252,21 @@ def league(keeper, query):
                 table=[[name, r["played"], r["won"], r["drawn"], r["lost"], r["points"]] for name, r in sport.table(now)])
 
 
+def notebook(keeper, query):
+    v = keeper.village
+    pages = []
+    for key, (name, _, _, _, _, _, text, hint) in wildlife.CREATURES.items():
+        found = key in v.notebook
+        pages.append(dict(kind=key, found=found, name=name if found or key != "stag" else "", text=text if found else hint,
+                          when=when(v, v.notebook[key]) if found else ""))
+    return pages
+
+
+def spot(keeper, body):
+    v = keeper.village
+    return wildlife.spot(v, body["id"]) or dict(gone=True)
+
+
 def bonds(keeper, query):
     """Everybody and their attachments, for the 'who likes whom' picture."""
     v = keeper.village
@@ -310,9 +326,9 @@ def new_village(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds, "/api/league": league,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle, "/api/spot": spot}
 
 
 class Handler(BaseHTTPRequestHandler):

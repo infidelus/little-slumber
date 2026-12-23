@@ -13,7 +13,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, gossip, meddling, mystery, sport
+from slumber import almanac, gossip, meddling, mystery, sport, wildlife
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -210,7 +210,7 @@ class Meddling(unittest.TestCase):
 
     def test_villages_saved_before_meddling_still_open(self):
         old = json.loads(self.village.dumps())
-        for name in ("annals", "invitations", "last_meddle", "league"):
+        for name in ("annals", "invitations", "last_meddle", "league", "wild", "nature", "seen", "notebook"):
             del old[name]
         for person in old["people"]:
             del person["memories"]
@@ -249,6 +249,36 @@ class League(unittest.TestCase):
         self.assertTrue([l for l in village.annals if l["kind"] == "sport" and "league" in l["text"]])
 
 
+class Wildlife(unittest.TestCase):
+    def visitors(self, day, days=12):
+        """Every kind of creature that turns up over a few days, checking each is in season."""
+        village, kinds = Village(6, day, warm_up=1), {}
+        for _ in range(days * 24):
+            village.run(60)
+            for w in village.wild:
+                kinds[w["kind"]] = w["id"]
+                self.assertIn(village.today().month, wildlife.CREATURES[w["kind"]][1])
+        return village, kinds
+
+    def test_summer_and_winter_differ(self):
+        _, winter = self.visitors(date(2027, 1, 5))
+        village, summer = self.visitors(date(2027, 6, 5))
+        self.assertNotIn("swallow", winter)
+        self.assertNotIn("hedgehog", winter)
+        self.assertTrue({"swallow", "hedgehog", "bat", "rabbit"} <= set(summer), summer)
+        self.assertTrue(village.nature)
+
+    def test_the_notebook(self):
+        village = Village(6, date(2027, 6, 5), warm_up=1)
+        while not village.wild:
+            village.run(20)
+        creature = village.wild[0]
+        self.assertTrue(wildlife.spot(village, creature["id"])["new"])
+        self.assertFalse(wildlife.spot(village, creature["id"])["new"])
+        self.assertIsNone(wildlife.spot(village, 999999))
+        self.assertEqual(list(village.notebook), [creature["kind"]])
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -279,7 +309,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

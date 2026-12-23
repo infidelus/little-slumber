@@ -44,6 +44,8 @@ village is saved in the `saves` folder.
 - **See who likes whom.** It's under *People*: friends, sweethearts and feuds,
   with the reason for each feud. The reasons are real: villagers remember who
   helped them out of the pond, and who stood there and laughed.
+- **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the
+  hour and the weather. Click on one to write it down. One of them does not exist.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.
@@ -75,6 +77,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/wildlife.py` | Creatures, and when they appear |
 | `slumber/sport.py` | Football, cricket and the league |
 | `slumber/meddling.py` | What you can do to interfere |
 | `slumber/gazette.py` | The newspaper |

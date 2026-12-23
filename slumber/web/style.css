@@ -182,3 +182,13 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .newsprint th { color: inherit; }
 .newsprint .match { border-top: 1px solid var(--ink); margin-top: 16px; }
 .newsprint .match table { font-size: 15.5px; }
+
+/* The nature notebook */
+.page { display: grid; grid-template-columns: 80px 1fr; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--enamel-light); }
+.page canvas { width: 80px; height: 70px; background: #cfd8c0; border-radius: 5px; }
+.page.missing canvas { background: var(--enamel-light); }
+.page.missing p { color: var(--quiet); }
+#spotted {
+  position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--brass); color: var(--enamel-deep);
+  padding: 10px 18px; border-radius: 6px; font-weight: 700; box-shadow: 0 3px 12px #0006; max-width: 90%;
+}
