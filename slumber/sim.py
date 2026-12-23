@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, gazette, gossip, meddling, mystery, sport, stranger, wildlife, words
+from . import almanac, christmas, gazette, gossip, meddling, mystery, sport, stranger, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -52,6 +52,7 @@ class Village:
         self.seen = {}             # when each kind was last seen by anybody
         self.notebook = {}         # what you have spotted yourself: kind -> minute
         self.visits = []           # strangers at the pub, past and present (see stranger.py)
+        self.presents = None       # the latest Secret Santa (see christmas.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -237,6 +238,7 @@ class Village:
             wildlife.stir(self)
         if now % 10 == 0:
             stranger.watch(self)
+            christmas.watch(self)
             self._conversations()
             if now % 20 == 0:
                 self._cats_prowl()
@@ -633,6 +635,7 @@ class Village:
         self._feelings_cool()
         self._life_and_death(today)
         stranger.new_day(self)
+        christmas.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -879,10 +882,10 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits"]
+            "wild", "nature", "seen", "notebook", "visits", "presents"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
-                 league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list)
+                 league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, gossip, meddling, mystery, sport, stranger, wildlife, words
+from . import almanac, christmas, gossip, meddling, mystery, sport, stranger, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -112,6 +112,9 @@ def introduction(village):
         story = max(spreading, key=lambda s: gossip.how_wrong(s["versions"][gossip.wildest(s)]))
         told = gossip.wording(village.people, story["versions"][gossip.wildest(story)])
         going_on.append(dict(text=f"Some people believe that {told}.", see="What really happened", tab="gossip"))
+    swap = christmas.this_year(village)
+    if swap and not swap["opened"]:
+        going_on.append(dict(text="Names have been drawn for Secret Santa.", see="Feel the parcels", tab="presents"))
     for event in village.events[:1]:
         going_on.append(dict(text=f"Today there is {event['name']}, at {village.clock(event['start'])}."
                              .replace("there is carols", "there are carols"), see="", tab=""))
@@ -159,6 +162,7 @@ def state(keeper, query):
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
                             and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
+                presents=bool(christmas.this_year(v)),
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
 
@@ -287,6 +291,10 @@ def spot(keeper, body):
     return wildlife.spot(v, body["id"]) or dict(gone=True)
 
 
+def presents(keeper, query):
+    return christmas.under_the_tree(keeper.village)
+
+
 def visitor(keeper, query):
     """The stranger at the pub, or the last one there was."""
     v = keeper.village
@@ -367,7 +375,7 @@ def new_village(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
 POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 

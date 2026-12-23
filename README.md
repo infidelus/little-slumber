@@ -66,7 +66,10 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   see it as a proper newspaper page, which will print on one sheet of A4.
 - **Stay for years.** People marry, have children, retire, move away and die. The
   young leave to seek their fortunes in Grimsby, and some of them come back.
-- **Enjoy the calendar.** There are carols, a pancake race, a maypole, a fete,
+- **Enjoy Christmas.** The whole village does a Secret Santa. Feel the parcels under
+  *News*, find out who gave whom what on Christmas afternoon, and stay up late on
+  Christmas Eve if you can.
+- **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
 
 ![Carols on a wet evening, with the Gazette open](docs/evening.jpg)
@@ -89,6 +92,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/christmas.py` | Secret Santa |
 | `slumber/stranger.py` | Strangers at the pub, and theories about them |
 | `slumber/wildlife.py` | Creatures, and when they appear |
 | `slumber/sport.py` | Football, cricket and the league |

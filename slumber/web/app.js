@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister)),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), state.presents ? also("Under the tree", drawPresents) : null),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
 }
@@ -166,8 +166,22 @@ async function drawNotebook(latest) {
     }));
 }
 
+/* Secret Santa: the shapes of the parcels beforehand, and the whole truth afterwards. */
+async function drawPresents() {
+  const p = await get("presents"); if (!p) return; tab = "presents"; chosen = null; content.scrollTop = 0;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "Under the tree"),
+    el("p", { className: "quiet" }, p.opened ? "Who gave what to whom, and what was said. The worst are at the top." : "The village Secret Santa. Everything is opened at half past two on Christmas Day. Until then, no shaking."),
+    p.parcels.map(g => el("div", { className: "line" }, p.opened
+      ? [link(g.to), ` was given ${g.gift} by `, link(g.by), `. \u201c${g.said}${/[?!]$/.test(g.said) ? "" : "."}\u201d`]
+      : [link(g.to), `: ${g.parcel}.`])));
+}
+
 let toastTimer;
 async function spotCreature(w) {
+  if (w.sleigh) {
+    const note = $("#spotted"); note.textContent = "You saw nothing. Go to bed."; note.onclick = () => { note.hidden = true; };
+    note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000); return;
+  }
   const found = await post("spot", { id: w.id }), note = $("#spotted"); if (found.gone) return;
   note.textContent = found.new ? `You spotted ${found.name}! It's in your notebook.` : `${found.name[0].toUpperCase() + found.name.slice(1)}. You've met before.`;
   note.onclick = () => { note.hidden = true; drawNotebook(found.kind); }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000);
@@ -399,6 +413,7 @@ function frame(time) {
   if (painter.christmas) fairyLights(time, dark);
   // Creatures of the night are drawn by moonlight, on top of the dark.
   pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
+  somebodyBusy(time, dt);
   bubbles(time);
   pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   weather(time, dt);
@@ -433,6 +448,29 @@ function visitors(time) {
   }
   const b = calm ? 0 : time / 700, bx = (g.x + side + Math.sin(b) * 3) * CELL, by = (g.y + 2 + Math.cos(b * .7) * 1.6) * CELL, up = Math.abs(Math.sin(b * 2)) * 9;
   pen.fillStyle = cricket ? "#a5291f" : "#fff"; pen.strokeStyle = INK; pen.lineWidth = .7; pen.beginPath(); pen.arc(bx, by - up, cricket ? 1.7 : 2.7, 0, 7); pen.fill(); pen.stroke();
+}
+
+/* Ten to midnight on Christmas Eve. */
+const sleigh = { on: false, x: 0, y: 0, way: 0 };
+function somebodyBusy(time, dt) {
+  const gone = state.month === 12 && state.day === 24 && state.now >= 1430 ? state.now - 1430 : state.month === 12 && state.day === 25 && state.now < 20 ? state.now + 10 : -1;
+  sleigh.on = gone >= 0; if (!sleigh.on) { sleigh.way = 0; return; }
+  const aim = gone / 30; sleigh.way = Math.abs(aim - sleigh.way) > .3 ? aim : sleigh.way + (aim - sleigh.way) * Math.min(1, dt * 2);
+  const at = (w) => [(-.12 + w * 1.24) * painter.w * CELL, (.42 - Math.sin(w * Math.PI) * .2) * painter.h * CELL];
+  [sleigh.x, sleigh.y] = at(sleigh.way);
+  for (let i = 1; i < 60; i++) { const [x, y] = at(sleigh.way - i * .0035); pen.globalAlpha = (1 - i / 60) * (.5 + scatter(i, Math.floor(time / 120)) * .5); pen.fillStyle = i % 3 ? "#ffe9a8" : "#fff"; pen.beginPath(); pen.arc(x - 34, y - 4 + (scatter(i, 3) - .5) * (6 + i * .5), 1.7 * (1 - i / 80), 0, 7); pen.fill(); }
+  pen.globalAlpha = 1; pen.lineCap = "round"; pen.lineJoin = "round";
+  for (let i = 3; i >= 0; i--) {
+    const [x, y] = at(sleigh.way + .013 + i * .0165); pen.save(); pen.translate(x, y + (calm ? 0 : Math.sin(time / 170 + i) * 2)); pen.scale(.8, .8);
+    CREATURE_ART.deer(pen, 0, calm ? 0 : Math.sin(time / 90 + i) * 3); strokes(pen, "#e2cfa0", 1.3, [9, -23, 7, -31, 4, -33], [7, -31, 11, -34]);
+    if (i === 3) { glowRound(pen, 15, -20, 13, .7); blob(pen, "#f0301e", 15, -20, 2.4, 2.4); } pen.restore();
+  }
+  const [fx, fy] = at(sleigh.way + .066); strokes(pen, "#e0ae4d", .9, [sleigh.x + 12, sleigh.y - 8, fx, fy - 10]);
+  pen.save(); pen.translate(sleigh.x, sleigh.y);
+  strokes(pen, "#e0ae4d", 2, [-19, 2, 15, 2, 20, -4]); blob(pen, "#7a5a36", -11, -17, 8.5, 9.5);
+  pen.fillStyle = "#b8302a"; pen.strokeStyle = INK; pen.lineWidth = 1; pen.beginPath(); pen.moveTo(-21, -15); pen.quadraticCurveTo(-19, -1, -10, -1); pen.lineTo(10, -1); pen.quadraticCurveTo(18, -3, 16, -13); pen.quadraticCurveTo(9, -5, 0, -9); pen.quadraticCurveTo(-12, -9, -21, -15); pen.fill(); pen.stroke();
+  blob(pen, "#c93a30", 3, -14, 5.6, 6.5); blob(pen, "#f0cfae", 4.5, -22, 3.3, 3.2); blob(pen, "#fff", 5.5, -19, 3.6, 3.4); pen.fillStyle = "#c93a30"; pen.beginPath(); pen.moveTo(.8, -24); pen.lineTo(8, -24); pen.lineTo(-3, -32); pen.fill(); blob(pen, "#fff", -3, -32, 1.7, 1.7); strokes(pen, "#fff", 2, [.8, -24, 8, -24]);
+  pen.restore();
 }
 
 function bonfire(time) {
@@ -492,6 +530,7 @@ const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clie
 function under([x, y]) {
   let best = null, near = 14;
   for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
+  if (sleigh.on && Math.hypot(sleigh.x - x, sleigh.y - y) < 60) return { creature: { sleigh: true } };
   for (const w of creatures.values()) { const d = Math.hypot(w.x - x, w.y - (FLYING[w.kind] || 6) - y); if (d < Math.min(near, w.kind === "geese" ? 50 : 14) || (w.kind === "geese" && d < 50)) { near = d; best = { creature: w }; } }
   if (best) return best;
   for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
@@ -581,7 +620,7 @@ async function heartbeat() {
 }
 
 function showIntroduction(v) {
-  const box = $("#welcome"), go = (tab) => { box.close(); openTab(tab); };
+  const box = $("#welcome"), go = (tab) => { box.close(); tab === "presents" ? drawPresents().catch(() => {}) : openTab(tab); };
   box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
     ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
     el("p", { className: "gap quiet" }, "Click on anybody to follow them. Drag and scroll to get about. When you leave, the village carries on: one day for every hour."),

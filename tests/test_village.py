@@ -14,7 +14,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, gossip, meddling, mystery, sport, stranger, wildlife, words
+from slumber import almanac, christmas, gossip, meddling, mystery, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -211,7 +211,7 @@ class Meddling(unittest.TestCase):
 
     def test_villages_saved_before_meddling_still_open(self):
         old = json.loads(self.village.dumps())
-        for name in ("annals", "invitations", "last_meddle", "league", "wild", "nature", "seen", "notebook", "visits"):
+        for name in ("annals", "invitations", "last_meddle", "league", "wild", "nature", "seen", "notebook", "visits", "presents"):
             del old[name]
         for person in old["people"]:
             del person["memories"]
@@ -260,6 +260,35 @@ class NewVillage(unittest.TestCase):
                 self.assertTrue(hello["going_on"])
             again = Keeper(Path(folder) / "village.json")
             self.assertIsNone(again.away)                        # no fuss the second time
+
+
+class Christmas(unittest.TestCase):
+    def test_everybody_gives_and_gets(self):
+        village = Village(8, date(2026, 12, 23), warm_up=8)
+        swap = village.presents
+        self.assertEqual(sorted(g["by"] for g in swap["gifts"]), sorted(g["to"] for g in swap["gifts"]))
+        self.assertFalse([g for g in swap["gifts"] if g["by"] == g["to"]])
+        before = christmas.under_the_tree(village)
+        self.assertNotIn("by", before["parcels"][0])             # no peeping
+        self.assertNotIn("gift", before["parcels"][0])
+        village.run(3 * DAY)
+        self.assertTrue(village.presents["opened"])
+        self.assertTrue([l for l in village.chronicle if "Secret Santa presents have been opened" in l["text"]])
+        self.assertIn("gift", christmas.under_the_tree(village)["parcels"][0])
+        village.run(14 * DAY)
+        self.assertIsNone(christmas.under_the_tree(village))      # Twelfth Night: everything comes down
+
+    def test_an_unwanted_present_can_come_back(self):
+        village = Village(8, date(2026, 12, 23), warm_up=8)
+        a, b = [p for p in village.living() if village.is_adult(p)][:2]
+        gift = dict(by=a.id, to=b.id, gift="bath salts", parcel="square", again=b.id, hobby=a.hobby)
+        village.presents["gifts"] = [gift]
+        christmas.open_presents(village, village.presents)
+        self.assertEqual(gift["liked"], 0)
+        self.assertIn("recognised it", village.chronicle[-1]["text"])
+
+    def test_every_hobby_has_a_present(self):
+        self.assertEqual(set(words.GIFTS), set(words.HOBBIES) | {"anybody"})
 
 
 class Stranger(unittest.TestCase):
@@ -356,7 +385,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

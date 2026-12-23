@@ -83,6 +83,43 @@ SIGHTINGS = [
     ("pond", "looking in the reeds", "{name} up to the knees in the pond, looking for something and shushing people", ["birds", "treasure", "judge"]),
 ]
 
+# ---------------------------------------------------------------------------
+# Secret Santa (see christmas.py). Each gift is (what it is, what it looks like
+# wrapped). People often give something to do with their own hobby.
+# ---------------------------------------------------------------------------
+GIFTS = {
+    "vegetables": [("a prize leek", "long, and smelling of soup"), ("a sack of seed potatoes", "lumpy"), ("a jar of last year's beetroot", "round, and slightly leaking")],
+    "fishing": [("a tin of maggots", "small, and moving"), ("a spare float", "tiny"), ("a framed photograph of a perch", "flat")],
+    "birdwatching": [("a recording of a bittern", "flat and square"), ("a nesting box", "the shape of a nesting box"), ("half a pair of binoculars", "short and heavy")],
+    "bell-ringing": [("earplugs", "very small"), ("a length of good rope", "coiled"), ("a handbell", "ringing whenever it is moved")],
+    "darts": [("a dartboard signed by the giver", "round and flat"), ("three darts and a box of plasters", "sharp at one end")],
+    "painting": [("a portrait of them from memory", "flat, and still wet"), ("a painting of the pond", "flat"), ("another painting of the pond", "flat")],
+    "knitting": [("a scarf eleven feet long", "soft, and in two bags"), ("a hat with one ear", "soft"), ("a knitted cover for something", "soft, with holes")],
+    "baking": [("a fruit cake that can be stood on", "heavy"), ("a gingerbread model of their own house", "fragile, with crumbs"), ("an attempted sponge", "sinking in the middle")],
+    "model trains": [("a very small station master", "tiny"), ("a 1961 timetable", "flat and square"), ("a signal box to the correct scale", "tiny, with instructions")],
+    "metal detecting": [("a mounted ring-pull", "tiny, in a large box"), ("either a Roman coin or a washer", "small and round"), ("a bucket of interesting rust", "bucket-shaped")],
+    "poetry": [("a poem about their hat", "a single envelope"), ("an ode in nineteen parts", "a very thick envelope"), ("a rhyming dictionary with the good ones underlined", "book-shaped")],
+    "cribbage": [("a pack of fifty-one cards", "small and square"), ("a cribbage board made from a bannister", "long and thin")],
+    "anybody": [
+        ("bath salts", "square, and scented through the paper"), ("a calendar of goats", "flat"), ("a candle that smells of rain", "a cylinder"),
+        ("an egg timer", "ticking"), ("one glove", "soft, and rather small"), ("a book they lent the giver in March", "book-shaped"),
+        ("a jigsaw of the sea", "rattling"), ("a jar of marmalade", "jar-shaped"), ("a tea towel of the Isle of Wight", "soft and flat"),
+        ("slippers", "soft, and shaped like feet"), ("a new kettle", "obviously a kettle"), ("a singing fish", "humming"),
+        ("a good torch", "a cylinder"), ("a pot plant", "a pot plant with a bow on"), ("a second-hand teapot", "teapot-shaped"),
+        ("an opened box of the good chocolates", "light for its size"), ("a doorstop in the shape of a hen", "hen-shaped"), ("a woolly hat", "soft"),
+        ("an umbrella", "nobody is fooled"), ("a book about drains", "book-shaped"), ("a biscuit tin with buttons in it", "rattling"),
+        ("a photograph of the giver", "flat"), ("handkerchiefs", "small and flat"), ("a pocket watch", "small, and ticking"),
+        ("a polished onion", "round"), ("a snow globe of Swindon", "round and heavy"), ("a very good cheese", "announcing itself"),
+        ("a radio", "square, and quietly on"), ("a lamp shaped like a goose", "goose-shaped"), ("a voucher for a lift to the station", "a single envelope"),
+    ],
+}
+# What people say, from dismayed to delighted.
+THANKS = [
+    ["You shouldn't have", "Well, there it is", "I'll put it with the others", "I don't know what to say, and I've tried", "It's certainly a present"],
+    ["Very useful", "That's kind", "I had been nearly thinking of getting one", "It'll come in", "Oh! Yes. Lovely"],
+    ["How did you know?", "It's perfect", "I'm not crying", "I shall never use another", "Nobody has ever got me the right thing before"],
+]
+
 # The neighbours, who are all in a mood about something.
 RIVALS = ["Nether Grumbling", "Upper Muttering", "Great Huffing", "Long Sulking", "Much Fretting", "Little Bickering",
           "Old Scowling", "Lower Tutting", "Moping-in-the-Marsh", "Wrangle St Mary"]
