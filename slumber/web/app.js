@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", drawPresents) : null),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -278,10 +278,13 @@ async function drawChurchyard(who, answer) {
 }
 
 /* Secret Santa: the shapes of the parcels beforehand, and the whole truth afterwards. */
-async function drawPresents() {
-  const p = await get("presents"); if (!p) return; tab = "presents"; chosen = null; content.scrollTop = 0;
+async function drawPresents(p) {
+  p = p || await get("presents"); if (!p) return; tab = "presents"; chosen = null; content.scrollTop = 0;
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "Under the tree"),
     el("p", { className: "quiet" }, p.opened ? "Who gave what to whom, and what was said. The worst are at the top." : "The village Secret Santa. Everything is opened at half past two on Christmas Day. Until then, no shaking."),
+    p.choice ? [el("h3", {}, "You have drawn ", link(p.choice.to)), el("p", {}, "What will you give? It might help to find out what they are like."),
+      ...p.choice.options.map((o, i) => el("button", { className: "option" + (i === p.choice.chosen ? " chosen" : ""), "aria-pressed": i === p.choice.chosen, onclick: async () => drawPresents(await post("presents", { number: i }).catch(() => null)).catch(() => {}) }, o[0].toUpperCase() + o.slice(1))),
+      el("h3", {}, "Everybody's parcels")] : null,
     p.parcels.map(g => el("div", { className: "line" }, p.opened
       ? [link(g.to), ` was given ${g.gift} by `, link(g.by), `. \u201c${g.said}${/[?!]$/.test(g.said) ? "" : "."}\u201d`]
       : [link(g.to), `: ${g.parcel}.`])));
@@ -764,7 +767,7 @@ async function heartbeat() {
 }
 
 function showIntroduction(v) {
-  const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: drawPresents, churchyard: drawChurchyard }[tab] || (() => openTab(tab)))(); };
+  const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: () => drawPresents(), churchyard: () => drawChurchyard() }[tab] || (() => openTab(tab)))(); };
   box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
     ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
     el("p", { className: "gap quiet" }, "Click on anybody to follow them. Drag and scroll to get about. When you leave, the village carries on: one day for every hour."),

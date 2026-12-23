@@ -11,7 +11,7 @@ the church without being asked.
 import re
 from datetime import date
 
-from . import gossip, words
+from . import christmas, gossip, words
 from .people import compatibility
 
 DAY = 1440
@@ -55,6 +55,7 @@ def move_in(village, form):
     village._settle([person])
     person.activity, person.until = "unpacking boxes", village.minute + 40
     village.you = dict(id=person.id, since=village.minute, errand=None, spoken={})
+    christmas.join(village, person)
     where = village.place_name(home)
     if empty:
         text = f"{person.name} has moved into {where}. {rng.choice(words.MOVED_IN)}"

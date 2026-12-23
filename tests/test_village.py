@@ -290,6 +290,22 @@ class Christmas(unittest.TestCase):
         self.assertEqual(gift["liked"], 0)
         self.assertIn("recognised it", village.chronicle[-1]["text"])
 
+    def test_you_may_join_late_and_choose(self):
+        village = Village(8, date(2026, 12, 23), warm_up=8)
+        me = resident.move_in(village, MovingIn.FORM)
+        gifts = village.presents["gifts"]
+        self.assertEqual(sorted(g["by"] for g in gifts), sorted(g["to"] for g in gifts))
+        self.assertFalse([g for g in gifts if g["by"] == g["to"]])
+        choice = christmas.under_the_tree(village)["choice"]
+        christmas.choose(village, 2)
+        village.run(3 * DAY)
+        given = next(g for g in christmas.under_the_tree(village)["parcels"] if g["by"]["id"] == me.id)
+        self.assertEqual((given["gift"], given["to"]), (choice["options"][2], choice["to"]))
+        with self.assertRaises(ValueError):
+            christmas.choose(village, 1)
+        village.run(362 * DAY)                                   # and next year you are in it from the start
+        self.assertEqual(len(christmas.under_the_tree(village)["choice"]["options"]), 5)
+
     def test_every_hobby_has_a_present(self):
         self.assertEqual(set(words.GIFTS), set(words.HOBBIES) | {"anybody"})
 

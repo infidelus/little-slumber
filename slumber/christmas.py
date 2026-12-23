@@ -51,8 +51,42 @@ def draw_names(village):
             gift, parcel = ordinary.pop() if ordinary else rng.choice(words.GIFTS["anybody"])
         gifts.append(dict(by=giver.id, to=to.id, gift=gift, parcel=parcel, again=again, hobby=giver.hobby))
     village.presents = dict(year=today.year, gifts=gifts, opened=False)
+    if village.you:
+        _offer(village, village.you["id"])
     village.tell(f"Names have been drawn for the village Secret Santa. {len(gifts)} people have been told to keep a secret, "
                  f"and {rng.randint(2, 5)} have.", "christmas", 6)
+
+
+def join(village, person):
+    """Somebody has moved in after the draw. Squeeze them into the circle."""
+    swap = this_year(village)
+    if not swap or swap["opened"] or not swap["gifts"]:
+        return
+    link = village.rng.choice(swap["gifts"])
+    gift, parcel = village.rng.choice(words.GIFTS["anybody"])
+    swap["gifts"].append(dict(by=person.id, to=link["to"], gift=gift, parcel=parcel, again="", hobby=""))
+    link["to"] = person.id
+    _offer(village, person.id)
+
+
+def _offer(village, who):
+    """You are the one person who gets to choose. One of these is a safer bet than the others."""
+    rng, swap = village.rng, village.presents
+    to = village.people[next(g["to"] for g in swap["gifts"] if g["by"] == who)]
+    options = [(*rng.choice(words.GIFTS[to.hobby]), to.hobby)]
+    options += [(*item, "") for item in rng.sample(words.GIFTS["anybody"], 4)]
+    rng.shuffle(options)
+    swap["options"] = [list(o) for o in options]
+
+
+def choose(village, number):
+    swap = this_year(village)
+    if not swap or swap["opened"] or not village.you or not 0 <= number < len(swap.get("options", [])):
+        raise ValueError("too late")
+    mine = next(g for g in swap["gifts"] if g["by"] == village.you["id"])
+    mine["gift"], mine["parcel"], mine["hobby"] = swap["options"][number]
+    mine["again"] = ""
+    swap["chosen"] = number
 
 
 def watch(village):
@@ -110,7 +144,10 @@ def under_the_tree(village):
 
     here = [g for g in swap["gifts"] if village.people[g["to"]].alive and village.people[g["by"]].alive]
     if not swap["opened"]:
-        return dict(opened=False, parcels=sorted((dict(to=named(g["to"]), parcel=g["parcel"]) for g in here),
+        yours = next((g for g in here if village.you and g["by"] == village.you["id"]), None)
+        choice = dict(to=named(yours["to"]), options=[o[0] for o in swap["options"]], chosen=swap.get("chosen", -1)) \
+            if yours and swap.get("options") else None
+        return dict(opened=False, choice=choice, parcels=sorted((dict(to=named(g["to"]), parcel=g["parcel"]) for g in here),
                                                  key=lambda g: g["to"]["name"]))
     order = sorted(here, key=lambda g: (g["again"] != g["to"], g["liked"], village.people[g["to"]].name))
     return dict(opened=True, parcels=[dict(to=named(g["to"]), by=named(g["by"]), gift=g["gift"], said=g["said"],

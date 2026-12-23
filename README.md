@@ -81,7 +81,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   *Your other villages*, in the same place, takes you back.
 - **Enjoy Christmas.** The whole village does a Secret Santa. Feel the parcels under
   *News*, find out who gave whom what on Christmas afternoon, and stay up late on
-  Christmas Eve if you can.
+  Christmas Eve if you can. If you have moved in, you choose what you give.
 - **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
 
