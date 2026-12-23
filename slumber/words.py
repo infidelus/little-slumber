@@ -310,6 +310,16 @@ HATS = ["a flat cap", "a bobble hat", "no hat at all", "a straw hat"]
 #   mood:  how the person it happened to feels about it
 # ---------------------------------------------------------------------------
 INCIDENTS = [
+    dict(key="wheelie", where="green", did=["put out", "put out", "raced", "has been banned from driving"],
+         thing=["the wrong bin", "the wrong bin on the wrong day", "a wheelie bin down the hill", "a wheelie bin on the public highway"], mood=-4),
+    dict(key="sausage", where="shop", did=["dropped", "lost", "was pursued by six dogs over", "is wanted in three counties for"],
+         thing=["a sausage", "a string of sausages", "the vicar's sausages", "the great sausage robbery"], mood=-6),
+    dict(key="echo", where="bridge", did=["shouted at", "had words with", "lost an argument with", "is no longer on speaking terms with"],
+         thing=["the echo under the bridge", "the echo", "an echo that answered back", "an echo that started it"], mood=5),
+    dict(key="hymn", where="church", did=["sang", "sang", "kept going through", "had to be asked to stop"],
+         thing=["the wrong hymn", "the wrong hymn very loudly", "a hymn nobody else knew", "a hymn with actions"], mood=-5),
+    dict(key="bun", where="bakery", did=["bought", "bought", "arm-wrestled the baker for", "has put down a deposit on"],
+         thing=["the last iced bun", "every iced bun in the shop", "an iced bun the size of a hat", "the world's supply of iced buns"], mood=9),
     dict(key="pond", where="pond", did=["stepped in", "fell in", "had to be pulled out of", "was very nearly lost for ever in"],
          thing=["the edge of the pond", "the pond", "the deep end of the pond", "the pond, which turns out to be bottomless"], mood=-12),
     dict(key="marrow", where="allotments", needs=dict(season=["summer", "autumn"]),
