@@ -47,7 +47,7 @@ class Keeper:
             self.village = Village(seed if seed is not None else random.randrange(1, 100000))
             # Begin at a civilised hour rather than midnight.
             self.village.run(8 * 60 + 20)
-            self.away = None
+            self.away = introduction(self.village)
             self.save()
 
     def _load(self):
@@ -97,6 +97,25 @@ class Keeper:
             if now - saved > 60:
                 self.save()
                 saved = now
+
+
+def introduction(village):
+    """What a newcomer ought to know: who is here, and what they are in the middle of."""
+    going_on = []
+    case, visit = mystery.open_case(village), stranger.current(village)
+    if case:
+        going_on.append(dict(text=f"Somebody has taken {case['item']}.", see="Look into it", tab="case"))
+    if visit:
+        going_on.append(dict(text="A stranger is staying at the pub, and won't say why.", see="What has been seen", tab="case"))
+    spreading = [s for s in village.stories if gossip.how_wrong(s["versions"][gossip.wildest(s)]) >= 2 and not s.get("invented")]
+    if spreading:
+        story = max(spreading, key=lambda s: gossip.how_wrong(s["versions"][gossip.wildest(s)]))
+        told = gossip.wording(village.people, story["versions"][gossip.wildest(story)])
+        going_on.append(dict(text=f"Some people believe that {told}.", see="What really happened", tab="gossip"))
+    for event in village.events[:1]:
+        going_on.append(dict(text=f"Today there is {event['name']}, at {village.clock(event['start'])}."
+                             .replace("there is carols", "there are carols"), see="", tab=""))
+    return dict(fresh=True, name=village.names["village"], people=len(village.living()), going_on=going_on)
 
 
 def when(village, minute):

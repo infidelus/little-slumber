@@ -15,14 +15,19 @@ village carries on without you: one village day for every hour you are away.
 ## Starting it
 
 You need Python 3.9 or newer, which Linux Mint already has. There is nothing to
-install. In a terminal, in this folder:
+install.
+
+1. On the GitHub page, press the green **Code** button, then **Download ZIP**.
+2. In your Downloads folder, right-click the ZIP and choose **Extract Here**.
+3. Open the new folder, right-click an empty part of it, and choose **Open in
+   Terminal**. Then type:
 
 ```bash
 python3 village.py
 ```
 
 Your browser opens on the village. Press `Ctrl+C` in the terminal to stop. The
-village is saved in the `saves` folder.
+village is saved in the `saves` folder, so keep the folder somewhere permanent.
 
 | Command | What it does |
 | --- | --- |
@@ -46,6 +51,7 @@ village is saved in the `saves` folder.
   helped them out of the pond, and who stood there and laughed.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the
   hour and the weather. Click on one to write it down. One of them does not exist.
+  The notebook is under *News*.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.
@@ -63,7 +69,7 @@ village is saved in the `saves` folder.
 - **Enjoy the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
 
-![The same village in the evening, with the Gazette open](docs/evening.jpg)
+![Carols on a wet evening, with the Gazette open](docs/evening.jpg)
 
 ![The Village Fete in July, with one villager's page open](docs/fete.jpg)
 

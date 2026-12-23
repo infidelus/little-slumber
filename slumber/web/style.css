@@ -245,3 +245,6 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
   #reader { position: static; padding: 0; overflow: visible; background: none; }
   .broadsheet { box-shadow: none; background: none; margin: 0; height: 296.5mm; }
 }
+
+/* The way to the reference books, at the top of the news */
+.also { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 10px; }

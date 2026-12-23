@@ -250,6 +250,18 @@ class League(unittest.TestCase):
         self.assertTrue([l for l in village.annals if l["kind"] == "sport" and "league" in l["text"]])
 
 
+class NewVillage(unittest.TestCase):
+    def test_the_introduction(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for seed in range(3):
+                hello = Keeper(Path(folder) / "village.json", new=True, seed=seed).away
+                self.assertTrue(hello["fresh"])
+                self.assertGreater(hello["people"], 25)
+                self.assertTrue(hello["going_on"])
+            again = Keeper(Path(folder) / "village.json")
+            self.assertIsNone(again.away)                        # no fuss the second time
+
+
 class Stranger(unittest.TestCase):
     def test_every_secret_can_be_worked_out(self):
         rng = random.Random(1)

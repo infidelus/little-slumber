@@ -51,12 +51,11 @@ async function render() {
 
 function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
+  const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister)),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
-    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: () => drawRegister().catch(() => {}) }, "Open the parish register"),
-      el("button", { className: "action plain", onclick: () => drawLeague().catch(() => {}) }, "See the league"),
-      el("button", { className: "action plain", onclick: () => drawNotebook().catch(() => {}) }, "Open your nature notebook"),
-      el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
+    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
 }
 
 /* Turn the first name mentioned in a line of news into a link to that person. */
@@ -581,7 +580,17 @@ async function heartbeat() {
   setTimeout(heartbeat, failures > 3 ? 2000 : 260);
 }
 
+function showIntroduction(v) {
+  const box = $("#welcome"), go = (tab) => { box.close(); openTab(tab); };
+  box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
+    ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
+    el("p", { className: "gap quiet" }, "Click on anybody to follow them. Drag and scroll to get about. When you leave, the village carries on: one day for every hour."),
+    el("button", { className: "action", onclick: () => box.close() }, "Have a look round"));
+  box.showModal(); box.scrollTop = 0; box.querySelector(".action").focus();
+}
+
 function showWelcome(away) {
+  if (away.fresh) return showIntroduction(away);
   const box = $("#welcome"), close = el("button", { className: "action", onclick: () => box.close() }, "See for yourself");
   box.replaceChildren(el("h2", {}, "While you were away"), el("p", { className: "quiet" }, `${away.days} village day${away.days === 1 ? "" : "s"} went by since ${away.since}.`),
     ...away.lines.map(l => el("div", { className: "line" }, el("time", {}, l.when), l.text)), el("p", { className: "gap quiet" }, away.more ? `And ${away.more} smaller matters.` : ""), close);
