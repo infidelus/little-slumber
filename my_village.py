@@ -50,3 +50,39 @@ MISHAPS = [
          thing=["a runaway cheese", "a very large cheese", "four cheeses, abreast", "a cheese that was winning"],
          mood=6),
 ]
+
+# Habits: things people do when they have nothing else on. Each needs:
+#   who     "everybody", "children", "adults", a hobby, a trait, a job, or a full name
+#   where   any of the places above, or "churchyard"
+#   doing   what they are seen doing there
+#   start   when it begins, on the 24 hour clock, so 15.5 is half past three
+#   end     when it stops
+# and these two are up to you:
+#   days    such as ["Tuesday", "Friday"]. Leave it out for every day.
+#   chance  how likely they are to do it, from 0 (never) to 1 (always). It is 0.5 if you leave it out.
+HABITS = [
+    # dict(who="knitting", where="green", doing="knitting a cosy for the bench", start=14, end=16, days=["Monday"]),
+]
+
+
+# If you would like to write some real Python, this is the place for it.
+#
+# Whenever somebody has nothing else to do, the village asks this function what
+# they should do next. Give back a place and what they are doing, with a comma
+# between them, or None to let them please themselves.
+#
+#   person.first, person.last, person.name      such as "Olive", "Crumb" and "Olive Crumb"
+#   person.age, person.job, person.hobby        job is "" if they have not got one
+#   person.traits                               a list, such as ["shy", "kind"]
+#   person.mood                                 below 0 is gloomy, above 10 is cheerful
+#   person.dog, person.place                    either of these can be ""
+#   now.hour                                    14.5 is half past two in the afternoon
+#   now.weekday, now.day, now.month, now.year   weekday is a word, such as "Tuesday"
+#   now.weather, now.temperature                "clear", "cloud", "drizzle", "rain", "storm", "fog", "snow" or "wind"
+#   now.dark, now.christmas                     True or False
+#
+# Take the # signs off the example and see what happens to the duck pond.
+def what_next(person, now):
+    # if now.weather == "rain" and "dreamy" in person.traits:
+    #     return "pond", "watching the rain land on the ducks"
+    return None

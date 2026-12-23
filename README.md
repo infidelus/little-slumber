@@ -121,7 +121,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 ## Fiddling with it
 
 **If you know a little Python, start with `my_village.py`.** It is a short file for your own names, dogs, presents,
-letters and mishaps, with an example of each. Change it, then check it with:
+letters, mishaps and habits, with an example of each. At the bottom is an empty function called `what_next`, which the
+village asks whenever somebody is at a loose end. Three lines of Python there will change what everybody does. Change it, then check it with:
 
 ```bash
 python3 village.py --mine

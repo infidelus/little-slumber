@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, chatter, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -373,7 +373,13 @@ class Village:
                     return self._send(p, where, "having lunch", 35)
                 return self._send(p, self.workplace(p), "at work", min(120, end * 60 - now))
 
-        # 5. Free time.
+        # 5. Anything you have written in my_village.py.
+        idea = None if p.guest or p.you else mine.suggest(self, p)
+        if idea:
+            self._because(p, "mine")
+            return self._send(p, *idea, min(rng.randint(35, 110), max(10, p.bed * 60 - now)))
+
+        # 6. Free time.
         self._leisure(p, hour, age)
 
     def _school_is_open(self, day):

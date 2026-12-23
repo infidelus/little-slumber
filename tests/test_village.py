@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 from slumber import allotments, almanac, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
@@ -433,6 +434,7 @@ class MyVillage(unittest.TestCase):
     def tearDown(self):
         for words_list, old in zip(self.lists, self.before):
             words_list[:] = old
+        mine.habits[:], mine.rule = [], None
         self.folder.cleanup()
 
     def load(self, text):
@@ -446,9 +448,12 @@ class MyVillage(unittest.TestCase):
 
     def test_the_examples_in_it_work(self):
         text = (Path(__file__).parents[1] / "my_village.py").read_text(encoding="utf-8")
-        added, wrong = self.load(re.sub(r"(?m)^    # (?=[\"(])", "    ", text))
-        self.assertEqual((wrong, len(added)), ([], 7))
+        added, wrong = self.load(re.sub(r"(?m)^    # (?=[\"(]|dict|if|    return)", "    ", text))
+        self.assertEqual((wrong, len(added)), ([], 8))
         self.assertIn("Mabel", words.FEMALE)
+        self.assertEqual(len(mine.habits), 1)
+        person = SimpleNamespace(traits=["dreamy", "shy"])
+        self.assertEqual(mine.rule(person, SimpleNamespace(weather="rain"))[0], "pond")
 
     def test_mistakes_are_explained(self):
         for text, clue in [('DOGS = ["Rex"\nLETTERS = []', "line"), ("DOGS = [Rex]", "Line 1"), ("DOGS = 7", "list"), ("DOGS = [7]", "speech marks"),
@@ -457,6 +462,52 @@ class MyVillage(unittest.TestCase):
             added, wrong = self.load(text)
             self.assertFalse(added, text)
             self.assertIn(clue, wrong[0], text)
+
+    def test_habits(self):
+        self.load("""HABITS = [dict(who="everybody", where="pond", doing="saluting the ducks", start=9, end=21, days=["Sunday"], chance=1)]""")
+        village = Village.from_dict(json.loads(Village(5, date(2026, 6, 6), warm_up=2).dumps()))
+        doing = {}
+        for _ in range(3):                                   # Saturday, Sunday and Monday
+            village.run(13 * 60)
+            doing[f"{village.today():%A}"] = sum(p.activity == "saluting the ducks" for p in village.living())
+            village.run(11 * 60)
+        self.assertEqual((doing["Saturday"], doing["Monday"]), (0, 0))
+        self.assertGreater(doing["Sunday"], 10)
+
+    def test_what_next(self):
+        added, wrong = self.load("""
+def what_next(person, now):
+    person.traits.append("mischief")
+    if person.age > 60 and 10 < now.hour < 16:
+        return "churchyard", "looking for a good spot"
+""")
+        self.assertEqual(wrong, [])
+        village = Village(5, date(2026, 6, 6), warm_up=2)
+        village.run(14 * 60)
+        spotted = [p for p in village.living() if p.activity == "looking for a good spot"]
+        self.assertTrue(spotted)
+        self.assertTrue(all(p.age(village.today()) > 60 for p in spotted))
+        self.assertTrue(all(len(p.traits) == 2 for p in village.living()))
+
+    def test_mistakes_in_what_next(self):
+        start = "def what_next(person, now):\n    "
+        for text, clue in [("return person.shoes", "line 2"), ('return "pond"', "gave back"), ('return "moon", "walking"', "nowhere"), ("return 1 / 0", "zero")]:
+            self.assertIn(clue, self.load(start + text)[1][0])
+            self.assertIsNone(mine.rule)
+        # One that only shows up later stops the function, and not the village.
+        self.assertEqual(self.load(start + "return None if now.year == 2026 else person.shoes")[1], [])
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            Village(5, date(2027, 1, 3), warm_up=2)
+        self.assertIn("line 2", said.getvalue())
+        self.assertIsNone(mine.rule)
+
+    def test_mistakes_in_habits(self):
+        good = dict(who="shy", where="pond", doing="hiding", start=9, end=17)
+        self.assertEqual(self.load(f"HABITS = [{good}]")[1], [])
+        for part, value in [("who", "juggling"), ("where", "moon"), ("doing", 7), ("start", 18), ("end", "late"), ("days", ["Tues"]), ("chance", 50)]:
+            added, wrong = self.load(f"HABITS = [{dict(good, **{part: value})}]")
+            self.assertEqual((len(added), len(wrong)), (0, 1), part)
+        self.assertIn("full name", self.load('HABITS = [dict(who="Olive", where="pond", doing="x", start=1, end=2)]')[1][0])
 
     def test_a_mishap_can_be_taken_out_again(self):
         self.load('MISHAPS = [dict(where="green", did=["a"] * 4, thing=["cheese"] * 4)]')
