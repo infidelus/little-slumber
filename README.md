@@ -88,6 +88,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   plot, and the heaviest vegetable is weighed on the last Saturday in February and the second
   in September. You may do one thing a day down there. One of the other growers is a rotter
   who creeps about at night, so watch for hints, and sit up by the right plot.
+- **Listen in.** Click on a speech bubble. The gossip in it is the real gossip, and if somebody
+  has got it wrong you will be told what they actually heard.
 - **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
   and what the odds were.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
@@ -103,6 +105,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   Christmas Eve if you can. If you have moved in, you choose what you give.
 - **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
+
+![Listening in on a story going wrong](docs/listening.jpg)
 
 ![The pantomime, with somebody else at each end of the cow](docs/panto.jpg)
 
@@ -140,6 +144,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/resident.py` | Moving in yourself |
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
+| `slumber/chatter.py` | What people say to each other, when anybody is listening |
 | `slumber/visiting.py` | Visits between villages |
 | `slumber/allotments.py` | Giant vegetables, and who has been at them with a fork |
 | `my_village.py` | Your own additions |

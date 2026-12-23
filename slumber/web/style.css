@@ -317,3 +317,11 @@ div.option.wrong { text-decoration: line-through; }
 .chores { flex-wrap: wrap; margin-bottom: 10px; }
 #content button:disabled { opacity: .45; cursor: default; }
 #content ul { margin: 6px 0 10px; padding-left: 22px; }
+
+/* Listening in */
+.speech { max-width: 86%; margin: 10px 0; padding: 10px 14px; border-left: 4px solid; border-radius: 4px 14px 14px 4px; background: var(--enamel-deep); }
+.speech.right { margin-left: auto; border-left: 0; border-right: 4px solid; border-radius: 14px 4px 4px 14px; }
+.speech b { display: block; font-weight: 400; font-size: 15px; color: var(--quiet); }
+.speech, .after { animation: said .35s both; }
+@keyframes said { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .speech, .after { animation: none; } }

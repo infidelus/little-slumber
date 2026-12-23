@@ -69,6 +69,11 @@ def how_wrong(version):
     return version["did"] + version["thing"] + len(version["tails"])
 
 
+def _say(village, teller, listener, version, heard=None, denied=False):
+    """Leave word of what was just said, in case anybody is listening in (see chatter.py)."""
+    village.saying.append(dict(t=village.minute, by=teller.id, to=listener.id, version=version, heard=heard, denied=denied))
+
+
 def pass_on(village, teller, listener):
     """The teller shares one story the listener has not heard. Returns the story, or None."""
     fresh = [s for s in village.stories
@@ -89,6 +94,7 @@ def pass_on(village, teller, listener):
                 and (invented or how_wrong(version) >= 3)):
             story["confronted"] = True
             listener.mood -= 12
+            _say(village, teller, listener, version, denied=True)
             told = wording(village.people, version)
             said = told.replace(listener.name, listener.first, 1)
             village.recall(listener, teller, -14, f"{teller.first} went about saying that {said}")
@@ -105,6 +111,7 @@ def pass_on(village, teller, listener):
         story["versions"].append(changed)
         index = len(story["versions"]) - 1
     story["heard"][listener.id] = index
+    _say(village, teller, listener, story["versions"][index], heard=story["versions"][changed["parent"]] if changed else None)
     return story
 
 

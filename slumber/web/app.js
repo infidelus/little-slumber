@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("The allotments", () => drawAllotments()), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null, state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, also("Other people's villages", () => drawVisits())),
+    el("div", { className: "also" }, also("Listen in", () => drawListening()), also("The league", drawLeague), also("The allotments", () => drawAllotments()), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null, state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, also("Other people's villages", () => drawVisits())),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -640,11 +640,14 @@ function smoke(time) {
     for (let i = 0; i < 5; i++) { const t = ((calm ? 0 : time / 4200) + i / 5 + c[0] * .013) % 1; pen.fillStyle = `rgba(235,235,238,${.42 * (1 - t)})`; pen.beginPath(); pen.arc(c[0] + t * lean + Math.sin(t * 6 + i) * 2, c[1] - t * 28, 2 + t * 5, 0, 7); pen.fill(); } }
 }
 
+let earshot = [];
 function bubbles(time) {
+  earshot = [];
   if (state.speed > 12) return;
   const spots = new Map();
-  for (const [t, a] of state.chats) { const f = figures.get(a); if (!f) continue; const p = f.inside && world.places[f.inside]; spots.set(p ? p.id : a, p ? [(p.x + p.w / 2) * CELL, p.y * CELL - 6] : [f.x, f.y - 24]); }
-  for (const [x, y] of spots.values()) {
+  for (const [t, a, b] of state.chats) { const f = figures.get(a); if (!f) continue; const p = f.inside && world.places[f.inside]; spots.set(p ? p.id : a, p ? [(p.x + p.w / 2) * CELL, p.y * CELL - 6] : [f.x, f.y - 24]); spots.get(p ? p.id : a).push({ a, b, t }); }
+  for (const [x, y, chat] of spots.values()) {
+    earshot.push([x, y, chat]);
     pen.fillStyle = "#fffdf5"; pen.strokeStyle = INK; pen.lineWidth = .9; pen.beginPath(); pen.ellipse(x, y, 8, 5.4, 0, .75, Math.PI * 2 + .35); pen.lineTo(x + 2, y + 9); pen.closePath(); pen.fill(); pen.stroke();
     pen.fillStyle = INK; for (let i = -1; i < 2; i++) { pen.beginPath(); pen.arc(x + i * 3.6, y + (calm ? 0 : Math.sin(time / 160 + i) * .8), 1, 0, 7); pen.fill(); }
   }
@@ -670,6 +673,7 @@ function weather(time, dt) {
 let drag = null; const touches = new Map();
 const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / view.zoom + view.x, (e.clientY - r.top) / view.zoom + view.y]; };
 function under([x, y]) {
+  for (const [cx, cy, chat] of earshot) if (Math.hypot(cx - x, cy - y) < 11) return { chat };
   let best = null, near = 14;
   for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
   for (const g of spirits.values()) if (Math.hypot(g.x - x, g.y - 14 - y) < 18) return { creature: { ghost: g.id, name: g.name } };
@@ -697,7 +701,8 @@ canvas.addEventListener("pointermove", e => {
   }
   const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
   if (!hit) return;
-  if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
+  if (hit.chat) tip.replaceChildren(el("b", {}, [hit.chat.a, hit.chat.b].map(i => (names.get(i) || "Somebody").split(" ")[0]).join(" and ")), " are talking. Click to listen in");
+  else if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
   else if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
   else if (hit.creature && hit.creature.ghost) tip.replaceChildren(el("b", {}, hit.creature.name), ", deceased");
   else if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
@@ -708,7 +713,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
@@ -724,7 +729,8 @@ function showPlace(p) {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   const inside = [...figures.values()].filter(f => f.inside === p.id);
   fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), el("p", { className: "quiet" }, inside.length ? "Inside just now:" : "Nobody in at the moment."),
-    inside.map(f => el("div", { className: "line" }, link({ id: f.id, name: f.full }), `, ${f.activity}`)));
+    inside.map(f => el("div", { className: "line" }, link({ id: f.id, name: f.full }), `, ${f.activity}`)),
+    inside.length > 1 ? el("button", { className: "action plain gap", onclick: () => drawListening({ place: p.id }).catch(() => {}) }, "Listen at the door") : null);
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */

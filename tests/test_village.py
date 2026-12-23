@@ -17,7 +17,7 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
-from slumber import allotments, almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -845,6 +845,41 @@ class Allotments(unittest.TestCase):
         self.assertTrue(all(v.people[p["who"]].alive for p in v.plots["plots"] if p["who"]))
 
 
+class ListeningIn(unittest.TestCase):
+    def test_everything_said_makes_sense(self):
+        for seed, day in ((5, date(2026, 12, 21)), (6, date(2026, 6, 1))):
+            v, slips, kinds = Village(seed, day), 0, set()
+            for _ in range(72):
+                v.run(20)
+                if not v.overheard:
+                    continue
+                for c in v.overheard[-6:]:
+                    chat = chatter.repeat(v, c)
+                    self.assertEqual(chat, chatter.repeat(v, c))          # it is the same however often you listen
+                    self.assertGreaterEqual(len(chat["lines"]), 2)
+                    for who, line in chat["lines"]:
+                        self.assertIn(who, (c["a"], c["b"]))
+                        self.assertNotRegex(line, r"[{}]")
+                    slips += len(chat["slips"])
+                    kinds |= {bool(c["told"])}
+            self.assertEqual(kinds, {True, False})
+            self.assertGreater(slips, 0)
+
+    def test_listening_changes_nothing(self):
+        saved = Village(5, WINTER, 3).dumps()
+        a, b = (Village.from_dict(json.loads(saved)) for _ in range(2))
+        for _ in range(40):
+            a.run(30)
+            b.run(30)
+            chatter.listen(a)
+        self.assertEqual(a.dumps(), b.dumps())
+
+    def test_nobody_is_talking(self):
+        v = Village(5, WINTER, 1)
+        v.overheard = []
+        self.assertEqual(chatter.listen(v), dict(chat=None, others=[]))
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -875,7 +910,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

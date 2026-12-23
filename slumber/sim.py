@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, chatter, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -62,6 +62,7 @@ class Village:
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
+        self.overheard, self.saying = [], []    # what has just been said, for anybody listening in (see chatter.py)
         self.whys = {}             # why everybody is doing what they are doing (see _because)
         self._populate()
         allotments.current(self)
@@ -487,6 +488,7 @@ class Village:
         rng = self.rng
         self.chats.append([self.minute, a.id, b.id])
         del self.chats[:-30]
+        before, self.saying = (a.relations.get(b.id, 0), b.relations.get(a.id, 0)), []
         like = compatibility(a, b)
         if self._might_court(a, b):
             like += 1.4          # hope makes everybody better company
@@ -502,6 +504,7 @@ class Village:
         if rng.random() < 0.22:
             gossip.pass_on(self, b, a)
         stranger.compare_notes(self, a, b)
+        chatter.note(self, a, b, before, self.saying)
         self._check_bond(a, b)
 
     def _might_court(self, a, b):
@@ -974,7 +977,7 @@ class Village:
         # If you have taken a mishap out of my_village.py, the stories about it go too.
         known = {i["key"] for i in words.INCIDENTS}
         village.stories = [s for s in village.stories if s["versions"][0]["key"] in known]
-        village.chats, village.whys = [], {}
+        village.chats, village.whys, village.overheard, village.saying = [], {}, [], []
         village.start = date.fromisoformat(data["start"])
         kind, numbers, gauss = data["rng"]
         village.rng = random.Random()
