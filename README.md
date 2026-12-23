@@ -156,4 +156,5 @@ with credit to use up said it could make anything it liked. This is what it like
 ## The small print
 
 The program only listens to your own computer and never uses the internet.
+You may use, change and share it as you like, under the [MIT licence](LICENSE).
 The fonts are Alegreya and IM Fell English, both under the SIL Open Font Licence.
