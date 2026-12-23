@@ -385,6 +385,17 @@ def outing(keeper, body):
     return dict(said=resident.go(keeper.village, body["place"]))
 
 
+def dog(keeper, body):
+    """Get one if there is a name for it, and otherwise take it out."""
+    try:
+        if body.get("name"):
+            return dict(said=resident.get_a_dog(keeper.village, body["name"]) or "It is under the table, eating something. Best not to ask.")
+        return dict(said=resident.walk_the_dog(keeper.village))
+    except ValueError as problem:
+        said = str(problem)
+        return dict(said=said[0].upper() + said[1:] + ".")
+
+
 def talk(keeper, body):
     v = keeper.village
     return dict(said=resident.talk(v, v.people[body["id"]], body["how"]))
@@ -502,7 +513,7 @@ def go_back(keeper, body):
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

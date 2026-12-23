@@ -69,7 +69,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   young leave to seek their fortunes in Grimsby, and some of them come back.
 - **Move in yourself.** It's under *News*. Choose a name, a hat and two failings, and you
   get a cottage. Go to the pub, pay compliments, offer opinions, and see what people
-  say about you afterwards.
+  say about you afterwards. You may have a dog.
 - **Take the quiz.** Six questions a day about your own village, under *News*. The answers
   are all out there somewhere.
 - **Send a postcard.** The button saves a picture of whatever you are looking at.

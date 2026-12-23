@@ -375,6 +375,28 @@ class MovingIn(unittest.TestCase):
         self.assertFalse(resident.may_talk(village, other))
         self.assertIn("said enough", resident.talk(village, other, "news"))
 
+    def test_a_dog_needs_walking(self):
+        village = Village(21, date(2026, 5, 1), warm_up=5)
+        me = resident.move_in(village, self.FORM)
+        with self.assertRaises(ValueError):
+            resident.walk_the_dog(village)
+        resident.get_a_dog(village, "Rex")
+        self.assertEqual(me.activity, "walking Rex")
+        with self.assertRaises(ValueError):
+            resident.get_a_dog(village, "Another Rex")
+
+    def test_the_departed_write_home(self):
+        village = Village(21, date(2026, 5, 1), warm_up=5)
+        gone = next(p for p in village.living() if village.is_adult(p) and not p.partner and not p.guest)
+        village._departs(gone, words.LEAVING[0])
+        village.run(25 * DAY)
+        village.rng.seed(1)
+        for _ in range(900):
+            village._post_arrives()
+        cards = [l["text"] for l in village.chronicle if l["kind"] == "postcard"]
+        self.assertTrue(cards)
+        self.assertIn(gone.name, cards[0])
+
     def test_silly_names_are_refused(self):
         for name in ("", "<b>", "{name}", "x" * 30, "7", " - "):
             with self.assertRaises(ValueError, msg=name):

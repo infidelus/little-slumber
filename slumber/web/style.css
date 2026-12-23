@@ -258,9 +258,10 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .grave select { width: 100%; margin-bottom: 10px; }
 .answer { padding: 12px 14px; border-radius: 5px; background: var(--enamel-light); }
 
-/* Moving in */
+/* Moving in, and the dog */
+form.row input { flex: 1; min-width: 0; }
 .movein label { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; margin: 9px 0; color: var(--quiet); }
-.movein input, .movein select { width: 100%; font: inherit; padding: 8px 10px; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
+input[type=text], .movein input, .movein select { width: 100%; font: inherit; padding: 8px 10px; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
 .movein .action { margin-top: 14px; }
 
 /* The quiz */

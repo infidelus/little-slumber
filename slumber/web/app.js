@@ -201,11 +201,15 @@ async function drawYou(said) {
   if (!y.id) return drawMoveIn(y, back);
   followed = y.id;
   const send = (place) => async () => { const r = await post("go", { place }).catch(() => ({ said: "" })); drawYou(r.said).catch(() => {}); };
+  const pup = el("input", { type: "text", maxLength: 20, required: true, placeholder: "A name for a dog", "aria-label": "A name for a dog" });
+  const walk = (name) => async () => { const r = await post("dog", { name }).catch(() => ({ said: "The dog would rather not." })); drawYou(r.said).catch(() => {}); };
   const leave = el("button", { className: "link quiet", onclick: async () => { if (leave.sure) { await post("moveout", {}).catch(() => {}); followed = null; openTab("news"); } else { leave.sure = true; leave.textContent = "Really pack up and leave?"; } } }, "Move out");
   fill(back, el("h2", { className: "gap" }, y.name), el("p", { className: "quiet" }, `Of ${y.home}, for ${y.days ? `${y.days} day${y.days === 1 ? "" : "s"}` : "a few hours"}. You will be considered local in ${y.local}.`),
     el("p", { className: "gap" }, y.rank), said ? el("p", { className: "answer" }, said) : null,
     el("p", { id: "doing" }, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
     el("h3", {}, "Go somewhere"), el("div", { className: "row" }, y.outings.map(o => el("button", { className: "action plain", onclick: send(o.place) }, o.name[0].toUpperCase() + o.name.slice(1)))),
+    y.dog ? el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: walk(null) }, `Walk ${y.dog}`))
+      : el("form", { className: "row gap", onsubmit: (e) => { e.preventDefault(); walk(pup.value)(); } }, pup, el("button", { className: "action plain", type: "submit" }, "Get a dog")),
     el("p", { className: "quiet gap" }, "To talk to somebody, click on them. Left to yourself, you will potter about."),
     el("h3", {}, "What they are saying about you"), y.gossip.length ? y.gossip.map(g => el("div", { className: "line" }, g.text + ".", el("div", { className: "quiet" }, `${g.believe} ${g.believe === 1 ? "person believes" : "people believe"} this. ${g.true ? "It is true." : g.innocent ? "It was nothing to do with you." : "It has grown a little."}`))) : el("p", { className: "quiet" }, "Nothing yet. Give it a day or two."),
     y.fond.length ? [el("h3", {}, "They like you"), el("p", {}, ...listed(y.fond))] : null, y.cool.length ? [el("h3", {}, "They don't"), el("p", {}, ...listed(y.cool))] : null,

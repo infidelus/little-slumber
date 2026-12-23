@@ -20,6 +20,15 @@ LEAVING = ["to university, to read Geology", "to university, to read whatever wa
 MOVING_AWAY = ["to be nearer the grandchildren", "to somewhere with a cinema", "to Norfolk, which is flatter",
                "after a disagreement with the hot water", "to open a tea room in Whitby", "for a quieter life, if such a thing exists"]
 
+# What people write on postcards once they have gone.
+WISH_YOU_WERE_HERE = [
+    "There are eleven kinds of bread here and nobody to discuss them with.", "I have seen a lift. I took the stairs.",
+    "The ducks here are not the same.", "Everybody is very busy. I have not found out with what.",
+    "Please tell {friend} I still have the casserole dish.", "The neighbours keep themselves to themselves. It is horrible.",
+    "I have been asked where I am from, and they thought I was making it up.", "It is raining, but not properly.",
+    "Has anybody fallen in the pond? Nobody tells me anything.", "I told them about {friend}. They want to meet {friend}.",
+    "They have a bus every ten minutes. I don't know where they are all going.", "Tell {friend} I was right about the hedge.",
+]
 FAREWELLS = ["There was a sandwich for the journey, and a second one for the end of the lane.", "The whole lane waved. It took some time.",
              "Somebody is pretending to have something in their eye.", "A scarf was provided. It was August-weight, but still.",
              "The bedroom is to be left exactly as it was, except for the new sewing machine."]
@@ -150,6 +159,8 @@ OPENINGS = {
 STANDING = [(35, "The village would be lost without you, and has nearly said so."), (22, "You are thought well of, even behind your back."),
             (12, "You have been nodded at in the shop."), (5, "People know which house is yours."),
             (-2, "You are new, and it is being watched with interest."), (-999, "There has been some talk. Try offering somebody a hand.")]
+NEW_DOG = ["It has already met the vicar's trousers.", "It is thought to be mostly spaniel.", "The cats have called a meeting.",
+           "It answers to the name about one time in five.", "It has been introduced to the ducks, who were not impressed."]
 GONE_HOME = "back to wherever it was before"
 
 # ---------------------------------------------------------------------------

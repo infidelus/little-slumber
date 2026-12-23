@@ -81,6 +81,27 @@ def move_out(village):
     village.tell(f"{person.name} has moved out, {words.GONE_HOME}. {village.rng.choice(words.LEFT_BEHIND)}", "departure", 8, [person])
 
 
+def get_a_dog(village, name):
+    """It will want walking, starting now."""
+    person, name = you(village), tidy_name(name)
+    if person.dog:
+        raise ValueError(f"{person.dog} would not like that")
+    person.dog = name
+    person.mood += 10
+    village.tell(f"{person.name} has got a dog, called {name}. {village.rng.choice(words.NEW_DOG)}", "resident", 6, [person])
+    walk_the_dog(village)
+
+
+def walk_the_dog(village):
+    person = you(village)
+    if not person.dog:
+        raise ValueError("there is no dog")
+    village.you["errand"] = None
+    place = village.rng.choice([p for p in ("green", "wood", "field", "pond") if p != person.place])
+    village._send(person, place, f"walking {person.dog}", 60)
+    return f"{person.dog} got to the door before you did."
+
+
 def go(village, place):
     """Set off somewhere."""
     person = you(village)
@@ -196,7 +217,7 @@ def standing(village):
     errand = village.you["errand"]
     return dict(id=me.id, name=me.name, home=village.place_name(me.home), days=(village.today() - since).days,
                 local=date(since.year + 25, 1, 1).year, rank=next(text for limit, text in words.STANDING if average >= limit),
-                doing=me.activity, place=village.place_name(me.place, me) if me.place else "", looking=village.people[errand["to"]].name if errand else "",
+                doing=me.activity, dog=me.dog, place=village.place_name(me.place, me) if me.place else "", looking=village.people[errand["to"]].name if errand else "",
                 fond=[named(p) for v, p in views[:5] if v > 12], cool=[named(p) for v, p in views[::-1][:5] if v < -6],
                 gossip=talk_of_you[:6], memories=[dict(by=named(p), text=what, good=amount > 0) for t, p, what, amount in recalled[:8]],
                 outings=[dict(place=k, name="Home" if k == "home" else village.place_name(k)) for k in OUTINGS])

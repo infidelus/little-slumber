@@ -743,6 +743,7 @@ class Village:
                 self._newcomers(empty[0], today)
         elif not empty and rng.random() < 1 / 420:
             self._household_leaves(today)
+        self._post_arrives()
         for p in self.living():
             grown_up_at_home = p.age(today) in range(18, 27) and p.parents and not p.partner and \
                 any(self.people[i].alive and self.people[i].home == p.home for i in p.parents)
@@ -751,6 +752,20 @@ class Village:
                 where = rng.choice(words.LEAVING)
                 self._departs(p, where)
                 self.tell(f"{p.name} has gone {where}. {rng.choice(words.FAREWELLS)}", "departure", 8, [p] + [self.people[i] for i in p.parents if self.people[i].alive])
+
+    def _post_arrives(self):
+        """Those who have left send a postcard now and then, for the first few years."""
+        away = [p for p in self.people.values() if p.moved and not p.guest and 20 * DAY < self.minute - p.left < 1500 * DAY]
+        if not away or self.rng.random() > min(0.05, 0.012 * len(away)):
+            return
+        p = self.rng.choice(away)
+        # Written to whoever thinks most of them.
+        friend = max((q for q in self.living() if self.is_adult(q) and not q.guest), key=lambda q: q.relations.get(p.id, 0), default=None)
+        if friend:
+            message = self.rng.choice(words.WISH_YOU_WERE_HERE).format(friend=friend.first)
+            friend.mood += 5
+            self.tell(f"A postcard has come from {p.name}, who went {p.moved}. \u201c{message}\u201d It has been read by "
+                      f"{friend.first}, and before that by the postie.", "postcard", 5, [friend])
 
     def _free_to_go(self, p):
         """Nobody may leave in the middle of a mystery they are guilty of, or just before their own wedding."""
