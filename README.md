@@ -70,6 +70,9 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Move in yourself.** It's under *News*. Choose a name, a hat and two failings, and you
   get a cottage. Go to the pub, pay compliments, offer opinions, and see what people
   say about you afterwards.
+- **Take the quiz.** Six questions a day about your own village, under *News*. The answers
+  are all out there somewhere.
+- **Send a postcard.** The button saves a picture of whatever you are looking at.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
   up, each with something left unfinished, and each needing one particular sort of
   villager to put it right.
@@ -81,6 +84,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   Christmas Eve if you can.
 - **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
+
+![A postcard from Upper Nodding, in the snow](docs/postcard.jpg)
 
 ![Carols on a wet evening, with the Gazette open](docs/evening.jpg)
 
@@ -104,6 +109,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
 | `slumber/resident.py` | Moving in yourself |
+| `slumber/quiz.py` | The quiz |
 | `slumber/ghosts.py` | The churchyard and Hallowe'en |
 | `slumber/stranger.py` | Strangers at the pub, and theories about them |
 | `slumber/wildlife.py` | Creatures, and when they appear |

@@ -151,7 +151,7 @@ dialog .action { margin-top: 20px; }
   #today { display: none; }
   #controls { left: 10px; bottom: 10px; gap: 6px; }
   #controls button { padding: 8px 10px; }
-  #recentre { display: none; }
+  #recentre, #postcard { display: none; }
   #content { padding: 16px 16px 30px; }
 }
 
@@ -262,3 +262,12 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .movein label { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; margin: 9px 0; color: var(--quiet); }
 .movein input, .movein select { width: 100%; font: inherit; padding: 8px 10px; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
 .movein .action { margin-top: 14px; }
+
+/* The quiz */
+.question { margin-top: 18px; }
+.option { display: block; width: 100%; text-align: left; padding: 8px 12px; margin: 6px 0; border-radius: 5px; background: var(--enamel-light); }
+button.option:hover { background: var(--brass); color: var(--enamel-deep); }
+div.option { background: none; color: var(--quiet); padding: 3px 12px; margin: 0; }
+div.option.right { color: var(--letter); }
+div.option.right b { color: var(--brass); margin-left: 6px; }
+div.option.wrong { text-decoration: line-through; }

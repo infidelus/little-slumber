@@ -56,6 +56,7 @@ class Village:
         self.haunting = None       # the latest Hallowe'en (see ghosts.py)
         self.at_rest = {}          # headstone -> who settled its business, and when
         self.you = None            # you, if you have moved in (see resident.py)
+        self.quiz = None           # today's questions (see quiz.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -888,11 +889,11 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
-                 haunting=lambda: None, at_rest=dict, you=lambda: None)
+                 haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

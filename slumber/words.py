@@ -153,6 +153,14 @@ STANDING = [(35, "The village would be lost without you, and has nearly said so.
 GONE_HOME = "back to wherever it was before"
 
 # ---------------------------------------------------------------------------
+# The quiz (see quiz.py): from none right to all six.
+# ---------------------------------------------------------------------------
+QUIZ_VERDICTS = ["You have wandered into the wrong village.", "They let you keep the pencil.", "That is what the labrador got.",
+                 "A respectable score, for a visitor.", "People have stopped lowering their voices.",
+                 "You have been watching from behind a curtain, haven't you?", "The quizmaster has asked to see your notes."]
+QUIZ_GOSSIP = ["It was agreed that taking part is what counts.", "Nobody knows what to make of it.", "There will be an inquiry."]
+
+# ---------------------------------------------------------------------------
 # The churchyard (see ghosts.py).
 # ---------------------------------------------------------------------------
 EPITAPHS = [

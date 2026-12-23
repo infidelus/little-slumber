@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, christmas, ghosts, gossip, meddling, mystery, resident, sport, stranger, wildlife, words
+from . import almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -390,6 +390,14 @@ def talk(keeper, body):
     return dict(said=resident.talk(v, v.people[body["id"]], body["how"]))
 
 
+def quiz_paper(keeper, query):
+    return quiz.paper(keeper.village)
+
+
+def quiz_answer(keeper, body):
+    return quiz.answer(keeper.village, int(body["number"]), int(body["choice"]))
+
+
 def presents(keeper, query):
     return christmas.under_the_tree(keeper.village)
 
@@ -487,9 +495,9 @@ def go_back(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

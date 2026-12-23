@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), state.presents ? also("Under the tree", drawPresents) : null),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", drawPresents) : null),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -224,6 +224,36 @@ function drawMoveIn(y, back) {
   } }, row("First name", text("first", 20)), row("Surname", text("last", 20)), row("Age", age), row("People should say", pick([["they", "They"], ["she", "She"], ["he", "He"]], "pronoun")),
     row("One thing about you", one), row("And another", two), row("Hobby", pick(y.hobbies, "hobby")), row("Coat", pick(y.coats, "coat")), row("Hat", pick(y.hats, "hat")), row("Height", pick(y.heights, "height")), trouble, el("button", { className: "action", type: "submit" }, "Move in"));
   fill(back, el("h2", { className: "gap" }, "Move in yourself"), el("p", { className: "quiet" }, "You will live here like anybody else. People will like you or they won't, and either way they will talk about you."), form);
+}
+
+/* Six questions about your own village. */
+async function drawQuiz(q) {
+  q = q || await get("quiz"); tab = "quiz"; chosen = null;
+  const last = q.questions.length - 1;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The quiz"),
+    q.finished ? el("p", { className: "answer" }, `${q.score} out of ${q.of}. ${q.verdict} There will be another tomorrow.`)
+      : el("p", { className: "quiet" }, `${q.of} questions about this village, once a village day. Conferring is expected.${q.best ? ` Your best so far is ${q.best}.` : ""}`),
+    q.questions.map((k, i) => {
+      const done = k.right !== undefined;
+      return el("div", { className: "question", id: i === last ? "last-question" : "" }, el("h3", {}, `${i + 1}. ${k.text}`), k.options.map((o, n) => done
+        ? el("div", { className: "option" + (n === k.right ? " right" : n === k.yours ? " wrong" : "") }, o[0].toUpperCase() + o.slice(1), n === k.right ? el("b", {}, n === k.yours ? " Correct" : " It was this one") : null)
+        : el("button", { className: "option", onclick: async () => { const r = await post("quiz", { number: i, choice: n }).catch(() => null); drawQuiz(r).catch(() => {}); } }, o[0].toUpperCase() + o.slice(1))));
+    }));
+  if (q.finished) content.scrollTop = 0; else $("#last-question").scrollIntoView({ block: "nearest" });
+}
+
+/* A postcard of whatever is on the screen, saved as a picture. */
+async function postcard() {
+  const w = 1500, h = 1000, card = el("canvas", { width: w, height: h }), c = card.getContext("2d"), edge = 44, iw = w - edge * 2, ih = h - edge * 2 - 96;
+  c.fillStyle = "#f6f3ea"; c.fillRect(0, 0, w, h);
+  const k = Math.min(canvas.width / iw, canvas.height / ih), sw = iw * k, sh = ih * k;
+  c.imageSmoothingQuality = "high"; c.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, edge, edge, iw, ih);
+  c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(edge, edge, iw, ih);
+  const face = getComputedStyle($("#village-name")).fontFamily; c.fillStyle = "#233f3a"; c.textBaseline = "alphabetic";
+  c.font = `58px ${face}`; c.fillText(`Greetings from ${world.names.village}`, edge, h - 50);
+  c.font = `32px ${getComputedStyle(document.body).fontFamily}`; c.textAlign = "right"; c.fillText(state.date.replace(/^\w+ /, ""), w - edge, h - 52);
+  const a = el("a", { download: `${world.names.village} ${state.date.replace(/^\w+ /, "")}.png` }); a.href = card.toDataURL("image/png"); a.click();
+  const note = $("#spotted"); note.textContent = "Postcard saved in your Downloads folder."; note.onclick = () => { note.hidden = true; }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 5000);
 }
 
 /* The churchyard: headstones to read, and on Hallowe'en, their owners. */
@@ -761,6 +791,7 @@ async function begin() {
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => openTab(b.dataset.tab);
 for (const b of document.querySelectorAll("#speeds button")) b.onclick = () => post("speed", { speed: Number(b.dataset.speed) }).catch(() => {});
 $("#sound").onclick = () => { const on = sound.toggle(); $("#sound").setAttribute("aria-pressed", on); $("#sound").textContent = on ? "Sound on" : "Sound off"; };
+$("#postcard").onclick = () => postcard().catch(() => {});
 $("#recentre").onclick = () => { followed = null; fitView(); };
 addEventListener("resize", resize);
 begin().catch(() => { $("#weather").textContent = "The village is not answering. Is village.py running?"; });

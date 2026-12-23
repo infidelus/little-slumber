@@ -16,7 +16,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, sport, stranger, wildlife, words
+from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, quiz, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -366,6 +366,25 @@ class MovingIn(unittest.TestCase):
             self.assertEqual(resident.tidy_name(name), name)
 
 
+class Quiz(unittest.TestCase):
+    def test_a_round(self):
+        for seed in (3, 14):
+            village = Village(seed, date(2026, 6, 1), warm_up=12)
+            for _ in range(4):
+                sheet = quiz.paper(village)
+                self.assertEqual(sheet["of"], quiz.ROUND)
+                self.assertNotIn("right", sheet["questions"][0])     # no peeping
+                for i in range(quiz.ROUND):
+                    question = quiz.todays(village)["questions"][i]
+                    self.assertEqual(len(set(question["options"])), 4)
+                    sheet = quiz.answer(village, i, question["right"])
+                self.assertEqual((sheet["score"], sheet["finished"]), (quiz.ROUND, True))
+                with self.assertRaises(ValueError):
+                    quiz.answer(village, 0, 0)
+                village.run(DAY)
+            self.assertEqual(quiz.paper(village)["best"], quiz.ROUND)
+
+
 class Churchyard(unittest.TestCase):
     def test_every_want_can_be_met_by_somebody(self):
         self.assertEqual(set(words.WANTS), set(words.HOBBIES) | set(words.TRAITS) | {"oldest"})
@@ -509,7 +528,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
