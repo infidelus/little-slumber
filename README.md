@@ -52,7 +52,9 @@ village is saved in the `saves` folder.
   is always the labrador. Results and scorecards are in the Gazette, and the
   table is under *News*.
 - **Take the Gazette.** The village paper comes out every Saturday.
-- **Stay for the year.** There are carols, a pancake race, a maypole, a fete,
+- **Stay for years.** People marry, have children, retire, move away and die. The
+  young leave to seek their fortunes in Grimsby, and some of them come back.
+- **Enjoy the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
 
 ![The same village in the evening, with the Gazette open](docs/evening.jpg)

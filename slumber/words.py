@@ -12,6 +12,22 @@ VILLAGE_SECOND = ["Slumber", "Dozing", "Nodding", "Snoring", "Yawning", "Napping
 RIVERS = ["Doze", "Trickle", "Dribble", "Mumble", "Amble", "Lull", "Wend", "Murmur"]
 PUBS = ["The Drowsy Badger", "The Dog & Bucket", "The Lost Marrow", "The Quiet Woman's Brother",
         "The Reluctant Swan", "The Three-Legged Mare", "The Bishop's Elbow", "The Sleeping Fox"]
+# Where the young go when they leave, and what they say they are going for.
+LEAVING = ["to university, to read Geology", "to university, to read whatever was left", "to London, to be discovered",
+           "to sea, or at least to Grimsby", "to art college, with a very large folder", "travelling, with a very small rucksack",
+           "to join a band", "to agricultural college, to learn what they had been doing wrong", "to Leeds, for reasons of love",
+           "to train as a chef, which came as a surprise to anybody who had eaten there"]
+MOVING_AWAY = ["to be nearer the grandchildren", "to somewhere with a cinema", "to Norfolk, which is flatter",
+               "after a disagreement with the hot water", "to open a tea room in Whitby", "for a quieter life, if such a thing exists"]
+
+FAREWELLS = ["There was a sandwich for the journey, and a second one for the end of the lane.", "The whole lane waved. It took some time.",
+             "Somebody is pretending to have something in their eye.", "A scarf was provided. It was August-weight, but still.",
+             "The bedroom is to be left exactly as it was, except for the new sewing machine."]
+LEFT_BEHIND = ["They left a forwarding address and a wardrobe that would not go down the stairs.", "The removal van got stuck at the bridge, as is traditional.",
+               "They took the good gate with them, which is being talked about.", "They left eleven jars of chutney and no explanation."]
+MOVED_IN = ["The curtains have been discussed.", "Nine separate people have called round with a cake.", "They own a trampoline. Nobody has said anything yet.",
+            "They seem perfectly nice, which is being looked into.", "They have already been told about the damp, the bins and the goose."]
+
 # The neighbours, who are all in a mood about something.
 RIVALS = ["Nether Grumbling", "Upper Muttering", "Great Huffing", "Long Sulking", "Much Fretting", "Little Bickering",
           "Old Scowling", "Lower Tutting", "Moping-in-the-Marsh", "Wrangle St Mary"]

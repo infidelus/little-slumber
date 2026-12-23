@@ -95,7 +95,7 @@ async function drawPerson() {
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
   fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
     el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. Lives at ${p.home}.`),
-    p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, "Much missed."),
+    p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
     el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
       fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
       p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],

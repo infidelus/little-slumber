@@ -51,7 +51,9 @@ class Person:
     dog: str = ""
     partner: str = ""
     parents: list = field(default_factory=list)
-    alive: bool = True
+    alive: bool = True             # False for anybody no longer in the village, for whatever reason
+    moved: str = ""                # where they went, if they left on their own two feet
+    left: int = 0                  # the minute they went
     relations: dict = field(default_factory=dict)    # person id -> -100 (loathing) to 100 (devotion)
     # Where they are and what they are up to.
     x: int = 0

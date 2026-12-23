@@ -99,8 +99,23 @@ class Village:
         self.counters[kind] = self.counters.get(kind, 0) + 1
         return self.counters[kind]
 
+    # Two things that only change at midnight, remembered because they are asked for so often.
+    _day = (-1, None)          # (day number, date)
+    _dawdlers = (-1, frozenset())   # (day number, the ids of slow walkers)
+
     def today(self):
-        return self.start + timedelta(days=self.minute // DAY)
+        number = self.minute // DAY
+        if self._day[0] != number:
+            self._day = (number, self.start + timedelta(days=number))
+        return self._day[1]
+
+    def _is_slow(self, person):
+        """Small children and the very old take one step a minute rather than two."""
+        number = self.minute // DAY
+        if self._dawdlers[0] != number:
+            today = self.today()
+            self._dawdlers = (number, {p.id for p in self.living() if not 5 <= p.age(today) <= 76})
+        return person.id in self._dawdlers[1]
 
     def date_of(self, minute):
         return self.start + timedelta(days=minute // DAY)
@@ -151,7 +166,7 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
-        if kind in ("romance", "farewell", "birth", "arrival", "event", "sport") and weight >= 7:
+        if kind in ("romance", "farewell", "birth", "arrival", "departure", "event", "sport") and weight >= 7:
             self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:
             p.remember(self.minute, text)
@@ -236,7 +251,7 @@ class Village:
 
     # -- getting about ----------------------------------------------------------
     def _walk(self, person):
-        steps = 1 if person.age(self.today()) > 76 or person.age(self.today()) < 5 else 2
+        steps = 1 if self._is_slow(person) else 2
         way = self.map.directions_to(person.spot)
         for _ in range(steps):
             if [person.x, person.y] == person.spot:
@@ -603,6 +618,7 @@ class Village:
             for other in p.relations:
                 p.relations[other] *= 0.997
             self._birthday(p, today)
+        self._feelings_cool()
         self._life_and_death(today)
         self._fill_jobs(today)
         self._plan_day()
@@ -696,7 +712,82 @@ class Village:
         occupied = {p.home for p in self.living()}
         empty = [h for h in self.homes() if h not in occupied]
         if empty and rng.random() < 0.07:
-            self._newcomers(empty[0], today)
+            away = [p for p in self.people.values() if p.moved and p.parents and self.minute - p.left > 700 * DAY
+                    and p.age(today) < 45]
+            if away and rng.random() < 0.5:
+                self._homecoming(rng.choice(away), empty[0])
+            else:
+                self._newcomers(empty[0], today)
+        elif not empty and rng.random() < 1 / 420:
+            self._household_leaves(today)
+        for p in self.living():
+            grown_up_at_home = p.age(today) in range(18, 27) and p.parents and not p.partner and \
+                any(self.people[i].alive and self.people[i].home == p.home for i in p.parents)
+            # Most go in September.
+            if grown_up_at_home and self._free_to_go(p) and rng.random() < (0.02 if today.month == 9 else 0.0006):
+                where = rng.choice(words.LEAVING)
+                self._departs(p, where)
+                self.tell(f"{p.name} has gone {where}. {rng.choice(words.FAREWELLS)}", "departure", 8, [p] + [self.people[i] for i in p.parents if self.people[i].alive])
+
+    def _free_to_go(self, p):
+        """Nobody may leave in the middle of a mystery they are guilty of, or just before their own wedding."""
+        case = mystery.open_case(self)
+        guilty = (self.heist and self.heist["culprit"] == p.id) or (case and case["culprit"] == p.id)
+        return not guilty and not any(p.id in w["pair"] for w in self.weddings)
+
+    def _departs(self, p, where):
+        p.alive, p.moved, p.left, p.job = False, where, self.minute, ""
+        self.bonds = {k: v for k, v in self.bonds.items() if p.id not in k.split("|")}
+        for q in self.living():
+            if q.relations.get(p.id, 0) > 40:
+                q.mood -= 6
+
+    def _household_leaves(self, today):
+        """Now and then a whole cottage packs up, and somebody new gets the damp."""
+        homes = {}
+        for p in self.living():
+            homes.setdefault(p.home, []).append(p)
+        choices = [people for people in homes.values() if all(self._free_to_go(p) and p.job != "vicar" for p in people)]
+        if not choices:
+            return
+        people = self.rng.choice(choices)
+        adults = [p for p in people if self.is_adult(p)]
+        where = self.rng.choice(words.MOVING_AWAY)
+        for p in people:
+            self._departs(p, where)
+        names = " and ".join(p.name for p in adults[:2]) + (" and family" if len(people) > 2 else "")
+        self.tell(f"{names} moved away from {self.place_name(people[0].home)}, {where}. "
+                  f"{self.rng.choice(words.LEFT_BEHIND)}", "departure", 8, people)
+
+    def _homecoming(self, p, home):
+        years = round((self.minute - p.left) / (365 * DAY))
+        door = self.map.places[home]["door"]
+        p.alive, p.moved, p.home = True, "", home
+        p.x, p.y, p.place, p.spot, p.until = door[0], door[1], home, list(door), self.minute
+        for q in self.living():
+            if q is not p:
+                q.relations.setdefault(p.id, self.rng.gauss(4, 8))
+                p.relations.setdefault(q.id, self.rng.gauss(4, 8))
+        self._maker().set_hours(p, p.age(self.today()))
+        self.tell(f"{p.name} is home after {years} years away, and has taken {self.place_name(home)}. "
+                  f"{p.their.capitalize()} accent is being discussed.", "arrival", 9, [p])
+
+    def _feelings_cool(self):
+        """Feuds are tiring to keep up, and friendships need a little looking after."""
+        for key, bond in list(self.bonds.items()):
+            a, b = (self.people[i] for i in key.split("|"))
+            warmth = (a.relations.get(b.id, 0) + b.relations.get(a.id, 0)) / 2
+            days = (self.minute - bond["since"]) / DAY
+            if bond["kind"] == "feud" and days > 45 and self.rng.random() < 1 / 160:
+                del self.bonds[key]
+                for one, other in ((a, b), (b, a)):
+                    one.relations[other.id] = max(one.relations.get(other.id, 0), -10)
+                self.tell(self.rng.choice([
+                    f"{a.name} and {b.name} are speaking again, neither being able to remember what it was about.",
+                    f"{a.name} said good morning to {b.name}, by accident, and it seems to have ended the matter.",
+                    f"{a.name} and {b.name} have agreed that it was the weather's fault."]), "friendship", 5, [a, b])
+            elif bond["kind"] == "friends" and warmth < 40:
+                del self.bonds[key]          # drifted apart, as people do, without any announcement
 
     def _farewell(self, p, age):
         p.alive = False
@@ -708,6 +799,10 @@ class Village:
             p_partner = self.people[p.partner]
             p_partner.mood -= 30
         self.bonds = {k: v for k, v in self.bonds.items() if p.id not in k.split("|")}
+        # Let the details go, so that the save file does not grow for ever.
+        p.log, p.memories, p.relations, p.job = [], [], {}, ""
+        for q in self.people.values():
+            q.relations.pop(p.id, None)
         known = {"vegetables": "leeks", "fishing": "patience", "darts": "double top", "knitting": "scarves",
                  "baking": "sponge", "cribbage": "sharp cribbage", "poetry": "one good poem"}.get(p.hobby, "good company")
         self.tell(f"{p.name} has died peacefully in {p.their} sleep, aged {age}. {p.first} will be remembered for "
@@ -749,7 +844,7 @@ class Village:
         self.counters["person"] = maker.next_id
         self._settle(people)
         names = " and ".join(p.first for p in people if p.age(today) >= 18)
-        self.tell(f"{names} {last} moved into {self.place_name(home)}. The curtains have been discussed.",
+        self.tell(f"{names} {last} moved into {self.place_name(home)}. {self.rng.choice(words.MOVED_IN)}",
                   "arrival", 7, people)
 
     def _fill_jobs(self, today):

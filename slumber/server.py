@@ -178,7 +178,7 @@ def person(keeper, query):
             if q.alive:
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
     mood = p.mood
-    return dict(meddle=meddling.may_meddle(v), adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, coat=p.coat, hat=p.hat,
+    return dict(meddle=meddling.may_meddle(v), adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
                 height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
                 place="at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",

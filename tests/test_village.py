@@ -92,6 +92,37 @@ class LivingVillage(unittest.TestCase):
             if bond["kind"] == "feud":
                 self.assertTrue(bond["cause"])
 
+    def test_leaving_and_coming_home(self):
+        village = Village.from_dict(json.loads(self.village.dumps()))
+        child = next(p for p in village.living() if p.parents)
+        village._departs(child, "to sea")
+        self.assertNotIn(child, village.living())
+        village.run(5 * DAY)
+        empty = child.home
+        for p in village.living():
+            if p.home == empty:
+                village._departs(p, "to Norfolk")
+        village._homecoming(child, empty)
+        self.assertEqual((child.alive, child.moved, child.home), (True, "", empty))
+        village.run(10 * DAY)
+        self.assertIn(child, village.living())
+
+    def test_a_farewell_leaves_no_loose_ends(self):
+        village = Village.from_dict(json.loads(self.village.dumps()))
+        gone = max(village.living(), key=lambda p: p.age(village.today()))
+        village._farewell(gone, 90)
+        self.assertFalse([p for p in village.living() if gone.id in p.relations or p.partner == gone.id])
+        village.run(10 * DAY)
+
+    def test_old_feuds_blow_over(self):
+        village = Village.from_dict(json.loads(self.village.dumps()))
+        a, b = [p for p in village.living() if village.is_adult(p)][:2]
+        key = "|".join(sorted((a.id, b.id)))
+        village.bonds = {key: dict(kind="feud", since=village.minute - 60 * DAY, cause="a hedge")}
+        for _ in range(3000):
+            village._feelings_cool()
+        self.assertNotIn(key, village.bonds)
+
     def test_christmas_was_well_attended(self):
         lines = [l["text"] for l in self.village.chronicle if l["kind"] == "event"]
         self.assertGreaterEqual(len(lines), 6)
