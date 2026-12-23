@@ -212,7 +212,7 @@ def state(keeper, query):
                        p.age(today), p.dog if p.activity.startswith("walking ") else ""])
         if dark and p.place and p.activity != "asleep":
             lit.add(p.place)
-    lines = [dict(l, when=when(v, l["t"])) for l in v.chronicle if l["id"] > since][-60:]
+    lines = [dict(l, at=v.clock(l["t"]), on=f"{(day := v.date_of(l['t'])):%a} {day.day} {day:%b}") for l in v.chronicle if l["id"] > since][-60:]
     case = mystery.open_case(v)
     events = [dict(key=e["key"], name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
                    on=e["start"] <= now < e["end"], left=e["end"] - now) for e in v.events if now < e["end"]]

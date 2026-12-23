@@ -66,6 +66,9 @@ def new_day(village):
             del village.annuals[:-KEPT]
             village.tell(f"The Review of the Year {year['year']} is out. Several people have turned straight to the back to look for themselves.", "annual", 7)
         village.year = blank(village)
+        adults = [p for p in village.living() if village.is_adult(p) and not p.guest]
+        star = village.rng.choice(adults)
+        village.tell(f"It is {village.year['year']}. {star.name} was in charge of the fireworks on the green, and most of them went upwards. Happy New Year.", "event", 6, [star])
 
 
 def review(village):

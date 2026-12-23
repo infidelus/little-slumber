@@ -49,6 +49,9 @@ async function render() {
   if (tab === "case") { if (content.querySelector(".stranger select:focus")) return; drawCase(data, await get("people"), await get("stranger")); };
 }
 
+/* Worked out afresh each time, because today does not stay today. */
+function whenabouts(l) { const gone = Math.floor(state.t / 1440) - Math.floor(l.t / 1440); return `${["today", "yesterday"][gone] || l.on}, ${l.at}`; }
+
 function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
@@ -56,7 +59,7 @@ function drawNews() {
     el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
-    lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
+    lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
 
@@ -77,7 +80,7 @@ function newVillage() {
   const found = async (date, hour) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour }); location.reload(); } catch { box.close(); } };
   const fill2 = (...c) => box.replaceChildren(...c.flat());
   const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
-  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["The night of the pantomime", `${year}-12-29`, 18.25],
+  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["The night of the pantomime", `${year}-12-29`, 18.25], ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6],
     ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 10]];
   fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
     el("p", { className: "quiet" }, "When should the new one begin?"),
@@ -538,6 +541,7 @@ function frame(time) {
   if (painter.christmas) fairyLights(time, dark);
   // Creatures of the night are drawn by moonlight, on top of the dark.
   pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
+  fireworks(time);
   haunt(time, dt);
   somebodyBusy(time, dt);
   bubbles(time);
@@ -621,6 +625,36 @@ function bonfire(time) {
   if (!(state.month === 11 && state.day === 5 && state.now > 18 * 60 && state.now < 21 * 60)) return;
   const p = world.places.field, x = p.x * CELL, y = p.y * CELL;
   for (let i = 0; i < 14; i++) { const t = (time / 700 + i / 14) % 1; pen.fillStyle = ["#f6c945", "#ef8b32", "#d9532c"][i % 3]; pen.globalAlpha = 1 - t; pen.beginPath(); pen.arc(x + Math.sin(i * 5 + t * 4) * 7, y - t * 34, 7 * (1 - t) + 1, 0, 7); pen.fill(); }
+  pen.globalAlpha = 1;
+}
+
+/* Over the field on Bonfire Night, and over the green as the New Year comes in. Each lasts a couple of seconds. */
+let rockets = [], nextRocket = 0;
+function fireworks(time) {
+  const guy = state.month === 11 && state.day === 5 && state.now > 18.75 * 60 && state.now < 20.4 * 60, year = state.month === 1 && state.day === 1 && state.now < 45;
+  if (!guy && !year || !state.speed) { rockets = []; return; }
+  const p = world.places[guy ? "field" : "green"];
+  // Never more than about two a second, and nothing that flashes.
+  if (time > nextRocket) {
+    nextRocket = time + (calm ? 1600 : 500 + Math.random() * 500);
+    rockets.push({ x: (p.x + (Math.random() - .5) * 13) * CELL, y: (p.y - 4 - Math.random() * 7) * CELL, from: p.y * CELL, born: time, size: 34 + Math.random() * 34, colour: ["#ffc93c", "#ff6b57", "#5cc4ff", "#7ee06f", "#d58bff", "#ff9ed0"][Math.floor(Math.random() * 6)], heard: false });
+  }
+  rockets = rockets.filter(r => time - r.born < 2600);
+  for (const r of rockets) {
+    const t = (time - r.born) / 1000;
+    if (t < .7) {
+      if (calm) continue;
+      const up = 1 - (1 - t / .7) ** 2, y = r.from + (r.y - r.from) * up;
+      pen.strokeStyle = r.colour; pen.globalAlpha = .7; pen.lineWidth = 1.4; pen.beginPath(); pen.moveTo(r.x, y + 12); pen.lineTo(r.x, y); pen.stroke(); continue;
+    }
+    if (!r.heard) { r.heard = true; sound.bang(); }
+    const b = calm ? .6 : (t - .7) / 1.9, reach = r.size * (1 - (1 - b) ** 3), fade = Math.max(0, 1 - b);
+    pen.globalAlpha = 1; pen.globalCompositeOperation = "lighter"; glow(r.x, r.y, r.size * 1.8, .34 * fade); pen.globalCompositeOperation = "source-over"; pen.fillStyle = r.colour;
+    for (let ring = 1; ring < 4; ring++) for (let i = 0; i < 6 * ring; i++) {
+      const a = i / (6 * ring) * Math.PI * 2 + ring * .22, far = reach * ring / 3; pen.globalAlpha = fade;
+      pen.beginPath(); pen.arc(r.x + Math.cos(a) * far, r.y + Math.sin(a) * far + b * b * 14, 2.3 * fade + .5, 0, 7); pen.fill();
+    }
+  }
   pen.globalAlpha = 1;
 }
 
@@ -741,7 +775,8 @@ const names = new Map();
 async function update() {
   const s = await get("state?since=" + lastLine);
   if (state && s.seed !== world.seed) return location.reload();
-  const first = !state, rose = state && s.haunted !== state.haunted, curtain = state && s.panto !== state.panto; state = s;
+  const first = !state, rose = state && s.haunted !== state.haunted, curtain = state && s.panto !== state.panto, midnight = state && s.day !== state.day; state = s;
+  if (midnight && tab === "news" && !chosen && !s.lines.length) drawNews();
   if (curtain && s.panto === "on" && tab === "panto" && !chosen) drawPanto().catch(() => {});
   if (rose && tab === "churchyard" && !chosen) drawChurchyard().catch(() => {});
   if (s.people.some(p => !names.has(p[0])) || (s.lines.some(l => l.kind === "romance"))) for (const p of await get("people")) names.set(p.id, p.name);

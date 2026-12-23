@@ -75,6 +75,13 @@ class Soundscape {
     for (let i = 0; i < 26; i++) this.tone(170 + Math.random() * 330, Math.random() * .35, .5 + Math.random() * .7, .018, 120 + Math.random() * 200, "sawtooth");
   }
 
+  /* A firework, some way off. */
+  bang() {
+    if (!this.on || !this.audio) return;
+    this.tone(110, 0, .5, .16, 38); this.tone(70, .02, .7, .1, 30, "triangle");
+    for (let i = 0; i < 7; i++) this.tone(1500 + Math.random() * 2200, .15 + Math.random() * .7, .05, .012, 900);
+  }
+
   /* Called several times a second with the latest news from the village. */
   update(state) {
     if (!this.on || !this.audio) return;
@@ -85,6 +92,7 @@ class Soundscape {
     const minute = state.now, before = this.lastMinute, calling = state.events.filter(e => e.on && ["service", "midnight", "christmas", "wedding"].includes(e.key)).map(e => e.key).join();
     if (before !== null && state.speed > 0 && state.speed <= 2) {
       if (before < 720 && minute >= 720 && minute < 730) for (let i = 0; i < 3; i++) this.bell(i * 1.6);
+      if (state.month === 1 && state.day === 1 && before > 1400 && minute < 20) { this.peal(4); this.singing = Math.max(this.singing, now + 9); }
       if (calling && calling !== this.calling) { this.peal(calling.includes("wedding") ? 5 : 2); this.singing = Math.max(this.singing, now + 6); }
     }
     this.lastMinute = minute; this.calling = calling;
