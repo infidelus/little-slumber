@@ -10,7 +10,9 @@ import mimetypes
 import os
 import random
 import threading
+import sys
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -33,6 +35,7 @@ class Keeper:
         self.away = None
         self.running = True
         self.owed = 0.0
+        self.problems = 0
         self.village = None
         if not new and self.save_file.exists():
             self._load()
@@ -82,6 +85,20 @@ class Keeper:
         temporary.write_text(text, encoding="utf-8")
         os.replace(temporary, self.save_file)
 
+    def _make_a_note(self, problem):
+        """Keep the details of anything that goes wrong, next to the saved village."""
+        self.problems += 1
+        if self.problems > 20:
+            return                                   # the point has been made
+        file = self.save_file.with_name("problems.txt")
+        if self.problems == 1:
+            print(f"Something odd happened in the village. It is carrying on, and the details are in {file}")
+        try:
+            with file.open("a", encoding="utf-8") as notes:
+                notes.write(f"{time.ctime()}, village minute {self.village.minute}\n{problem}\n")
+        except OSError:
+            pass
+
     def wind_the_clock(self):
         last = saved = time.monotonic()
         while self.running:
@@ -93,7 +110,11 @@ class Keeper:
             with self.lock:
                 whole = int(self.owed)
                 self.owed -= whole
-                self.village.run(whole)
+                try:
+                    self.village.run(whole)
+                except Exception:
+                    # One bad minute should not stop the clock for good. Say so, and carry on.
+                    self._make_a_note(traceback.format_exc())
             if now - saved > 60:
                 self.save()
                 saved = now
@@ -434,12 +455,21 @@ class Handler(BaseHTTPRequestHandler):
         self._answer(POST, urlparse(self.path).path, body)
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """A browser tab closed half way through an answer is nothing to worry anybody about."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
 def open_server(keeper, port):
     """Start listening, trying the next few ports along if the first is busy."""
     handler = type("VillageHandler", (Handler,), dict(keeper=keeper))
     for candidate in range(port, port + 20):
         try:
-            return ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+            return Server(("127.0.0.1", candidate), handler)
         except OSError:
             continue
     raise SystemExit(f"Ports {port} to {port + 19} are all busy. Try: python3 village.py --port 9000")

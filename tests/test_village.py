@@ -3,6 +3,8 @@ Checks that the village behaves itself. Run them with:
 
     python3 -m unittest
 """
+import contextlib
+import io
 import json
 import random
 import tempfile
@@ -289,6 +291,31 @@ class Christmas(unittest.TestCase):
 
     def test_every_hobby_has_a_present(self):
         self.assertEqual(set(words.GIFTS), set(words.HOBBIES) | {"anybody"})
+
+
+class Mishaps(unittest.TestCase):
+    def test_one_bad_minute_does_not_stop_the_clock(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=3)
+            keeper.speed, honest, faults = 90, keeper.village.tick, []
+
+            def tick():
+                honest()
+                if not faults:
+                    faults.append(1)
+                    raise RuntimeError("the pond has gone")
+
+            keeper.village.tick = tick
+            clock = threading.Thread(target=keeper.wind_the_clock, daemon=True)
+            before = keeper.village.minute
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                clock.start()
+                time.sleep(1)
+                keeper.running = False
+                clock.join(5)
+            self.assertGreater(keeper.village.minute, before + 20)
+            self.assertIn("carrying on", said.getvalue())
+            self.assertIn("the pond has gone", (Path(folder) / "problems.txt").read_text())
 
 
 class Stranger(unittest.TestCase):

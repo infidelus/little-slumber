@@ -340,7 +340,7 @@ MOTIVES = [
 SMALL_ADS = [
     "FOR SALE: one trombone, or will swap for silence. Apply {name}.",
     "WANTED: matching left wellington. Size nine. No time-wasters. {name}.",
-    "LOST: sense of proportion, somewhere between the {pub} and home. {name}.",
+    "LOST: sense of proportion, somewhere between {pub} and home. {name}.",
     "FREE to good home: courgettes. Please. {name}, any time, day or night.",
     "LESSONS in the spoons. Beginners pitied. {name}.",
     "FOUND: one glove. Will the owner please stop dropping them. {name}.",
