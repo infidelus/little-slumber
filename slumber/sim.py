@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, wildlife, words
+from . import almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -57,8 +57,11 @@ class Village:
         self.at_rest = {}          # headstone -> who settled its business, and when
         self.you = None            # you, if you have moved in (see resident.py)
         self.quiz = None           # today's questions (see quiz.py)
+        self.trips = dict(sent=[], hosted=[], twins=[])     # comings and goings between villages (see visiting.py)
+        self.show = None           # the latest pantomime (see theatre.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
+        self.whys = {}             # why everybody is doing what they are doing (see _because)
         self._populate()
         self._plan_day()
         self.annals.append(dict(t=0, kind="village", text=f"This register was opened, with {len(self.people)} names in it."))
@@ -156,6 +159,12 @@ class Village:
     def homes(self):
         return [k for k, p in self.map.places.items() if p["kind"] == "home"]
 
+    def empty_homes(self):
+        """Cottages with nobody in them, not counting people who are only away on a visit."""
+        away = visiting.away(self)
+        occupied = {p.home for p in self.people.values() if p.alive or p.id in away}
+        return [h for h in self.homes() if h not in occupied]
+
     def workplace(self, person):
         place = JOBS[person.job][1]
         return person.home if place == "home" else place
@@ -226,9 +235,15 @@ class Village:
             # Count heads before anybody has a chance to slip off home.
             if event["key"] == "sport" and event["start"] < now < event["end"] - 20 and now % 4 == 0:
                 self._run_about(event)
+            if event["key"] == "panto" and now == event["start"]:
+                theatre.curtain_rises(self, event)
             if now == event["end"]:
                 if event["key"] == "tea":
                     meddling.tea_is_over(self, event)
+                elif event["key"] == "rehearsal":
+                    theatre.rehearse(self)
+                elif event["key"] == "panto":
+                    theatre.curtain_falls(self, event)
                 else:
                     self._event_ends(event)
         for person in self.people.values():
@@ -246,6 +261,7 @@ class Village:
         if now % 10 == 0:
             stranger.watch(self)
             christmas.watch(self)
+            visiting.watch(self)
             self._conversations()
             if now % 20 == 0:
                 self._cats_prowl()
@@ -288,6 +304,10 @@ class Village:
         person.going, person.place = place, ""
         person.spot = list(self.map.spot_in(self.map.places[place], self.rng))
 
+    def _because(self, p, rule, options=(), fine=1.0):
+        """Make a note of why, for anybody who asks. It is not saved, and nothing in the village depends on it."""
+        self.whys[p.id] = dict(rule=rule, t=self.minute, options=options, fine=fine)
+
     def _decide(self, p):
         """What shall I do now? The rules are tried in order, and the first that fits wins."""
         rng, now, today = self.rng, self.minute % DAY, self.today()
@@ -295,12 +315,14 @@ class Village:
 
         # 0. Up to no good.
         if self.heist and self.heist["culprit"] == p.id and self.heist["stage"] in ("going", "home"):
+            self._because(p, "secret")
             if self.heist["stage"] == "going":
                 return self._send(p, self.heist["place"], "just stretching the legs", 240)
             return self._send(p, p.home, "hurrying home", 30)
 
         # 1. The very young stay with their family.
         if age < 4:
+            self._because(p, "small")
             parents = [self.people[i] for i in p.parents if i in self.people and self.people[i].alive]
             guide = next((q for q in parents if q.place and q.place != q.home
                           and self.map.places[q.place]["outdoors"]), None)
@@ -311,13 +333,16 @@ class Village:
         # 2. Strange business, or something is on.
         errand = stranger.on_errand(self, p) if p.guest else None
         if errand:
+            self._because(p, "event")
             return self._send(p, *errand)
         for event in self.events:
             if p.id in event["going"] and event["start"] - 25 <= now < event["end"] - 5:
+                self._because(p, "event")
                 return self._send(p, event["place"], f"at {event['name']}", event["end"] - now)
 
         # 3. Bed.
         if hour < p.wake or hour >= p.bed:
+            self._because(p, "bed")
             wake = p.wake * 60 - now if hour < p.wake else p.wake * 60 + DAY - now
             if p.place == p.home:
                 return self._send(p, p.home, "asleep", wake)
@@ -326,10 +351,12 @@ class Village:
         # 4. School and work.
         if 4 <= age < 18 and self._school_is_open(today):
             if 8.3 <= hour < 15.4:
+                self._because(p, "work")
                 return self._send(p, "school", "at school", 15.5 * 60 - now)
         if p.job:
             _, place, days, start, end = JOBS[p.job]
             if today.weekday() in days and start - 0.4 <= hour < end and not self._bank_holiday(today, p):
+                self._because(p, "work")
                 if place == "rounds":
                     return self._rounds(p, end * 60 - now)
                 lunch = 12.5 + (int(p.id[1:]) % 4) * 0.25
@@ -407,6 +434,7 @@ class Village:
                 options.append((2.2, friend.home, f"visiting {friend.first}"))
         weights = [max(0.01, o[0]) for o in options]
         _, place, doing = rng.choices(options, weights)[0]
+        self._because(p, "free", [(w, o[1], o[2]) for w, o in zip(weights, options)], fine)
         doing = doing or rng.choice(["pottering", "having a cup of tea", "reading the paper", "doing the crossword",
                                      "listening to the wireless", "looking for the other sock"]
                                     if age >= 16 else ["drawing", "building something", "being noisy", "reading"])
@@ -526,13 +554,13 @@ class Village:
                       "romance", 8, [a, b])
 
     # -- small events ----------------------------------------------------------------
-    def _incident(self):
-        """Something small happens to somebody, somewhere it could really have happened."""
+    def _incident(self, only=None):
+        """Something small happens to somebody, somewhere it could really have happened. Returns whether it did."""
         rng, season, sky = self.rng, self.season(), self.sky()
         recent = [s["versions"][0]["key"] for s in self.stories[-7:]]
         possible = []
         for p in self.living():
-            if not p.place or p.activity == "asleep" or p.age(self.today()) < 5:
+            if not p.place or p.activity == "asleep" or p.age(self.today()) < 5 or (only and p is not only):
                 continue
             kind = self.map.places[p.place]["kind"]
             for incident in words.INCIDENTS:
@@ -544,7 +572,7 @@ class Village:
                         and not (incident["key"] in ("pond", "swan") and self.weather["frozen"])):
                     possible.append((3 if kind != "home" else 0.25, p, incident))
         if not possible:
-            return
+            return False
         _, person, incident = rng.choices(possible, [w for w, _, _ in possible])[0]
         witnesses = [q for q in self.living() if q.place == person.place and q is not person
                      and q.activity != "asleep"][:4]
@@ -552,6 +580,7 @@ class Village:
         person.mood += incident["mood"]
         self.tell(gossip.wording(self.people, story["versions"][0]) + ".", "incident", 4, [person])
         self._bystanders(person, incident, witnesses)
+        return True
 
     def _bystanders(self, person, incident, witnesses):
         """How the people who saw it behaved, which will be remembered long after the thing itself."""
@@ -578,7 +607,7 @@ class Village:
                 self.recall(person, w, 8, f"{w.first} was there when {person.first} {what}")
 
     def _event_ends(self, event):
-        if not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
+        if event["key"] == "panto" or not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
             return
         there = [p for p in self.living() if p.place == event["place"]]
         if event["key"] == "sport":
@@ -643,6 +672,7 @@ class Village:
         self._life_and_death(today)
         stranger.new_day(self)
         christmas.new_day(self)
+        theatre.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -654,7 +684,9 @@ class Village:
 
     def _plan_day(self):
         today, rng = self.today(), self.rng
-        self.events = almanac.events_on(today)
+        if (today.month, today.day) == theatre.SHOW_DAY and not theatre.cast(self):
+            theatre.new_day(self)            # only for a village founded on the very day
+        self.events = almanac.events_on(today) + theatre.rehearsals(self)
         for wedding in self.weddings[:]:
             if wedding["date"] <= today.isoformat():
                 self.weddings.remove(wedding)
@@ -668,6 +700,8 @@ class Village:
             if event["key"] == "sport":
                 event["opponent"] = sport.next_opponent(self)
                 event["name"] = f"the {self.league['sport']} against {event['opponent']}"
+            if event["key"] == "rehearsal":
+                continue                     # the cast, the whole cast and nobody but the cast
             going = []
             for p in self.living():
                 keen = event["keen"]
@@ -682,6 +716,8 @@ class Village:
                 if event["key"] == "dartsnight" and p.hobby == "darts":
                     keen += 0.5
                 if p.job == "vicar" and event["place"] == "church":
+                    keen = 1
+                if event["key"] == "panto" and p.id in theatre.cast(self):
                     keen = 1
                 if p.age(today) >= 4 and rng.random() < keen:
                     going.append(p.id)
@@ -732,8 +768,7 @@ class Village:
                 if partner.alive and not partner.she and len(housemates) < 6 and not babies \
                         and rng.random() < 0.16 / 365:
                     self._baby(p, partner, today)
-        occupied = {p.home for p in self.living()}
-        empty = [h for h in self.homes() if h not in occupied]
+        empty = self.empty_homes()
         if empty and rng.random() < 0.07:
             away = [p for p in self.people.values() if p.moved and p.parents and self.minute - p.left > 700 * DAY
                     and p.age(today) < 45]
@@ -785,7 +820,8 @@ class Village:
         homes = {}
         for p in self.living():
             homes.setdefault(p.home, []).append(p)
-        choices = [people for people in homes.values() if all(self._free_to_go(p) and p.job != "vicar" for p in people)]
+        waiting = {self.people[i].home for i in visiting.away(self)}
+        choices = [people for home, people in homes.items() if home not in waiting and all(self._free_to_go(p) and p.job != "vicar" for p in people)]
         if not choices:
             return
         people = self.rng.choice(choices)
@@ -814,6 +850,8 @@ class Village:
         """Feuds are tiring to keep up, and friendships need a little looking after."""
         for key, bond in list(self.bonds.items()):
             a, b = (self.people[i] for i in key.split("|"))
+            if not (a.alive and b.alive):
+                continue                     # one of them is away on a visit
             warmth = (a.relations.get(b.id, 0) + b.relations.get(a.id, 0)) / 2
             days = (self.minute - bond["since"]) / DAY
             if bond["kind"] == "feud" and days > 45 and self.rng.random() < 1 / 160:
@@ -886,7 +924,8 @@ class Village:
                   "arrival", 7, people)
 
     def _fill_jobs(self, today):
-        held = {p.job for p in self.living() if p.job}
+        away = visiting.away(self)
+        held = {p.job for p in self.people.values() if p.job and (p.alive or p.id in away)}
         for job in JOBS:
             if job in held or (job not in ESSENTIAL and self.rng.random() > 0.02):
                 continue
@@ -904,11 +943,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
-                 haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None)
+                 haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
@@ -926,7 +966,7 @@ class Village:
         # If you have taken a mishap out of my_village.py, the stories about it go too.
         known = {i["key"] for i in words.INCIDENTS}
         village.stories = [s for s in village.stories if s["versions"][0]["key"] in known]
-        village.chats = []
+        village.chats, village.whys = [], {}
         village.start = date.fromisoformat(data["start"])
         kind, numbers, gauss = data["rng"]
         village.rng = random.Random()

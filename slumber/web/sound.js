@@ -69,6 +69,12 @@ class Soundscape {
     this.sung.push(name); this.singing = this.audio.currentTime + when + 1.2;
   }
 
+  /* A hall full of people making a noise, for the pantomime. */
+  crowd() {
+    if (!this.on || !this.audio) return;
+    for (let i = 0; i < 26; i++) this.tone(170 + Math.random() * 330, Math.random() * .35, .5 + Math.random() * .7, .018, 120 + Math.random() * 200, "sawtooth");
+  }
+
   /* Called several times a second with the latest news from the village. */
   update(state) {
     if (!this.on || !this.audio) return;

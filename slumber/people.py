@@ -55,6 +55,7 @@ class Person:
     moved: str = ""                # where they went, if they left on their own two feet
     left: int = 0                  # the minute they went
     guest: bool = False            # staying at the pub, purpose unknown (see stranger.py)
+    visiting: str = ""             # the village they have come from, if that is why they are here (see visiting.py)
     you: bool = False              # the villager who is you, if you have moved in (see resident.py)
     plural: bool = False           # "they" rather than "she" or "he"
     relations: dict = field(default_factory=dict)    # person id -> -100 (loathing) to 100 (devotion)
@@ -95,6 +96,8 @@ class Person:
 
     def title(self, today):
         age = self.age(today)
+        if self.visiting:
+            return f"visitor from {self.visiting}"
         if self.guest:
             return "stranger"
         if self.you:

@@ -126,6 +126,9 @@ def interview(village, person):
     clock = village.clock(case["taken"])
     said = []
     place, activity = case["where"].get(person.id, ("", ""))
+    if person.id not in case["where"]:
+        said.append("I wasn't even here. I was somewhere else entirely, and I have the bus ticket.")
+        return said
     if person is culprit:
         said.append(f"At {clock}? In bed. Fast asleep. Why, who's been talking?")
     elif not village.is_adult(person):

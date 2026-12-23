@@ -29,6 +29,28 @@ WISH_YOU_WERE_HERE = [
     "Has anybody fallen in the pond? Nobody tells me anything.", "I told them about {friend}. They want to meet {friend}.",
     "They have a bus every ten minutes. I don't know where they are all going.", "Tell {friend} I was right about the hedge.",
 ]
+# Visits between villages (see visiting.py).
+BAGS = ["The suitcase needed sitting on.", "There was a flask, a map, and a second flask.", "It is forty minutes by bus, so nobody expects to see them again.",
+        "The whole lane came out to offer advice."]
+ROOM_ABOVE_THE_PUB = ["The good towels have been put out.", "The landlord has hidden the bucket.", "Eleven people happened to be passing at the time.",
+                      "A bed has been aired, and an opinion of the bus company sought."]
+HEARD_ABOUT_ELSEWHERE = ["said that sort of thing would never happen here.", "asked for it to be repeated, slowly.", "is thinking of moving there.",
+                         "said that explained a great deal.", "had heard it was worse than that."]
+WAVED_OFF = ["was still waving some time after the bus had gone.", "handed over a cake the size of a wheel.", "says it was only dust.",
+             "got on as well, by mistake, and had to be put down at the bridge."]
+HOME_AGAIN = ["There are photographs. There are a great many photographs.", "It has been compared with here, and here has won, narrowly.",
+              "People are being told about their scones.", "Nobody has been able to get a word in since."]
+# Codes refer to these by number, so please add new ones at the end.
+SOUVENIRS = ["a tea towel of their church", "a jar of something chutney-adjacent", "a stick of rock with the wrong village through it", "one very good turnip",
+             "a china duck", "a framed bus timetable", "somebody else's umbrella", "a cutting from a hedge", "a pencil that says \u2018A Present from the Bridge\u2019",
+             "half a fruit cake, under protest", "a small bell", "a commemorative spoon, commemorating a spoon"]
+LETTER_OPENINGS = ["Dear all, I have been to {village} and I have got back, which are the two main things.", "Dear all, {village} is very like home, but with everything in the wrong place.",
+                   "Dear all, they do things differently in {village}. They put the milk in when they feel like it."]
+LETTER_FRIEND = ["I was looked after by {friend}. We agreed about nearly everything, and {first} is coming to see the hedge.", "{friend} showed me round. It took nine minutes, and then {first} showed me round again.",
+                 "I have made a friend in {friend}. {first} cried at the bus stop, or had something in both eyes."]
+LETTER_FOE = ["I shall not be exchanging Christmas cards with {foe}. {first} knows why.", "I was civil to {foe} throughout, and I hope {first} felt it.",
+              "There is a person there called {foe}. I will say no more, until I am asked."]
+LETTER_CLOSINGS = ["It is for the mantelpiece, and I will not be taking questions.", "I hope nobody has touched my bins.", "Put the kettle on.", "I have missed the ducks. Ours look you in the eye."]
 FAREWELLS = ["There was a sandwich for the journey, and a second one for the end of the lane.", "The whole lane waved. It took some time.",
              "Somebody is pretending to have something in their eye.", "A scarf was provided. It was August-weight, but still.",
              "The bedroom is to be left exactly as it was, except for the new sewing machine."]

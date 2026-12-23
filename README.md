@@ -78,6 +78,14 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Take the quiz.** Six questions a day about your own village, under *News*. The answers
   are all out there somewhere.
 - **Send a postcard.** The button saves a picture of whatever you are looking at.
+- **Visit somebody else's village.** If a friend has one too, your people can go and stay in it. *Other people's villages*, under *News*, gives you a code to send in a
+  message. Five village days later your friend gets a code to send back, and your villager
+  comes home with a souvenir, a letter, and a reputation. You can go yourself.
+- **Direct the pantomime.** It is in the hall on 29 December. The village casts it badly, and
+  you may put that right, or not. What goes wrong on the night depends on who is playing
+  whom. Take a seat, and shout when you are supposed to.
+- **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
+  and what the odds were.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
   up, each with something left unfinished, and each needing one particular sort of
   villager to put it right.
@@ -91,6 +99,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   Christmas Eve if you can. If you have moved in, you choose what you give.
 - **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
   bonfire night and more, all on their proper dates.
+
+![The pantomime, with somebody else at each end of the cow](docs/panto.jpg)
 
 ![A postcard from Upper Nodding, in the snow](docs/postcard.jpg)
 
@@ -124,6 +134,9 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
 | `slumber/resident.py` | Moving in yourself |
+| `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
+| `slumber/plays.py` | The scripts, and everything that can go wrong with them |
+| `slumber/visiting.py` | Visits between villages |
 | `my_village.py` | Your own additions |
 | `slumber/mine.py` | Reads them, and explains any mistakes |
 | `slumber/quiz.py` | The quiz |
@@ -159,6 +172,9 @@ make anything it liked. This is what it liked.
 
 ## The small print
 
-The program only listens to your own computer and never uses the internet.
+The program only listens to your own computer and never uses the internet. Visits between
+villages travel only in the messages you send yourself. A visitor's code holds a villager's
+name, looks and habits, their village's name and a little gossip, and nothing about you or
+your computer. (If you send yourself, it holds whatever name you moved in with.)
 You may use, change and share it as you like, under the [MIT licence](LICENSE).
 The fonts are Alegreya and IM Fell English, both under the SIL Open Font Licence.

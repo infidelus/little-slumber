@@ -203,7 +203,7 @@ def reveal(village, visit):
         village.tell(f"Most of the village had been certain that the stranger was {thought[0][0]}. The subject has been changed.",
                      "stranger", 4)
 
-    empty = [h for h in village.homes() if h not in {p.home for p in village.living()}]
+    empty = village.empty_homes()
     if secret == "relative":
         for one, other in ((cousin, guest), (guest, cousin)):
             village.recall(one, other, 40, f"{guest.first} turned out to be {cousin.first}'s long-lost cousin")

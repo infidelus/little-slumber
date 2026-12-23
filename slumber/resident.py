@@ -29,6 +29,14 @@ def you(village):
     return village.people[village.you["id"]] if village.you else None
 
 
+def at_home(village):
+    """You, so long as you are not away staying in somebody else's village."""
+    person = you(village)
+    if not person or not person.alive:
+        raise ValueError("you are away")
+    return person
+
+
 def move_in(village, form):
     """Choose a cottage, or failing that somebody's spare room, and carry the boxes in."""
     if village.you:
@@ -44,7 +52,7 @@ def move_in(village, form):
         raise ValueError("that did not make sense")
     rng, today, maker = village.rng, village.today(), village._maker()
     crowd = {h: [p for p in village.living() if p.home == h] for h in village.homes()}
-    empty = [h for h, people in crowd.items() if not people]
+    empty = village.empty_homes()
     home = rng.choice(empty) if empty else min(crowd, key=lambda h: (len(crowd[h]), h))
     person = maker.person(today, age, last, home, form["pronoun"] == "she")
     person.first, person.traits, person.plural, person.you = first, traits, form["pronoun"] == "they", True
@@ -75,7 +83,7 @@ def tidy_name(text):
 
 
 def move_out(village):
-    person = you(village)
+    person = at_home(village)
     village._departs(person, words.GONE_HOME)
     person.you, village.you = False, None
     village.tell(f"{person.name} has moved out, {words.GONE_HOME}. {village.rng.choice(words.LEFT_BEHIND)}", "departure", 8, [person])
@@ -83,7 +91,7 @@ def move_out(village):
 
 def get_a_dog(village, name):
     """It will want walking, starting now."""
-    person, name = you(village), tidy_name(name)
+    person, name = at_home(village), tidy_name(name)
     if person.dog:
         raise ValueError(f"{person.dog} would not like that")
     person.dog = name
@@ -93,7 +101,7 @@ def get_a_dog(village, name):
 
 
 def walk_the_dog(village):
-    person = you(village)
+    person = at_home(village)
     if not person.dog:
         raise ValueError("there is no dog")
     village.you["errand"] = None
@@ -104,19 +112,20 @@ def walk_the_dog(village):
 
 def go(village, place):
     """Set off somewhere."""
-    person = you(village)
+    person = at_home(village)
     doing, opens, shuts = OUTINGS[place]
     hour = village.minute % DAY / 60
     if not opens <= hour < shuts:
         return f"The {'pub' if place == 'pub' else place} is shut."
     village.you["errand"] = None
+    village._because(person, "told")
     village._send(person, person.home if place == "home" else place, doing, 90)
     return "Off you go, then." if not person.place else "You are there already."
 
 
 def may_talk(village, person):
     """Once a day with any one person is plenty."""
-    return person.id != village.you["id"] and village.you["spoken"].get(person.id) != village.minute // DAY
+    return you(village).alive and person.id != village.you["id"] and village.you["spoken"].get(person.id) != village.minute // DAY
 
 
 def talk(village, person, how):
@@ -135,7 +144,7 @@ def talk(village, person, how):
 def watch(village):
     """Called every minute. If you are looking for somebody, carry on looking."""
     errand = village.you and village.you["errand"]
-    if not errand:
+    if not errand or not you(village).alive:
         return None
     me, other = you(village), village.people[errand["to"]]
     if not other.alive or other.activity == "asleep" or village.minute - errand["since"] > PATIENCE:
@@ -215,7 +224,7 @@ def standing(village):
                       key=lambda m: -m[0])
     since = village.date_of(village.you["since"])
     errand = village.you["errand"]
-    return dict(id=me.id, name=me.name, home=village.place_name(me.home), days=(village.today() - since).days,
+    return dict(id=me.id, name=me.name, away=not me.alive, home=village.place_name(me.home), days=(village.today() - since).days,
                 local=date(since.year + 25, 1, 1).year, rank=next(text for limit, text in words.STANDING if average >= limit),
                 doing=me.activity, dog=me.dog, place=village.place_name(me.place, me) if me.place else "", looking=village.people[errand["to"]].name if errand else "",
                 fond=[named(p) for v, p in views[:5] if v > 12], cool=[named(p) for v, p in views[::-1][:5] if v < -6],

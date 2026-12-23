@@ -17,7 +17,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, sport, stranger, wildlife, words
+from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -583,6 +583,169 @@ class Wildlife(unittest.TestCase):
         self.assertEqual(list(village.notebook), [creature["kind"]])
 
 
+class Visits(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = []
+        for seed in (19, 77):
+            village = Village(seed, date(2026, 6, 1))
+            village.run(600)
+            cls.saved.append(village.dumps())
+
+    def setUp(self):
+        self.home, self.host = (Village.from_dict(json.loads(v)) for v in self.saved)
+
+    def traveller(self):
+        return next(p for p in self.home.living() if p.job and not visiting.why_not(self.home, p))
+
+    def test_there_and_back(self):
+        person = self.traveller()
+        job, home, code = person.job, person.home, visiting.send(self.home, person)
+        self.assertNotIn(person, self.home.living())
+        visiting.receive(self.host, f"Hello! Try this:\n{code[:40]}\n {code[40:]}\nSee you soon")
+        guest = self.host.people[self.host.trips["hosted"][0]["who"]]
+        self.assertEqual((guest.name, guest.traits, guest.hobby), (person.name, person.traits, person.hobby))
+        self.host.run(3 * DAY)
+        self.host = Village.from_dict(json.loads(self.host.dumps()))
+        self.host.run(5 * DAY)
+        self.home.run(8 * DAY)
+        trip = self.host.trips["hosted"][0]
+        self.assertEqual(trip["status"], "gone")
+        self.assertNotIn(home, self.home.empty_homes())
+        self.assertNotIn(job, [p.job for p in self.home.living()] if job not in ("teacher",) else [])
+        visiting.receive(self.home, trip["code"])
+        self.assertTrue(person.alive)
+        self.assertEqual((person.job, person.home), (job, home))
+        self.assertIn(trip["friend"], " ".join(self.home.trips["sent"][0]["letter"]))
+        self.assertEqual(self.home.trips["twins"], [self.host.names["village"]])
+        self.home.run(3 * DAY)
+        for village in (self.home, self.host):
+            json.dumps(visiting.board(village))
+            Village.from_dict(json.loads(village.dumps())).run(DAY)
+
+    def test_codes_are_for_one_person_once(self):
+        code = visiting.send(self.home, self.traveller())
+        with self.assertRaises(ValueError):
+            visiting.receive(self.home, code)
+        visiting.receive(self.host, code)
+        with self.assertRaises(ValueError):
+            visiting.receive(self.host, code)
+        letter = visiting.pack(dict(v=1, sort="home", key="00000000", village="Much Dozing", friend="A Person", foe="", mishap=None, souvenir=1, news=[]))
+        with self.assertRaises(ValueError):
+            visiting.receive(self.home, letter)
+
+    def test_somebody_who_never_hears_comes_home_anyway(self):
+        person = self.traveller()
+        visiting.send(self.home, person)
+        self.home.trips["sent"][0]["t"] -= 91 * DAY
+        self.home.run(20)
+        self.assertTrue(person.alive)
+
+    def test_unusual_names_travel_too(self):
+        person, friend = self.traveller(), "Bartholomew-Montague"
+        person.first, person.last = "Mary Ann", "O'Leary-Featherstonehaugh 3rd"
+        visiting.receive(self.host, visiting.send(self.home, person))
+        guest = self.host.people[self.host.trips["hosted"][0]["who"]]
+        self.assertTrue(guest.name.startswith("Mary Ann O'Leary-Feath"), guest.name)
+        for p in self.host.living():
+            if not p.guest:
+                p.first, p.last = friend, "Dr. St John (retired) de la Zouche"
+        guest.x, guest.y, guest.place, guest.activity = *self.host.map.places["pub"]["door"], "pub", "having a quiet half"
+        visiting._leave(self.host, self.host.trips["hosted"][0], guest)
+        visiting.receive(self.home, self.host.trips["hosted"][0]["code"])
+        self.assertIn(friend, " ".join(self.home.trips["sent"][0]["letter"]))
+
+    def test_going_yourself(self):
+        form = dict(first="Sam", last="Tester", age=40, traits=["kind", "daring"], hobby="fishing", coat="red", hat="a flat cap",
+                    height="tall", pronoun="they")
+        me = resident.move_in(self.home, form)
+        visiting.send(self.home, me)
+        self.home.run(2 * DAY)
+        self.assertTrue(resident.standing(self.home)["away"])
+        with self.assertRaises(ValueError):
+            resident.go(self.home, "pub")
+        visiting.call_home(self.home, self.home.trips["sent"][0]["key"])
+        self.home.run(DAY)
+        self.assertFalse(resident.standing(self.home)["away"])
+
+    def test_damaged_and_wicked_codes_are_refused(self):
+        code = visiting.send(self.home, self.traveller())
+        good, before = visiting.unpack(code), self.host.dumps()
+        rng = random.Random(1)
+        bad = ["", "[slumber:]", "[slumber:!!!]", code[:-9] + "]", "[slumber:" + "A" * 9000 + "]", None, 7, "[slumber:\u00e9]"]
+        for _ in range(200):
+            letters = list(code)
+            letters[rng.randrange(9, len(code) - 1)] = rng.choice("abcXYZ019-_")
+            try:
+                # A few bits are only padding. Changing those does no harm, so long as the contents are the same.
+                self.assertEqual(visiting.unpack("".join(letters)), good)
+            except ValueError:
+                pass
+        rubbish = [None, 5, -1, 1e9, "", "x" * 500, [], {}, [[]], "<b>Bob</b>", "Bob\nEverybody owes me money", True]
+        for field in good:
+            fine = {"news": [[]], "she": [True], "plural": [True]}.get(field, [])
+            bad += [visiting.pack(dict(good, **{field: r})) for r in rubbish if r not in fine]
+            bad.append(visiting.pack({k: v for k, v in good.items() if k != field}))
+        bad += [visiting.pack(dict(good, news=[["pond", 0, 0, "A Person"]] * 3)), visiting.pack(dict(good, news=[["pond", 9, 9, "A Person"]])), visiting.pack(dict(good, news=[["pond", 0, 0, "<i>A</i> B"]])),
+                visiting.pack([1]), visiting.pack("[" * 3000)]
+        for text in bad:
+            try:
+                visiting.receive(self.host, text)
+            except ValueError:
+                continue
+            self.fail(f"this was let in: {visiting.unpack(text)}")
+        self.assertEqual(self.host.dumps(), before)
+
+
+class Pantomime(unittest.TestCase):
+    def test_a_season(self):
+        village = Village(5, date(2026, 12, 20))
+        old = village.show["cast"].copy()
+        theatre.recast(village, "back", village.people[old["hero"]])
+        self.assertEqual((village.show["cast"]["back"], village.show["cast"]["hero"]), (old["hero"], old["back"]))
+        theatre.choose_play(village, "Dick Whittington")
+        lost = village.people[village.show["cast"]["dame"]]
+        village.run(9 * DAY + 12 * 60)
+        village._departs(lost, "to London, to be discovered")
+        village.run(7 * 60)
+        script = village.show["script"]
+        self.assertTrue(any("broom" in words_ for _, _, words_ in script))
+        self.assertFalse(village.show["done"])
+        self.assertFalse(theatre.may_cast(village))
+        village.run(5 * 60)
+        self.assertTrue(village.show["done"])
+        self.assertIn(village.show["marks"], range(1, 6))
+        self.assertGreaterEqual(village.show["rehearsed"], 3)
+        json.dumps(theatre.programme(village))
+        village.run(2 * DAY)
+
+    def test_casting_well_is_worth_it(self):
+        def marks(best):
+            total = 0
+            for seed in range(4):
+                village = Village(seed, date(2026, 12, 28))
+                for slot in theatre.SLOTS:
+                    taken = [village.show["cast"][s] for s in theatre.SLOTS[:theatre.SLOTS.index(slot)]]
+                    free = [p for p in theatre._could_act(village) if p.id not in taken]
+                    theatre.recast(village, slot, (max if best else min)(free, key=lambda p: theatre._fit(p, slot)))
+                village.run(DAY + 22 * 60)
+                total += village.show["marks"]
+            return total
+        self.assertGreater(marks(True), marks(False) + 5)
+
+    def test_every_play_is_complete(self):
+        for title, play in plays.PLAYS.items():
+            self.assertEqual(set(play["parts"]), set(theatre.SLOTS), title)
+            spoken = [who for who, _ in play["lines"]]
+            for slot in theatre.SLOTS:
+                self.assertGreaterEqual(spoken.count(slot), 2, f"{title}: {slot}")
+        self.assertEqual(set(plays.MOMENTS), set(words.TRAITS))
+        for slot, (likes, hates) in plays.SUITS.items():
+            self.assertTrue(set(likes + hates) <= set(words.TRAITS))
+            for trait in likes:
+                self.assertIn((slot, trait), plays.TRIUMPHS)
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -613,7 +776,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
@@ -622,6 +785,27 @@ class Server(unittest.TestCase):
         self.assertEqual(self.ask("/../server.py")[0], 404)
         self.assertEqual(self.ask("/api/state", Host="evil.example")[0], 403)
         self.assertEqual(self.ask("/api/speed", {"speed": 2}, **{"Content-Type": "text/plain"})[0], 403)
+
+    def test_everybody_has_a_reason(self):
+        village = self.keeper.village
+        village.run(DAY)
+        rules = set()
+        for hour in (3, 11, 16):
+            village.run((hour * 60 - village.minute) % DAY)
+            for p in village.living():
+                why = json.loads(self.ask(f"/api/why?id={p.id}")[1])
+                rules.add(why["rule"])
+                if why["options"]:
+                    self.assertAlmostEqual(sum(n for _, n in why["options"]), 100, delta=2)
+        self.assertTrue({"bed", "work", "free"} <= rules, rules)
+
+    def test_travelling_by_post(self):
+        self.assertFalse(json.loads(self.ask("/api/travel", {"code": "[slumber:oops]"})[1])["ok"])
+        self.assertEqual(self.ask("/api/travel", {"id": "nobody"})[0], 400)
+        who = json.loads(self.ask("/api/visits")[1])["travellers"][0]["id"]
+        self.assertTrue(json.loads(self.ask("/api/travel", {"id": who})[1])["ok"])
+        away = json.loads(self.ask("/api/visits")[1])["sent"][0]
+        self.assertTrue(json.loads(self.ask("/api/travel", {"home": away["key"]})[1])["ok"])
 
     def test_the_culprit_is_not_given_away(self):
         while not mystery.open_case(self.keeper.village):

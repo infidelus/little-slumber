@@ -20,7 +20,7 @@ async function post(path, body) {
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) k in node ? node[k] = v : node.setAttribute(k, v);
-  node.append(...children.flat().filter(c => c !== null && c !== undefined));
+  node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined));
   return node;
 }
 const link = (p) => el("button", { className: "link", onclick: () => showPerson(p.id) }, p.name);
@@ -28,7 +28,7 @@ const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(
 const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };
 
 /* ---- the panel ----------------------------------------------------------- */
-function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat().filter(Boolean)); }
+function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); }
 
 function openTab(name) {
   tab = name; chosen = null;
@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null, state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, also("Other people's villages", () => drawVisits())),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -75,7 +75,7 @@ function newVillage() {
   const found = async (date, hour) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour }); location.reload(); } catch { box.close(); } };
   const fill2 = (...c) => box.replaceChildren(...c.flat());
   const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
-  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16],
+  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["The night of the pantomime", `${year}-12-29`, 18.25],
     ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 10]];
   fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
     el("p", { className: "quiet" }, "When should the new one begin?"),
@@ -106,13 +106,15 @@ function showPerson(id) { chosen = id; followed = id; content.scrollTop = 0; dra
 
 async function drawPerson() {
   const p = await get("person?id=" + chosen);
+  const why = p.alive && whyOpen === p.id ? await get("why?id=" + p.id) : null;
   if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy")) return;
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
   fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
-    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`),
-    p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}.`) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
+    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" || p.visiting ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`),
+    p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}. `, why ? null : whyBox(p, null)) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
+    why ? whyBox(p, why) : null,
     el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
       fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
       p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
@@ -199,6 +201,7 @@ async function drawYou(said) {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back");
   if (!y.id) return drawMoveIn(y, back);
+  if (y.away) return fill(back, el("h2", { className: "gap" }, y.name), el("p", {}, "You are away, staying in somebody else's village. People here have noticed the curtains."), el("button", { className: "action plain gap", onclick: () => drawVisits().catch(() => {}) }, "Your travel arrangements"));
   followed = y.id;
   const send = (place) => async () => { const r = await post("go", { place }).catch(() => ({ said: "" })); drawYou(r.said).catch(() => {}); };
   const pup = el("input", { type: "text", maxLength: 20, required: true, placeholder: "A name for a dog", "aria-label": "A name for a dog" });
@@ -728,7 +731,8 @@ const names = new Map();
 async function update() {
   const s = await get("state?since=" + lastLine);
   if (state && s.seed !== world.seed) return location.reload();
-  const first = !state, rose = state && s.haunted !== state.haunted; state = s;
+  const first = !state, rose = state && s.haunted !== state.haunted, curtain = state && s.panto !== state.panto; state = s;
+  if (curtain && s.panto === "on" && tab === "panto" && !chosen) drawPanto().catch(() => {});
   if (rose && tab === "churchyard" && !chosen) drawChurchyard().catch(() => {});
   if (s.people.some(p => !names.has(p[0])) || (s.lines.some(l => l.kind === "romance"))) for (const p of await get("people")) names.set(p.id, p.name);
   const present = new Set();
@@ -759,6 +763,7 @@ async function update() {
   $("#clock").textContent = s.clock; $("#date").textContent = s.date;
   $("#weather").textContent = `${SKIES[s.sky]}, ${s.temp}\u00b0`;
   const e = s.events[0]; $("#today").textContent = e ? (e.on ? `Now: ${e.name}` : `Today: ${e.name}, ${e.at}`) : "";
+  $("#twins").hidden = !s.twins.length; $("#twins").textContent = `Twinned with ${s.twins.slice(-2).join(" and ")}`;
   for (const b of document.querySelectorAll("#speeds button")) b.setAttribute("aria-pressed", Number(b.dataset.speed) === s.speed);
   if (first) { seenPaper = Math.max(0, s.papers - 1); badges(); }
   if (tab === "you" && !chosen && $("#doing") && figures.has(s.you)) $("#doing").textContent = `Now: ${figures.get(s.you).activity}${figures.get(s.you).inside || figures.get(s.you).moving ? "" : ", out and about"}.`;

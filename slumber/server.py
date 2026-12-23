@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, wildlife, words
+from . import almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, visiting, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -226,7 +226,8 @@ def state(keeper, query):
                             and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
                 you=v.you["id"] if v.you else "", ghosts=ghosts.about(v), haunted=bool(ghosts.tonight(v)),
-                presents=bool(christmas.this_year(v)),
+                presents=bool(christmas.this_year(v)), twins=v.trips["twins"],
+                panto=("on" if v.show["script"] and not v.show["done"] else "over" if v.show["done"] else "soon") if v.show else "",
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
 
@@ -267,7 +268,7 @@ def person(keeper, query):
             if q.alive:
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
     mood = p.mood
-    return dict(meddle=meddling.may_meddle(v), you=p.you, talk=[[k, o["label"]] for k, o in words.OPENINGS.items()] if v.you and p.alive and p.age(today) >= 5 and resident.may_talk(v, p) else [], adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
+    return dict(meddle=meddling.may_meddle(v), visiting=p.visiting, you=p.you, talk=[[k, o["label"]] for k, o in words.OPENINGS.items()] if v.you and p.alive and p.age(today) >= 5 and resident.may_talk(v, p) else [], adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
                 height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
                 place="at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
@@ -278,6 +279,62 @@ def person(keeper, query):
                 memories=[dict(named(v.people[who]), good=amount > 0, text=what, when=when(v, t))
                           for t, who, amount, what in p.memories[::-1] if v.people[who].alive][:6],
                 diary=[dict(when=when(v, t), text=text) for t, text in p.diary[::-1][:12]])
+
+
+def why(keeper, query):
+    """What was going through somebody's head when they last made up their mind."""
+    v = keeper.village
+    p = v.people[query["id"][0]]
+    reason = v.whys.get(p.id)
+    if not p.alive or not reason:
+        return dict(first=p.first, rule="", options=[])
+    # Two ways of staying at home are still two choices, but the same choice twice is only one.
+    odds, total = {}, sum(o[0] for o in reason["options"]) or 1
+    for weight, place, doing in reason["options"]:
+        label = f"{doing or 'pottering about'}, at {v.place_name(place, p)}"
+        odds[label] = odds.get(label, 0) + weight / total
+    chosen = next((label for label in odds if p.activity == label.rsplit(", at ", 1)[0]), "")
+    if not chosen and reason["options"] and (p.place or p.going) == p.home:
+        chosen = next((label for label in odds if label.startswith("pottering about")), "")
+    return dict(first=p.first, rule=reason["rule"], activity=p.activity, decided=v.clock(reason["t"]), until=v.clock(p.until) if p.until > v.minute else "",
+                chosen=chosen, options=sorted(([label, round(n * 100, 1)] for label, n in odds.items()), key=lambda o: -o[1]),
+                weather=round((1 - reason["fine"]) * 100))
+
+
+def visits(keeper, query):
+    return visiting.board(keeper.village)
+
+
+def travel(keeper, body):
+    """Send somebody off, take somebody in, or call somebody home."""
+    v = keeper.village
+    try:
+        if "code" in body:
+            said = visiting.receive(v, body["code"])
+        elif "home" in body:
+            visiting.call_home(v, body["home"])
+            said = "They will be on the next bus."
+        else:
+            visiting.send(v, v.people[body["id"]])
+            said = "They are on the bus. Now send the code to your friend."
+        keeper.save()                                # a code cannot be un-sent, so do not risk forgetting it
+        return dict(ok=True, said=said)
+    except ValueError as problem:
+        said = str(problem)
+        return dict(ok=False, said=said[0].upper() + said[1:] + ".")
+
+
+def panto(keeper, query):
+    return theatre.programme(keeper.village)
+
+
+def direct(keeper, body):
+    v = keeper.village
+    if "play" in body:
+        theatre.choose_play(v, body["play"])
+    else:
+        theatre.recast(v, body["slot"], v.people[body["id"]])
+    return theatre.programme(v)
 
 
 def rumours(keeper, query):
@@ -384,7 +441,10 @@ def move_out(keeper, body):
 
 
 def outing(keeper, body):
-    return dict(said=resident.go(keeper.village, body["place"]))
+    try:
+        return dict(said=resident.go(keeper.village, body["place"]))
+    except ValueError:
+        return dict(said="You are away. They will expect you when they see you.")
 
 
 def dog(keeper, body):
@@ -512,10 +572,10 @@ def go_back(keeper, body):
     return dict(seed=keeper.village.seed)
 
 
-GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+GET = {"/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

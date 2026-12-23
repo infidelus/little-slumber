@@ -108,17 +108,19 @@ def events_on(day):
         add("christmas", "the Christmas morning service", "church", 10, 11, 0.8, True)
     if md == (12, 26):
         add("boxing", "the Boxing Day football match", "green", 11, 13, 0.75, True)
+    if md == (12, 29):
+        add("panto", "the pantomime", "hall", 18.5, 21, 0.95, True)
     if md == (12, 31):
         add("nye", "the New Year's Eve party", "pub", 20.5, 23.9, 0.8, True)
     if weekday == 6 and md != (12, 25):
         add("service", "the Sunday service", "church", 10, 11, 0.45)
-    if weekday == 1:
+    if weekday == 1 and md != (12, 29):
         add("quiz", "the pub quiz", "pub", 19.5, 21.5, 0.35)
     if weekday == 2:
         add("circle", "the knitting circle", "hall", 14, 15.5, 0.35)
-    if weekday == 3:
+    if weekday == 3 and md != (12, 29):
         add("choir", "choir practice", "church", 19, 20.5, 0.3)
-    if weekday == 4:
+    if weekday == 4 and md != (12, 29):
         add("dartsnight", "darts night", "pub", 20, 22, 0.35)
     if weekday == 5 and not any(e["grand"] for e in found):
         sport = "cricket" if 5 <= day.month <= 9 else "football"
