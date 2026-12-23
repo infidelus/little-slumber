@@ -64,7 +64,7 @@ def _crown(village, league):
         text = f"The {league['sport']} season is over. {order[0]} won the league. {home} came {ending}, and blame the pitch."
     if league["tally"]:
         best = max(league["tally"], key=league["tally"].get)
-        unit = "runs" if league["sport"] == "cricket" else "goals"
+        unit = ("run" if league["sport"] == "cricket" else "goal") + "s" * (league["tally"][best] != 1)
         text += f" {village.people[best].name} was top scorer, with {league['tally'][best]} {unit}."
     village.tell(text, "sport", 9 if place == 1 else 8)
 

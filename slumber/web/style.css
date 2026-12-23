@@ -247,7 +247,8 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 }
 
 /* The way to the reference books, at the top of the news */
-.also { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 10px; }
+.also { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 12px; }
+.also > span { flex-basis: 100%; font-size: 15px; color: var(--quiet); }
 
 /* The churchyard, and choosing a day */
 .grave { padding: 14px 0; border-bottom: 1px solid var(--enamel-light); }
