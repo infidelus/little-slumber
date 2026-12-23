@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import allotments, almanac, chatter, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, chatter, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, visiting, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -333,6 +333,10 @@ def listen(keeper, query):
     return chatter.listen(keeper.village, query.get("a", [""])[0], query.get("b", [""])[0], int(query.get("t", ["0"])[0]), query.get("place", [""])[0])
 
 
+def yearbook(keeper, query):
+    return annual.shelf(keeper.village)
+
+
 def plots(keeper, query):
     return allotments.board(keeper.village)
 
@@ -590,7 +594,7 @@ def go_back(keeper, body):
     return dict(seed=keeper.village.seed)
 
 
-GET = {"/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+GET = {"/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
 POST = {"/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}

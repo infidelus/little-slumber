@@ -90,6 +90,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   who creeps about at night, so watch for hints, and sit up by the right plot.
 - **Listen in.** Click on a speech bubble. The gossip in it is the real gossip, and if somebody
   has got it wrong you will be told what they actually heard.
+- **Look back on the year.** The Review of the Year comes out on New Year's Day, with prizes
+  for whoever really did spend the most hours at the pond.
 - **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
   and what the odds were.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
@@ -145,6 +147,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/resident.py` | Moving in yourself |
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
+| `slumber/annual.py` | The Review of the Year, and who wins what |
 | `slumber/chatter.py` | What people say to each other, when anybody is listening |
 | `slumber/visiting.py` | Visits between villages |
 | `slumber/allotments.py` | Giant vegetables, and who has been at them with a fork |

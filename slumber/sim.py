@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -60,6 +60,7 @@ class Village:
         self.trips = dict(sent=[], hosted=[], twins=[])     # comings and goings between villages (see visiting.py)
         self.show = None           # the latest pantomime (see theatre.py)
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
+        self.year, self.annuals = annual.blank(self), []     # the tally for the Review of the Year, and old ones (see annual.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self.overheard, self.saying = [], []    # what has just been said, for anybody listening in (see chatter.py)
@@ -188,6 +189,7 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
+        annual.note(self, kind, who)
         if kind in ("romance", "farewell", "birth", "arrival", "departure", "event", "sport", "stranger") and weight >= 7:
             self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:
@@ -268,6 +270,8 @@ class Village:
             christmas.watch(self)
             visiting.watch(self)
             allotments.watch(self)
+            if now % 60 == 0:
+                annual.watch(self)
             self._conversations()
             if now % 20 == 0:
                 self._cats_prowl()
@@ -690,6 +694,7 @@ class Village:
         christmas.new_day(self)
         theatre.new_day(self)
         allotments.new_day(self)
+        annual.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -960,12 +965,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
@@ -991,6 +996,7 @@ class Village:
         village.map = VillageMap(random.Random(village.seed), village.names)
         village.people = {p["id"]: Person.from_dict(p) for p in data["people"]}
         allotments.current(village)
+        village.year = village.year or annual.blank(village)
         return village
 
     def dumps(self):

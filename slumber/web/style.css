@@ -325,3 +325,9 @@ div.option.wrong { text-decoration: line-through; }
 .speech, .after { animation: said .35s both; }
 @keyframes said { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .speech, .after { animation: none; } }
+
+/* The Review of the Year */
+.figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 14px 0; }
+.figures div { padding: 10px 12px; border-radius: 6px; background: var(--enamel-deep); }
+.figures b { display: block; font-size: 30px; line-height: 1.1; font-weight: 400; color: var(--brass); }
+.figures span { font-size: 15px; color: var(--quiet); }

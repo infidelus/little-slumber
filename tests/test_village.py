@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, annual, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -896,6 +896,35 @@ class Allotments(unittest.TestCase):
         self.assertTrue(all(v.people[p["who"]].alive for p in v.plots["plots"] if p["who"]))
 
 
+class ReviewOfTheYear(unittest.TestCase):
+    def test_new_year(self):
+        v = Village(5, date(2026, 12, 20))
+        self.assertEqual(annual.shelf(v)["now"]["days"], 15)
+        v.run(14 * DAY)
+        shelf = json.loads(json.dumps(annual.shelf(v)))
+        self.assertEqual([r["year"] for r in shelf["old"]], [2026])
+        old, new = shelf["old"][0], shelf["now"]
+        self.assertEqual((old["since"], old["until"], new["since"], new["days"]), ("5 December", "31 December", "1 January", 2))
+        self.assertLessEqual(old["cold"][0], old["hot"][0])
+        self.assertTrue(any("out of five" in h for h in old["honours"]))
+        winners = [p["id"] for p in old["prizes"]]
+        self.assertEqual(len(winners), len(set(winners)))
+        self.assertGreater(len(winners), 3)
+        self.assertEqual(sum(l["kind"] == "annual" for l in v.chronicle), 1)
+
+    def test_nobody_wins_for_being_at_work(self):
+        v = Village(5, date(2026, 6, 1), warm_up=8)
+        landlord = next(p for p in v.living() if p.job == "landlord")
+        shopkeeper = next(p for p in v.living() if p.job == "shopkeeper")
+        self.assertNotIn(landlord.id, v.year["hours"].get("pub", {}))
+        self.assertNotIn(shopkeeper.id, v.year["hours"].get("shop", {}))
+
+    def test_a_very_new_village(self):
+        v = Village(5, date(2027, 1, 1), warm_up=2)
+        self.assertEqual(v.annuals, [])
+        self.assertEqual(annual.review(v)["year"], 2027)
+
+
 class ListeningIn(unittest.TestCase):
     def test_everything_said_makes_sense(self):
         for seed, day in ((5, date(2026, 12, 21)), (6, date(2026, 6, 1))):
@@ -961,7 +990,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
