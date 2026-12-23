@@ -1,7 +1,7 @@
 """
 The Gazette: a weekly newspaper, written by the village about itself.
 """
-from . import almanac, gossip, sport, wildlife, words
+from . import almanac, gossip, sport, stranger, wildlife, words
 
 DAY = 1440
 
@@ -19,6 +19,7 @@ HEADLINES = {
     "incident": ["INCIDENT IN VILLAGE", "'IT COULD HAVE BEEN WORSE'", "WITNESSES SPEAK"],
     "birthday": ["MANY HAPPY RETURNS"],
     "village": ["ALL CHANGE"],
+    "stranger": ["WHO IS IT?", "THE ROOM ABOVE THE PUB", "A STRANGER AMONG US", "QUESTIONS ARE ASKED"],
     "nature": ["NATURE STIRS", "SEEN IN THE HEDGEROW"],
     "sport": ["FROM THE GREEN", "FULL TIME", "OUR SPORTS CORRESPONDENT WRITES"],
     "tea": ["TEA IS TAKEN", "TABLE FOR TWO"],
@@ -108,8 +109,21 @@ def make_issue(village):
         weather=f"The week was mostly {common}, between {min(temps)}\u00b0 and {max(temps)}\u00b0. "
                 f"Tomorrow: {SKY_WORDS[village.tomorrow['am']]}, {village.tomorrow['temp']}\u00b0. "
                 f"The Gazette accepts no responsibility.",
+        stranger=_opinion_poll(village),
         nature=wildlife.notes(village, since),
         thought=[rng.choice(words.THOUGHTS), vicar])
+
+
+def _opinion_poll(village):
+    visit = stranger.current(village)
+    if not visit:
+        return []
+    poll = stranger.theories(village, visit)[:5]
+    if not poll:
+        return ["Nobody has a theory about the stranger yet. This will not last."]
+    lines = [f"We asked who the stranger is. {n} {'of you say' if n > 1 else 'reader says'} {name}." if i == 0 else
+             f"{name[0].upper()}{name[1:]}: {n}." for i, (name, n) in enumerate(poll)]
+    return lines + ["The stranger was asked to comment, and ordered the soup."]
 
 
 def _quote(village, line):
@@ -120,6 +134,9 @@ def _quote(village, line):
     if not subject or not others or rng.random() < 0.25:
         return None
     speaker = rng.choice(others)
+    if line["kind"] == "stranger":
+        return [rng.choice(["I make a point of not asking. So I asked", "Lovely manners. That's how you can tell",
+                            "They tipped. I didn't like it", "I don't hold with luggage"]), speaker.name]
     fondness = speaker.relations.get(subject.id, 0)
     if line["kind"] == "farewell":
         text = f"We shall miss {subject.them}. The bench looks very long"

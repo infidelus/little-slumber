@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, gazette, gossip, meddling, mystery, sport, wildlife, words
+from . import almanac, gazette, gossip, meddling, mystery, sport, stranger, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -51,6 +51,7 @@ class Village:
         self.nature = []           # recent sightings by villagers: [minute, kind, person id]
         self.seen = {}             # when each kind was last seen by anybody
         self.notebook = {}         # what you have spotted yourself: kind -> minute
+        self.visits = []           # strangers at the pub, past and present (see stranger.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self._populate()
@@ -170,7 +171,7 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
-        if kind in ("romance", "farewell", "birth", "arrival", "departure", "event", "sport") and weight >= 7:
+        if kind in ("romance", "farewell", "birth", "arrival", "departure", "event", "sport", "stranger") and weight >= 7:
             self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:
             p.remember(self.minute, text)
@@ -235,6 +236,7 @@ class Village:
         if now % 3 == 0:
             wildlife.stir(self)
         if now % 10 == 0:
+            stranger.watch(self)
             self._conversations()
             if now % 20 == 0:
                 self._cats_prowl()
@@ -297,7 +299,10 @@ class Village:
                 return self._send(p, guide.place, "being pushed about in a pram", 45)
             return self._send(p, p.home, "asleep" if hour < 7 or hour > 18.5 else "making a mess", 45)
 
-        # 2. Something is on.
+        # 2. Strange business, or something is on.
+        errand = stranger.on_errand(self, p) if p.guest else None
+        if errand:
+            return self._send(p, *errand)
         for event in self.events:
             if p.id in event["going"] and event["start"] - 25 <= now < event["end"] - 5:
                 return self._send(p, event["place"], f"at {event['name']}", event["end"] - now)
@@ -452,11 +457,12 @@ class Village:
             gossip.pass_on(self, a, b)
         if rng.random() < 0.22:
             gossip.pass_on(self, b, a)
+        stranger.compare_notes(self, a, b)
         self._check_bond(a, b)
 
     def _might_court(self, a, b):
         """Are these two both single, both grown up, and each other's sort of person?"""
-        if a.partner or b.partner or self.related(a, b):
+        if a.partner or b.partner or a.guest or b.guest or self.related(a, b):
             return False
         today = self.today()
         ages = a.age(today), b.age(today)
@@ -626,6 +632,7 @@ class Village:
             self._birthday(p, today)
         self._feelings_cool()
         self._life_and_death(today)
+        stranger.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -739,7 +746,7 @@ class Village:
         """Nobody may leave in the middle of a mystery they are guilty of, or just before their own wedding."""
         case = mystery.open_case(self)
         guilty = (self.heist and self.heist["culprit"] == p.id) or (case and case["culprit"] == p.id)
-        return not guilty and not any(p.id in w["pair"] for w in self.weddings)
+        return not guilty and not p.guest and not any(p.id in w["pair"] for w in self.weddings)
 
     def _departs(self, p, where):
         p.alive, p.moved, p.left, p.job = False, where, self.minute, ""
@@ -858,7 +865,7 @@ class Village:
         for job in JOBS:
             if job in held or (job not in ESSENTIAL and self.rng.random() > 0.02):
                 continue
-            free = [p for p in self.living() if not p.job and 19 <= p.age(today) < 66]
+            free = [p for p in self.living() if not p.job and not p.guest and 19 <= p.age(today) < 66]
             if not free and job in ESSENTIAL:
                 # Somebody with a less pressing job steps up.
                 free = [p for p in self.living() if p.job and p.job not in ESSENTIAL and p.age(today) < 66]
@@ -872,10 +879,10 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook"]
+            "wild", "nature", "seen", "notebook", "visits"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
-                 league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict)
+                 league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

@@ -28,6 +28,61 @@ LEFT_BEHIND = ["They left a forwarding address and a wardrobe that would not go 
 MOVED_IN = ["The curtains have been discussed.", "Nine separate people have called round with a cake.", "They own a trampoline. Nobody has said anything yet.",
             "They seem perfectly nice, which is being looked into.", "They have already been told about the damp, the bins and the goose."]
 
+# ---------------------------------------------------------------------------
+# Strangers (see stranger.py). "guess" follows "the stranger is".
+# ---------------------------------------------------------------------------
+SECRETS = {
+    "critic": dict(guess="a restaurant critic", reveal="{name} writes about restaurants for a London newspaper. The {pub} "
+                   "has been given four stars, and the gravy a paragraph of its own."),
+    "scout": dict(guess="a television location scout", reveal="{name} finds places for television dramas. {village} was "
+                  "very nearly chosen, but was felt to be \u2018a bit much\u2019."),
+    "novelist": dict(guess="a crime novelist", reveal="{name} writes murder mysteries. The next is set in a village "
+                     "suspiciously like this one, and {cousin} does not survive chapter two."),
+    "relative": dict(guess="somebody's long-lost cousin", reveal="{name} is {cousin}'s long-lost cousin, and had been trying "
+                     "to find a good moment to say so. They have the same ears."),
+    "birds": dict(guess="on the trail of a rare bird", reveal="{name} had come to find a wryneck, last seen here in 1953. "
+                  "It was on the pub sign the whole time."),
+    "treasure": dict(guess="a treasure hunter", reveal="{name} had a map showing Roman gold under {village}. It was dug up this morning, "
+                     "and is a biscuit tin, containing a button and a note saying \u2018too late\u2019."),
+    "judge": dict(guess="a Best Kept Village judge", reveal="{name} is a judge for the Best Kept Village competition. "
+                  "{village} came second. The matter of the goose was raised."),
+    "actor": dict(guess="a famous actor in hiding", reveal="{name} is the detective in that thing on Sunday nights, and "
+                  "wanted a rest from being recognised. Nobody recognised {them}, and {they} is a little hurt."),
+    "ghosts": dict(guess="a ghost hunter", reveal="{name} investigates hauntings. The {pub} was found to contain "
+                   "one draught, one owl, and something in the cellar that {they} would rather not put in writing."),
+}
+# Things some people will believe about anybody. None of these is ever true.
+WILD_THEORIES = dict(spy="a spy", council="from the council", vampire="a vampire", coat="two children in one long coat",
+                     tax="hiding from the tax man", king="the King, having a few days off", twin="their own identical twin")
+PURPOSES = ["\u2018private\u2019", "\u2018reasons\u2019", "\u2018I would rather not say\u2019", "\u2018yes\u2019",
+            "\u2018the air\u2019, crossed out, and then \u2018the food\u2019, also crossed out"]
+# Each sighting: where, what they are doing, what a witness reports, and which secrets it fits.
+SIGHTINGS = [
+    ("green", "taking photographs", "{name} photographing the green from eleven different angles", ["scout", "judge", "novelist"]),
+    ("green", "comparing an old photograph", "{name} holding up an old photograph and comparing it with the cottages", ["relative", "treasure", "scout"]),
+    ("green", "measuring the grass", "{name} on hands and knees, measuring the grass with a ruler", ["judge", "scout"]),
+    ("green", "pacing about", "{name} pacing across the green, counting under {their} breath", ["treasure", "scout", "actor"]),
+    ("pub", "writing in a small notebook", "{name} writing in a small notebook in the pub, and covering it with an elbow", ["critic", "novelist", "judge", "ghosts"]),
+    ("pub", "having three puddings", "{name} order three puddings and eat exactly one spoonful of each", ["critic", "judge"]),
+    ("pub", "tasting the gravy", "{name} taste the gravy with eyes closed, and whisper to it", ["critic", "actor"]),
+    ("pub", "asking about the cellar", "{name} asking whether anybody had ever gone down to the cellar and not come back", ["ghosts", "novelist", "treasure"]),
+    ("pub", "studying a family tree", "{name} hiding a family tree inside a menu", ["relative", "novelist"]),
+    ("churchyard", "copying a headstone", "{name} copying the names from the oldest headstones", ["relative", "novelist", "ghosts"]),
+    ("churchyard", "weeping a little", "{name} weeping in the churchyard, then stopping to look at {their} watch", ["actor", "relative"]),
+    ("churchyard", "tapping the ground", "{name} tapping the ground in the churchyard with a stick, and listening", ["treasure", "ghosts"]),
+    ("shop", "buying dark glasses", "{name} buying dark glasses and a much larger hat", ["actor", "critic"]),
+    ("shop", "buying a torch", "{name} buying a torch, a flask and nine batteries", ["ghosts", "treasure", "birds"]),
+    ("shop", "reading the small print", "{name} reading the back of every jar of chutney in the shop, and nodding", ["critic", "judge", "novelist"]),
+    ("shop", "turning away", "{name} turn away quickly when the shopkeeper said \u2018don't I know you?\u2019", ["actor", "relative", "critic"]),
+    ("bridge", "talking to the river", "{name} on the bridge, saying the same sentence aloud in six different voices", ["actor", "novelist"]),
+    ("bridge", "dropping a sack in", "{name} drop a sack of flour off the bridge and time how long it took to sink", ["novelist", "scout"]),
+    ("wood", "listening", "{name} standing perfectly still in the wood, with one hand behind an ear", ["birds", "ghosts"]),
+    ("wood", "up a tree", "{name} halfway up a tree with an expensive pair of binoculars", ["birds", "scout"]),
+    ("pond", "lying down", "{name} lying full length beside the pond, whispering to a duck", ["birds", "actor"]),
+    ("field", "walking in straight lines", "{name} walking up and down Far Field in very straight lines", ["treasure", "birds"]),
+    ("pond", "looking in the reeds", "{name} up to the knees in the pond, looking for something and shushing people", ["birds", "treasure", "judge"]),
+]
+
 # The neighbours, who are all in a mood about something.
 RIVALS = ["Nether Grumbling", "Upper Muttering", "Great Huffing", "Long Sulking", "Much Fretting", "Little Bickering",
           "Old Scowling", "Lower Tutting", "Moping-in-the-Marsh", "Wrangle St Mary"]

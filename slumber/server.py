@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, gossip, meddling, mystery, sport, wildlife, words
+from . import almanac, gossip, meddling, mystery, sport, stranger, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -139,7 +139,8 @@ def state(keeper, query):
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
                             and e["start"] - 10 <= now < e["end"]), ""),
-                decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0)
+                decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
+                stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
 
 def roll(keeper, query):
@@ -267,10 +268,31 @@ def spot(keeper, body):
     return wildlife.spot(v, body["id"]) or dict(gone=True)
 
 
+def visitor(keeper, query):
+    """The stranger at the pub, or the last one there was."""
+    v = keeper.village
+    if not v.visits:
+        return None
+    visit = v.visits[-1]
+    here, guest = visit["status"] == "here", v.people[visit["who"]]
+    past = [x for x in v.visits if x["status"] == "known" and x["guess"]]
+    # The secret stays on the server until the stranger owns up.
+    return dict(here=here, id=guest.id, name=guest.name, since=when(v, visit["t"]).split(",")[0], leaving=visit["due"] is not None,
+                clues=[dict(text=c["text"], by=v.people[c["by"]].name, when=when(v, c["t"])) for c in visit["clues"]],
+                theories=stranger.theories(v, visit), guess=visit["guess"],
+                choices=[[k, s["guess"]] for k, s in sorted(words.SECRETS.items(), key=lambda s: s[1]["guess"])],
+                answer=visit.get("answer", ""), truth="" if here else visit["secret"],
+                right=sum(x["guess"] == x["secret"] for x in past), guessed=len(past))
+
+
+def theorise(keeper, body):
+    return dict(ok=stranger.guess(keeper.village, body["key"]))
+
+
 def bonds(keeper, query):
     """Everybody and their attachments, for the 'who likes whom' picture."""
     v = keeper.village
-    people = sorted(v.living(), key=lambda p: (int(p.home[4:]), p.born))
+    people = sorted(v.living(), key=lambda p: (int(p.home[4:]) if p.home[4:].isdigit() else 99, p.born))
     ties = [dict(a=key.split("|")[0], b=key.split("|")[1], kind=b["kind"], cause=b.get("cause", ""))
             for key, b in v.bonds.items()]
     ties += [dict(a=p.id, b=p.partner, kind="married", cause="") for p in people if p.partner and p.id < p.partner]
@@ -326,9 +348,9 @@ def new_village(keeper, body):
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle, "/api/spot": spot}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

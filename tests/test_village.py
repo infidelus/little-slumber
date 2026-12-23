@@ -4,6 +4,7 @@ Checks that the village behaves itself. Run them with:
     python3 -m unittest
 """
 import json
+import random
 import tempfile
 import threading
 import time
@@ -13,7 +14,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, gossip, meddling, mystery, sport, wildlife
+from slumber import almanac, gossip, meddling, mystery, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -210,7 +211,7 @@ class Meddling(unittest.TestCase):
 
     def test_villages_saved_before_meddling_still_open(self):
         old = json.loads(self.village.dumps())
-        for name in ("annals", "invitations", "last_meddle", "league", "wild", "nature", "seen", "notebook"):
+        for name in ("annals", "invitations", "last_meddle", "league", "wild", "nature", "seen", "notebook", "visits"):
             del old[name]
         for person in old["people"]:
             del person["memories"]
@@ -247,6 +248,40 @@ class League(unittest.TestCase):
         village.run(45 * DAY)
         self.assertEqual(village.league["sport"], "football")
         self.assertTrue([l for l in village.annals if l["kind"] == "sport" and "league" in l["text"]])
+
+
+class Stranger(unittest.TestCase):
+    def test_every_secret_can_be_worked_out(self):
+        rng = random.Random(1)
+        for secret in words.SECRETS:
+            for _ in range(20):
+                self.assertEqual(stranger.fitting(stranger.choose_clues(rng, secret)), {secret})
+
+    def stay(self, secret, seed=5):
+        village = Village(seed, date(2027, 4, 1), warm_up=2)
+        stranger.arrive(village, secret)
+        guest = village.people[village.visits[-1]["who"]]
+        self.assertEqual(guest.title(village.today()), "stranger")
+        self.assertTrue(stranger.guess(village, secret))
+        village.run(12 * DAY)
+        village = Village.from_dict(json.loads(village.dumps()))       # halfway through is a good time to save
+        village.run(13 * DAY)
+        visit = village.visits[-1]
+        self.assertEqual(visit["status"], "known")
+        self.assertGreaterEqual(len(visit["clues"]), 3)
+        self.assertGreater(len(visit["beliefs"]), 5)
+        self.assertFalse(stranger.guess(village, secret))
+        guest = village.people[visit["who"]]
+        self.assertFalse(guest.alive and guest.guest)
+        self.assertTrue([l for l in village.annals if l["kind"] == "stranger" and "explained" in l["text"]])
+        for text in [visit["answer"]] + [c["text"] for c in visit["clues"]]:
+            self.assertNotIn("{", text)
+
+    def test_a_critic_comes_and_goes(self):
+        self.stay("critic")
+
+    def test_a_cousin(self):
+        self.stay("relative", 6)
 
 
 class Wildlife(unittest.TestCase):
@@ -309,7 +344,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

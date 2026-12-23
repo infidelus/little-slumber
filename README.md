@@ -49,6 +49,9 @@ village is saved in the `saves` folder.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really
   did get up in the night and take it. Question people, rule them out, and
   accuse somebody. Everyone tells the truth about where they were, except one.
+- **Work out the stranger.** Once or twice a year somebody takes the room above the
+  pub and won't say why. Every clue fits several explanations, but only one fits
+  them all. The village will have theories of its own.
 - **Follow the league.** Every Saturday the village plays one of its neighbours at
   football or cricket, with whoever turns up on the green. If too few do, there
   is always the labrador. Results and scorecards are in the Gazette, and the
@@ -77,6 +80,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/stranger.py` | Strangers at the pub, and theories about them |
 | `slumber/wildlife.py` | Creatures, and when they appear |
 | `slumber/sport.py` | Football, cricket and the league |
 | `slumber/meddling.py` | What you can do to interfere |
