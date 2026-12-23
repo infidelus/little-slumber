@@ -4,7 +4,7 @@
 "use strict";
 
 class Soundscape {
-  constructor() { this.on = false; this.lastHour = null; this.singing = 0; }
+  constructor() { this.on = false; this.lastMinute = null; this.calling = ""; this.singing = 0; }
 
   toggle() {
     this.on = !this.on;
@@ -22,7 +22,7 @@ class Soundscape {
       this.rain = loop("highpass", 2200); this.wind = loop("lowpass", 320);
     }
     if (this.audio) this.on ? this.audio.resume() : this.audio.suspend();
-    if (this.on) { this.lastHour = null; this.bell(.1); }          // so that you know it is working
+    if (this.on) { this.lastMinute = null; this.bell(.1); }          // so that you know it is working
     return this.on;
   }
 
@@ -33,7 +33,10 @@ class Soundscape {
     osc.connect(gain).connect(this.master); osc.start(t); osc.stop(t + length + .05);
   }
 
-  bell(start) { for (const [ratio, volume, length] of [[.5, .16, 4], [1, .2, 3], [1.19, .1, 2.2], [1.5, .07, 1.7], [2, .09, 1.4], [2.74, .04, .8]]) this.tone(330 * ratio, start, length, volume); }
+  bell(start, pitch = 330, loud = 1) { for (const [ratio, volume, length] of [[.5, .16, 4], [1, .2, 3], [1.19, .1, 2.2], [1.5, .07, 1.7], [2, .09, 1.4], [2.74, .04, .8]]) this.tone(pitch * ratio, start, length, volume * loud); }
+
+  /* The church bells, coming down the scale as ringers do. */
+  peal(rounds) { for (let r = 0; r < rounds; r++) [523, 466, 415, 392, 349].forEach((pitch, i) => this.bell(r * 1.9 + i * .34, pitch, .4)); }
 
   quack(start) { for (let i = 0, n = 2 + Math.random() * 3; i < n; i++) this.tone(310 - i * 14, start + i * .19, .13, .05, 215, "sawtooth"); }
 
@@ -57,12 +60,14 @@ class Soundscape {
     if (!this.on || !this.audio) return;
     const now = this.audio.currentTime, wet = { drizzle: .035, rain: .09, storm: .15 }[state.sky] || 0;
     this.rain.gain.setTargetAtTime(wet, now, 1); this.wind.gain.setTargetAtTime({ wind: .3, storm: .4, snow: .16 }[state.sky] || .1, now, 1);
-    const hour = Math.floor(state.now / 60);
-    if (this.lastHour !== null && hour !== this.lastHour && state.speed > 0 && state.speed <= 12) {
-      const strokes = state.speed <= 2 ? (hour % 12 || 12) : 1;
-      for (let i = 0; i < strokes; i++) this.bell(i * 1.5);
+    // An hour goes by every thirty seconds, so the clock keeps quiet. The bells are saved for noon, for church
+    // and for weddings, and only at a stroll.
+    const minute = state.now, before = this.lastMinute, calling = state.events.filter(e => e.on && ["service", "midnight", "christmas", "wedding"].includes(e.key)).map(e => e.key).join();
+    if (before !== null && state.speed > 0 && state.speed <= 2) {
+      if (before < 720 && minute >= 720 && minute < 730) for (let i = 0; i < 3; i++) this.bell(i * 1.6);
+      if (calling && calling !== this.calling) this.peal(calling.includes("wedding") ? 5 : 2);
     }
-    this.lastHour = hour;
+    this.lastMinute = minute; this.calling = calling;
     if (state.speed === 0) return;
     const carols = state.speed <= 12 && state.events.some(e => e.key === "carols" && e.on);
     if (carols && now > this.singing) this.carol();

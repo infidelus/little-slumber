@@ -44,7 +44,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 
 - **Watch.** Drag to move, scroll to zoom, click on anybody to follow them.
   *Gallop* gets through a day in sixteen seconds.
-- **Listen.** *Turn sound on*, under the map, for church bells, birds, weather and an owl.
+- **Listen.** *Turn sound on*, under the map, for birds, weather and an owl, and church bells
+  when there is a reason for them.
   There is a proper carol on the evening of 23 December.
 - **Read the gossip.** Every rumour starts with something that really happened.
   Each time it is retold it may slip a little. Open one to see exactly who
