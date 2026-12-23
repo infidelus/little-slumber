@@ -120,6 +120,59 @@ THANKS = [
     ["How did you know?", "It's perfect", "I'm not crying", "I shall never use another", "Nobody has ever got me the right thing before"],
 ]
 
+# ---------------------------------------------------------------------------
+# The churchyard (see ghosts.py).
+# ---------------------------------------------------------------------------
+EPITAPHS = [
+    "Was told about the ladder", "Not lost, but gone to Swindon", "Said it was only a cough", "I would rather be fishing",
+    "Beloved by most", "At last, some peace and quiet", "It was the other mushroom", "Sorely missed by the goat",
+    "Never late but once", "Gone to see about the roof", "Always knew best", "Has gone to put the kettle on", "This was not my idea",
+    "The bull was in the other field after all", "Here lies a lawyer, as usual", "Resting. Do not fuss",
+    "Three times runner-up", "I can still hear you",
+]
+# What a ghost is after: a hobby, a trait, or the oldest person here.
+# Each has what the ghost says, and what the right villager did about it.
+WANTS = {
+    "vegetables": ("I buried my best spade and never told a soul where. I'll only tell somebody who would use it.", "was told where to dig"),
+    "fishing": ("There's a pike under that bridge that owes me a hat. I need somebody patient, with a rod.", "promised to have a word with the pike"),
+    "birdwatching": ("I heard a bird the morning I went, and I never knew what it was. Who'd know it if I whistled?", "said it was a blackcap"),
+    "bell-ringing": ("They rang one short at my funeral. I counted. Somebody could put that right.", "went up the tower and rang the one that was missing"),
+    "darts": ("I died needing double top. I don't want to talk about it. I want somebody to throw it.", "threw it, first time"),
+    "painting": ("Nobody ever did my likeness. I'd sit very still. I'm good at it now.", "did a likeness, mostly in white"),
+    "knitting": ("It's the cold I mind. You'd think somebody could run me up a little something.", "handed over a scarf, which stayed up by itself"),
+    "baking": ("I took my recipe for seed cake with me, out of spite. I'm sorry now. Who'd make it properly?", "wrote the recipe down on a sleeve"),
+    "model trains": ("I was waiting for a train when it happened. I should like to see one come in. A small one would do.", "ran the 4.15 specially"),
+    "metal detecting": ("I dropped my wedding ring in the long field. I've been walking up and down it for years.", "found the ring in eleven minutes"),
+    "poetry": ("They put the wrong verse on my stone. It doesn't even scan. I need somebody who minds about such things.", "came up with a better verse, and it scanned"),
+    "cribbage": ("I was two pegs from winning. The board's still set up, where I am. I only want to finish the game.", "finished the game, and had the manners to lose"),
+    "chatty": ("Nobody's said a word to me since the funeral. I don't mind what it's about, so long as it goes on a bit.", "talked until nearly two in the morning"),
+    "nosy": ("I had a secret, and it was a good one, and nobody ever asked. Find me somebody who'd ask.", "asked, and asked again, and got all of it"),
+    "kind": ("I borrowed a ladder and never took it back. I need to give it to the sort of person who'd only lend it out again.", "took the ladder, and has already lent it to somebody"),
+    "grumpy": ("Everybody's so cheerful about being dead. I want somebody to be thoroughly miserable with.", "sat on the wall and disapproved of things, in company"),
+    "shy": ("They all scream, or want to chat. I'd like to sit beside somebody who'd rather not say anything.", "sat there quietly, which was the whole idea"),
+    "proud": ("I won a cup in my day, and nobody remembers. I want to show it to somebody who knows what a cup means.", "admired the cup, and mentioned a few others"),
+    "dreamy": ("I used to know a cloud that looked like my sister. Who still looks up?", "has seen it too, and more than once"),
+    "tidy": ("Look at the moss on me. I'm ashamed to be seen. Isn't there anybody left with standards?", "fetched a small brush"),
+    "daring": ("I always meant to climb the church tower and never dared. I'd go, if somebody went up with me.", "went up, and came down again"),
+    "honest": ("They all said it was a lovely funeral. I want somebody who'll tell me the truth about the sandwiches.", "told the truth about the sandwiches"),
+    "early": ("I haven't seen a sunrise since I went. We have to be in by five. Somebody up at that hour could describe one.", "described a sunrise, with a good deal of pride"),
+    "nightowl": ("It's the small hours that drag. I only want to know that somebody else is awake.", "has promised to wave from the landing"),
+    "oldest": ("I want whoever has been about the longest. There's something they'd remember.", "remembered it, and laughed for some time"),
+}
+HAUNTED = [
+    "met somebody on the path who walked through the hedge without mentioning it.",
+    "said good evening to a stranger, and then noticed the lack of feet.",
+    "got home very quickly, and would like the landing light left on.",
+    "saw something pale by the wall, and told it the church was closed.",
+    "was asked the year by somebody see-through, and did not like how the answer was taken.",
+]
+WRONG_PERSON = [
+    "{name} came, and stood there, and was no help at all. It was the wrong person.",
+    "The ghost looked {name} up and down, and shook its head. It came off, briefly.",
+    "\u201cNo,\u201d said the ghost. \u201cBut thank you for coming out, {name}.\u201d",
+    "{name} fainted, which was no use to anybody. Try somebody else.",
+]
+
 # The neighbours, who are all in a mood about something.
 RIVALS = ["Nether Grumbling", "Upper Muttering", "Great Huffing", "Long Sulking", "Much Fretting", "Little Bickering",
           "Old Scowling", "Lower Tutting", "Moping-in-the-Marsh", "Wrangle St Mary"]

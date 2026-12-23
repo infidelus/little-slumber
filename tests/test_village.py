@@ -16,7 +16,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from slumber import almanac, christmas, gossip, meddling, mystery, sport, stranger, wildlife, words
+from slumber import almanac, christmas, ghosts, gossip, meddling, mystery, sport, stranger, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -318,6 +318,55 @@ class Mishaps(unittest.TestCase):
             self.assertIn("the pond has gone", (Path(folder) / "problems.txt").read_text())
 
 
+class Churchyard(unittest.TestCase):
+    def test_every_want_can_be_met_by_somebody(self):
+        self.assertEqual(set(words.WANTS), set(words.HOBBIES) | set(words.TRAITS) | {"oldest"})
+
+    def test_nothing_stirs_before_hallowe_en(self):
+        village = Village(12, date(2026, 10, 30), warm_up=5)
+        village.run(DAY)
+        self.assertFalse(ghosts.about(village))
+        self.assertEqual(len(ghosts.churchyard(village)["stones"]), 6)
+
+    def test_a_ghost_is_laid_to_rest(self):
+        village = Village(12, date(2026, 10, 31), warm_up=5)
+        village.run(21 * 60)
+        up = ghosts.about(village)
+        self.assertEqual(len(up), ghosts.A_NIGHT)
+        first, second = village.haunting["ghosts"][:2]
+        people = [p for p in village.living() if not p.guest]
+        right = next(p for p in people if ghosts.suits(village, p, first["want"]))
+        self.assertTrue(ghosts.bring(village, first["id"], right)["right"])
+        self.assertIn(right.name, ghosts.churchyard(village)["stones"][int(first["id"][5:])]["rest"])
+        wrong = next(p for p in people if not ghosts.suits(village, p, second["want"]))
+        for _ in range(ghosts.TRIES):
+            self.assertFalse(ghosts.bring(village, second["id"], wrong)["right"])
+        with self.assertRaises(ValueError):
+            ghosts.bring(village, second["id"], wrong)
+        self.assertEqual(len(ghosts.about(village)), ghosts.A_NIGHT - 2)
+        village = Village.from_dict(json.loads(village.dumps()))
+        village.run(8 * 60)
+        self.assertFalse(ghosts.about(village))                  # in by five
+        village.run(365 * DAY - 8 * 60)
+        self.assertNotIn(first["id"], [g[0] for g in ghosts.about(village)])
+
+    def test_there_and_back_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", seed=4)
+            keeper.village.run(30)
+            minute = keeper.village.minute
+            keeper.found_village(9, date(2026, 10, 31), 17.5)
+            self.assertEqual((keeper.village.today(), keeper.village.minute % DAY), (date(2026, 10, 31), 1050))
+            keeper.found_village(10)                             # two moves must not lose the first
+            home = next(a["file"] for f, a in keeper.put_away() if json.loads(f.read_text())["village"]["seed"] == 4)
+            keeper.go_back(home)
+            self.assertEqual(keeper.village.seed, 4)
+            self.assertAlmostEqual(keeper.village.minute, minute, delta=5)
+            self.assertEqual(len(keeper.put_away()), 2)
+            with self.assertRaises(ValueError):
+                keeper.go_back("../village.json")
+
+
 class Stranger(unittest.TestCase):
     def test_every_secret_can_be_worked_out(self):
         rng = random.Random(1)
@@ -412,7 +461,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/sayable?id=p1"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/sayable?id=p1"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

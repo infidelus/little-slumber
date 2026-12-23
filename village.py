@@ -20,6 +20,7 @@ import sys
 import threading
 import urllib.request
 import webbrowser
+from datetime import date
 from pathlib import Path
 
 if sys.version_info < (3, 9):
@@ -31,10 +32,21 @@ from slumber.sim import Village
 SAVE_FILE = Path(__file__).resolve().parent / "saves" / "village.json"
 
 
+def a_date(text):
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text} is not a date I understand. Write it like 2026-10-31") from None
+    if not 1950 <= day.year <= 2150:
+        raise argparse.ArgumentTypeError("the year needs to be between 1950 and 2150")
+    return day
+
+
 def main():
     parser = argparse.ArgumentParser(description="A small English village that lives on your computer.")
     parser.add_argument("--new", action="store_true", help="found a new village, replacing the saved one")
     parser.add_argument("--seed", type=int, help="found the village with this number")
+    parser.add_argument("--date", type=a_date, help="found the village on this day, such as 2026-10-31")
     parser.add_argument("--days", type=int, help="run for this many days, print the news, and stop")
     parser.add_argument("--menu", action="store_true", help="add the village to your Linux applications menu")
     parser.add_argument("--port", type=int, default=8642, help="where to listen (default 8642)")
@@ -43,12 +55,12 @@ def main():
     choices = parser.parse_args()
 
     if choices.days is not None:
-        return print_news(choices.seed or 1, choices.days)
+        return print_news(choices.seed or 1, choices.days, choices.date)
 
     if choices.menu:
         return add_to_menu()
 
-    new = choices.new or choices.seed is not None
+    new = choices.new or choices.seed is not None or choices.date is not None
     address = f"http://127.0.0.1:{choices.port}/"
     if already_open(address, choices.save):
         # Two copies would overwrite each other's saves, so just show the one that is running.
@@ -59,9 +71,9 @@ def main():
             webbrowser.open(address)
         return
     if new and choices.save.exists():
-        print("Your previous village has been kept as previous-village.json, next to the new one.")
+        print("Your last village has been put away. You can go back to it from the bottom of the News page.")
     print("Waking the village...")
-    keeper = Keeper(choices.save, new=new, seed=choices.seed)
+    keeper = Keeper(choices.save, new=new, seed=choices.seed, day=choices.date)
     server = open_server(keeper, choices.port)
     address = f"http://127.0.0.1:{server.server_port}/"
     clock = threading.Thread(target=keeper.wind_the_clock, daemon=True)
@@ -113,8 +125,8 @@ Categories=Game;Simulation;
     print(f"Added. Look for Little Slumber in your menu, under Games.\n(To remove it, delete {entry})")
 
 
-def print_news(seed, days):
-    village = Village(seed)
+def print_news(seed, days, day=None):
+    village = Village(seed, day)
     last = village.counters.get("line", 0)
     print(f"{village.names['village']}, population {len(village.living())}\n")
     for _ in range(days):

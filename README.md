@@ -32,8 +32,9 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 | Command | What it does |
 | --- | --- |
 | `python3 village.py` | Carry on with your village |
-| `python3 village.py --new` | Found a different village (the old one is kept as `saves/previous-village.json`) |
+| `python3 village.py --new` | Found a different village (the old one is put away, not lost) |
 | `python3 village.py --seed 1066` | Found a particular village; the same number on the same day makes the same place |
+| `python3 village.py --date 2026-10-31` | Found a village on a particular day |
 | `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games |
 | `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
 
@@ -66,6 +67,12 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   see it as a proper newspaper page, which will print on one sheet of A4.
 - **Stay for years.** People marry, have children, retire, move away and die. The
   young leave to seek their fortunes in Grimsby, and some of them come back.
+- **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
+  up, each with something left unfinished, and each needing one particular sort of
+  villager to put it right.
+- **Choose your day.** *Found a new village*, at the bottom of *News*, will start one on
+  Hallowe'en, Christmas Eve or any day you like. The one you leave is put away safely:
+  *Your other villages*, in the same place, takes you back.
 - **Enjoy Christmas.** The whole village does a Secret Santa. Feel the parcels under
   *News*, find out who gave whom what on Christmas afternoon, and stay up late on
   Christmas Eve if you can.
@@ -93,6 +100,7 @@ something, start a new village, and wait for it to turn up.
 | `slumber/gossip.py` | How stories spread and go wrong |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
+| `slumber/ghosts.py` | The churchyard and Hallowe'en |
 | `slumber/stranger.py` | Strangers at the pub, and theories about them |
 | `slumber/wildlife.py` | Creatures, and when they appear |
 | `slumber/sport.py` | Football, cricket and the league |

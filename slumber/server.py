@@ -13,11 +13,12 @@ import threading
 import sys
 import time
 import traceback
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, christmas, gossip, meddling, mystery, sport, stranger, wildlife, words
+from . import almanac, christmas, ghosts, gossip, meddling, mystery, sport, stranger, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -28,7 +29,7 @@ MOST_DAYS_AWAY = 45
 class Keeper:
     """Looks after one village: winds the clock, saves it, and lets it catch up after a break."""
 
-    def __init__(self, save_file, new=False, seed=None):
+    def __init__(self, save_file, new=False, seed=None, day=None):
         self.save_file = Path(save_file)
         self.lock = threading.RLock()
         self.speed = 2
@@ -40,17 +41,54 @@ class Keeper:
         if not new and self.save_file.exists():
             self._load()
         if self.village is None:
-            self.found_village(seed)
+            self.found_village(seed, day)
 
-    def found_village(self, seed=None):
+    def put_away(self):
+        """Every village you have left, newest first: [(file, what is in it)]."""
+        # Earlier versions of the program kept only one, under a fixed name.
+        files = [*self.save_file.parent.glob("put-away-*.json"), *self.save_file.parent.glob("previous-village.json")]
+        found = []
+        for file in sorted(files, key=lambda f: -f.stat().st_mtime):
+            try:
+                inside = json.loads(file.read_text(encoding="utf-8"))["village"]
+                day = date.fromisoformat(inside["start"]) + timedelta(days=inside["minute"] // DAY)
+                found.append((file, dict(file=file.name, name=inside["names"]["village"], left=f"{day.day} {day:%B %Y}")))
+            except (OSError, ValueError, KeyError, TypeError):
+                continue                             # not one of ours, or spoilt
+        return found
+
+    def _put_away(self, file):
+        """Move a saved village aside, without ever landing on top of another."""
+        number = 1
+        while (home := self.save_file.with_name(f"put-away-{number}.json")).exists():
+            number += 1
+        file.replace(home)
+
+    def found_village(self, seed=None, day=None, hour=8 + 1 / 3):
+        """Start afresh: today, or on any other day you would like to see."""
         with self.lock:
+            if self.village:
+                self.save()                          # so that the old one is put away up to date
             if self.save_file.exists():
                 # The old village is put away rather than thrown away.
-                self.save_file.replace(self.save_file.with_name("previous-village.json"))
-            self.village = Village(seed if seed is not None else random.randrange(1, 100000))
+                self._put_away(self.save_file)
+            self.village = Village(seed if seed is not None else random.randrange(1, 100000), day)
             # Begin at a civilised hour rather than midnight.
-            self.village.run(8 * 60 + 20)
+            self.village.run(int(hour * 60))
             self.away = introduction(self.village)
+            self.save()
+
+    def go_back(self, name):
+        """Change places with a village that was put away. It will have carried on in the meantime."""
+        with self.lock:
+            chosen = next((file for file, about in self.put_away() if about["file"] == name), None)
+            if not chosen:
+                raise ValueError("there is no such village")
+            self.save()
+            self._put_away(self.save_file)
+            chosen.replace(self.save_file)
+            self.away = None
+            self._load()
             self.save()
 
     def _load(self):
@@ -139,6 +177,8 @@ def introduction(village):
     for event in village.events[:1]:
         going_on.append(dict(text=f"Today there is {event['name']}, at {village.clock(event['start'])}."
                              .replace("there is carols", "there are carols"), see="", tab=""))
+    if (village.today().month, village.today().day) == (10, 31):
+        going_on.insert(0, dict(text="It is Hallowe'en. They say the churchyard is best avoided after eight.", see="Read the headstones", tab="churchyard"))
     return dict(fresh=True, name=village.names["village"], people=len(village.living()), going_on=going_on)
 
 
@@ -155,7 +195,7 @@ def when(village, minute):
 def world(keeper, query):
     v = keeper.village
     return dict(names=v.names, seed=v.seed, map=v.map.rows(), places=v.map.places, coats=words.COATS,
-                speeds=SPEEDS, save=str(keeper.save_file.resolve()))
+                speeds=SPEEDS, others=len(keeper.put_away()), save=str(keeper.save_file.resolve()))
 
 
 def state(keeper, query):
@@ -183,6 +223,7 @@ def state(keeper, query):
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
                             and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
+                ghosts=ghosts.about(v), haunted=bool(ghosts.tonight(v)),
                 presents=bool(christmas.this_year(v)),
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
@@ -191,7 +232,7 @@ def roll(keeper, query):
     """Everybody, for the People tab."""
     v = keeper.village
     return [dict(id=p.id, name=p.name, title=p.title(v.today()), age=p.age(v.today()), coat=p.coat,
-                 height=p.height, hobby=p.hobby, adult=v.is_adult(p))
+                 height=p.height, hobby=p.hobby, adult=v.is_adult(p), guest=p.guest)
             for p in sorted(v.living(), key=lambda p: (p.last, -p.age(v.today())))]
 
 
@@ -312,6 +353,15 @@ def spot(keeper, body):
     return wildlife.spot(v, body["id"]) or dict(gone=True)
 
 
+def churchyard(keeper, query):
+    return ghosts.churchyard(keeper.village)
+
+
+def bring(keeper, body):
+    v = keeper.village
+    return ghosts.bring(v, body["stone"], v.people[body["id"]])
+
+
 def presents(keeper, query):
     return christmas.under_the_tree(keeper.village)
 
@@ -391,14 +441,27 @@ def accuse(keeper, body):
 
 def new_village(keeper, body):
     seed = body.get("seed")
-    keeper.found_village(int(seed) if seed is not None else None)
+    day = date.fromisoformat(body["date"]) if body.get("date") else None
+    if day and not 1950 <= day.year <= 2150:
+        raise ValueError("too far away")
+    hour = min(23, max(0, float(body.get("hour", 8 + 1 / 3))))
+    keeper.found_village(int(seed) if seed is not None else None, day, hour)
+    return dict(seed=keeper.village.seed)
+
+
+def others(keeper, query):
+    return [about for _, about in keeper.put_away()]
+
+
+def go_back(keeper, body):
+    keeper.go_back(str(body["file"]))
     return dict(seed=keeper.village.seed)
 
 
 GET = {"/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

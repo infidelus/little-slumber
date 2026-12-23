@@ -53,9 +53,9 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), state.presents ? also("Under the tree", drawPresents) : null),
+    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), state.presents ? also("Under the tree", drawPresents) : null),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
-    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village")));
+    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
 
 /* Turn the first name mentioned in a line of news into a link to that person. */
@@ -70,9 +70,26 @@ function withNames(line) {
   return el("span", {}, parts);
 }
 
-async function newVillage() {
-  if (!confirm("Leave this village and start another? This one will be kept as saves/previous-village.json, replacing any older one there.")) return;
-  await post("new", {}); location.reload();
+function newVillage() {
+  const box = $("#welcome"), year = state.date.split(" ").pop(), july = new Date(Date.UTC(year, 6, 8)); while (july.getUTCDay() !== 6) july.setUTCDate(july.getUTCDate() + 1);
+  const found = async (date, hour) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour }); location.reload(); } catch { box.close(); } };
+  const fill2 = (...c) => box.replaceChildren(...c.flat());
+  const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
+  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Christmas Eve", `${year}-12-24`, 16],
+    ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 10]];
+  fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
+    el("p", { className: "quiet" }, "When should the new one begin?"),
+    days.map(([label, date, hour]) => el("div", { className: "line" }, el("button", { className: "link", onclick: () => found(date, hour) }, label))),
+    el("div", { className: "line row" }, other, el("button", { className: "link", onclick: () => other.value && other.reportValidity() && found(other.value) }, "Any other day")),
+    el("button", { className: "action plain", onclick: () => box.close() }, "Stay here"));
+  box.showModal(); box.scrollTop = 0;
+}
+async function otherVillages() {
+  const all = await get("others"), box = $("#welcome");
+  box.replaceChildren(el("h2", {}, "Your other villages"), el("p", { className: "quiet" }, `Each has carried on without you, a day for every hour. ${world.names.village} will be put away while you are gone.`),
+    ...all.map(v => el("div", { className: "line" }, el("button", { className: "link", onclick: () => post("back", { file: v.file }).catch(() => {}).then(() => location.reload()) }, v.name), `, last seen on ${v.left}`)),
+    el("button", { className: "action plain", onclick: () => box.close() }, "Stay here"));
+  box.showModal(); box.scrollTop = 0;
 }
 
 let search = "";
@@ -166,6 +183,27 @@ async function drawNotebook(latest) {
     }));
 }
 
+/* The churchyard: headstones to read, and on Hallowe'en, their owners. */
+async function drawChurchyard(who, answer) {
+  const yard = await get("churchyard"), people = await get("people"); tab = "churchyard"; chosen = null; followed = null;
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const stones = [...yard.stones].sort((a, b) => (b.id === who) - (a.id === who) || b.up - a.up);
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The churchyard"),
+    el("p", { className: "quiet" }, yard.tonight ? "Some of them are up. Each wants one sort of villager: look people up under People to see what they are like, then come back and bring somebody." : "Mostly quiet. They say it is different on Hallowe'en."),
+    answer ? el("p", { className: "answer" }, answer) : null,
+    stones.map(s => {
+      const pick = s.up ? el("select", { "aria-label": `Somebody for ${s.name}` }, el("option", { value: "" }, "Who should come?"), people.filter(p => !p.guest).map(p => el("option", { value: p.id }, p.name))) : null;
+      return el("div", { className: "grave" + (s.up ? " up" : "") }, el("h3", {}, s.name), el("div", { className: "quiet" }, s.years), el("div", {}, `\u201c${s.epitaph}.\u201d`),
+        s.rest ? el("div", { className: "quiet" }, s.rest) : null,
+        s.up ? [el("p", { className: "says" }, `\u201c${s.says}\u201d`), pick, el("div", { className: "row" }, el("button", { className: "action", onclick: async () => {
+          if (!pick.value) return pick.focus();
+          const r = await post("bring", { stone: s.id, id: pick.value }).catch(() => ({ text: "They had already gone." }));
+          drawChurchyard(s.id, r.text).catch(() => {});
+        } }, "Bring them"), el("span", { className: "quiet" }, `${s.tries} ${s.tries === 1 ? "try" : "tries"} left`))] : null);
+    }));
+  content.scrollTop = 0;
+}
+
 /* Secret Santa: the shapes of the parcels beforehand, and the whole truth afterwards. */
 async function drawPresents() {
   const p = await get("presents"); if (!p) return; tab = "presents"; chosen = null; content.scrollTop = 0;
@@ -178,6 +216,7 @@ async function drawPresents() {
 
 let toastTimer;
 async function spotCreature(w) {
+  if (w.ghost) return drawChurchyard(w.ghost);
   if (w.sleigh) {
     const note = $("#spotted"); note.textContent = "You saw nothing. Go to bed."; note.onclick = () => { note.hidden = true; };
     note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000); return;
@@ -413,6 +452,7 @@ function frame(time) {
   if (painter.christmas) fairyLights(time, dark);
   // Creatures of the night are drawn by moonlight, on top of the dark.
   pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
+  haunt(time, dt);
   somebodyBusy(time, dt);
   bubbles(time);
   pen.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -448,6 +488,24 @@ function visitors(time) {
   }
   const b = calm ? 0 : time / 700, bx = (g.x + side + Math.sin(b) * 3) * CELL, by = (g.y + 2 + Math.cos(b * .7) * 1.6) * CELL, up = Math.abs(Math.sin(b * 2)) * 9;
   pen.fillStyle = cricket ? "#a5291f" : "#fff"; pen.strokeStyle = INK; pen.lineWidth = .7; pen.beginPath(); pen.arc(bx, by - up, cricket ? 1.7 : 2.7, 0, 7); pen.fill(); pen.stroke();
+}
+
+/* Sheets are traditional. */
+const spirits = new Map();
+function haunt(time, dt) {
+  const up = new Set();
+  for (const [id, name, x, y] of state.ghosts) {
+    up.add(id); const tx = (x + .5) * CELL, ty = (y + .6) * CELL; let g = spirits.get(id);
+    if (!g) spirits.set(id, g = { id, name, x: tx, y: ty, seed: spirits.size * 2.1 });
+    const k = Math.min(1, dt * 1.5); g.x += (tx - g.x) * k; g.y += (ty - g.y) * k;
+    const t = calm ? 0 : time / 600 + g.seed, wave = (i) => Math.sin(t * 2 + i * 1.7) * 1.6;
+    pen.save(); pen.translate(g.x, g.y - 6 + Math.sin(t) * 3); glowRound(pen, 0, -10, 34, .35);
+    pen.globalAlpha = .82; pen.fillStyle = "#eef3fb"; pen.beginPath(); pen.moveTo(-8, 4 + wave(0)); pen.quadraticCurveTo(-9, -24, 0, -24); pen.quadraticCurveTo(9, -24, 8, 4 + wave(4));
+    pen.quadraticCurveTo(5.5, -1, 3, 5 + wave(3)); pen.quadraticCurveTo(0, -1, -3, 5 + wave(2)); pen.quadraticCurveTo(-5.5, -1, -8, 4 + wave(0)); pen.fill();
+    blob(pen, "#26304f", -2.6, -16, 1.3, 1.9); blob(pen, "#26304f", 2.8, -16, 1.3, 1.9); blob(pen, "#26304f", .2, -11, 1.2, 1.5 + Math.sin(t) * .5);
+    pen.restore();
+  }
+  for (const id of spirits.keys()) if (!up.has(id)) spirits.delete(id);
 }
 
 /* Ten to midnight on Christmas Eve. */
@@ -530,9 +588,12 @@ const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clie
 function under([x, y]) {
   let best = null, near = 14;
   for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
+  for (const g of spirits.values()) if (Math.hypot(g.x - x, g.y - 14 - y) < 18) return { creature: { ghost: g.id, name: g.name } };
   if (sleigh.on && Math.hypot(sleigh.x - x, sleigh.y - y) < 60) return { creature: { sleigh: true } };
   for (const w of creatures.values()) { const d = Math.hypot(w.x - x, w.y - (FLYING[w.kind] || 6) - y); if (d < Math.min(near, w.kind === "geese" ? 50 : 14) || (w.kind === "geese" && d < 50)) { near = d; best = { creature: w }; } }
   if (best) return best;
+  const yard = world.places.churchyard, gx = x - yard.x * CELL, gy = y - yard.y * CELL;
+  if (gx > -26 && gx < 26 && gy > -10 && gy < 28) return { yard: true };
   for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
   return null;
 }
@@ -551,7 +612,9 @@ canvas.addEventListener("pointermove", e => {
   }
   const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
   if (!hit) return;
-  if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
+  if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
+  else if (hit.creature && hit.creature.ghost) tip.replaceChildren(el("b", {}, hit.creature.name), ", deceased");
+  else if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
   else if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), `, ${hit.person.activity}`);
   else { const n = [...figures.values()].filter(f => f.inside === hit.place.id).length; tip.replaceChildren(el("b", {}, hit.place.name[0].toUpperCase() + hit.place.name.slice(1)), n ? `, ${n} inside` : ", nobody in"); }
   const r = $("#stage").getBoundingClientRect(), half = tip.offsetWidth / 2;
@@ -559,7 +622,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
@@ -584,7 +647,8 @@ const names = new Map();
 async function update() {
   const s = await get("state?since=" + lastLine);
   if (state && s.seed !== world.seed) return location.reload();
-  const first = !state; state = s;
+  const first = !state, rose = state && s.haunted !== state.haunted; state = s;
+  if (rose && tab === "churchyard" && !chosen) drawChurchyard().catch(() => {});
   if (s.people.some(p => !names.has(p[0])) || (s.lines.some(l => l.kind === "romance"))) for (const p of await get("people")) names.set(p.id, p.name);
   const present = new Set();
   for (const [id, name, x, y, place, activity, coat, hat, height, age, dog] of s.people) {
@@ -620,7 +684,7 @@ async function heartbeat() {
 }
 
 function showIntroduction(v) {
-  const box = $("#welcome"), go = (tab) => { box.close(); tab === "presents" ? drawPresents().catch(() => {}) : openTab(tab); };
+  const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: drawPresents, churchyard: drawChurchyard }[tab] || (() => openTab(tab)))(); };
   box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
     ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
     el("p", { className: "gap quiet" }, "Click on anybody to follow them. Drag and scroll to get about. When you leave, the village carries on: one day for every hour."),

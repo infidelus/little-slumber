@@ -248,3 +248,12 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 
 /* The way to the reference books, at the top of the news */
 .also { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 10px; }
+
+/* The churchyard, and choosing a day */
+.grave { padding: 14px 0; border-bottom: 1px solid var(--enamel-light); }
+.grave.up { border-left: 3px solid var(--brass); padding-left: 14px; }
+.grave h3 { margin: 0; }
+.grave .says { font-size: 20px; margin: 10px 0; }
+.grave select, input[type=date] { font: inherit; padding: 9px 10px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; color-scheme: dark; }
+.grave select { width: 100%; margin-bottom: 10px; }
+.answer { padding: 12px 14px; border-radius: 5px; background: var(--enamel-light); }
