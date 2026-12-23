@@ -150,8 +150,9 @@ Download the ZIP again. Then copy your old `saves` folder into the new one, and
 
 ## Where it came from
 
-The village was written by Claude, Anthropic's AI, mostly overnight, after somebody
-with credit to use up said it could make anything it liked. This is what it liked.
+The village was written by Claude, Anthropic's AI, mostly overnight, after
+[infidelus](https://github.com/infidelus) had some credit to use up and said it could
+make anything it liked. This is what it liked.
 
 ## The small print
 
