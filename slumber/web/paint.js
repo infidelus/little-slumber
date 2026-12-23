@@ -43,12 +43,13 @@ class Painter {
 
   /* Repaint only if the look of the land has changed. */
   refresh(state) {
-    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12, state.decor].join();
+    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12, state.decor, state.veg].join();
     if (key === this.key) return;
     this.key = key;
     this.snow = state.snow;
     this.frozen = state.frozen;
     this.christmas = state.month === 12;
+    this.veg = state.veg;
     const has = (k) => state.decor.includes(k);
     this.pal = PALETTES[state.season];
     const c = this.c = this.sheet.getContext("2d");
@@ -215,7 +216,7 @@ class Painter {
         for (const d of [4, 12]) { c.moveTo(px, py + d); c.quadraticCurveTo(px + 8, py + d - 1.5, px + 16, py + d); }
         c.stroke();
       }
-      if (t === "a" && y % 2) {
+      if (t === "a" && (y === 32 || y === 36)) {
         const colours = pal === PALETTES.winter ? ["#6d8a5b", "#7c8f63"] : ["#5e8b42", "#84a84c", "#4d7a4d"];
         for (let i = 0; i < 2; i++) {
           c.fillStyle = colours[(y + i) % colours.length];
@@ -224,6 +225,20 @@ class Painter {
         }
       }
     }
+    this.plots(cover);
+  }
+
+  /* Eight plots, with a path between, and in each of them one vegetable that matters. */
+  plots(cover) {
+    const c = this.c, [veg, sizes] = this.veg;
+    c.strokeStyle = cover ? "#c9ccc8" : "#7a6140"; c.lineWidth = 1;
+    sizes.forEach((size, n) => {
+      const p = plotAt(n);
+      if (this.at(p.x / CELL, p.y / CELL + 1) !== "a") return;
+      c.strokeRect(p.x + 1.5, p.y + 1.5, p.w - 3, p.h - 3);
+      if (!size) return;
+      c.save(); c.translate(p.x + p.w / 2, p.y + p.h - 5); this.shadow(1, 0, 3 + size * .9, 2); VEG[veg](c, 7 + size * 1.5); c.restore();
+    });
   }
 
   shadow(x, y, rx, ry) { this.c.fillStyle = "rgba(40,40,60,.2)"; this.c.beginPath(); this.c.ellipse(x, y, rx, ry, 0, 0, 7); this.c.fill(); }

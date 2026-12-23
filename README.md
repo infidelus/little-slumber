@@ -84,6 +84,10 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Direct the pantomime.** It is in the hall on 29 December. The village casts it badly, and
   you may put that right, or not. What goes wrong on the night depends on who is playing
   whom. Take a seat, and shout when you are supposed to.
+- **Grow something enormous.** Click on the allotments. Seven villagers and you each have a
+  plot, and the heaviest vegetable is weighed on the last Saturday in February and the second
+  in September. You may do one thing a day down there. One of the other growers is a rotter
+  who creeps about at night, so watch for hints, and sit up by the right plot.
 - **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
   and what the odds were.
 - **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
@@ -137,6 +141,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/visiting.py` | Visits between villages |
+| `slumber/allotments.py` | Giant vegetables, and who has been at them with a fork |
 | `my_village.py` | Your own additions |
 | `slumber/mine.py` | Reads them, and explains any mistakes |
 | `slumber/quiz.py` | The quiz |

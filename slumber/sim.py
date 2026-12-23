@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, christmas, gazette, ghosts, gossip, meddling, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -59,10 +59,12 @@ class Village:
         self.quiz = None           # today's questions (see quiz.py)
         self.trips = dict(sent=[], hosted=[], twins=[])     # comings and goings between villages (see visiting.py)
         self.show = None           # the latest pantomime (see theatre.py)
+        self.plots = None          # the allotments, and what is growing on them (see allotments.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
         self.whys = {}             # why everybody is doing what they are doing (see _because)
         self._populate()
+        allotments.current(self)
         self._plan_day()
         self.annals.append(dict(t=0, kind="village", text=f"This register was opened, with {len(self.people)} names in it."))
         self.run(warm_up * DAY)
@@ -244,6 +246,8 @@ class Village:
                     theatre.rehearse(self)
                 elif event["key"] == "panto":
                     theatre.curtain_falls(self, event)
+                elif event["key"] == "veg":
+                    allotments.weigh(self, event)
                 else:
                     self._event_ends(event)
         for person in self.people.values():
@@ -262,6 +266,7 @@ class Village:
             stranger.watch(self)
             christmas.watch(self)
             visiting.watch(self)
+            allotments.watch(self)
             self._conversations()
             if now % 20 == 0:
                 self._cats_prowl()
@@ -409,6 +414,8 @@ class Village:
             options.append((1.2, "church", doing))
         else:
             options.append((4 * fine, spot, doing))
+        if giant := allotments.grows_here(self, p):
+            options.append((2.5 * fine, "allotments", f"seeing to the {giant}"))
         options += [(1.5 * fine, "green", "sitting on the bench"), (1.2 * fine, "pond", "feeding the ducks"),
                     (0.8 * fine, "wood", "walking in the wood"), (0.4 * fine, "bridge", "leaning on the bridge"),
                     (0.5 * fine, "churchyard", "reading the headstones")]
@@ -673,6 +680,7 @@ class Village:
         stranger.new_day(self)
         christmas.new_day(self)
         theatre.new_day(self)
+        allotments.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -943,12 +951,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
@@ -973,6 +981,7 @@ class Village:
         village.rng.setstate((kind, tuple(numbers), gauss))
         village.map = VillageMap(random.Random(village.seed), village.names)
         village.people = {p["id"]: Person.from_dict(p) for p in data["people"]}
+        allotments.current(village)
         return village
 
     def dumps(self):

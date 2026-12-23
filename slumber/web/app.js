@@ -53,7 +53,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   fill(el("h2", {}, "What's been going on"),
-    el("div", { className: "also" }, also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null, state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, also("Other people's villages", () => drawVisits())),
+    el("div", { className: "also" }, also("The league", drawLeague), also("The allotments", () => drawAllotments()), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also(state.you ? "Your life here" : "Move in yourself", drawYou), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard), also("The quiz", () => drawQuiz()), state.presents ? also("Under the tree", () => drawPresents()) : null, state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, also("Other people's villages", () => drawVisits())),
     lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, l.when), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -678,6 +678,7 @@ function under([x, y]) {
   if (best) return best;
   const yard = world.places.churchyard, gx = x - yard.x * CELL, gy = y - yard.y * CELL;
   if (gx > -26 && gx < 26 && gy > -10 && gy < 28) return { yard: true };
+  if (x > 43 * CELL && x < 51 * CELL && y > 32 * CELL && y < 39 * CELL) return { plots: true };
   for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
   return null;
 }
@@ -696,7 +697,8 @@ canvas.addEventListener("pointermove", e => {
   }
   const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
   if (!hit) return;
-  if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
+  if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
+  else if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
   else if (hit.creature && hit.creature.ghost) tip.replaceChildren(el("b", {}, hit.creature.name), ", deceased");
   else if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
   else if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), `, ${hit.person.activity}`);
@@ -706,7 +708,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);

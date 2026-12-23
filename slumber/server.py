@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, christmas, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, visiting, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -226,7 +226,7 @@ def state(keeper, query):
                             and e["start"] - 10 <= now < e["end"]), ""),
                 decor=[e["key"] for e in v.events], papers=v.papers[-1]["number"] if v.papers else 0, case=case["id"] if case else 0,
                 you=v.you["id"] if v.you else "", ghosts=ghosts.about(v), haunted=bool(ghosts.tonight(v)),
-                presents=bool(christmas.this_year(v)), twins=v.trips["twins"],
+                presents=bool(christmas.this_year(v)), twins=v.trips["twins"], veg=allotments.on_the_map(v),
                 panto=("on" if v.show["script"] and not v.show["done"] else "over" if v.show["done"] else "soon") if v.show else "",
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
@@ -326,6 +326,19 @@ def travel(keeper, body):
 
 def panto(keeper, query):
     return theatre.programme(keeper.village)
+
+
+def plots(keeper, query):
+    return allotments.board(keeper.village)
+
+
+def dig(keeper, body):
+    """One job a day on the allotments."""
+    try:
+        return dict(ok=True, said=allotments.act(keeper.village, body["job"], body))
+    except ValueError as problem:
+        said = str(problem)
+        return dict(ok=False, said=said[0].upper() + said[1:] + ".")
 
 
 def direct(keeper, body):
@@ -572,10 +585,10 @@ def go_back(keeper, body):
     return dict(seed=keeper.village.seed)
 
 
-GET = {"/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+GET = {"/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -513,3 +513,57 @@ LETTERS = [
     ("Sir - When I was told that {fact}, I had to sit down. I was already sitting down, so I had to get up first. Yours, {name}."),
 ]
 FALLBACK_LETTER = "Sir - Nothing whatever has happened this week and I should like to thank everyone responsible. Yours, {name}."
+
+# ---------------------------------------------------------------------------
+# The allotments (see allotments.py). "heavy" is a very good one, in pounds.
+# ---------------------------------------------------------------------------
+GIANTS = {
+    "marrow":  dict(season="summer", heavy=74, many="marrows"),
+    "pumpkin": dict(season="summer", heavy=190, many="pumpkins"),
+    "onion":   dict(season="summer", heavy=11, many="onions"),
+    "leek":    dict(season="winter", heavy=13, many="leeks"),
+    "cabbage": dict(season="winter", heavy=66, many="cabbages"),
+    "swede":   dict(season="winter", heavy=48, many="swedes"),
+}
+PLOT_WARNINGS = [
+    "Somebody has been seen counting the paces to {whose}, and pretending to be out for a walk.",
+    "The latch on the allotment gate has been oiled. Nobody oils it. The nearest thing to it is {whose}.",
+    "A torch has been bought at the shop, for cash. Later there was a light being tried out near {whose}.",
+    "Somebody asked what time everybody goes to bed, and then asked who looks after {whose}.",
+]
+DIRTY_DEEDS = [
+    "somebody loosened the {veg}", "somebody gave the {veg} a stern poke with a fork", "somebody let the air out of the soil",
+    "somebody played the trombone at the {veg}", "somebody borrowed half the compost", "somebody told the {veg} it would never amount to anything",
+]
+QUIET_NIGHTS = [
+    "You sat up all night. A hedgehog came, looked at the flask, and left.",
+    "Nothing stirred all night but an owl, which was only asking who.",
+    "You sat up until four, and were then asleep until seven, but it was a very watchful sort of asleep.",
+    "It was a quiet night. You have learned a good deal about cabbages.",
+]
+ROTTEN_EXCUSES = [
+    "I thought it looked lonely.", "I was walking in my sleep, and this is my sleeping fork.", "I came to wish the {veg} good luck.",
+    "I am the hedgehog.", "This is my plot. Is this not my plot? They all look alike in a balaclava.",
+]
+ROTTER_REVEALED = "It explains a good deal. Nobody is saying anything, very loudly."
+SHOP_BOUGHT = [
+    "Still had the price on.", "Label found underneath: \u2018Produce of Spain\u2019.", "Turned out to be two, and glue.",
+    "Papier m\u00e2ch\u00e9. Very well done, but papier m\u00e2ch\u00e9.", "Found to be mostly football.",
+]
+ALSO_RAN = [
+    "Very nearly noticed.", "Good colour.", "Will make soup.", "The judge was kind about it.", "Highly commended, by its owner.",
+    "Said to have a lovely personality.", "Lost marks for sulking.",
+]
+FEEDS = [
+    "It has had a bucket of something from the farm. The windows along the lane have closed.",
+    "You gave it cold tea and an eggshell, which somebody\u2019s grandfather swore by.",
+    "It has had some of the good stuff, from the tin with no label.",
+    "You gave it half a pint of stout, and a stern look to anybody watching.",
+]
+PLOT_TALK = [
+    "You told {name} about your day. It is a very good listener.",
+    "You read {name} the weather forecast. It seemed to lean towards the rain.",
+    "You told {name} that you believe in it. Two people walked past and said nothing.",
+    "You sang to {name}. There has been a request for you not to.",
+    "You had a frank talk with {name} about ambition.",
+]

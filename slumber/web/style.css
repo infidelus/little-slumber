@@ -256,7 +256,7 @@ tr + tr td { border-top: 1px solid var(--enamel-light); }
 .grave .says { font-size: 20px; margin: 10px 0; }
 .grave select, input[type=date] { font: inherit; padding: 9px 10px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; color-scheme: dark; }
 .grave select { width: 100%; margin-bottom: 10px; }
-.answer { padding: 12px 14px; border-radius: 5px; background: var(--enamel-light); }
+.answer { margin-bottom: 12px; padding: 12px 14px; border-radius: 5px; background: var(--enamel-light); }
 
 /* Moving in, and the dog */
 form.row input { flex: 1; min-width: 0; }
@@ -278,7 +278,7 @@ div.option.wrong { text-decoration: line-through; }
 .stage { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 6px; background: #8f2430; }
 .part label { display: block; margin: 16px 0; }
 .part label > span, .part label > b { display: block; }
-.part select, #content textarea, .trip select, h3 + select {
+.part select, #content textarea, .trip select, h3 + select, p + select, ul + select {
   display: block; width: 100%; font: inherit; padding: 9px 10px; margin: 6px 0 10px; color: var(--letter); background: var(--enamel-deep);
   border: 1px solid var(--enamel-light); border-radius: 5px;
 }
@@ -306,3 +306,14 @@ div.option.wrong { text-decoration: line-through; }
 .poll.drawn span, .poll.drawn b { color: var(--brass); }
 .poll:not(.drawn) b { font-weight: 400; }
 #twins { color: var(--quiet); font-style: italic; }
+
+/* The allotments */
+.bench { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 6px; }
+.weighin { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--enamel-light); }
+.weighin b { font-weight: 400; white-space: nowrap; }
+.weighin i { margin-left: 8px; color: var(--quiet); }
+.weighin.mine, .weighin.mine b { color: var(--brass); }
+.weighin.out b { text-decoration: line-through; }
+.chores { flex-wrap: wrap; margin-bottom: 10px; }
+#content button:disabled { opacity: .45; cursor: default; }
+#content ul { margin: 6px 0 10px; padding-left: 22px; }

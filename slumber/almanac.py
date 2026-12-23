@@ -68,6 +68,17 @@ def next_weather(rng, day, previous):
                 frozen=temperature <= 0)
 
 
+def vegetable_shows(year):
+    """The two Saturdays on which vegetables are weighed: the last in February, and the second in September."""
+    february = date(year, 3, 1) - timedelta(days=1)
+    september = date(year, 9, 8)
+    return february - timedelta(days=(february.weekday() + 2) % 7), september + timedelta(days=(5 - september.weekday()) % 7)
+
+
+def show_name(day):
+    return "the Winter Vegetable Show" if day.month < 6 else "the Giant Vegetable Show"
+
+
 # ---------------------------------------------------------------------------
 # What's on. Each event: key, name, place, start and end (in hours), how keen
 # people are (0 to 1), and whether it is grand enough for the newspaper.
@@ -96,6 +107,8 @@ def events_on(day):
         add("fete", "the Village Fete", "green", 12, 16.5, 0.95, True)
     if day.month == 9 and weekday == 5 and day.day > 23:
         add("harvest", "the Harvest Supper", "hall", 18.5, 21.5, 0.85, True)
+    if day in vegetable_shows(day.year):
+        add("veg", show_name(day), "hall", 14, 16, 0.75, True)
     if md == (10, 31):
         add("halloween", "the Hallowe'en party", "hall", 18, 20, 0.7, True)
     if md == (11, 5):

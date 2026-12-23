@@ -14,10 +14,10 @@ import time
 import unittest
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
-from slumber import almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -746,6 +746,105 @@ class Pantomime(unittest.TestCase):
                 self.assertIn((slot, trait), plays.TRIUMPHS)
 
 
+class Allotments(unittest.TestCase):
+    """Slow vegetables, and one quick rotter."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = Village(5, date(2026, 12, 23)).dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def until_weighed(self):
+        while not self.v.plots["done"]:
+            self.v.run(DAY)
+
+    def test_the_calendar(self):
+        for year in range(2024, 2040):
+            winter, summer = almanac.vegetable_shows(year)
+            self.assertEqual((winter.month, winter.weekday(), (winter + timedelta(days=7)).month), (2, 5, 3))
+            self.assertEqual((summer.month, summer.weekday(), 8 <= summer.day <= 14), (9, 5, True))
+        for day, name in [((2026, 12, 23), "winter 2026"), ((2027, 2, 1), "winter 2026"), ((2027, 3, 31), "winter 2026"),
+                          ((2027, 4, 1), "summer 2027"), ((2027, 9, 30), "summer 2027"), ((2027, 10, 1), "winter 2027")]:
+            found, sown, weighed = allotments.contest_on(date(*day))
+            self.assertEqual(found, name)
+            self.assertLess(sown, weighed)
+
+    def test_a_season(self):
+        self.until_weighed()
+        now, village = self.v.plots, self.v
+        self.assertEqual(village.today(), date(2027, 2, 28))
+        self.assertEqual(len(now["results"]), 8)
+        self.assertEqual(len(now["honours"]["champions"]), 1)
+        self.assertTrue(any(l["kind"] == "veg" for l in village.annals))
+        village.run(40 * DAY)
+        self.assertEqual(village.plots["contest"], "summer 2027")
+        self.assertEqual(len(village.plots["honours"]["champions"]), 1)
+        self.assertEqual(village.plots["plots"][allotments.YOURS]["who"], "")
+
+    def test_one_job_a_day(self):
+        v, mine = self.v, self.v.plots["plots"][allotments.YOURS]
+        for job, more in [("feed", {}), ("water", {}), ("talk", {}), ("pests", {})]:
+            before = mine["grown"]
+            self.assertTrue(allotments.act(v, job, more))
+            self.assertGreater(mine["grown"], before)
+            with self.assertRaises(ValueError):
+                allotments.act(v, "water", {})
+            v.run(DAY)
+        for job, more in [("dance", {}), ("watch", {"plot": 8}), ("watch", {"plot": True}), ("accuse", {"id": "p1"}), ("name", {"name": "<b>"})]:
+            with self.assertRaises(ValueError):
+                allotments.act(v, job, more)
+        allotments.act(v, "name", {"name": "Gerald"})          # which is free
+        self.assertTrue(allotments.may_act(v))
+
+    def test_hard_work_pays(self):
+        idle = Village.from_dict(json.loads(self.saved))
+        for n in range(60):
+            allotments.act(self.v, "water" if n % 4 else "feed", {})
+            self.v.run(DAY)
+        idle.run(60 * DAY)
+        mine, theirs = (allotments.ounces(v.plots, v.plots["plots"][allotments.YOURS]) for v in (self.v, idle))
+        self.assertGreater(mine, theirs * 1.2)
+
+    def test_catching_the_rotter(self):
+        v, now = self.v, self.v.plots
+        now["plan"] = dict(night=v.minute // DAY, plot=2 if now["plots"][2]["who"] != now["rotter"] else 3)
+        allotments.act(v, "watch", {"plot": now["plan"]["plot"]})
+        v.run(DAY)
+        self.assertTrue(now["caught"])
+        self.until_weighed()
+        self.assertEqual([r["who"] for r in now["results"] if r["say"] == "Not allowed in the building."], [now["rotter"]])
+
+    def test_the_clues_are_true(self):
+        v, now = self.v, self.v.plots
+        for _ in range(3):
+            now["plan"] = dict(night=v.minute // DAY, plot=allotments.YOURS)
+            v.run(DAY)
+        self.assertEqual(sorted(now["clues"]), sorted(allotments._clues(v.people[now["rotter"]])))
+        self.assertNotIn("rotter", json.dumps(allotments.board(v)))
+        innocent = next(p["who"] for p in now["plots"] if p["who"] and p["who"] != now["rotter"])
+        allotments.act(v, "accuse", {"id": innocent})
+        self.assertFalse(now["caught"])
+        v.run(DAY)
+        allotments.act(v, "accuse", {"id": now["rotter"]})
+        self.assertTrue(now["caught"])
+
+    def test_older_villages_get_plots_too(self):
+        data = json.loads(self.saved)
+        del data["plots"]
+        v = Village.from_dict(data)
+        self.assertEqual(len(v.plots["plots"]), 8)
+        self.assertTrue(all(p["grown"] > 30 for p in v.plots["plots"]))
+
+    def test_growers_who_leave_are_replaced(self):
+        v = self.v
+        for plot in v.plots["plots"][:3]:
+            v._departs(v.people[plot["who"]], "to the seaside")
+        v.run(DAY)
+        self.assertTrue(all(v.people[p["who"]].alive for p in v.plots["plots"] if p["who"]))
+
+
 class Server(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -776,7 +875,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
