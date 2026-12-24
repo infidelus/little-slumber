@@ -1062,3 +1062,30 @@ JIGSAW_HELP = ["{first} put one in without even stopping. It was the one that yo
                "{first} tried nine, and the ninth went in. It took a thump.", "{first} said “sky”, and was right.", "{first} put one in, and then took your seat.", "{first} said that they never do jigsaws, and did a bit of the roof."]
 JIGSAW_POCKETS = ["a conker, two buttons and a boiled sweet with a history", "a length of string, and a shorter length of string", "nothing at all, which they thought was suspicious too", "a shopping list that says only “ham?”",
                   "a different piece, from a different jigsaw", "three left gloves", "a tape measure, and an apple with one bite out of it", "a bus ticket from 1987", "some birdseed, and a surprised look"]
+
+
+# ---------------------------------------------------------------------------
+# The museum
+# ---------------------------------------------------------------------------
+MUSEUM_FIRST = [     # a drawing (see EXHIBITS in museum.js), what it is, and what the card says
+    ("stone", "A stone", "Given by the field. There are others, but this is the one we have."),
+    ("card", "A card", "This card shows where the other stone was."),
+]
+MUSEUM_OBJECTS = {   # what is left over from each sort of incident
+    "wheelie": ("lid", "The lid of a bin"), "sausage": ("sausage", "A sausage, varnished"), "bun": ("bun", "An iced bun"), "pond": ("boot", "A boot, still damp"), "marrow": ("marrow", "A marrow"),
+    "swan": ("feather", "A swan's feather"), "goose": ("feather", "A goose feather"), "scone": ("scone", "A scone, burnt"), "hat": ("hat", "A hat"), "letter": ("envelope", "An envelope"), "darts": ("dart", "A dart"),
+    "parcel": ("parcel", "Some brown paper, and what was in it"), "coin": ("penny", "An old penny"), "bicycle": ("bell", "The bell from a bicycle"), "biscuit": ("biscuit", "A biscuit. There were two"),
+    "bees": ("bee", "A bee, resting"), "kettle": ("teapot", "The hall teapot, mended"), "crossword": ("pencil", "A pencil, chewed"), "loaf": ("loaf", "A loaf, now very hard"), "scarf": ("scarf", "A scarf"),
+    "kite": ("kite", "A small kite"), "crumpet": ("crumpet", "A crumpet, butter side down"), "conker": ("conker", "A conker"), "mushroom": ("mushroom", "A mushroom. Do not lick"), "icecream": ("cone", "A cone"),
+    "homework": ("book", "A reading book, returned late"), "egg": ("egg", "An egg, mostly"), "tooth": ("plaster", "A sticking plaster"), "telescope": ("telescope", "A telescope"),
+    "recipe": ("envelope", "A recipe, on the back of an envelope"), "fox": ("sandwich", "Part of a sandwich"),
+}
+MUSEUM_NEWS = ["The museum has a new exhibit: {name}. {curator} would like it known that the cabinet is dusted on Fridays.", "{curator} has found room in the museum for {name}. Something had to be moved a little to the left.",
+               "New at the museum: {name}. Entry is free, and so far nobody has asked for more than that.", "{curator} has put {name} in the museum, with a card. People have been in to see if the card mentions them."]
+MUSEUM_CORRECTED = ["{first} wrote out a new card, sighing at every word.", "{first} said that it was a much better story before, and put it right.", "{first} asked how you could possibly know that, and then changed it.",
+                    "{first} has corrected the card, in smaller writing."]
+MUSEUM_COMMENTS = {
+    "chatty": "I was only going to stay for a minute, and I told the curator so for an hour.", "nosy": "Very interesting. What is behind the cabinet?", "kind": "Lovely. I have left a cushion for the stone.",
+    "grumpy": "Smaller than last time.", "shy": "I came when nobody was here. Thank you for nobody being here.", "proud": "I notice that I am not in it.", "dreamy": "I liked the one that looked like a cloud. I think it was the window.",
+    "tidy": "The third card from the left is crooked. I have dealt with it.", "daring": "I touched one.", "honest": "I did not enjoy it, but I was indoors.", "early": "You were shut. It was ten past five.", "nightowl": "Looks best with a torch.",
+}

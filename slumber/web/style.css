@@ -393,3 +393,5 @@ div.option.wrong { text-decoration: line-through; }
 @media print { .wallmap { page: sideways; width: 297mm; height: 209.5mm; box-shadow: none; } }
 #content > .action.plain + .action.plain { margin-left: 8px; }
 .jigsaw { touch-action: none; }
+.letter-paper.card { padding: 14px 20px 8px; }
+.letter-paper.card ~ .row { margin: 10px 0; }

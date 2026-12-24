@@ -72,7 +72,7 @@ def _build(village, there):
 
 def _goodbye(village, man):
     days = max(1, (village.minute - man["built"]) // DAY)
-    village.thawed.append(dict(name=man["name"], days=days, on=village.date_of(village.minute).isoformat()))
+    village.thawed.append(dict(name=man["name"], nose=man["nose"], days=days, on=village.date_of(village.minute).isoformat()))
     del village.thawed[:-30]
     village.snowman = None
     left = f"only {_hat(village, man)} and {words.SNOW_NOSES[man['nose']]} were left" if man["hat"] != "none" else f"only {words.SNOW_NOSES[man['nose']]} was left"

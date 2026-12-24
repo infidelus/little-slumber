@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1372,6 +1372,66 @@ class TheJigsaw(unittest.TestCase):
             self.assertIn(f"{key}: [", drawn)
 
 
+class TheMuseum(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 1, 5), warm_up=0)
+        cls.v.run(70 * DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_it_fills_up(self):
+        shelf = museum.page(self.v)["shelf"]
+        self.assertEqual(len(shelf), museum.SPACES)
+        self.assertEqual(len({e["id"] for e in shelf}), museum.SPACES)
+        self.assertFalse([e for e in shelf if "{" in e["label"] + e["truth"]])
+        self.assertGreater(sum(bool(e["truth"]) for e in shelf), 2)
+        self.assertEqual(len(museum.page(self.v)["comments"]), 3)
+
+    def test_putting_a_label_right(self):
+        v = self.copy()
+        wrong = next(e for e in museum.page(v)["shelf"] if e["truth"])
+        museum.speak_up(v, "correct", wrong["id"])
+        now = next(e for e in museum.page(v)["shelf"] if e["id"] == wrong["id"])
+        self.assertEqual((now["label"], now["legend"], now["truth"]), (wrong["truth"], wrong["label"], ""))
+        with self.assertRaises(ValueError):
+            museum.speak_up(v, "correct", wrong["id"])
+
+    def test_gold_stars(self):
+        v = self.copy()
+        oldest = [e["id"] for e in museum.page(v)["shelf"]]
+        for number in oldest[:museum.KEEPSAKES]:
+            museum.speak_up(v, "keep", number)
+        with self.assertRaises(ValueError):
+            museum.speak_up(v, "keep", oldest[-1])
+        v.run(40 * DAY)
+        left = [e["id"] for e in museum.page(v)["shelf"]]
+        self.assertEqual(left[:museum.KEEPSAKES], oldest[:museum.KEEPSAKES])
+        self.assertNotIn(oldest[museum.KEEPSAKES], left)
+        museum.speak_up(v, "keep", left[0])
+        museum.speak_up(v, "keep", left[-1])
+
+    def test_a_snowman_is_remembered(self):
+        v = self.copy()
+        v.thawed = [dict(name="Gerald", nose="carrot", days=3, on=v.today().isoformat())]
+        v.run(7 * DAY)
+        self.assertIn("Gerald", next(e for e in museum.page(v)["shelf"] if e["drawing"] == "carrot")["label"])
+
+    def test_do_not_touch(self):
+        first = museum.page(self.v)["shelf"][0]["id"]
+        for do, number in (("keep", 0), ("keep", None), ("keep", "1"), ("keep", True), ("lick", first)):
+            with self.assertRaises(ValueError):
+                museum.speak_up(self.v, do, number)
+
+    def test_everything_has_a_picture(self):
+        drawn = (Path(__file__).parent.parent / "slumber" / "web" / "museum.js").read_text(encoding="utf-8")
+        for drawing in ["carrot"] + [o[0] for o in words.MUSEUM_FIRST] + [o[0] for o in words.MUSEUM_OBJECTS.values()]:
+            self.assertIn(f"    {drawing}(c) {{", drawn)
+        self.assertLessEqual(set(words.MUSEUM_OBJECTS), {i["key"] for i in words.INCIDENTS})
+        self.assertEqual(set(words.MUSEUM_COMMENTS), set(words.TRAITS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1726,7 +1786,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

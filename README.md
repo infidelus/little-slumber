@@ -90,6 +90,9 @@ and everything below can be reached from there. Or just watch.
 
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
   is best not to complain to a child about the ducks.
+- **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
+  that really happened, and the labels give the best version going round. You may point out the
+  mistakes, if you must.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -113,6 +116,10 @@ and everything below can be reached from there. Or just watch.
   *Other people's villages* gives you a code to send in a message. Five village days later your
   friend gets a code to send back, and your villager comes home with a souvenir, a letter, and a
   reputation. You can go yourself.
+
+| | |
+| --- | --- |
+| ![The museum, where nothing is quite what it says on the card](docs/museum.jpg) | ![A jigsaw of the village, in the village pub](docs/jigsaw.jpg) |
 
 | | |
 | --- | --- |
@@ -202,6 +209,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/museum.py` | The museum, and its curator |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/pancakes.py` | The Pancake Race |
