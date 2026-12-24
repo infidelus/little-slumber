@@ -427,7 +427,8 @@ class Quiz(unittest.TestCase):
 
 class MyVillage(unittest.TestCase):
     def setUp(self):
-        self.lists = [words.INCIDENTS, words.DOGS, words.SURNAMES, words.LETTERS, words.FEMALE, words.YOUNG_FEMALE, words.GIFTS["anybody"]]
+        self.lists = [words.INCIDENTS, words.DOGS, words.SURNAMES, words.LETTERS, words.FEMALE, words.YOUNG_FEMALE,
+                      words.MALE, words.YOUNG_MALE, words.GIFTS["anybody"]]
         self.before = [l[:] for l in self.lists]
         self.folder = tempfile.TemporaryDirectory()
 
@@ -958,7 +959,7 @@ class ParishCouncil(unittest.TestCase):
         v.run(28 * DAY)
         minutes = v.council["minutes"][-1]
         self.assertTrue(minutes["passed"])
-        self.assertEqual(minutes["noes"], 0)
+        self.assertLess(minutes["noes"], minutes["ayes"] / 2)     # newcomers have not been got at
         v.run(12 * DAY)
         self.assertIn(["gnome", "a six-foot gnome"], council.on_the_map(v))
         again = Village.from_dict(json.loads(v.dumps()))
