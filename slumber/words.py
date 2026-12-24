@@ -1432,3 +1432,29 @@ ALBUM_NOTES = {
     "heads": "It is a very good likeness of everybody's coats.", "bird": "The bird was not invited, and has the best expression.",
 }
 ALBUM_CHEESE = ["Everybody has said 'Cheese', except for one, who said 'Is it on?'", "You got them all in. Two of them were not even looking at each other.", "There was a click, and then everybody asked to see it, and then nobody liked it.", "It has come out very well. You can nearly tell who they are."]
+
+
+# ---------------------------------------------------------------------------
+# Bonfire Night
+# ---------------------------------------------------------------------------
+GUY_NAMES = ["Mr Straw", "Uncle Guy", "Sir Reginald", "Barry", "The Colonel", "Old Stuffing", "Clive", "Lord Haystack", "Our Kevin", "Professor Sacks"]
+GUY_HEADS = {"sack": "a flour sack", "pumpkin": "an old pumpkin", "football": "a flat football", "pillow": "a good pillowcase"}
+GUY_EXTRAS = {"nothing": "nothing else", "scarf": "a scarf", "spectacles": "spectacles", "moustache": "a moustache", "carrot": "a carrot, for a nose", "tie": "a tie"}
+GUY_FATES = {"fire": "He will go on the top. He has been told, and has taken it very well.", "chair": "Somebody has found him a deckchair, and a blanket for his knees."}
+GUY_ENDS = {"fire": "{name}, the guy{like} went up very well, and was applauded.", "chair": "{name}, the guy{like} watched it all from a deckchair, with a blanket, and was carried home."}
+FIREWORKS = {     # what it costs in pence, how loud it is out of five, and how it looks from the outside
+    "fountain": dict(name="Silver Fountain", price=20, loud=1, note="Fizzes politely."), "jack": dict(name="Jumping Jack", price=30, loud=2, note="Goes wherever you are standing."),
+    "wheel": dict(name="Catherine Wheel", price=40, loud=2, note="Needs a post, and a nail, and a second nail."), "candle": dict(name="Roman Candle", price=50, loud=3, note="Coloured balls, one after another, and then one more."),
+    "rain": dict(name="Golden Rain", price=70, loud=3, note="Comes down slowly, and very nearly all the way."), "whistler": dict(name="Whistling Winnie", price=60, loud=4, note="Upsets the dogs in the next village."),
+    "rocket": dict(name="Moon Rocket", price=80, loud=4, note="Does not go to the moon."), "big": dict(name="The Vicar's Surprise", price=160, loud=5, note="Nobody has read the instructions out loud."),
+}
+FIREWORK_SAID = {
+    0: ["\u2018We have had that one.\u2019", "Somebody coughed.", "\u2018Was that the same one?\u2019", "A child asked if it was home time."],
+    1: ["\u2018Oh.\u2019", "\u2018Quite nice.\u2019", "There was one \u2018Ooh\u2019, and it was not joined.", "Somebody poured the soup."],
+    2: ["\u2018Ooh!\u2019", "\u2018Ahh!\u2019", "\u2018That is a good one.\u2019", "Everybody looked up, with their mouths open."],
+    3: ["\u2018OOOH!\u2019", "\u2018AAAHHH!\u2019", "Three people held hands who are not married.", "Somebody dropped a potato.", "\u2018Oh, I SAY!\u2019"],
+}
+FIREWORK_DUD = ["It went \u2018fzzt\u2019. Everybody was told to stand back, and stood back.", "Nothing happened, for quite a long time.", "It fell over, and had a lie down."]
+FIREWORK_VERDICT = ["Most people preferred the soup to the fireworks.", "The fireworks were agreed to have been fireworks.", "The fireworks were very good, and somebody\u2019s neck hurts from looking up.", "Nobody has ever seen fireworks like it. They were heard in Much Fretting, where they were cross."]
+FIREWORK_BOX = ["The fireworks all went off at once, in the box, and it was over in nine seconds.", "The fireworks were let off in the order that they came out of the box, by somebody who had lost their glasses.", "There was one rocket. It is thought to be in the vicarage gutter."]
+FIREWORK_ADVICE = ["Start small. You want somewhere to go.", "Never let off a quiet one after a loud one. It is like whispering after a brass band.", "Nobody goes \u2018ooh\u2019 at the same one twice.", "Keep your biggest until last. That goes for most things."]

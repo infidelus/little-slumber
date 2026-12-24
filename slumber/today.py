@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes
+from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -54,6 +54,13 @@ def suggestions(village):
 
     if football.is_open(village) and not football.current(village)["shootout"]:
         add(97, "The Top End is playing the Bottom End on the green. It is going to be penalties, and nobody can get up.", "Take them", "football")
+
+    guy = bonfire.current(village)
+    if guy and guy["lit"] is None and bonfire.on_the_map(village):
+        if bonfire.is_open(village):
+            add(98, "It is Bonfire Night. Everybody is looking at the sky, and nothing is in it." if guy["plan"] else "It is Bonfire Night, and nobody has bought any fireworks.", "Do something", "bonfire")
+        else:
+            add(74, f"There is a guy outside the shop, called {guy['name']}, who could be better dressed.", "See to it", "bonfire")
 
     if wassail.is_open(village) and not all(t["sung"] for t in wassail.current(village)["trees"]):
         add(97, "It is Twelfth Night, and three apple trees want singing to. Nobody can remember the words.", "Write some", "wassail")

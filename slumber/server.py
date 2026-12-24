@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import album, allotments, almanac, annual, bells, cats, chatter, christmas, council, counter, diaries, dinner, eggs, fete, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, meddling, museum, mystery, pancakes, quiz, resident, skating, snowman, sport, stranger, theatre, today as today_list, visiting, wildlife, words, wassail
+from . import album, allotments, almanac, annual, bells, bonfire, cats, chatter, christmas, council, counter, diaries, dinner, eggs, fete, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, meddling, museum, mystery, pancakes, quiz, resident, skating, snowman, sport, stranger, theatre, today as today_list, visiting, wildlife, words, wassail
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -219,7 +219,7 @@ def state(keeper, query):
     return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
-                people=people, snowman=snowman.on_the_map(v), fete=bool(fete.current(v)), pancakes=pancakes.is_today(v), football=football.is_today(v), wassail=wassail.is_today(v), eggs=eggs.on_the_map(v), easter=almanac.easter(today.year).isoformat(), rink=skating.on_the_map(v), post=letters.unread(v), dinner={home: dinner.crackers_left(v, home) for home in dinner.serving(v)}, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
+                people=people, snowman=snowman.on_the_map(v), guy=bonfire.on_the_map(v), fete=bool(fete.current(v)), pancakes=pancakes.is_today(v), football=football.is_today(v), wassail=wassail.is_today(v), eggs=eggs.on_the_map(v), easter=almanac.easter(today.year).isoformat(), rink=skating.on_the_map(v), post=letters.unread(v), dinner={home: dinner.crackers_left(v, home) for home in dinner.serving(v)}, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
                 wild=[[w["id"], w["kind"], w["x"], w["y"]] for w in v.wild],
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
@@ -587,6 +587,25 @@ def camera(keeper, body):
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")
 
 
+def bonfire_page(keeper, query):
+    return bonfire.page(keeper.village)
+
+
+def bonfire_move(keeper, body):
+    v, do = keeper.village, body.get("do")
+    try:
+        if do == "dress":
+            return dict(ok=True, **bonfire.dress(v, body["part"], body["thing"]))
+        if do == "fate":
+            return dict(ok=True, **bonfire.decide(v, body["fate"]))
+        if do == "plan":
+            return dict(ok=True, **bonfire.plan(v, body["kinds"]))
+        return dict(ok=True, **bonfire.light(v))
+    except ValueError as problem:
+        said = str(problem)
+        return dict(ok=False, said=said[0].upper() + said[1:] + ".")
+
+
 def worth_doing(keeper, query):
     return today_list.suggestions(keeper.village)
 
@@ -852,10 +871,10 @@ def go_back(keeper, body):
     return dict(seed=keeper.village.seed)
 
 
-GET = {"/api/album": photographs, "/api/hopes": porch, "/api/marsh": marsh_page, "/api/counter": shop_counter, "/api/wassail": orchard_page, "/api/football": match_page, "/api/bells": tower, "/api/museum": museum_cabinet, "/api/jigsaw": jigsaw_table, "/api/diaries": diary_shelf, "/api/pancakes": race_page, "/api/eggs": egg_page, "/api/fete": fete_page, "/api/skating": rink_page, "/api/snowman": snow_page, "/api/letters": letter_box, "/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+GET = {"/api/bonfire": bonfire_page, "/api/album": photographs, "/api/hopes": porch, "/api/marsh": marsh_page, "/api/counter": shop_counter, "/api/wassail": orchard_page, "/api/football": match_page, "/api/bells": tower, "/api/museum": museum_cabinet, "/api/jigsaw": jigsaw_table, "/api/diaries": diary_shelf, "/api/pancakes": race_page, "/api/eggs": egg_page, "/api/fete": fete_page, "/api/skating": rink_page, "/api/snowman": snow_page, "/api/letters": letter_box, "/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/album": camera, "/api/hopes": see_to_it, "/api/marsh": walk_the_marsh, "/api/counter": hand_over, "/api/wassail": sing_to_tree, "/api/football": penalties, "/api/bells": ring, "/api/museum": museum_visitor, "/api/jigsaw": jigsaw_move, "/api/diaries": read_diary, "/api/pancakes": run_with_pan, "/api/eggs": pick_up_egg, "/api/fete": have_a_go, "/api/skating": take_to_the_ice, "/api/snowman": dress_up, "/api/letters": correspond, "/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/bonfire": bonfire_move, "/api/album": camera, "/api/hopes": see_to_it, "/api/marsh": walk_the_marsh, "/api/counter": hand_over, "/api/wassail": sing_to_tree, "/api/football": penalties, "/api/bells": ring, "/api/museum": museum_visitor, "/api/jigsaw": jigsaw_move, "/api/diaries": read_diary, "/api/pancakes": run_with_pan, "/api/eggs": pick_up_egg, "/api/fete": have_a_go, "/api/skating": take_to_the_ice, "/api/snowman": dress_up, "/api/letters": correspond, "/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

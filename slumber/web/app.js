@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
+  const others = { allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -62,7 +62,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
+  const pages = { bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -72,7 +72,7 @@ function drawNews() {
   const links = (label, list) => { const some = list.filter(Boolean); return some.length ? el("div", { className: "also" }, el("span", {}, label), some.map(([name, open]) => also(name, open))) : null; };
   drawToday(); fill(todays,
     // Whatever will not last comes first, and only while there is any of it.
-    links("Only for now", [state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()], state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()],
+    links("Only for now", [state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()], state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()],
       state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]]),
     links("To do", [["Mind the shop", () => drawCounter()], ["Across the marsh", () => drawMarsh()], ["The allotments", () => drawAllotments()], ["The parish council", () => drawCouncil()], ["Fish from the bridge", () => drawFishing()], ["The bell tower", () => drawBells()], ["The jigsaw in the pub", () => drawJigsaw()], ["The quiz", () => drawQuiz()], [state.you ? "Your life here" : "Move in yourself", drawYou]]),
     links("To read, or overhear", [["The jar in the porch", () => drawHopes()], [state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()], ["Listen in", () => drawListening()], ["Other people's diaries", () => drawDiaries()], ["The museum", () => drawMuseum()], [state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard], ["Other people's villages", () => drawVisits()]]),
@@ -98,7 +98,7 @@ function newVillage() {
   const found = async (date, hour) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour }); location.reload(); } catch { box.close(); } };
   const fill2 = (...c) => box.replaceChildren(...c.flat());
   const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
-  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["Christmas Day, as dinner is served", `${year}-12-25`, 12.75], ["Boxing Day, before the football", `${year}-12-26`, 10], ["The night of the pantomime", `${year}-12-29`, 18.25], ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6],
+  const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Penny for the guy", `${year}-10-29`, 9], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["Christmas Day, as dinner is served", `${year}-12-25`, 12.75], ["Boxing Day, before the football", `${year}-12-26`, 10], ["The night of the pantomime", `${year}-12-29`, 18.25], ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6],
     ["Twelfth Night, at dusk", `${Number(year) + 1}-01-05`, 16], ["Pancake Day, before the race", new Date(Date.parse(state.easter) - 47 * 864e5).toISOString().slice(0, 10), 10], ["Easter Sunday, before the egg hunt", state.easter, 9], ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 12]];
   fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
     el("p", { className: "quiet" }, "When should the new one begin?"),
@@ -545,6 +545,7 @@ function frame(time) {
   if (state.frozen) scratches(pen); else ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
   hiddenEggs(pen);
+  if (state.guy) guyOnMap();
   if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
   for (const w of creatures.values()) if (!NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed);
@@ -745,6 +746,7 @@ function under([x, y]) {
   if (best) return best;
   const cat = state.cats.findIndex(([, cx, cy]) => Math.hypot((cx + .5) * CELL - x, (cy + .8) * CELL - 4 - y) < 10); if (cat >= 0) return { cat };
   const river = world.places.bridge; if (Math.abs(x - (river.x + .5) * CELL) < 38 && Math.abs(y - (river.y + .5) * CELL) < 16) return { river: true };
+  if (state.guy) { const [a, b] = guySpot(); if (Math.abs(x - a) < 14 && y < b + 4 && y > b - 36) return { guy: true }; }
   if (state.snowman) { const [a, b] = snowmanSpot(); if (Math.abs(x - a) < 13 && y < b + 4 && y > b - 38) return { snowman: true }; }
   const thing = builtAt(x, y); if (thing) return { thing };
   const yard = world.places.churchyard, gx = x - yard.x * CELL, gy = y - yard.y * CELL;
@@ -773,6 +775,7 @@ canvas.addEventListener("pointermove", e => {
   else if (hit.river) tip.replaceChildren(el("b", {}, "The bridge"), ". Click to fish from it");
   else if (hit.thing) tip.replaceChildren(el("b", {}, hit.thing[0].toUpperCase() + hit.thing.slice(1)), ", by order of the parish council");
   else if (hit.egg) tip.replaceChildren(el("b", {}, "An egg!"), " Click to pick it up");
+  else if (hit.guy) tip.replaceChildren(el("b", {}, state.guy.name), ". Click to see to him, and to the fireworks");
   else if (hit.snowman) tip.replaceChildren(el("b", {}, state.snowman.name), ". Click to see to its hat");
   else if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
   else if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
@@ -785,7 +788,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);

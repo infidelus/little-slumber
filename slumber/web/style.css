@@ -423,3 +423,11 @@ div.option.wrong { text-decoration: line-through; }
 .slip .action { text-align: left; }
 .bench ~ p.answer { margin-top: 10px; }
 .print ~ .row { margin: 10px 0; align-items: center; }
+.wardrobe { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; }
+.wardrobe .part select { width: 100%; }
+.display { margin: 8px 0 12px; padding-left: 26px; }
+.display li { padding: 3px 0; }
+.stock { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stock .action { text-align: left; margin: 0; }
+.stock .small { font-size: .84em; font-weight: normal; opacity: .85; }
+.guy ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }

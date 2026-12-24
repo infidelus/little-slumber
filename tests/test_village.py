@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1930,6 +1930,95 @@ class TheAlbum(unittest.TestCase):
         self.assertEqual(set(words.ALBUM_WRONG), set(words.ALBUM_NOTES))
 
 
+class BonfireNight(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2026, 10, 28), warm_up=1)
+        cls.v.run((9 * 60 - cls.v.minute) % DAY + DAY * (1 if cls.v.today().day == 28 else 0))
+        while cls.v.today().day != 29:
+            cls.v.run(DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def night(self):
+        v = self.copy()
+        v.run(7 * DAY)
+        event = next(e for e in v.events if e["key"] == "bonfire")
+        v.run(event["start"] + 5 - v.minute % DAY)
+        return v
+
+    def test_pennies(self):
+        v = self.copy()
+        self.assertFalse(bonfire.page(Village(3, date(2026, 6, 1), warm_up=1))["on"])
+        who = next(p for p in v.living() if v.is_adult(p) and not p.guest)
+        bonfire.dress(v, "coat", who.coat)
+        bonfire.dress(v, "hat", who.hat)
+        like = bonfire.page(v)["like"]
+        before = v.guy["money"]
+        v.run(4 * 60)
+        self.assertGreaterEqual(v.guy["money"] - before, 80)
+        self.assertEqual(v.guy["seen"], [like["id"]])
+        for part, thing in (("coat", "tartan"), ("shoes", "red"), (None, None), ("hat", ["a flat cap"]), (["hat"], "a flat cap")):
+            with self.assertRaises(ValueError):
+                bonfire.dress(v, part, thing)
+
+    def test_the_plan(self):
+        v = self.copy()
+        bonfire.current(v)["money"] = 200
+        for wrong in (None, "rocket", ["rocket"] * 9, ["banger"], [3], ["big", "big"], [["rocket"]]):
+            with self.assertRaises(ValueError):
+                bonfire.plan(v, wrong)
+        bonfire.plan(v, ["fountain", "big"])
+        self.assertEqual(bonfire.page(v)["plan"], ["fountain", "big"])
+        with self.assertRaises(ValueError):
+            bonfire.light(v)                                       # not until the night
+        with self.assertRaises(ValueError):
+            bonfire.decide(v, "sea")
+
+    def test_order_matters(self):
+        v = self.night()
+        v.weather["sky"] = "clear"
+        best = ["fountain", "jack", "wheel", "candle", "rain", "whistler", "rocket", "big"]
+        totals = []
+        for order in (best, best[::-1], ["rocket"] * 8):
+            w = Village.from_dict(json.loads(v.dumps()))
+            w.guy["money"] = 900
+            bonfire.plan(w, order)
+            bonfire.light(w)
+            totals.append(w.guy["lit"]["total"] + 3 * sum(s["dud"] for s in w.guy["lit"]["show"]))
+            with self.assertRaises(ValueError):
+                bonfire.light(w)
+        self.assertEqual(totals[0], 24)
+        self.assertGreater(totals[0], totals[1])
+        self.assertGreater(totals[1], totals[2])
+
+    def test_the_news(self):
+        for fate, plan in (("chair", ["fountain", "rocket"]), ("fire", []), ("", [])):
+            v = self.night()
+            if fate:
+                bonfire.decide(v, fate)
+            bonfire.plan(v, plan)
+            name = v.guy["name"]
+            v.run(4 * 60)
+            line = next(l["text"] for l in v.chronicle[::-1] if "watched the bonfire" in l["text"])
+            self.assertIn(name, line)
+            self.assertNotIn("{", line)
+            self.assertNotIn("  ", line)
+            self.assertIsNone(bonfire.on_the_map(v))
+            self.assertEqual(len(bonfire.page(v)["past"]), 1)
+            with self.assertRaises(ValueError):
+                bonfire.plan(v, [])
+            v.run(DAY)
+            page = bonfire.page(v)
+            self.assertEqual((page["on"], len(page["past"])), (False, 1))
+
+    def test_words(self):
+        self.assertEqual(set(words.FIREWORK_SAID), {0, 1, 2, 3})
+        self.assertEqual(len(words.FIREWORK_VERDICT), 4)
+        self.assertEqual(set(words.GUY_FATES), set(words.GUY_ENDS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2284,7 +2373,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
