@@ -436,3 +436,15 @@ div.option.wrong { text-decoration: line-through; }
 .ribbons button span { display: inline-block; width: 24px; text-align: center; line-height: 24px; border-radius: 50%; background: #fffc; color: #2b2622; font-size: 18px; }
 .ribbons button[aria-pressed=true] { transform: translateY(-7px); border-color: #fff; }
 .ribbons button:disabled { cursor: default; }
+.xword { display: grid; gap: 1px; background: var(--ink); border: 2px solid var(--ink); margin: 10px 0 4px; }
+.xword i { background: var(--ink); aspect-ratio: 1; }
+.xword label { position: relative; background: #fff; aspect-ratio: 1; display: block; min-width: 0; }
+.xword label span { position: absolute; left: 1px; top: 0; font-size: 9px; line-height: 1; z-index: 1; pointer-events: none; }
+.xword input[type=text] { width: 100%; height: 100%; min-width: 0; border: 0; border-radius: 0; padding: 4px 0 0; margin: 0; text-align: center; font: 700 17px Alegreya, Georgia, serif; line-height: 1; text-transform: uppercase; color: #22306b; background: #fff; caret-color: transparent; cursor: pointer; display: block; }
+.xword input.on { background: #dfe8ee; }
+.xword input.here { background: #f3d98a; outline: 0; }
+.xword input.wrong { color: #b0261c; text-decoration: line-through; }
+.newsprint .now { min-height: 3.1em; margin: 0; }
+.newsprint .clue { display: block; width: 100%; text-align: left; font: inherit; line-height: 1.25; color: inherit; background: none; border: 0; padding: 4px 3px; cursor: pointer; break-inside: avoid; }
+.newsprint .clue[aria-current=true] { background: #f3d98a; }
+.newsprint .cols h3 { break-after: avoid; }

@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -2083,6 +2083,97 @@ class MayDay(unittest.TestCase):
         self.assertTrue(any(line.endswith(end) for end in words.MAYPOLE_LEFT))
 
 
+class TheCrossword(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2027, 6, 7), warm_up=1)
+        cls.v.run(10 * 60)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def full(self, puzzle):
+        letters = ["."] * len(puzzle["letters"])
+        for at, letter in crossword._answers(puzzle).items():
+            letters[at] = letter
+        return "".join(letters)
+
+    def test_every_crossword_is_sound(self):
+        v = self.copy()
+        for seed in range(12):
+            v.seed, v.crossword = seed, None
+            puzzle = crossword.current(v)
+            self.assertGreaterEqual(len(puzzle["clues"]), 11)
+            self.assertLessEqual(max(puzzle["across"], puzzle["down"]), crossword.SIZE)
+            self.assertEqual(len({c["answer"] for c in puzzle["clues"]}), len(puzzle["clues"]))
+            # Read every run of letters in the grid back again. There must be a clue for each, and nothing else.
+            grid, w = self.full(puzzle), puzzle["across"]
+            rows = [grid[y * w:y * w + w] for y in range(puzzle["down"])]
+            found = sorted(r for line in rows + ["".join(col) for col in zip(*rows)] for r in line.split(".") if len(r) > 1)
+            self.assertEqual(found, sorted(c["answer"] for c in puzzle["clues"]))
+            local = {a.upper() for a, _ in crossword._local(v)}
+            self.assertGreaterEqual(sum(c["answer"] in local for c in puzzle["clues"]), 5)
+
+    def test_filling_it_in(self):
+        v = self.copy()
+        page = crossword.page(v)
+        self.assertEqual(page, crossword.page(self.copy()))
+        self.assertNotIn("answer", page["clues"][0])
+        blank = page["letters"]
+        black = page["squares"].index(".")
+        for wrong in (None, "", blank + ".", blank[:black] + "A" + blank[black + 1:], blank.replace(".", "a"), blank.replace(".", "\u00c9")):
+            with self.assertRaises(ValueError):
+                crossword.fill(v, wrong)
+        right = self.full(v.crossword)
+        at = page["squares"].index("#")
+        crossword.fill(v, blank[:at] + ("Q" if right[at] != "Q" else "Z") + blank[at + 1:])
+        self.assertEqual(crossword.check(v)["wrong"], [at])
+        before = len(v.chronicle)
+        self.assertTrue(crossword.fill(v, right)["done"])
+        self.assertIn("in ink", v.chronicle[-1]["text"])
+        self.assertEqual(len(v.chronicle), before + 1)
+        with self.assertRaises(ValueError):
+            crossword.fill(v, blank)
+
+    def test_asking(self):
+        v = self.copy()
+        for n, down in ((99, True), ("1", True), (1, "yes"), (None, None), (True, True)):
+            with self.assertRaises(ValueError):
+                crossword.ask(v, n, down)
+        for c in crossword.current(v)["clues"]:
+            if not v.crossword["done"]:
+                self.assertNotIn("{", crossword.ask(v, c["n"], c["down"])["said"])
+        self.assertTrue(v.crossword["done"])
+        self.assertIn("help", v.chronicle[-1]["text"])
+
+    def test_a_new_one_on_saturday(self):
+        v = self.copy()
+        first = crossword.page(v)
+        v.run(3 * DAY)
+        self.assertEqual(crossword.page(v)["week"], first["week"])         # Thursday
+        v.run(DAY + 14 * 60 + 5 * 60)
+        self.assertEqual((v.today().weekday(), crossword.page(v)["week"]), (5, first["week"]))
+        v.run(60)
+        page = crossword.page(v)
+        self.assertEqual(page["week"], first["week"] + 1)
+        self.assertEqual(len(page["last"]["clues"]), len(first["clues"]))
+
+    def test_little_words_do_not_keep_coming_back(self):
+        v = self.copy()
+        seen = []
+        for week in range(5):
+            v.crossword = crossword._set(v, week)
+            general = {(a, c) for a, c in words.CROSSWORD}
+            seen += [c["answer"] for c in v.crossword["clues"] if (c["answer"], c["clue"]) in general]
+        self.assertEqual(len(seen), len(set(seen)))
+
+    def test_words(self):
+        answers = [answer for answer, _ in words.CROSSWORD]
+        self.assertEqual(len(answers), len(set(answers)))
+        for answer in answers:
+            self.assertTrue(answer.isalpha() and answer.isupper() and 3 <= len(answer) <= 11, answer)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2437,7 +2528,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

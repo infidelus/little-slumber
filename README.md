@@ -79,6 +79,8 @@ and everything below can be reached from there. Or just watch.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Do the crossword.** There is a new one in the Gazette every Saturday, and about half of the clues are about
+  your own village. If you get stuck, somebody will look over your shoulder and tell you.
 - **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to see it as a
   proper newspaper page, which will print on one sheet of A4.
 
@@ -138,6 +140,7 @@ and everything below can be reached from there. Or just watch.
 | ![Minding the shop, where nobody will say what they want](docs/shop.jpg) | ![Singing to the apple trees on Twelfth Night](docs/wassail.jpg) |
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
+| ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
 | | |
@@ -265,6 +268,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/wildlife.py` | Creatures, and when they appear |
 | `slumber/sport.py` | Football, cricket and the league |
 | `slumber/meddling.py` | What you can do to interfere |
+| `slumber/crossword.py` | The Gazette crossword |
 | `slumber/gazette.py` | The newspaper |
 | `slumber/almanac.py` | Seasons, weather, sunrise and village events |
 | `slumber/mapmaker.py` | The map, and how people find their way |
