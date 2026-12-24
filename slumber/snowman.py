@@ -37,7 +37,7 @@ def watch(village):
         if man["size"] < GONE:
             return _goodbye(village, man)
         if before >= 0.65 > man["size"]:
-            village.tell(f"{_short(man)} is thinner than yesterday, and nobody likes to mention it.", "snowman", 4)
+            village.tell(words.SNOW_WARNINGS[man["number"] % len(words.SNOW_WARNINGS)].format(name=_short(man)), "snowman", 4)
     elif village.weather["snow"] > ENOUGH and man["size"] < 1:
         man["size"] = round(min(1, man["size"] + 0.004), 4)
     if man["owner"] and now == 9 * 60 and village.minute - man["lent"] > 600:
@@ -57,14 +57,17 @@ def _build(village, there):
     dice = _dice(village, number)
     adults = [p for p in village.living() if village.is_adult(p) and not p.guest]
     namesake = dice.choice(adults) if adults else there[0]
-    name = dice.choice(words.SNOWMEN).format(first=namesake.first, last=namesake.last)
+    # Nobody wants two Geralds in one winter.
+    lately = {gone["name"] for gone in village.thawed[-(len(words.SNOWMEN) - 3):]}
+    names = [n.format(first=namesake.first, last=namesake.last) for n in words.SNOWMEN]
+    name = dice.choice([n for n in names if n not in lately] or names)
     lenders = [p for p in adults if not p.you and p.hat != "no hat at all"]
     lenders = dice.sample(lenders, min(2, len(lenders)))
     village.snowman = dict(number=number, name=name, built=village.minute, by=[p.id for p in there[:5]], size=1, dressed=False, owner="", lent=0,
                            lenders=[[p.id, p.hat] for p in lenders], hat="none", nose=dice.choice(list(words.SNOW_NOSES)),
                            scarf="none", face=dice.choice(list(words.SNOW_FACES)))
     who = there[0].name if len(there) == 1 else f"{there[0].name} and {there[1].name}" if len(there) == 2 else f"{there[0].name}, {there[1].name} and others"
-    village.tell(f"{who} have built a snowman on the green. It is called {name}, and it has no hat.", "snowman", 6, there[:2])
+    village.tell(f"{who} {words.SNOW_ARRIVALS[(number - 1) % len(words.SNOW_ARRIVALS)].format(name=name)}", "snowman", 6, there[:2])
 
 
 def _goodbye(village, man):
@@ -73,8 +76,8 @@ def _goodbye(village, man):
     del village.thawed[:-30]
     village.snowman = None
     left = f"only {_hat(village, man)} and {words.SNOW_NOSES[man['nose']]} were left" if man["hat"] != "none" else f"only {words.SNOW_NOSES[man['nose']]} was left"
-    village.tell(f"{_short(man)}, the snowman, has gone, after {days} day{'s' if days != 1 else ''} on the green. This morning {left}. "
-                 f"{_dice(village, 'goodbye', man['number']).choice(words.SNOW_EPITAPHS)}", "snowman", 7)
+    village.tell(f"{_short(man)}, the snowman, has gone, after {days} day{'s' if days != 1 else ''} on the green. {'This morning' if village.minute % DAY < 12 * 60 else 'By this afternoon'} {left}. "
+                 f"{words.SNOW_EPITAPHS[man['number'] % len(words.SNOW_EPITAPHS)]}", "snowman", 7)
 
 
 def _hats(village, man):

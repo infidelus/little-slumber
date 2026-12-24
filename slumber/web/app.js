@@ -42,6 +42,10 @@ async function render() {
   const was = tab;
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
+  // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
+  const others = { allotments: drawAllotments, annual: drawAnnual, bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, eggs: drawEggs, fete: drawFete, fishing: drawFishing, league: drawLeague, letters: drawLetters, listening: drawListening,
+    notebook: drawNotebook, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
+  if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
   if (was !== tab || chosen) return;
   if (tab === "people") drawPeople(data);
@@ -117,7 +121,8 @@ function drawPeople(people) {
   show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), box, list);
 }
 
-function showPerson(id) { chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
+let cameFrom = 0, lastPlace = null;         // how far down the page you were, and which building you were looking into
+function showPerson(id) { if (!chosen) cameFrom = content.scrollTop; chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
 
 async function drawPerson() {
   const p = await get("person?id=" + chosen);
@@ -126,7 +131,7 @@ async function drawPerson() {
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
-  fill(el("button", { className: "link", onclick: () => { chosen = followed = null; render(); } }, "Back"),
+  fill(el("button", { className: "link", onclick: async () => { chosen = followed = null; await render(); content.scrollTop = cameFrom; } }, "Back"),
     el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" || p.visiting ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`),
     p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}. `, why ? null : whyBox(p, null)) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
     why ? whyBox(p, why) : null,
@@ -786,7 +791,7 @@ function zoomAt(cx, cy, by) {
 canvas.addEventListener("wheel", e => { e.preventDefault(); if (painter) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); }, { passive: false });
 
 function showPlace(p) {
-  followed = null; chosen = null; tab = "place";
+  followed = null; chosen = null; tab = "place"; lastPlace = p;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   content.scrollTop = 0;
   fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p));

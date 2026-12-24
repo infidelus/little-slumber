@@ -855,8 +855,14 @@ SNOW_HATS = {"none": "no hat", "bucket": "a bucket", "top": "a top hat from the 
 SNOW_NOSES = {"carrot": "a carrot", "parsnip": "a parsnip", "sprout": "a sprout", "peg": "a clothes peg"}
 SNOW_SCARVES = {"none": "no scarf", "red": "a red scarf", "mustard": "a mustard scarf", "plum": "a plum scarf", "tinsel": "tinsel"}
 SNOW_FACES = {"smile": "pleased", "surprised": "surprised", "stern": "disappointed in you", "wink": "up to something"}
+SNOW_ARRIVALS = ["have built a snowman on the green. It is called {name}, and it has no hat.", "have built another snowman. It is called {name}. It has been told nothing about the last one.",
+                 "have put up a snowman called {name}, who is leaning slightly, and has no hat.", "have rolled up most of the green and called it {name}.",
+                 "have made a snowman. It is called {name}, and its head is the third one they tried."]
+SNOW_WARNINGS = ["{name} is thinner than yesterday, and nobody likes to mention it.", "{name} has started to lean, and says it is nothing.", "{name} has a drip on the end of its nose.",
+                 "{name} is standing in a puddle, and everybody is being very cheerful in front of it."]
 SNOW_EPITAPHS = ["There will be a short silence at the pub.", "The ducks have been told.", "It is what anybody would have wanted, apart from staying.",
-                 "The children have been given a biscuit.", "People are saying that it is in a better place, by which they mean the pond."]
+                 "The children have been given a biscuit.", "People are saying that it is in a better place, by which they mean the pond.",
+                 "One of the cats is sitting where it was.", "Somebody has put a flower there, and somebody else has put a bucket."]
 SNOW_REMARKS = {
     "chatty": "I had a lovely talk with {name}. Such a good listener.",
     "nosy": "Whose carrots are they using? That's what I'd like to know. I've counted mine.",
