@@ -98,6 +98,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Not sure where to start?** The News page begins with a few things worth doing at that moment.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
   what they are doing. Click on one of them to follow them home.
+  It is worth looking in on the hall during the pantomime, and the church during a wedding.
 - **Fish from the bridge.** Click on it, choose some bait, and pull when the float goes right under.
   There are ten kinds of fish, some old records to beat, and a good deal that is not fish. The
   very large thing under the bridge only comes up on winter nights.

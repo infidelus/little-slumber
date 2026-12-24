@@ -943,6 +943,20 @@ class Cats(unittest.TestCase):
         self.assertIn(cat["home"], {p.home for p in v.living()})
 
 
+class Weddings(unittest.TestCase):
+    def test_both_of_them_turn_up(self):
+        """The landlord once missed the whole thing, because somebody had to mind the bar."""
+        for seed in (3, 5, 9, 14):
+            v = Village(seed, date(2027, 1, 14))
+            landlord = next(p for p in v.living() if p.job == "landlord")
+            other = next(p for p in v.living() if p.job and p is not landlord and v.is_adult(p))
+            v.weddings = [dict(date="2027-01-16", pair=[landlord.id, other.id])]
+            while not (v.today() == date(2027, 1, 16) and v.minute % DAY == 14 * 60):
+                v.run(1)
+            self.assertEqual({landlord.place, other.place}, {"church"}, v.names["village"])
+            self.assertIn("wedding", landlord.activity)
+
+
 class ParishCouncil(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 6, 10))       # the next meeting is on Monday 6 July

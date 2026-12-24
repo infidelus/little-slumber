@@ -713,7 +713,7 @@ class Village:
                     self._marry(a, b)
                     self.events = [e for e in self.events if e["place"] != "church" and e["key"] != "sport"]
                     self.events.append(dict(key="wedding", name=f"{a.first} and {b.first}'s wedding", place="church",
-                                            start=13 * 60, end=15 * 60, keen=0.9, grand=True))
+                                            start=13 * 60, end=15 * 60, keen=0.9, grand=True, pair=[a.id, b.id]))
         for event in self.events:
             if event["key"] == "sport":
                 event["opponent"] = sport.next_opponent(self)
@@ -739,6 +739,8 @@ class Village:
                     keen = council.keenness(self, p) if self.is_adult(p) else 0
                 if event["key"] == "panto" and p.id in theatre.cast(self):
                     keen = 1
+                if p.id in event.get("pair", []):
+                    keen = 1                 # it would be noticed
                 if p.age(today) >= 4 and rng.random() < keen:
                     going.append(p.id)
             event["going"] = going

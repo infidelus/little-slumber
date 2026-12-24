@@ -27,6 +27,7 @@ function steam(c, x, y) { c.save(); c.strokeStyle = "rgba(255,255,255,.6)"; c.li
 /* One room, ready to have people put in it. */
 class Room {
   constructor(canvas, place) { this.canvas = canvas; this.c = canvas.getContext("2d"); this.place = place; this.spots = []; }
+  flags(y, colours) { const c = this.c; c.lineWidth = 1; c.strokeStyle = INK; for (let i = 0; i < 18; i++) { const at = (t) => y + Math.sin(((t % 6) / 6) * Math.PI) * 12, x = 6 + i * 20; this.poly(colours[i % colours.length], [x, at(i + .1)], [x + 15, at(i + .75)], [x + 7, at(i + .4) + 14]); } c.lineWidth = 1.6; }
   box(x, y, w, h, colour, line = INK) { const c = this.c; c.fillStyle = colour; c.fillRect(x, y, w, h); if (line) { c.strokeStyle = line; c.strokeRect(x, y, w, h); } }
   poly(colour, ...points) { const c = this.c; c.fillStyle = colour; c.strokeStyle = INK; c.beginPath(); points.forEach(p => c.lineTo(...p)); c.closePath(); c.fill(); c.stroke(); }
   disc(x, y, r, colour, s = 1) { const c = this.c; c.fillStyle = colour; c.strokeStyle = INK; c.beginPath(); c.ellipse(x, y, r, r * s, 0, 0, 7); c.fill(); c.stroke(); }
@@ -57,19 +58,28 @@ class Room {
   tree(x, y) { const c = this.c; this.box(x - 6, y - 9, 12, 9, "#a5533f"); for (let i = 0; i < 4; i++) this.poly(["#2f5a3d", "#356444", "#3c6e4b", "#447853"][i], [x - 24 + i * 5, y - 9 - i * 14], [x, y - 34 - i * 14], [x + 24 - i * 5, y - 9 - i * 14]); for (let i = 0; i < 13; i++) { const h = scatter(i, 40); this.c.fillStyle = ["#f4c74f", "#e2604a", "#8fc4e0", "#fff3c9"][i % 4]; c.beginPath(); c.arc(x + (scatter(i, 41) - .5) * 38 * (1 - h), y - 13 - h * 52, 2.4, 0, 7); c.fill(); } }
   cat(x, y, colour) { const c = this.c; this.disc(x, y - 7, 15, colour, .5); this.disc(x - 12, y - 10, 6.5, colour, .9); this.poly(colour, [x - 17, y - 14], [x - 17, y - 21], [x - 12, y - 16]); this.poly(colour, [x - 11, y - 16], [x - 8, y - 21], [x - 7, y - 14]); c.lineWidth = 3; c.beginPath(); c.moveTo(x + 13, y - 4); c.quadraticCurveTo(x + 2, y + 1, x - 7, y - 3); c.stroke(); c.lineWidth = 1.6; }
 
-  person(f, x, y, seat) {
+  person(f, x, y, seat, extra = {}) {
     const c = this.c, child = f.age < 16, k = (child ? .5 + f.age * .024 : { short: .9, middling: 1, tall: 1.09 }[f.height]) * 1.05, sit = seat && f.age >= 3, t = calm || !state.speed ? 0 : Math.sin(performance.now() / 700 + f.seed * 9), coat = world.coats[f.coat];
     c.save(); c.translate(x, y); c.lineWidth = 1.5; c.lineJoin = c.lineCap = "round";
     c.fillStyle = "rgba(30,25,20,.22)"; c.beginPath(); c.ellipse(0, 0, 15 * k, 4 * k, 0, 0, 7); c.fill(); c.scale(k, k);
-    if (sit) { this.box(-13, -40, 26, 30, "#8a6240"); this.box(-14, -17, 28, 6, "#a87c50"); this.box(-13, -11, 4, 11, "#8a6240"); this.box(9, -11, 4, 11, "#8a6240"); }
+    if (sit && !extra.back) { this.box(-13, -40, 26, 30, "#8a6240"); this.box(-14, -17, 28, 6, "#a87c50"); this.box(-13, -11, 4, 11, "#8a6240"); this.box(9, -11, 4, 11, "#8a6240"); }
     c.strokeStyle = INK; c.lineWidth = 4.5; c.beginPath(); if (sit) { c.moveTo(-4, -12); c.lineTo(-5, -1); c.moveTo(4, -12); c.lineTo(5, -1); } else { c.moveTo(-4, -14); c.lineTo(-4, -1); c.moveTo(4, -14); c.lineTo(4, -1); } c.stroke(); c.lineWidth = 1.5;
     this.poly(coat, [-10, -12], [-8, -35], [8, -35], [10, -12]);
     const hy = -44 + t * .5; this.disc(0, hy, 8.4, f.skin); const old = f.age > 62; c.fillStyle = f.age < 1 ? f.skin : old ? "#dcdad4" : f.hair; c.beginPath(); c.arc(0, hy - 1.6, 8.7, Math.PI * (f.seed % .2 + .96), Math.PI * 2.03); c.quadraticCurveTo(2, hy - 6, -8, hy - 1); c.fill(); c.stroke();
+    if (extra.back) {          // seen from behind, looking at whatever is on
+      this.disc(0, hy, 8.6, old ? "#dcdad4" : f.hair); c.strokeStyle = coat; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 9, -31); c.lineTo(s * 11, -20); } c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5;
+      if (sit) { this.box(-13, -30, 26, 22, "#8a6240"); this.box(-13, -8, 4, 8, "#8a6240"); this.box(9, -8, 4, 8, "#8a6240"); }
+      if (extra.hat) this.poly(extra.hat, [-6, hy - 6], [0, hy - 24], [6, hy - 6]);
+      c.restore(); this.spots.push([x, y - 26 * k, 17 * k, 30 * k, f.id]); return;
+    }
     if (f.coat.length % 3 === 0 && !old) { this.disc(0, hy - 10, 3.8, f.hair); }
     c.fillStyle = INK; for (const s of [-3, 3]) { c.beginPath(); c.arc(s, hy + .5, 1.05, 0, 7); c.fill(); } c.lineWidth = 1.1; c.beginPath(); c.arc(0, hy + 2.6, 2.6, .3, Math.PI - .3); c.stroke(); c.lineWidth = 1.5;
     const held = HOLDING.find(([like]) => like.test(f.activity)), hand = -22 + t;
     c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 8, -31); if (held) { c.lineTo(s * 11, -23); c.lineTo(s * 6, hand); } else c.lineTo(s * 11, -17); } c.stroke(); c.strokeStyle = coat; c.lineWidth = 3.8; c.stroke(); c.lineWidth = 1.4; c.strokeStyle = INK;
     if (held) { c.save(); c.translate(0, hand); held[1](c, (a, b, w, h, colour) => { c.fillStyle = colour; c.fillRect(a, b, w, h); c.strokeStyle = INK; c.strokeRect(a, b, w, h); }); c.restore(); }
+    if (extra.hat) this.poly(extra.hat, [-6, hy - 6], [0, hy - 24], [6, hy - 6]);
+    if (extra.dart) { c.lineWidth = 6; c.beginPath(); c.moveTo(8, -31); c.lineTo(17, -40); c.stroke(); c.strokeStyle = coat; c.lineWidth = 3.8; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, -43); c.lineTo(24, -45); c.stroke(); }
+    if (extra.flowers) for (const [a, b, k] of [[-4, -24, "#f3b6c5"], [4, -24, "#fff"], [0, -28, "#e2475f"], [0, -21, "#f4d35e"]]) this.disc(a, b, 3.6, k);
     c.restore(); this.spots.push([x, y - 26 * k, 17 * k, 30 * k, f.id]);
   }
   bed(f, x, y, n) {
@@ -108,14 +118,45 @@ const ROOMS = {
   farm(r) { const c = r.c; r.shell("#d8b98c", "#9a8263", false); r.window(26, 38); r.fire(140, state.temp < 13); r.shelf(238, 60, 116, (x, y, i) => i % 2 ? r.disc(x + 4, y - 7, 6, "#f1e8d2") : null); for (let i = 0; i < 3; i++) { const x = 254 + i * 38, y = 142 - (i % 2) * 2, peck = calm || !state.speed ? 0 : Math.max(0, Math.sin(performance.now() / 420 + i * 2)) * 5; r.disc(x, y - 9, 11, ["#f4f0e2", "#a5673f", "#f4f0e2"][i], .75); r.disc(x - 10, y - 18 + peck, 5, ["#f4f0e2", "#a5673f", "#f4f0e2"][i]); c.fillStyle = "#c4453a"; c.beginPath(); c.arc(x - 10, y - 24 + peck, 2.6, 0, 7); c.fill(); r.poly("#e0ae4d", [x - 15, y - 19 + peck], [x - 20, y - 17 + peck], [x - 14, y - 15 + peck]); } },
 };
 
+/* What makes tonight different: drawn behind everybody, and in front of the furniture. */
+const HATS = ["#c4453a", "#e0ae4d", "#3d6690", "#4d7a45", "#79446b"];
+const OCCASIONS = {
+  halloween(r) { const c = r.c; for (const [x, y, k] of [[40, 128, 1.5], [186, 116, 2.3], [330, 116, 1.3]]) { c.save(); c.translate(x, y); c.scale(k, k); r.disc(0, 0, 9, "#d9792b", .82); c.fillStyle = "#ffe07a"; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5.5, -1); c.lineTo(s * 3.2, -4.5); c.lineTo(s * 1.4, -1); c.fill(); } c.beginPath(); c.moveTo(-5, 1.5); c.lineTo(-2.5, 3); c.lineTo(0, 1.8); c.lineTo(2.5, 3); c.lineTo(5, 1.5); c.lineTo(0, 5.5); c.fill(); r.box(-1, -10.5, 2, 3.6, "#4d6b35"); c.restore(); } r.flags(26, ["#d9792b", "#33203c"]); },
+  veg(r) { const c = r.c, kind = state.veg[0]; r.flags(26, HATS); r.box(94, 104, 184, 20, "#f1ead6"); for (let i = 0; i < 5; i++) { c.save(); c.translate(114 + i * 36, 105); VEG[kind](c, [17, 25, 32, 21, 14][i]); c.restore(); } r.disc(186, 114, 7, "#c4453a"); },
+  harvest(r) { const c = r.c; r.flags(26, ["#d9a13a", "#a5533f", "#4d7a45"]); r.box(94, 106, 184, 18, "#f1ead6"); for (let i = 0; i < 6; i++) { const x = 110 + i * 30; if (i % 3 === 0) r.disc(x, 97, 11, "#c98a4a", .75); else if (i % 3 === 1) r.disc(x, 97, 11, "#d9792b", .8); else { r.box(x - 6, 90, 12, 16, "#8fb0b8"); r.disc(x, 87, 6, "#e0ae4d"); } } },
+  nye(r) { r.flags(16, HATS); const c = r.c; for (let i = 0; i < 9; i++) { const x = 20 + i * 42, y = 30 + scatter(i, 5) * 16; c.strokeStyle = INK; c.lineWidth = .8; c.beginPath(); c.moveTo(x, y + 9); c.lineTo(x - 2, y + 28); c.stroke(); c.lineWidth = 1.6; r.disc(x, y, 8, HATS[i % 5], 1.15); } },
+  wedding(r) { r.flags(14, ["#fff", "#f3b6c5"]); },
+};
+let bill = null, billFor = "";         // who is in the pantomime, fetched once a day when it is wanted
+function playbill() { const key = state.date; if (billFor !== key) { billFor = key; bill = null; get("panto").then(p => { bill = p; }).catch(() => {}); } return bill; }
+
 /* Put everybody somewhere sensible: at the back and the front, evenly spaced. */
 function drawRoom(r) {
   const c = r.c, p = r.place, folk = [...figures.values()].filter(f => f.inside === p.id).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })), inBed = folk.filter(f => f.activity === "asleep" || f.activity === "heading home to bed"), up = folk.filter(f => !inBed.includes(f));
   c.setTransform(2, 0, 0, 2, 0, 0); c.lineWidth = 1.6; c.lineJoin = c.lineCap = "round"; r.spots = [];
   const kind = ROOMS[p.kind] ? p.kind : "home"; ROOMS[kind](r, p.style || 0, folk);
-  const at = (list, y, from, to, seat) => list.forEach((f, i) => r.person(f, from + (to - from) * (i + .5) / list.length, y, seat === undefined ? SITTING.test(f.activity) : seat));
+  const on = state.events.find(e => e.on && e.place === p.name), what = on ? on.key : "", party = ["nye", "halloween"].includes(what);
+  const at = (list, y, from, to, seat, extra) => list.forEach((f, i) => r.person(f, from + (to - from) * (i + .5) / list.length, y, seat === undefined ? what === "harvest" || SITTING.test(f.activity) : seat, extra || (party && f.activity.startsWith("at the") ? { hat: what === "halloween" ? "#33203c" : HATS[i % 5] } : {})));
+  if (OCCASIONS[what]) OCCASIONS[what](r);
+  if (kind === "church" && state.month === 12) r.tree(340, 172);
+  if ((what === "panto" || what === "rehearsal") && playbill()) {
+    // The cast are up on the stage, in costume, and the rest are looking at them.
+    const show = playbill(), acting = new Set(show.cast.map(a => a.id)), time = calm || !state.speed ? 0 : performance.now(), slots = ["dame", "hero", "villain", "fairy", "front"];
+    c.save(); c.beginPath(); c.rect(84, 18, 204, 106); c.clip(); c.translate(84, 14); c.scale(.2685, .2685); drawStage(c, show, { open: 1, speaker: slots[Math.floor(time / 2600) % 5], night: false, loud: false }, time); c.restore(); r.box(76, 122, 220, 24, "#8a6240");
+    for (const a of show.cast) if (up.some(f => f.id === a.id)) r.spots.push([84 + (PLACES[a.slot] || 505) * .2685, 92, 11, 26, a.id]);
+    const crowd = up.filter(f => !acting.has(f.id)), third = Math.ceil(crowd.length / 3); for (let i = 0; i < 3; i++) at(crowd.slice(i * third, (i + 1) * third), 186 + i * 29, 10 + (i % 2) * 14, 348 + (i % 2) * 14, true, { back: true });
+    return;
+  }
+  if (what === "wedding") {
+    const pair = up.filter(f => on.pair.includes(f.id)), vicar = up.filter(f => f.id === state.vicar && !pair.includes(f)), guests = up.filter(f => !pair.includes(f) && !vicar.includes(f)), half = Math.min(10, Math.ceil(guests.length / 2));
+    at(vicar, 150, 176, 196, false); at(pair, 176, 146, 226, false, { flowers: true }); at(guests.slice(0, half), 212, 10, 362, true, { back: true }); at(guests.slice(half, half + 10), 244, 22, 350, true, { back: true });
+    for (let i = 0; i < 40; i++) { const t = calm || !state.speed ? 0 : performance.now() / 40; c.fillStyle = ["#fff", "#f3b6c5", "#f4d35e", "#bcd9e6"][i % 4]; c.fillRect(110 + scatter(i, 21) * 150, 20 + (scatter(i, 22) * 150 + t) % 150, 3, 2); }
+    return;
+  }
   const staff = ["pub", "shop", "bakery"].includes(kind) ? up.filter(f => f.activity === "at work").slice(0, 3) : [], rest = up.filter(f => !staff.includes(f));
   if (staff.length || ["pub", "shop"].includes(kind)) { const x0 = kind === "pub" ? 100 : kind === "bakery" ? 200 : 66; at(staff, kind === "pub" ? 134 : 145, x0, x0 + 130, false); if (kind === "pub") ROOMS.bar(r); else { if (kind === "bakery") { c.save(); c.translate(148, 0); } ROOMS.counter(r, kind === "bakery" ? "#c9a36a" : undefined); if (kind === "bakery") c.restore(); } }
+  const parson = kind === "church" && on && rest.find(f => f.id === state.vicar); if (parson) { rest.splice(rest.indexOf(parson), 1); r.person(parson, 186, 152, false); }
+  const throwing = kind === "pub" && rest.find(f => /darts|double top/.test(f.activity)); if (throwing) { rest.splice(rest.indexOf(throwing), 1); r.person(throwing, 236, 172, false, { dart: true, ...(party ? { hat: HATS[0] } : {}) }); c.lineWidth = 1.4; c.beginPath(); for (const [a, b] of [[252, 50], [263, 60]]) { c.moveTo(a, b); c.lineTo(a - 7, b + 3); } c.stroke(); c.lineWidth = 1.6; }
   if (kind === "home") inBed.slice(0, 4).forEach((f, i) => r.bed(f, 14 + i * 92, 186 + (i % 2) * 6, i));
   const meeting = kind === "hall" && up.some(f => /council|circle/.test(f.activity)), front = 240, back = kind === "home" && inBed.length ? 236 : 188;
   if (kind === "school") { at(rest.filter(f => f.age >= 18), 178, 40, 332); at(rest.filter(f => f.age < 18), 236, 14, 358); }

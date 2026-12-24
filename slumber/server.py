@@ -215,11 +215,11 @@ def state(keeper, query):
     lines = [dict(l, at=v.clock(l["t"]), on=f"{(day := v.date_of(l['t'])):%a} {day.day} {day:%b}") for l in v.chronicle if l["id"] > since][-60:]
     case = mystery.open_case(v)
     events = [dict(key=e["key"], name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
-                   on=e["start"] <= now < e["end"], left=e["end"] - now) for e in v.events if now < e["end"]]
+                   on=e["start"] <= now < e["end"], left=e["end"] - now, pair=e.get("pair", [])) for e in v.events if now < e["end"]]
     return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
-                people=people, cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
+                people=people, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
                 wild=[[w["id"], w["kind"], w["x"], w["y"]] for w in v.wild],
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
