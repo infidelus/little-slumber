@@ -405,3 +405,7 @@ div.option.wrong { text-decoration: line-through; }
 .verse legend { padding: 0; color: var(--brass); }
 .verse label { display: block; padding: 6px 0; cursor: pointer; }
 .sung { margin: 12px 0; padding-left: 14px; border-left: 3px solid var(--brass); font-style: italic; }
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 14px 0; }
+.shelves button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 0; border-bottom: 4px solid #8a6340; border-radius: 4px 4px 0 0; background: #efe3c6; color: #2b2622; font: inherit; font-size: .82rem; line-height: 1.15; text-align: center; cursor: pointer; }
+.shelves button:hover, .shelves button:focus-visible { background: #fff6dc; }
+.heard { margin-top: 10px; font-style: italic; }

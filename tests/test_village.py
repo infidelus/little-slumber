@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, bells, cats, chatter, council, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1608,6 +1608,78 @@ class TwelfthNight(unittest.TestCase):
         self.assertEqual((len(lines), len(set(lines))), (24, 24))
 
 
+class MindingTheShop(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 5, 10), warm_up=1)             # a Monday
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_the_queue(self):
+        page = counter.page(self.v)
+        self.assertEqual((page["why"], len(page["queue"]), page["score"]), ("", counter.QUEUE, 0))
+        self.assertEqual(page, counter.page(self.copy()))
+        self.assertNotIn("wanted", page)                                 # that would be telling
+        self.assertIn(page["customer"]["clue"], words.SHELVES[self.v.counter["wanted"][0]])
+
+    def test_everything_right(self):
+        v = self.copy()
+        for item in list(counter.current(v)["wanted"]):
+            self.assertTrue(counter.serve(v, item)["done"])
+        page = counter.page(v)
+        self.assertEqual((page["score"], page["best"], page["verdict"]), (12, 12, words.COUNTER_VERDICTS[0]))
+        self.assertTrue(any(l["text"] in words.COUNTER_NEWS for l in v.chronicle))
+        with self.assertRaises(ValueError):
+            counter.serve(v, "tea")
+        before = set(v.counter["wanted"])
+        v.run(DAY)
+        page = counter.page(v)
+        self.assertEqual((page["score"], page["at"], page["best"]), (0, 0, 12))
+        self.assertFalse(before & set(v.counter["wanted"]))
+
+    def test_two_tries(self):
+        v = self.copy()
+        wanted = counter.current(v)["wanted"]
+        wrong = next(i for i in words.SHELVES if i not in wanted)
+        first = counter.page(v)["customer"]
+        self.assertEqual(counter.serve(v, wrong)["wanted"], "")
+        second = counter.page(v)["customer"]
+        self.assertEqual(first["id"], second["id"])
+        self.assertNotEqual(first["clue"], second["clue"])
+        self.assertTrue(counter.serve(v, wanted[0])["right"])
+        self.assertEqual(counter.page(v)["score"], 1)
+        counter.serve(v, wrong)
+        self.assertEqual(counter.serve(v, wrong)["wanted"], wanted[1])
+        self.assertEqual((counter.page(v)["score"], counter.page(v)["at"]), (1, 2))
+        for silly in (None, 3, "gunpowder", ["tea"], True):
+            with self.assertRaises(ValueError):
+                counter.serve(v, silly)
+
+    def test_shut(self):
+        v = self.copy()
+        v.run(8 * 60)
+        self.assertTrue(counter.page(v)["why"])
+        with self.assertRaises(ValueError):
+            counter.serve(v, "tea")
+        v.run(5 * DAY + 16 * 60)                                       # Sunday morning
+        self.assertEqual(v.today().weekday(), 6)
+        self.assertEqual((counter.page(v)["why"], counter.page(v)["customer"]), ("the shop is shut today", None))
+
+    def test_words(self):
+        clues = [clue for each in words.SHELVES.values() for clue in each]
+        self.assertEqual(len(clues), len(set(clues)))
+        for item, each in words.SHELVES.items():
+            self.assertGreaterEqual(len(each), 3)
+            for clue in each:
+                self.assertNotIn(item, clue.lower())
+        self.assertLessEqual(set(words.COUNTER_OPENINGS), set(words.TRAITS))
+        script = (Path(counter.__file__).parent / "web" / "counter.js").read_text(encoding="utf-8")
+        for item in words.SHELVES:
+            self.assertIn(f'"{item}": c =>', script)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1962,7 +2034,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
