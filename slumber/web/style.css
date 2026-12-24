@@ -332,3 +332,6 @@ div.option.wrong { text-decoration: line-through; }
 .figures div { padding: 10px 12px; border-radius: 6px; background: var(--enamel-deep); }
 .figures b { display: block; font-size: 30px; line-height: 1.1; font-weight: 400; color: var(--brass); }
 .figures span { font-size: 15px; color: var(--quiet); }
+
+/* The cats */
+.cat { display: block; width: 100%; max-width: 372px; height: auto; margin: 12px 0; border-radius: 6px; }

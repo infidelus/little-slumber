@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -274,7 +274,7 @@ class Village:
                 annual.watch(self)
             self._conversations()
             if now % 20 == 0:
-                self._cats_prowl()
+                cats.prowl(self)
         if self.incident_times and now >= self.incident_times[0]:
             self.incident_times.pop(0)
             self._incident()
@@ -466,16 +466,6 @@ class Village:
             if p.place == event["place"] and self.rng.random() < 0.5:
                 p.place, p.going = "", event["place"]
                 p.spot = list(self.map.spot_in(self.map.places[event["place"]], self.rng))
-
-    def _cats_prowl(self):
-        night = self.is_dark()
-        for cat in self.cats:
-            home = self.map.places[cat["home"]]["door"]
-            for _ in range(self.rng.randint(0, 4 if night else 2)):
-                dx, dy = self.rng.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
-                x, y = cat["x"] + dx, cat["y"] + dy
-                if self.map.get(x, y) in tuple("#,.g^aT=") and abs(x - home[0]) + abs(y - home[1]) < 11:
-                    cat["x"], cat["y"] = x, y
 
     # -- talking ------------------------------------------------------------------
     def _conversations(self):
@@ -695,6 +685,7 @@ class Village:
         theatre.new_day(self)
         allotments.new_day(self)
         annual.new_day(self)
+        cats.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)

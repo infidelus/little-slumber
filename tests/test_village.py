@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -896,6 +896,49 @@ class Allotments(unittest.TestCase):
         self.assertTrue(all(v.people[p["who"]].alive for p in v.plots["plots"] if p["who"]))
 
 
+class Cats(unittest.TestCase):
+    def test_a_double_life(self):
+        v = Village(5, date(2026, 6, 1))
+        v.run(25 * DAY)
+        everybody = json.loads(json.dumps(cats.board(v)))
+        self.assertEqual(len(everybody), 5)
+        self.assertGreater(sum(len(c["homes"]) for c in everybody), 8)
+        for cat in v.cats:
+            self.assertEqual(len(set(cat["aliases"].values()) | {cat["name"]}), len(cat["aliases"]) + 1)
+            self.assertNotIn(cat["home"], cat["aliases"])
+        self.assertLessEqual(max(c["dinners"] for c in everybody), 14)
+
+    def test_the_truth_comes_out(self):
+        v = Village(5, date(2026, 6, 1))
+        homes = sorted({p.home for p in v.living() if v.is_adult(p)})
+        cat = cats.tidy(v.cats[0])
+        cat["home"], cat["known"] = homes[0], False
+        cat["aliases"] = {homes[1]: "Kevin", homes[2]: "Gravy"}
+        cat["meals"] = dict.fromkeys(homes[:3], 9)
+        for _ in range(400):                      # it is only a matter of time
+            cats.new_day(v)
+        self.assertTrue(cat["known"])
+        line = next(l for l in v.chronicle if l["kind"] == "cat" and "come out" in l["text"])
+        self.assertIn("dinners", line["text"])
+
+    def test_cats_from_older_villages(self):
+        data = json.loads(Village(5, date(2026, 6, 1), warm_up=2).dumps())
+        data["cats"] = [{k: c[k] for k in ("name", "home", "x", "y", "colour")} for c in data["cats"]]
+        v = Village.from_dict(data)
+        self.assertEqual([len(c["homes"]) for c in cats.board(v)], [1] * 5)
+        v.run(DAY)
+
+    def test_a_cat_whose_people_go_finds_others(self):
+        v = Village(5, date(2026, 6, 1))
+        cat = v.cats[0]
+        for p in v.living():
+            if p.home == cat["home"]:
+                v._departs(p, "to the seaside")
+        cat["meals"] = {next(p.home for p in v.living()): 3}
+        v.run(DAY)
+        self.assertIn(cat["home"], {p.home for p in v.living()})
+
+
 class ReviewOfTheYear(unittest.TestCase):
     def test_new_year(self):
         v = Village(5, date(2026, 12, 20))
@@ -990,7 +1033,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

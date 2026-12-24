@@ -567,3 +567,13 @@ PLOT_TALK = [
     "You sang to {name}. There has been a request for you not to.",
     "You had a frank talk with {name} about ambition.",
 ]
+
+# ---------------------------------------------------------------------------
+# The cats (see cats.py).
+# ---------------------------------------------------------------------------
+CAT_ALIASES = ["Sir Reginald", "Mister Whiskers", "Puddle", "Duchess", "Kevin", "The Colonel", "Tiddles", "Poor Little Thing", "Admiral", "Gravy", "Big Susan", "Teacake",
+               "Boots", "Lord Fluff", "Sausage", "Mrs Patterson", "Dave", "Oi", "Treacle", "Winston", "Tuna", "Professor", "Not You Again", "Princess", "Clive"]
+CAT_DINNERS = ["a tin of sardines", "the end of the chicken", "the good ham", "a saucer of cream", "some pilchards", "half a pork pie", "leftover trout", "what was going to be lunch",
+               "a bit of cheese, thrown", "the proper cat food, sniffed at", "a poached egg", "the inside of a sandwich", "kippers", "somebody else's cat's dinner"]
+CAT_BUILDS = ["Slim, and mentions it.", "In good shape.", "Comfortable.", "Well covered.", "Built like a cushion.", "Mostly horizontal.", "Has been mistaken for a pouffe."]
+CAT_COMMENTS = ["The cat has declined to comment.", "The cat was asleep throughout.", "Everybody has agreed to stop feeding it, and nobody has.", "The cat is looking for a fresh start, two doors down."]
