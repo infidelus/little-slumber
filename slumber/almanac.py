@@ -1,6 +1,7 @@
 """
 The almanac: seasons, sunrise, weather, and what is on at the village hall.
 """
+import functools
 import math
 from datetime import date, timedelta
 
@@ -33,6 +34,7 @@ def easter(year):
     return date(year, month, day + 1)
 
 
+@functools.lru_cache(maxsize=64)
 def is_summer_time(day):
     """British Summer Time: last Sunday in March to last Sunday in October."""
     def last_sunday(month):
@@ -41,6 +43,7 @@ def is_summer_time(day):
     return last_sunday(3) <= day < last_sunday(10)
 
 
+@functools.lru_cache(maxsize=64)
 def sun_times(day):
     """Sunrise and sunset, in minutes after midnight, for the middle of England."""
     length = 12.2 + 4.5 * math.sin(2 * math.pi * (day.timetuple().tm_yday - 80) / 365)

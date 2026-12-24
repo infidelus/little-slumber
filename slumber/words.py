@@ -1047,3 +1047,18 @@ DIARY_WEATHER = {
     "warm": ["Hot. I sat in the shade and disagreed with it.", "Lovely and warm. Everybody says it won't last, and they look pleased about it."],
     "nothing": ["Ordinary sort of weather.", "The weather was nothing to write about, so I shan't.", "A nice plain day.", "There was some weather, but it went round us.", "The sky was up, as usual."],
 }
+
+
+# ---------------------------------------------------------------------------
+# The jigsaw in the pub
+# ---------------------------------------------------------------------------
+JIGSAWS = [         # which picture (see SCENES in jigsaw.js), and what it says on the lid
+    ("christmas", "“Christmas on the Green”"), ("fete", "“A Summer Fete”"), ("church", "“Church in Springtime”"), ("bridge", "“Old Bridge, Autumn”"), ("snow", "“The Village Asleep Under Snow”"),
+    ("pub", "“The Dear Old Pub”"), ("pond", "“Pond (Ducks Not Included)”"), ("farm", "“Harvest Time”"), ("mayday", "“Round the Maypole”"), ("wood", "“Mostly Trees (Difficult)”"),
+]
+JIGSAW_ENDINGS = ["having happened to find the last piece about their person. Nobody clapped.", "with a piece that they say was in their sleeve. It is a sleeveless cardigan.", "and has been told that everybody knew.",
+                  "and took a bow. They were asked how long they had had it, and went to see about the fire.", "with a cry of “Well, look at that!” that had clearly been practised."]
+JIGSAW_HELP = ["{first} put one in without even stopping. It was the one that you had been holding.", "{first} said that you want to do the edges first, and then did one from the middle.", "{first} found one straight away, and has been insufferable since.",
+               "{first} tried nine, and the ninth went in. It took a thump.", "{first} said “sky”, and was right.", "{first} put one in, and then took your seat.", "{first} said that they never do jigsaws, and did a bit of the roof."]
+JIGSAW_POCKETS = ["a conker, two buttons and a boiled sweet with a history", "a length of string, and a shorter length of string", "nothing at all, which they thought was suspicious too", "a shopping list that says only “ham?”",
+                  "a different piece, from a different jigsaw", "three left gloves", "a tape measure, and an apple with one bite out of it", "a bus ticket from 1987", "some birdseed, and a surprised look"]

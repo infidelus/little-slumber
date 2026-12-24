@@ -392,3 +392,4 @@ div.option.wrong { text-decoration: line-through; }
 @page sideways { size: A4 landscape; margin: 0; }
 @media print { .wallmap { page: sideways; width: 297mm; height: 209.5mm; box-shadow: none; } }
 #content > .action.plain + .action.plain { margin-left: 8px; }
+.jigsaw { touch-action: none; }

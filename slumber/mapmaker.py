@@ -18,6 +18,12 @@ WALK_COST = {"#": 1.0, "=": 1.0, ",": 1.05, "g": 1.7, ".": 2.0, "^": 4.0, "a": 2
 NEIGHBOURS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
+# Walking directions depend on nothing but the ground, so a village that is opened again can use
+# the ones worked out last time. Only the last few villages are remembered.
+_KNOWN = {}
+REMEMBER = 4
+
+
 class VillageMap:
     def __init__(self, rng, names):
         self.rng = rng
@@ -25,6 +31,15 @@ class VillageMap:
         self.places = {}          # id -> dictionary describing the place
         self._fields = {}         # remembered walking directions, one set per destination
         self._build(names)
+        self._ways = {}           # what it costs to step off each square, on to each of the squares next to it
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                near = [(x + dx, y + dy) for dx, dy in NEIGHBOURS]
+                self._ways[x, y] = [(there, WALK_COST[self.get(*there)]) for there in near if self.get(*there) in WALK_COST]
+        ground = "".join(self.rows())
+        while len(_KNOWN) >= REMEMBER and ground not in _KNOWN:
+            del _KNOWN[next(iter(_KNOWN))]
+        self._fields = _KNOWN.setdefault(ground, self._fields)
 
     # -- small helpers ------------------------------------------------------
     def get(self, x, y):
@@ -219,13 +234,12 @@ class VillageMap:
                 spent, here = heapq.heappop(queue)
                 if spent > cost[here]:
                     continue
-                for dx, dy in NEIGHBOURS:
-                    there = (here[0] + dx, here[1] + dy)
-                    step = WALK_COST.get(self.get(*there))
-                    if step and spent + step < cost.get(there, 1e9):
-                        cost[there] = spent + step
+                for there, step in self._ways[here]:
+                    so_far = spent + step
+                    if so_far < cost.get(there, 1e9):
+                        cost[there] = so_far
                         next_step[there] = here
-                        heapq.heappush(queue, (spent + step, there))
+                        heapq.heappush(queue, (so_far, there))
             self._fields[target] = next_step
         return self._fields[target]
 

@@ -7,8 +7,11 @@ import contextlib
 import io
 import json
 import math
+import os
 import re
 import random
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -19,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -58,6 +61,14 @@ class LivingVillage(unittest.TestCase):
     def setUpClass(cls):
         cls.village = Village(7, WINTER)
         cls.village.run(40 * DAY)
+
+    def test_same_village_every_time_the_program_starts(self):
+        """Python shuffles its sets differently each time it is started, so this has to start it twice."""
+        script = ("import hashlib; from datetime import date; from slumber.sim import Village; v = Village(2, date(2027, 4, 25), warm_up=0); "
+                  "v.run(9 * 1440); print(hashlib.md5(v.dumps().encode()).hexdigest())")
+        lives = {subprocess.run([sys.executable, "-c", script], cwd=Path(__file__).parent.parent, env=dict(os.environ, PYTHONHASHSEED=shuffle),
+                                capture_output=True, text=True, check=True).stdout for shuffle in ("0", "3")}
+        self.assertEqual(len(lives), 1)
 
     def test_same_seed_same_village(self):
         self.assertEqual(Village(3, WINTER).dumps(), Village(3, WINTER).dumps())
@@ -1296,6 +1307,71 @@ class Diaries(unittest.TestCase):
         self.assertEqual(set(words.DIARY_MUSINGS), set(words.TRAITS))
 
 
+class TheJigsaw(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 5, 10), warm_up=1)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def nearly(self):
+        v = self.copy()
+        while jigsaw.loose(v):
+            jigsaw.play(v, "place", jigsaw.loose(v)[0])
+        return v
+
+    def test_left_to_themselves(self):
+        v = self.copy()
+        v.run(30 * DAY)
+        news = [l["text"] for l in v.chronicle if "jigsaw" in l["text"]]
+        self.assertTrue(any("apart from one piece" in t for t in news))
+        self.assertTrue(any("has finished the jigsaw" in t for t in news))
+        self.assertGreater(v.jigsaw["number"], 0)
+
+    def test_nobody_mentions_the_missing_piece(self):
+        page = jigsaw.page(self.v)
+        self.assertEqual(len(page["loose"]) + len(page["done"]), jigsaw.PIECES - 1)
+        self.assertNotIn("missing", page)
+        self.assertEqual(page["suspects"], [])
+
+    def test_somebody_has_it(self):
+        v = self.nearly()
+        page = jigsaw.page(v)
+        self.assertEqual(page["stage"], "missing")
+        coats = [v.people[p["id"]].coat for p in page["suspects"]]
+        self.assertEqual((len(coats), sum(f"a {c} coat" in page["clue"] for c in coats)), (4, 1))
+        for p in page["suspects"]:
+            if p["id"] != v.jigsaw["who"]:
+                self.assertIn("No jigsaw", jigsaw.play(v, "ask", who=p["id"]))
+                with self.assertRaises(ValueError):
+                    jigsaw.play(v, "ask", who=p["id"])
+        jigsaw.play(v, "ask", who=v.jigsaw["who"])
+        page = jigsaw.page(v)
+        self.assertEqual((page["stage"], len(page["done"])), ("finished", jigsaw.PIECES))
+        with self.assertRaises(ValueError):
+            jigsaw.play(v, "help")
+
+    def test_silly_moves(self):
+        v = self.copy()
+        for n in (-1, 30, True, None, "3", 2.0, v.jigsaw["missing"]):
+            with self.assertRaises(ValueError):
+                jigsaw.play(v, "place", n)
+        for do, who in (("ask", v.jigsaw["who"]), ("ask", None), ("eat", None)):
+            with self.assertRaises(ValueError):
+                jigsaw.play(v, do, who=who)
+
+    def test_help_alone_is_enough(self):
+        v = self.copy()
+        while jigsaw.loose(v):
+            self.assertTrue(jigsaw.play(v, "help"))
+
+    def test_every_picture_can_be_painted(self):
+        drawn = (Path(__file__).parent.parent / "slumber" / "web" / "jigsaw.js").read_text(encoding="utf-8")
+        for key, _ in words.JIGSAWS:
+            self.assertIn(f"{key}: [", drawn)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1650,7 +1726,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

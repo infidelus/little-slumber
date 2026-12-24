@@ -109,7 +109,7 @@ def make_issue(village):
         ahead.append(f"{day.day} {day:%B}: the wedding of {a.name} and {b.name}")
     temps = [d["temp"] for d in village.almanac_log[-7:]] or [village.weather["temp"]]
     skies = [SKY_WORDS[d["pm"]] for d in village.almanac_log[-7:]] or ["weather"]
-    common = max(set(skies), key=skies.count)
+    common = max(skies, key=skies.count)           # if two are equal, whichever came first
     vicar = next((p.name for p in adults if p.job == "vicar"), "the churchwarden")
     return dict(
         number=village.new_id("issue"), date=f"{today:%A} {today.day} {today:%B %Y}", t=village.minute,
