@@ -113,9 +113,7 @@ and everything below can be reached from there. Or just watch.
 | --- | --- |
 | ![A letter, with paw prints](docs/letter.jpg) | ![The parish council, with everything it has ever approved on the green](docs/council.jpg) |
 
-| | |
-| --- | --- |
-| ![Eleven weeks to go on the allotments](docs/allotments.jpg) | ![Carols on a wet evening, with the Gazette open](docs/evening.jpg) |
+![Eleven weeks to go on the allotments](docs/allotments.jpg)
 
 ### Follow the year
 
@@ -128,6 +126,8 @@ are worth looking out for:
   unfinished, and each needing one particular sort of villager to put it right.
 - **When it snows** somebody builds a snowman on the green. You may choose its hat. Try not to
   get too fond of it.
+- **When the pond freezes**, which is not often, there is skating. Draw a figure on the ice, choose
+  somebody to skate it, and three judges hold up their marks. They do not agree about anything.
 - **At Christmas** there are carols on the 23rd, a Secret Santa, and a dinner where nobody eats
   alone. Look in at any cottage to pull the crackers. Stay up late on Christmas Eve if you can.
 - **On 29 December** it is the pantomime. The village casts it badly, and you may put that right,
@@ -145,6 +145,7 @@ like. The one you leave is put away safely, and *Your other villages* takes you 
 | | |
 | --- | --- |
 | ![A snowman, in a borrowed hat](docs/snowman.jpg) | ![The pantomime, with somebody else at each end of the cow](docs/panto.jpg) |
+| ![A star, on the frozen pond](docs/skating.jpg) | ![Carols on a wet evening, with the Gazette open](docs/evening.jpg) |
 
 ### Stay for years, and keep something
 
@@ -188,6 +189,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/skating.py` | Skating, and how the judges tell a star from a potato |
 | `slumber/snowman.py` | The snowman, from first snow to puddle |
 | `slumber/dinner.py` | Christmas dinner, and the crackers |
 | `slumber/today.py` | What is worth doing just now |

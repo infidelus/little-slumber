@@ -6,6 +6,7 @@ Checks that the village behaves itself. Run them with:
 import contextlib
 import io
 import json
+import math
 import re
 import random
 import tempfile
@@ -18,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -993,6 +994,82 @@ class Snowman(unittest.TestCase):
         self.assertEqual(set(words.SNOW_REMARKS), set(words.TRAITS))
 
 
+class Skating(unittest.TestCase):
+    @staticmethod
+    def draw(path, steps=90, shake=0, seed=1):
+        dice = random.Random(seed)
+        return [[186 + 90 * x + dice.uniform(-shake, shake), 118 + 90 * y + dice.uniform(-shake, shake)] for x, y in (path(i / steps) for i in range(steps + 1))]
+
+    @staticmethod
+    def corners(*spots):
+        def path(t):
+            i = min(len(spots) - 2, int(t * (len(spots) - 1)))
+            k = t * (len(spots) - 1) - i
+            return tuple(a + (b - a) * k for a, b in zip(spots[i], spots[i + 1]))
+        return path
+
+    @classmethod
+    def setUpClass(cls):
+        turn = 2 * math.pi
+        heart = lambda t: (math.sin(turn * t) ** 3, -(13 * math.cos(turn * t) - 5 * math.cos(2 * turn * t) - 2 * math.cos(3 * turn * t) - math.cos(4 * turn * t)) / 17)
+        cls.shapes = dict(circle=lambda t: (math.sin(turn * t), math.cos(turn * t)), eight=lambda t: (math.sin(turn * t), math.sin(2 * turn * t) / 2),
+                          spiral=lambda t: (math.sin(17 * t) * (0.1 + 0.9 * t), math.cos(17 * t) * (0.1 + 0.9 * t)), heart=heart,
+                          star=cls.corners(*[(math.sin(i * 2 * turn / 5), -math.cos(i * 2 * turn / 5)) for i in range(6)]),
+                          triangle=cls.corners((0, -1), (0.9, 0.7), (-0.9, 0.7), (0, -1)), square=cls.corners((-0.8, -0.8), (0.8, -0.8), (0.8, 0.8), (-0.8, 0.8), (-0.8, -0.8)),
+                          line=lambda t: (2 * t - 1, 0.3 * t), wave=lambda t: (3 * t - 1.5, 0.4 * math.sin(2 * turn * t)),
+                          zigzag=cls.corners((-1.5, 0.5), (-0.9, -0.5), (-0.3, 0.5), (0.3, -0.5), (0.9, 0.5), (1.5, -0.5)))
+        cls.v = Village(3, date(2026, 12, 1))
+        while not skating.is_open(cls.v):
+            cls.v.run(30)
+
+    def test_shapes(self):
+        for kind, path in self.shapes.items():
+            for shake in (0, 1, 2):
+                for seed in range(4):
+                    self.assertEqual(skating.figure(skating.measure(self.draw(path, shake=shake, seed=seed))), kind, (kind, shake))
+            self.assertEqual(skating.figure(skating.measure(self.draw(path)[::-1])), kind)
+
+    def test_marks(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        fell = 0
+        for path in self.shapes.values():
+            for skater in skating.skaters(v):
+                r = skating.skate(v, self.draw(path), skater.id)
+                self.assertEqual(len(r["judges"]), 3)
+                self.assertTrue(all(0 < j["mark"] <= 6 and j["id"] != skater.id for j in r["judges"]))
+                fell += r["fell"] is not None
+        self.assertTrue(0 < fell < 40, fell)
+        self.assertEqual(len(skating.page(v)["best"]), skating.KEPT)
+        self.assertTrue(skating.on_the_map(v))
+        self.assertLessEqual(sum(l["kind"] == "skating" for l in v.chronicle), 2)
+        while skating.frozen(v):
+            v.run(60)
+        self.assertFalse(skating.on_the_map(v))
+        with self.assertRaises(ValueError):
+            skating.skate(v, self.draw(self.shapes["circle"]), "p1")
+
+    def test_nonsense(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        good, who = self.draw(self.shapes["circle"]), skating.skaters(v)[0].id
+        for points in (None, [], "circle", good * 9, [[5, 5]] * 40, [[1e9, 1]] * 20, [[float("nan"), 1]] * 20, [["1", 1]] * 20, [[1]] * 20, [[True, 1]] * 20):
+            with self.assertRaises(ValueError):
+                skating.skate(v, points, who)
+        for nobody in ("p9999", None, 3):
+            with self.assertRaises(ValueError):
+                skating.skate(v, good, nobody)
+
+    def test_people_go_too(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        seen = 0
+        while skating.frozen(v):
+            v.run(20)
+            seen += any(p.activity == "skating" and p.place == "pond" for p in v.living())
+        self.assertTrue(seen)
+
+    def test_words(self):
+        self.assertEqual(set(words.SKATE_TASTES), set(words.TRAITS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1347,7 +1424,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

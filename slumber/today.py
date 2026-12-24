@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import almanac, allotments, christmas, council, dinner, ghosts, letters, mystery, stranger, theatre
+from . import allotments, almanac, christmas, council, dinner, ghosts, letters, mystery, skating, stranger, theatre
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -48,6 +48,10 @@ def suggestions(village):
     new = letters.unread(village)
     if new:
         add(88, "There is a letter for you." if new == 1 else f"There are {new} letters for you.", "Open the post", "letters")
+
+    rink = village.rink
+    if skating.is_open(village) and not (rink and rink["day"] == village.minute // DAY):
+        add(87, "The pond has frozen, which does not happen often. There are three judges, and somebody has lent them chairs.", "Go skating", "skating")
 
     man = village.snowman
     if man and not man["dressed"]:

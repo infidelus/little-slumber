@@ -28,12 +28,13 @@ function snowmanOn(c, man) {
   if (man.hat === "straw") { c.fillStyle = "#e3c56c"; c.beginPath(); c.ellipse(0, t + .4, 7.4, 1.7, 0, 0, 7); line(); c.beginPath(); c.ellipse(0, t, 3.9, 3.9, 0, Math.PI, 0); c.closePath(); line(); c.fillStyle = "#c4453a"; c.fillRect(-3.8, t - 1.4, 7.6, 1.2); }
   c.restore(); c.restore();
 }
+const plainDate = (iso) => new Date(iso + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const snowmanSpot = () => { const far = world.places.pond.x < 27 ? 1 : -1; return [(27.5 + far * 7.4) * CELL, 30.8 * CELL]; };
 
 async function drawSnowman(said) {
   const d = await get("snowman"), entering = tab !== "snowman"; tab = "snowman"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), gone = d.gone.length ? [el("h3", {}, "Gone, but not dry"), ...d.gone.map(g => el("div", { className: "line" }, el("time", {}, g.on), `${g.name}. ${g.days} day${g.days === 1 ? "" : "s"}.`))] : [];
+  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), gone = d.gone.length ? [el("h3", {}, "Gone, but not dry"), ...d.gone.map(g => el("div", { className: "line" }, el("time", {}, `Went on ${plainDate(g.on)}`), `${g.name}. ${g.days} day${g.days === 1 ? "" : "s"}.`))] : [];
   if (!d.man) return fill(back, el("h2", { className: "gap" }, "The snowman"), el("p", {}, "There is no snowman at present. It needs a few inches of snow, and some people with nothing better to do."), gone);
   const m = d.man, pic = el("canvas", { width: 744, height: 520, className: "bench snowfield", role: "img", "aria-label": `${m.name}, on the green` }), c = pic.getContext("2d"); c.scale(2, 2);
   const paint = () => {

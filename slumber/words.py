@@ -871,3 +871,30 @@ SNOW_REMARKS = {
     "early": "I say good morning to {name} at five o'clock. It's the only other one up.",
     "nightowl": "It's very good company after midnight. It doesn't mind the owl.",
 }
+
+
+# ---------------------------------------------------------------------------
+# Skating on the pond
+# ---------------------------------------------------------------------------
+SKATE_FIGURES = {   # what it is called, and what it starts from, out of six
+    "eight": ("a figure of eight", 4.4), "star": ("a star", 4.6), "heart": ("a heart", 4.4), "spiral": ("a spiral", 4.2),
+    "circle": ("a circle", 3.8), "loop": ("a loop the loop", 3.6), "triangle": ("a triangle", 3.5), "square": ("a square", 3.5),
+    "wave": ("a wavy line", 3.2), "zigzag": ("a zigzag", 3.2), "modern": ("something modern", 3.0), "potato": ("a potato", 2.8),
+    "scribble": ("a scribble", 2.2), "line": ("a straight line into the reeds", 1.8),
+}
+SKATE_TASTES = {    # what each sort of judge says: when it was their sort of thing, and when it was not
+    "chatty": ("I had time to tell the others all about my knee. Marvellous.", "Over before I'd finished my sentence."),
+    "nosy": ("It crossed itself. I do like to see where a line has been.", "It never once crossed its own path. What is it hiding?"),
+    "kind": ("I'd have given it six for turning up.", "I'm sure it was lovely."),
+    "grumpy": ("Hm.", "I've seen better from a duck."),
+    "shy": ("Short. Thank you.", "It went on a long time, with everybody looking."),
+    "proud": ("Very nearly as good as mine, in 1987.", "I'd have attempted something harder. I have, in fact."),
+    "dreamy": ("Round and round. I forgot I was judging.", "It had corners in its heart."),
+    "tidy": ("It finished exactly where it started. I could weep.", "The ends don't meet. The ends don't MEET."),
+    "daring": ("Danger! At last!", "Nobody was ever in any peril."),
+    "honest": ("That was a clean line, and I say so.", "It wobbled. You all saw it wobble."),
+    "early": ("Skated before noon, as it should be.", "By this time of day the best of the ice has gone."),
+    "nightowl": ("Ice wants a bit of dusk on it.", "Too early. I could hardly see it for daylight."),
+}
+SKATE_FALLS = ["{first} would like it known that the ice moved.", "{first} got up at once and bowed, which is the main thing.",
+               "{first} stayed down for a while, to look at the sky.", "The ducks applauded.", "{first} says that it was part of the figure."]

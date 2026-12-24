@@ -2,7 +2,8 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const canvas = $("#map"), pen = canvas.getContext("2d"), content = $("#content");
+const canvas = $("#map"), content = $("#content");
+let pen = canvas.getContext("2d");      // only the rink borrows it (see skating.js)
 const sound = new Soundscape();
 let world, state, painter, tab = "news", chosen = null, followed = null;
 let news = [], lastLine = 0, seenPaper = 0, seenCase = 0, seenClue = 0, statements = {}, crossed = new Set(), wetness = [];
@@ -57,7 +58,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman() };
+  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -65,7 +66,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   drawToday(); fill(todays,
-    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
+    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("A map to keep", () => openWallMap()), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
@@ -513,6 +514,7 @@ function frame(time) {
   painter.refresh(state);
   // Glide everybody towards where Python says they are.
   for (const f of figures.values()) {
+    if (f.skates && Math.hypot(f.ax - f.x, f.ay - f.y) < CELL * 5) [f.tx, f.ty] = gliding(f, time);
     const dx = f.tx - f.x, dy = f.ty - f.y, far = Math.hypot(dx, dy);
     f.moving = far > 1.2 && state.speed > 0;
     if (far > CELL * 14) { f.x = f.tx; f.y = f.ty; } else { const p = Math.min(1, dt * 4.5); f.x += dx * p; f.y += dy * p; }
@@ -529,7 +531,7 @@ function frame(time) {
   // The church clock tells the right time.
   const [cx, cy] = painter.clockFace; pen.strokeStyle = INK; pen.lineCap = "round";
   for (const [turn, len, wide] of [[state.now / 720, 3.6, 1.4], [state.now / 60, 5.6, .9]]) { const a = turn * Math.PI * 2 - Math.PI / 2; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); pen.stroke(); }
-  if (!state.frozen) ducks(time);
+  if (state.frozen) scratches(pen); else ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
   if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
@@ -806,7 +808,7 @@ async function update() {
     const p = place && world.places[place];
     Object.assign(f, { full: names.get(id) || name, activity, coat, hat, height, age, dog, inside: p && !p.outdoors ? place : "" });
     // Stand a little apart, so that a crowd looks like a crowd.
-    f.tx = (x + .5 + (scatter(f.seed * 99, 1) - .5) * .7) * CELL; f.ty = (y + .6 + (scatter(f.seed * 99, 2) - .5) * .6) * CELL;
+    f.tx = (x + .5 + (scatter(f.seed * 99, 1) - .5) * .7) * CELL; f.ty = (y + .6 + (scatter(f.seed * 99, 2) - .5) * .6) * CELL; f.ax = f.tx; f.ay = f.ty; f.skates = place === "pond" && activity === "skating";
     if (f.x === undefined) { f.x = f.tx; f.y = f.ty; }
   }
   for (const id of figures.keys()) if (!present.has(id)) figures.delete(id);
