@@ -125,6 +125,7 @@ let cameFrom = 0, lastPlace = null;         // how far down the page you were, a
 function showPerson(id) { if (!chosen) cameFrom = content.scrollTop; chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
 
 async function drawPerson() {
+  if (!chosen) return;                  // the page was left while something else was still being fetched
   const p = await get("person?id=" + chosen);
   const why = p.alive && whyOpen === p.id ? await get("why?id=" + p.id) : null;
   if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy")) return;
