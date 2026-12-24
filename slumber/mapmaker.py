@@ -30,6 +30,7 @@ class VillageMap:
         self.grid = [["."] * WIDTH for _ in range(HEIGHT)]
         self.places = {}          # id -> dictionary describing the place
         self._fields = {}         # remembered walking directions, one set per destination
+        self._to_road = None
         self._build(names)
         self._ways = {}           # what it costs to step off each square, on to each of the squares next to it
         for y in range(HEIGHT):
@@ -140,13 +141,15 @@ class VillageMap:
 
     def _building(self, key, kind, name, w, h, wx, wy):
         """Find the best free plot for a building, put it up, and lay a path to its door."""
-        best, best_score = None, 1e9
+        best, best_score, rows = None, 1e9, self.rows()
+        if self._to_road is None:
+            self._to_road = self._distances_to_road()      # the roads are all laid before anything is built
         for y in range(3, HEIGHT - h - 3):
             for x in range(2, WIDTH - w - 2):
-                if not self._plot_is_free(x, y, w, h):
+                if not self._plot_is_free(rows, x, y, w, h):
                     continue
                 door_x, door_y = x + w // 2, y + h
-                road = self._distance_to_road(door_x, door_y)
+                road = self._to_road.get((door_x, door_y), 9)
                 if wx is None:
                     if road > 5 or x > 53:
                         continue
@@ -170,24 +173,27 @@ class VillageMap:
         self._lay_path(door)
         return True
 
-    def _plot_is_free(self, x, y, w, h):
-        for cy in range(y - 2, y + h + 2):
-            for cx in range(x - 1, x + w + 1):
-                char = self.get(cx, cy)
-                if char is None or char not in ".T":
-                    # The strip in front of the door may touch a road or path.
-                    if cy >= y + h and char in ("#", ","):
-                        continue
-                    return False
+    @staticmethod
+    def _plot_is_free(rows, x, y, w, h):
+        """Whether there is room for a building, with a little to spare. The strip in front of the door may touch a road or a path."""
+        for cy in range(y + h + 1, y - 3, -1):
+            if rows[cy][x - 1:x + w + 1].strip(".T#," if cy >= y + h else ".T"):
+                return False
         return True
 
-    def _distance_to_road(self, x, y):
-        for r in range(0, 9):
-            for dx in range(-r, r + 1):
-                for dy in (r - abs(dx), abs(dx) - r):
-                    if self.get(x + dx, y + dy) == "#":
-                        return r
-        return 9
+    def _distances_to_road(self):
+        """How far every square is from a road, up to nine, found by spreading outwards from all of the roads at once."""
+        far = {(x, y): 0 for y in range(HEIGHT) for x in range(WIDTH) if self.grid[y][x] == "#"}
+        edge = list(far)
+        for steps in range(1, 9):
+            beyond = []
+            for x, y in edge:
+                for there in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if there not in far and 0 <= there[0] < WIDTH and 0 <= there[1] < HEIGHT:
+                        far[there] = steps
+                        beyond.append(there)
+            edge = beyond
+        return far
 
     def _lay_path(self, start):
         """Search outwards from a door until we meet a road, then pave the way back."""

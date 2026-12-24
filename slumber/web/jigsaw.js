@@ -41,7 +41,7 @@ async function drawJigsaw(said = "") {
   const sheet = jigsawPicture(d.scene, d), key = `${world.names.village} ${d.number}`; if (jigLoose.key !== key) jigLoose = { key, at: new Map(), held: null };
   const trayTop = JIG.y + d.down * JIG.bit + 16;
   for (const n of d.loose) if (!jigLoose.at.has(n)) jigLoose.at.set(n, [10 + scatter(n, d.number, 5) * (JIG.w - JIG.bit - 20), trayTop + 6 + scatter(n, d.number, 6) * (JIG.h - trayTop - JIG.bit - 14)]);
-  const tall = d.loose.length ? JIG.h : trayTop - 4, pic = el("canvas", { width: JIG.w * 2, height: tall * 2, className: "bench jigsaw", role: "img", "aria-label": `A jigsaw of ${d.title}, with ${d.done.length} of ${d.across * d.down} pieces in` }), c = pic.getContext("2d"), says = el("p", { className: "answer", role: "status", hidden: !said }, said);
+  const tall = d.loose.length ? JIG.h : trayTop - 4, pic = el("canvas", { width: JIG.w * 2, height: tall * 2, className: "bench jigsaw", tabIndex: d.loose.length ? 0 : -1, role: "application", "aria-label": `A jigsaw of ${d.title}, with ${d.done.length} of ${d.across * d.down} pieces in. Press N to pick up a piece, the arrow keys to move it, and Enter to let go.` }), c = pic.getContext("2d"), says = el("p", { className: "answer", role: "status", hidden: !said }, said);
   const say = (text) => { says.textContent = text; says.hidden = !text; };
   const done = new Set(d.done), order = [...jigLoose.at.keys()].filter(n => d.loose.includes(n)); let grip = [0, 0], glow = null;
   const piece = (n, x, y, lifted) => {
@@ -61,12 +61,23 @@ async function drawJigsaw(said = "") {
   const over = ([x, y]) => order.findLast(n => { const [a, b] = jigLoose.at.get(n); return x > a - 3 && x < a + JIG.bit + 3 && y > b - 3 && y < b + JIG.bit + 3; });
   pic.onpointerdown = (e) => { const p = where(e), n = over(p); if (n === undefined) return; e.preventDefault(); pic.setPointerCapture(e.pointerId); const at = jigLoose.at.get(n); grip = [p[0] - at[0], p[1] - at[1]]; jigLoose.held = n; order.splice(order.indexOf(n), 1); order.push(n); jigLoose.at.delete(n); jigLoose.at.set(n, at); paint(); };
   pic.onpointermove = (e) => { const p = where(e); if (jigLoose.held === null) { pic.style.cursor = over(p) === undefined ? "" : "grab"; return; } pic.style.cursor = "grabbing"; jigLoose.at.set(jigLoose.held, [Math.max(-8, Math.min(JIG.w - JIG.bit + 8, p[0] - grip[0])), Math.max(-8, Math.min(JIG.h - JIG.bit + 8, p[1] - grip[1]))]); paint(); };
-  pic.onpointerup = async () => {
+  const letGo = async () => {
     const n = jigLoose.held; if (n === null) return; jigLoose.held = null; const [x, y] = jigLoose.at.get(n), [hx, hy] = jigHome(n, d);
     if (Math.hypot(x - hx, y - hy) > 13) return paint();
     order.splice(order.indexOf(n), 1); done.add(n); d.done.push(n); glow = n; paint(); sound.snap(); setTimeout(() => { glow = null; if (pic.isConnected) paint(); }, 160);
     const got = await post("jigsaw", { do: "place", n }).catch(() => ({ said: "The table was knocked. Try that one again." })); jigLoose.at.delete(n); if (tab === "jigsaw" && (!order.length || !got.ok)) await drawJigsaw(got.said || "");
   };
+  pic.onpointerup = () => letGo().catch(() => {});
+  // The same with the keyboard. N picks up the next piece, the arrows move it (further with Shift), and Enter lets go.
+  pic.onkeydown = (e) => {
+    const h = jigLoose, way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const where = () => { const [x, y] = h.at.get(h.held); return `over column ${Math.floor((x - JIG.x) / JIG.bit + 1.5)}, row ${Math.floor((y - JIG.y) / JIG.bit + 1.5)}`; };
+    if (/^n$/i.test(e.key) && order.length) { e.preventDefault(); const n = order.shift(); order.push(n); h.held = n; const at = h.at.get(n); h.at.delete(n); h.at.set(n, at); say("You have picked up a piece. Move it with the arrow keys, and press Enter to let go, or N for a different one."); paint(); }
+    else if (way && h.held !== null) { e.preventDefault(); const [x, y] = h.at.get(h.held), far = e.shiftKey ? JIG.bit : 10; h.at.set(h.held, [Math.max(-8, Math.min(JIG.w - JIG.bit + 8, x + way[0] * far)), Math.max(-8, Math.min(JIG.h - JIG.bit + 8, y + way[1] * far))]); paint(); }
+    else if ((e.key === "Enter" || e.key === " ") && h.held !== null) { e.preventDefault(); const n = h.held, spot = where(); letGo().catch(() => {}); say(done.has(n) ? "It fits." : `It does not go there, ${spot}.`); }
+    else if (e.key === "Escape" && h.held !== null) { h.held = null; say(""); paint(); }
+  };
+  pic.onblur = () => { if (jigLoose.held !== null) { jigLoose.held = null; paint(); } };
   pic.onpointercancel = () => { jigLoose.held = null; paint(); }; pic.onlostpointercapture = () => { if (jigLoose.held !== null) { jigLoose.held = null; paint(); } };
   const act = async (body) => { const got = await post("jigsaw", body).catch(() => ({ said: "The table was knocked. Try again." })); if (got.ok) sound.snap(); if (tab === "jigsaw") await drawJigsaw(got.said); };
   const names = (list) => list.flatMap((o, i) => [i ? i === list.length - 1 ? " and " : ", " : "", o.id === "you" ? "you" : link(o)]);

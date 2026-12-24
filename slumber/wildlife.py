@@ -140,9 +140,13 @@ def _wander(village, w, people):
     x, y = w["x"] + rng.randint(-reach, reach), w["y"] + rng.randint(-reach, reach)
     if kind not in AIRBORNE:
         # Keep out of the way of people, and stay on familiar ground.
-        def fright(a, b):
-            return sum(1 for (px, py) in people if abs(px - a) + abs(py - b) < 4)
-        if village.map.get(x, y) not in tuple(GROUND[CREATURES[kind][3]]) or fright(x, y) > fright(w["x"], w["y"]):
+        if village.map.get(x, y) not in tuple(GROUND[CREATURES[kind][3]]):
+            return
+        wx, wy, fright = w["x"], w["y"], 0
+        for px, py in people:
+            if -6 < px - wx < 6 and -6 < py - wy < 6:
+                fright += (abs(px - x) + abs(py - y) < 4) - (abs(px - wx) + abs(py - wy) < 4)
+        if fright > 0:
             return
     if village.map.get(x, y) is not None:
         w["x"], w["y"] = x, y

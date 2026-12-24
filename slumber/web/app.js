@@ -205,7 +205,7 @@ async function drawNotebook(latest) {
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "Your nature notebook"),
     el("p", { className: "quiet" }, `${n} of ${pages.length} found. Click on a creature on the map to write it down.`),
     [...pages].sort((a, b) => (b.kind === latest) - (a.kind === latest) || b.found - a.found).map(p => {
-      const art = el("canvas", { width: 128, height: 112 }), c = art.getContext("2d"); c.translate(64, ({ geese: 56, swallow: 56, bat: 56, owl: 62, butterfly: 56 }[p.kind] || 92)); const k = { geese: .9, stag: 1.7, deer: 2, heron: 2.6, fox: 2.6, owl: 2.8 }[p.kind] || 4; c.scale(k, k); c.lineCap = "round";
+      const art = el("canvas", { width: 128, height: 112, "aria-hidden": "true" }), c = art.getContext("2d"); c.translate(64, ({ geese: 56, swallow: 56, bat: 56, owl: 62, butterfly: 56 }[p.kind] || 92)); const k = { geese: .9, stag: 1.7, deer: 2, heron: 2.6, fox: 2.6, owl: 2.8 }[p.kind] || 4; c.scale(k, k); c.lineCap = "round";
       if (p.kind === "geese") c.translate(26, 0);
       CREATURE_ART[p.kind](c, p.kind === "butterfly" ? 160 : 60, 0);
       if (!p.found) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#182e2a"; c.fillRect(0, 0, 128, 112); }
@@ -263,15 +263,15 @@ function drawMoveIn(y, back) {
 /* Six questions about your own village. */
 async function drawQuiz(q) {
   q = q || await get("quiz"); tab = "quiz"; chosen = null;
-  const last = q.questions.length - 1;
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The quiz"),
+  const last = q.questions.length - 1; let busy = false;
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The quiz"), q.note ? el("p", { className: "answer", role: "status" }, q.note) : null,
     q.finished ? el("p", { className: "answer" }, `${q.score} out of ${q.of}. ${q.verdict} There will be another tomorrow.`)
       : el("p", { className: "quiet" }, `${q.of} questions about this village, once a village day. Conferring is expected.${q.best ? ` Your best so far is ${q.best}.` : ""}`),
     q.questions.map((k, i) => {
       const done = k.right !== undefined;
       return el("div", { className: "question", id: i === last ? "last-question" : "" }, el("h3", {}, `${i + 1}. ${k.text}`), k.options.map((o, n) => done
         ? el("div", { className: "option" + (n === k.right ? " right" : n === k.yours ? " wrong" : "") }, o[0].toUpperCase() + o.slice(1), n === k.right ? el("b", {}, n === k.yours ? " Correct" : " It was this one") : null)
-        : el("button", { className: "option", onclick: async () => { const r = await post("quiz", { number: i, choice: n }).catch(() => null); drawQuiz(r).catch(() => {}); } }, o[0].toUpperCase() + o.slice(1))));
+        : el("button", { className: "option", onclick: async () => { if (busy) return; busy = true; const r = await post("quiz", { number: i, choice: n, day: q.day }).catch(() => null); if (tab === "quiz") drawQuiz(r).catch(() => {}); } }, o[0].toUpperCase() + o.slice(1))));
     }));
   if (q.finished) content.scrollTop = 0; else $("#last-question").scrollIntoView({ block: "nearest" });
 }

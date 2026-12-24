@@ -2174,6 +2174,33 @@ class TheCrossword(unittest.TestCase):
             self.assertTrue(answer.isalpha() and answer.isupper() and 3 <= len(answer) <= 11, answer)
 
 
+class ThePageHasTurned(unittest.TestCase):
+    """What you do on yesterday's page must never be put down to today's."""
+    def test_midnight(self):
+        from slumber import server
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=5, day=date(2027, 6, 7))
+            v = keeper.village
+            v.run((11 * 60 - v.minute) % DAY)
+            sheet, shop, marsh_was = server.quiz_paper(keeper, {}), server.shop_counter(keeper, {}), server.marsh_page(keeper, {})
+            grid = crossword.page(v)
+            self.assertEqual(len(server.quiz_answer(keeper, dict(number=0, choice=1, day=sheet["day"]))["questions"]), 2)
+            v.run(DAY)
+            late = server.quiz_answer(keeper, dict(number=0, choice=1, day=sheet["day"]))
+            self.assertTrue(late["note"])
+            self.assertEqual(v.quiz["answers"], [])
+            self.assertEqual(late["day"], sheet["day"] + 1)
+            self.assertFalse(server.hand_over(keeper, dict(item=shop["shelves"][0], day=shop["day"]))["ok"])
+            self.assertFalse(server.walk_the_marsh(keeper, dict(cell=1, day=marsh_was["day"]))["ok"])
+            self.assertFalse(v.marsh and v.marsh["day"] == v.minute // DAY and len(v.marsh["trod"]) > 1)
+            v.run(7 * DAY)
+            before = crossword.current(v)["letters"]
+            for move in (dict(do="fill", letters=grid["letters"]), dict(do="check"), dict(do="ask", n=grid["clues"][0]["n"], down=grid["clues"][0]["down"])):
+                self.assertTrue(server.crossword_move(keeper, dict(move, week=grid["week"]))["turned"])
+            self.assertEqual((v.crossword["letters"], v.crossword["checks"], v.crossword["helped"]), (before, 0, []))
+            self.assertTrue(server.crossword_move(keeper, dict(do="check", week=v.crossword["week"]))["ok"])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)

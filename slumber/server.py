@@ -534,10 +534,22 @@ def sing_to_tree(keeper, body):
 
 
 def shop_counter(keeper, query):
-    return counter.page(keeper.village)
+    return dated(keeper, counter.page(keeper.village))
+
+
+def dated(keeper, page):
+    """A page that is different every day says which day it was, and the browser says so again when you do anything on it."""
+    return dict(page, day=keeper.village.minute // DAY)
+
+
+def too_late(keeper, body):
+    """Whether midnight has come and gone since the browser was given the page. At a gallop that is every sixteen seconds."""
+    return "day" in body and body["day"] != keeper.village.minute // DAY
 
 
 def hand_over(keeper, body):
+    if too_late(keeper, body):
+        return dict(ok=False, said="That was yesterday. The shop has shut and opened again since then.")
     try:
         return dict(ok=True, **counter.serve(keeper.village, body["item"]))
     except ValueError as problem:
@@ -546,10 +558,12 @@ def hand_over(keeper, body):
 
 
 def marsh_page(keeper, query):
-    return marsh.page(keeper.village)
+    return dated(keeper, marsh.page(keeper.village))
 
 
 def walk_the_marsh(keeper, body):
+    if too_late(keeper, body):
+        return dict(ok=False, said="That was yesterday. The marsh has moved about in the night.")
     try:
         if body.get("do") == "sniff":
             return dict(ok=True, **marsh.sniff(keeper.village))
@@ -624,6 +638,8 @@ def crossword_page(keeper, query):
 
 def crossword_move(keeper, body):
     v, do = keeper.village, body.get("do")
+    if "week" in body and body["week"] != crossword.current(v)["week"]:
+        return dict(ok=False, turned=True, said="The Gazette has come, and there is a new crossword.")
     try:
         if do == "check":
             return dict(ok=True, **crossword.check(v))
@@ -792,11 +808,13 @@ def talk(keeper, body):
 
 
 def quiz_paper(keeper, query):
-    return quiz.paper(keeper.village)
+    return dated(keeper, quiz.paper(keeper.village))
 
 
 def quiz_answer(keeper, body):
-    return quiz.answer(keeper.village, int(body["number"]), int(body["choice"]))
+    if too_late(keeper, body):
+        return dict(quiz_paper(keeper, body), note="Midnight struck while you were thinking, so this is another day's quiz.")
+    return dated(keeper, quiz.answer(keeper.village, int(body["number"]), int(body["choice"])))
 
 
 def presents(keeper, query):

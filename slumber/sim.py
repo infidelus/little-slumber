@@ -328,13 +328,14 @@ class Village:
 
     # -- getting about ----------------------------------------------------------
     def _walk(self, person):
-        steps = 1 if self._is_slow(person) else 2
-        way = self.map.directions_to(person.spot)
-        for _ in range(steps):
-            if [person.x, person.y] == person.spot:
-                break
-            person.x, person.y = way.get((person.x, person.y), tuple(person.spot))
-        if [person.x, person.y] == person.spot:
+        here, there = (person.x, person.y), tuple(person.spot)
+        if here != there:
+            way = self.map.directions_to(there)
+            here = way.get(here, there)
+            if here != there and not self._is_slow(person):
+                here = way.get(here, there)
+            person.x, person.y = here
+        if here == there:
             person.place, person.going = person.going, ""
             person.log.append([self.minute, person.place])
             del person.log[:-40]
