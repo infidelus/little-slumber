@@ -898,3 +898,41 @@ SKATE_TASTES = {    # what each sort of judge says: when it was their sort of th
 }
 SKATE_FALLS = ["{first} would like it known that the ice moved.", "{first} got up at once and bowed, which is the main thing.",
                "{first} stayed down for a while, to look at the sky.", "The ducks applauded.", "{first} says that it was part of the figure."]
+
+
+# ---------------------------------------------------------------------------
+# The stalls at the Village Fete
+# ---------------------------------------------------------------------------
+FETE_CAKES = {      # what it is, and what an ordinary one weighs, in ounces
+    "sponge": ("a Victoria sponge", 30), "lemon": ("a lemon drizzle cake", 38), "chocolate": ("a chocolate cake", 50), "fruit": ("a fruit cake", 84),
+}
+CAKE_GUESSERS = {   # how far out they tend to be, one way and then either way, and what they said as they wrote it down
+    "honest": (0, 0.04, "I weighed one like it once, and I say so openly."),
+    "nosy": (0, 0.06, "I may have picked it up while nobody was looking."),
+    "tidy": (0, 0.06, "I counted the eggs and allowed for the plate."),
+    "early": (0, 0.1, "I was here at nine, when it was still warm."),
+    "shy": (-0.06, 0.12, "I didn't like to stare at it."),
+    "kind": (-0.25, 0.06, "I put a bit less than I thought. It seemed rude not to."),
+    "grumpy": (0.4, 0.08, "It'll be like lead. It was last year."),
+    "chatty": (0, 0.25, "I asked everybody, and then I averaged them. Or was it the other way about?"),
+    "nightowl": (0, 0.28, "What time is it? What cake?"),
+    "proud": (0.2, 0.28, "I am never wrong about cake."),
+    "daring": (0, 0.5, "I shut my eyes and wrote down a number!"),
+    "dreamy": (0, 0.5, "It looked like a cloud, so I put what a cloud weighs."),
+}
+DOG_PRIZES = {
+    "waggiest": ("Waggiest tail", "Judged on speed, breadth, and what gets knocked over."),
+    "owner": ("Dog most like its owner", "To be handled with tact."),
+    "home": ("Dog the judge would most like to take home", "This is not an offer, whatever the owner says."),
+}
+DOG_TURNS = [
+    "{dog} sat when told to, stayed when told to, and winked.", "{dog} ate the rosette for second place.", "{dog} has been round the ring twice and is now running it.",
+    "{dog} brought {owner} a stick. It was one of the legs of the cake stall.", "{dog} would not walk, and was carried round by {owner} like a tray.",
+    "{dog} wagged so hard that a scout fell over.", "{dog} howled along with the brass band, and was the better of the two.", "{dog} shook hands with everybody, including the tent pole.",
+    "{dog} found a sausage that nobody else had known about, and was very moved.", "{dog} lay down in the middle of the ring and is thought to be asleep.",
+    "{dog} did everything that {owner} said, about a minute afterwards.", "{dog} is wearing a bow tie, and {owner} is wearing the same one.",
+]
+DOG_WINS = ["{owner} cried. {dog} ate the card.", "There was applause, and a certain amount of sniffing.", "{dog} did a lap of honour, and has not come back."]
+DOG_AGAIN = ["", "{dog} again. There was a murmur.", "{dog} once more. {owner} has started to make a speech."]
+SHY_SAYS = ["Not one. A man in the next field has asked you to stop.", "One coconut. It may have been about to fall off anyway.", "Two. The stallholder has stopped smiling.",
+            "Three! That is a prize, and the prize is a coconut.", "Four! Every one that isn't glued on. The stallholder would like a word."]

@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1070,6 +1070,91 @@ class Skating(unittest.TestCase):
         self.assertEqual(set(words.SKATE_TASTES), set(words.TRAITS))
 
 
+class TheFete(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2027, 7, 10), warm_up=2)
+        cls.v.run(12.5 * 60 - cls.v.minute % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def told(self, v):
+        return [l["text"] for l in v.chronicle if l["kind"] == "fete"]
+
+    def test_the_cake(self):
+        v = self.copy()
+        cake = fete.current(v)["cake"]
+        self.assertEqual(fete.page(v)["cake"]["weight"], "")
+        for pounds, ounces in ((0, 0), (1, 16), (-1, 4), (1.5, 0), ("2", 3), (True, 1), (None, 2)):
+            with self.assertRaises(ValueError):
+                fete.guess(v, pounds, ounces)
+        fete.guess(v, *divmod(cake["weight"], 16))
+        with self.assertRaises(ValueError):
+            fete.guess(v, 1, 1)
+        v.run(4 * 60)
+        self.assertEqual(fete.page(v)["cake"]["winner"], "you")
+        self.assertTrue(any("exactly as guessed" in t for t in self.told(v)))
+
+    def test_without_you(self):
+        v = self.copy()
+        v.run(5 * 60)
+        self.assertTrue(any("won the cake" in t for t in self.told(v)))
+        self.assertTrue(any("the vicar" in t for t in self.told(v)))
+        self.assertTrue(fete.page(v)["done"])
+        v.run(9 * DAY)
+        self.assertFalse(fete.page(v)["on"])
+
+    def test_the_dogs(self):
+        v = self.copy()
+        dogs = fete.current(v)["dogs"]
+        for prize, who in (("best", dogs[0]["id"]), ("waggiest", "p9999"), (None, None)):
+            with self.assertRaises(ValueError):
+                fete.award(v, prize, who)
+        for prize in words.DOG_PRIZES:
+            self.assertTrue(fete.award(v, prize, dogs[0]["id"]))
+        with self.assertRaises(ValueError):
+            fete.award(v, "waggiest", dogs[1]["id"])
+        self.assertTrue(any("won every prize" in t for t in self.told(v)))
+        v.run(5 * 60)
+        self.assertFalse(any("the vicar" in t for t in self.told(v)))
+
+    def test_the_coconuts(self):
+        v = self.copy()
+        for hits in (-1, 5, 2.0, True, None, "3"):
+            with self.assertRaises(ValueError):
+                fete.shy(v, hits)
+        for hits in (0, 1, 4, 4):
+            fete.shy(v, hits)
+        self.assertEqual(sum("coconuts" in t for t in self.told(v)), 1)
+        v.run(5 * 60)
+        with self.assertRaises(ValueError):
+            fete.shy(v, 1)
+
+    def test_careful_people_guess_best(self):
+        off = {"honest": [], "daring": []}
+        for seed in range(60):
+            v = Village(seed, date(2027, 7, 10), warm_up=0)
+            cake = fete.current(v)["cake"]
+            self.assertNotIn(cake["weight"], [g["guess"] for g in cake["book"]])
+            for g in cake["book"]:
+                if g["trait"] in off:
+                    off[g["trait"]].append(abs(math.log(g["guess"] / cake["weight"])))
+        self.assertLess(3 * sum(off["honest"]) / len(off["honest"]), sum(off["daring"]) / len(off["daring"]))
+
+    def test_nobody_has_a_dog(self):
+        v = Village(2, date(2027, 7, 10), warm_up=0)
+        for p in v.living():
+            p.dog = ""
+        v.run(20 * 60)
+        self.assertEqual(fete.page(v)["dogs"], [])
+        self.assertTrue(self.told(v))
+
+    def test_words(self):
+        self.assertEqual(set(words.CAKE_GUESSERS), set(words.TRAITS))
+        self.assertEqual(len(words.SHY_SAYS), fete.COCONUTS)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1424,7 +1509,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

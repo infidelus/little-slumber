@@ -364,6 +364,10 @@ div.option.wrong { text-decoration: line-through; }
 .todo:first-of-type { margin-top: 6px; }
 
 /* The post */
+.shy { cursor: crosshair; touch-action: manipulation; }
+.show-dog { flex: none; width: 150px; height: 95px; background: linear-gradient(#cfe0e4 62%, #93b063 62%); border-radius: 6px; }
+.won { color: #e0ae4d; }
+.row select { font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
 .rink { touch-action: none; cursor: crosshair; }
 .judges { display: grid; gap: 8px; }
 .judge { display: flex; gap: 12px; align-items: center; }
