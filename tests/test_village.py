@@ -18,7 +18,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -943,6 +944,78 @@ class Cats(unittest.TestCase):
         self.assertIn(cat["home"], {p.home for p in v.living()})
 
 
+class ThePost(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(5, date(2026, 3, 2), warm_up=20)
+
+    def anybody(self, small=False):
+        return next(p for p in self.v.living() if (5 <= p.age(self.v.today()) < 11) == small and p.age(self.v.today()) >= 5)
+
+    def test_there_and_back(self):
+        p = self.anybody()
+        letters.write(self.v, p, "how")
+        with self.assertRaises(ValueError):
+            letters.write(self.v, p, "advice")
+        self.v = Village.from_dict(json.loads(self.v.dumps()))
+        self.v.run(3 * DAY)
+        self.assertEqual(letters.unread(self.v), 1)
+        letter = letters.pile(self.v)["letters"][0]
+        self.assertTrue(letter["answer"]["lines"][0])
+        letters.opened(self.v, letter["id"])
+        self.assertEqual(letters.unread(self.v), 0)
+        letters.write(self.v, p, "admire")
+
+    def test_everybody_can_answer_everything(self):
+        other = self.v.living()[0]
+        for topic in words.POST_TOPICS:
+            for p in self.v.living():
+                if p.age(self.v.today()) < 5 or p is other:
+                    continue
+                for before in (0, 1, 5):
+                    letter = dict(id=before, to=p.id, topic=topic, about=other.id if topic == "neighbour" else "")
+                    answer = letters._compose(self.v, letter, p, before)
+                    for text in (answer["dear"], *answer["lines"], answer["close"], answer["ps"]):
+                        self.assertNotRegex(text, r"[{}]|None|  |\bI me\b")
+
+    def test_every_hobby_and_trait_has_something_to_say(self):
+        self.assertEqual(set(words.LETTER_HOBBY), set(words.HOBBIES))
+        for said in (words.LETTER_ADVICE, words.LETTER_PS):
+            self.assertEqual(set(said), set(words.TRAITS))
+        self.assertLessEqual(set(words.LETTER_JOB), set(JOBS))
+        for part in (words.LETTER_CHILD,):
+            self.assertEqual(set(part), set(words.POST_TOPICS))
+
+    def test_no_post_on_sundays_or_at_christmas(self):
+        for day in range(300):
+            self.v.minute = day * DAY + 600
+            due = self.v.date_of(letters.next_post(self.v))
+            self.assertNotEqual(due.weekday(), 6)
+            self.assertNotEqual((due.month, due.day), (12, 25))
+            self.assertGreater(letters.next_post(self.v), self.v.minute)
+
+    def test_stamps_run_out_and_people_go_away(self):
+        some = [p for p in self.v.living() if p.age(self.v.today()) > 20][:4]
+        for p in some[:3]:
+            letters.write(self.v, p, "advice")
+        with self.assertRaises(ValueError):
+            letters.write(self.v, some[3], "advice")
+        some[0].alive, some[0].moved = False, "to live by the sea"
+        self.v.run(3 * DAY)
+        answers = {l["to"]["id"]: l["answer"] for l in letters.pile(self.v)["letters"]}
+        self.assertTrue(answers[some[0].id]["returned"])
+        for wrong in ("poem", "", None):
+            with self.assertRaises(ValueError):
+                letters.write(self.v, some[1], wrong)
+
+    def test_in_their_own_words(self):
+        percy = self.anybody()
+        name = percy.first
+        for theirs, mine_ in ((f"the time Zed laughed when {name} fell off a bicycle", "the time Zed laughed when I fell off a bicycle"),
+                              (f"the time Zed beat {name} at the pub quiz", "the time Zed beat me at the pub quiz"),
+                              (f"the time Zed sat on {name}'s hat", "the time Zed sat on my hat")):
+            self.assertEqual(letters.in_my_words(percy, theirs), mine_)
+
+
 class ChristmasDinner(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 12, 25))
@@ -1225,7 +1298,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

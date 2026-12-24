@@ -726,3 +726,121 @@ GROANS = {
     "small": ["{name} laughs until there is gravy.", "{name} wants it read out again. And again.", "{name} will be telling it until March."],
     "": ["There is a groan. {name} started it.", "{name} asks for the potatoes.", "{name} says the hat is slipping.", "\u201cWho writes these?\u201d says {name}."],
 }
+
+
+# ---------------------------------------------------------------------------
+# The post
+# ---------------------------------------------------------------------------
+POST_TOPICS = {
+    "how":       dict(label="Ask how they are", wrote="You asked how they were."),
+    "neighbour": dict(label="Ask what they think of somebody", wrote="You asked about {name}."),
+    "admire":    dict(label="Admire their hobby", wrote="You said something nice about their hobby."),
+    "advice":    dict(label="Ask for advice", wrote="You asked for some advice."),
+    "complain":  dict(label="Complain about the ducks", wrote="You complained about the ducks."),
+}
+LETTER_DEAR = {
+    "first": ["Dear Sir, Madam or Other", "Dear Whoever This Is", "Dear Correspondent", "To whom it may concern (you)"],
+    "again": ["Dear Friend", "Dear You Again", "My dear correspondent"],
+}
+LETTER_HOW = {
+    "good": ["I am very well, thank you for asking. I have been humming.", "Never better. I went up the stairs two at a time and only regretted the second one.",
+             "I am so cheerful that people have begun to ask what I have done."],
+    "middling": ["I can't complain. I have tried, but nobody is ever in.", "Fair to middling. Nearer to middling, now I look at it.",
+                 "I am all right. I put that down to regular meals and low expectations."],
+    "bad": ["Since you ask, not good. I have been to bed early three nights running, out of spite.", "I have been better. I was better on Tuesday.",
+            "I am in a mood. It is a proper one, and I should like it respected."],
+}
+LETTER_THANKS = ["Thank you for your kind words. I have pinned them up in the kitchen.", "Nobody has ever said that before. I read it twice, and then I read it to the cat.",
+                 "Well. I don't know what to say, which makes a change."]
+LETTER_HOBBY = {
+    "vegetables": "I do talk to them, yes. The leeks are the best listeners. Marrows only want to talk about themselves.",
+    "fishing": "I have not caught anything since the spring, but that was never really the point. The point is that nobody follows me on to the bridge.",
+    "birdwatching": "On Thursday I saw something extraordinary in the wood. It turned out to be a glove, but for a minute there it was a waxwing.",
+    "bell-ringing": "People think it is all in the arms. It is all in knowing when to let go. I found that out from the ceiling.",
+    "darts": "The secret is to look at the board and think about something else. I think about soup.",
+    "painting": "I have now painted the pond forty times. It has not once looked the same, or like a pond.",
+    "knitting": "It started as a scarf. I have been told I can stop, but nobody has been able to show me how.",
+    "baking": "The sponge is not supposed to lean. We have decided to say that it is.",
+    "model trains": "The 4.15 has only been late twice, and there was an inquiry both times. I chaired it.",
+    "metal detecting": "I have two hundred and six ring-pulls now. Number two hundred and four is something quite special.",
+    "poetry": "I still have nothing to go with 'duckweed'. If you think of anything, please send it by return, and do not tell the others.",
+    "cribbage": "It is a simple game, and anybody who says that I do not know the rules is thinking of the other rules.",
+}
+LETTER_ADVICE = {
+    "chatty": "My advice is to talk to somebody about it. If you can't find anybody, talk to somebody anyway. Then tell me what they said, all of it, and what they were wearing.",
+    "nosy": "Before I can advise you, I shall need to know exactly what happened, who was there, and whether the curtains were open.",
+    "kind": "Whatever it is, have something to eat first. Then come and borrow my ladder. It may not be a ladder sort of problem, but you would be surprised.",
+    "grumpy": "My advice is don't. I have found that it covers nearly everything.",
+    "shy": "I am probably not the person to ask. I usually go behind the hedge and wait until it has stopped. It generally does.",
+    "proud": "I have never had a problem of that kind myself, but I once won a cup for something similar.",
+    "dreamy": "Lie down on the grass and look up until you have forgotten what it was. If you remember it, look up some more.",
+    "tidy": "Fold everything. By the time that everything has been folded, you will know what to do, and it will all be in the right drawer.",
+    "daring": "Do it. Do it quickly. If it goes wrong, do it again from higher up.",
+    "honest": "You asked, so I will tell you: you already know what to do, and you are writing letters instead.",
+    "early": "Get up at five. I don't know what your problem is, but it will not be up yet, and you can deal with it in its sleep.",
+    "nightowl": "Sleep on it. If you can't sleep, come and stand on the bridge about two. I am usually there. We need not speak.",
+}
+LETTER_COMPLAINT = {
+    "grumpy": ["At last, somebody with sense. I have been saying so for years. Have you thought about the bicycles?", "I agree with every word, and I have some more words that you left out."],
+    "kind": ["I am sorry you have had trouble with the ducks. I had a word with them. They were very nice about it, which is more than can be said for your letter.",
+             "Oh dear. They don't mean it, you know. Try taking them a bit of lettuce, and starting again."],
+    "other": ["I am not in charge of the ducks. Nobody is in charge of the ducks. That is rather the thing about them.",
+              "Your complaint has been passed to the ducks, who have considered it carefully and eaten it."],
+}
+LETTER_OPINION = {
+    "love": ["There is nobody better than {first}. You may tell {them} I said so, but not when I am in the room.", "{first} is the best thing about this village, and I am including the pub."],
+    "like": ["I have a lot of time for {first}. Not all day, but a lot.", "{first} is all right. I don't say that about many people. I have a list."],
+    "neither": ["{name}? I nod. {first} nods. It works very well and I would not want to spoil it.", "I have no opinion of {first}, and I hope {first} would say the same of me."],
+    "dislike": ["I would rather not say anything about {first}. I notice that I have started a new sheet of paper, however.", "{first} means well. I am told that {first} means well."],
+    "loathe": ["I will not have that name in the house. I have cut it out of your letter and put it on the fire.", "You ask me about {first}. I had been having quite a nice morning."],
+}
+LETTER_NEWS = {
+    "engaged": ["You will have heard about me and {first}. I keep looking at the calendar, and it keeps being true."],
+    "courting": ["I have been seeing something of {first}. We walked round the pond, and then nobody could think of a reason to stop.", "If you see {first}, don't say that I mentioned {them}. Or do. No, don't."],
+    "feud": ["I am not speaking to {first}. You need not ask why. I will tell you.", "{first} and I are not on terms. I cross the road, and then {first} crosses the road, and we have the same trouble on the other side."],
+}
+LETTER_JOB = {
+    "postie": "I delivered this one myself. It felt very odd putting it in the bag. I nearly said good morning to me.",
+    "vicar": "There are nine hymn books missing, and I am trying to think of a way of bringing it up in a sermon.",
+    "baker": "You must forgive the flour. It gets into everything. I found some in a clock.",
+    "landlord": "Somebody has walked off with one of my beer mats, and I should like it known that I count them.",
+    "constable": "There is very little crime here, so please take this as an official request not to start any.",
+    "teacher": "I have thirty spellings to mark, and all of them are of the same word.",
+    "farmer": "One of the cows has learned how to open the gate. She has not told the others yet.",
+    "doctor": "I cannot discuss my patients, but do keep away from anybody who offers to show you their toe.",
+    "gardener": "I have done the edges. I would be obliged if everybody kept off the edges.",
+    "novelist": "The novel is going well. I have changed the name on the front, and only the inside is left to do.",
+    "computers": "I have turned it off and on again. That is all I am at liberty to say.",
+    "potter": "It was going to be a vase. It is now a dish. By Friday I expect it will be an ashtray.",
+    "shopkeeper": "We have run out of string. If anybody asks, I said it would be in on Friday.",
+}
+LETTER_STRANGER = ["How did you know that I was here? Who told you to write? I am on holiday. People go on holiday.",
+                   "Thank you for your letter. I am not able to answer any questions at present, including the one about how I am.",
+                   "I think you have the wrong person. I often am the wrong person. Please burn this."]
+LETTER_CHILD = {
+    "how": ["I am fine. I have a wobbly tooth. I have named it.", "I am good most of the time."],
+    "neighbour": ["That is all I know."],
+    "admire": ["Thank you. I am very good at it. I am better than the grown ups.", "Thank you for my letter. It is my first one so I ate the stamp."],
+    "advice": ["If you are sad you should have a biscuit. If you are not sad you should have a biscuit.", "You should ask a grown up. Not my ones."],
+    "complain": ["The ducks are my friends. I told them what you said. They know where you live.", "You are wrong about the ducks."],
+}
+LETTER_CLOSE = {
+    "new": ["Yours faithfully", "Yours, somewhat surprised", "Yours sincerely"],
+    "known": ["Yours as ever", "With good wishes", "Yours, and mind how you go"],
+    "warm": ["Your friend", "Ever yours", "With love, if that is allowed"],
+    "child": ["From", "Love from", "Goodbye from"],
+}
+LETTER_PS = {
+    "chatty": "There was something else, and I will think of it as soon as I have licked the envelope. It was a good one, too.",
+    "nosy": "I could not help noticing your handwriting. Were you sitting down?",
+    "kind": "I have put a biscuit in. If it is crumbs, it was a biscuit.",
+    "grumpy": "The price of stamps is a disgrace.",
+    "shy": "You need not reply. I would not mind if you did.",
+    "proud": "Please note the paper. It was a prize.",
+    "dreamy": "I have just seen a cloud that looks like your letter.",
+    "tidy": "Please return the envelope. It can be used again.",
+    "daring": "I posted this from the top of a wall.",
+    "honest": "Your spelling is not what it might be.",
+    "early": "Written at ten to five in the morning. Lovely and quiet.",
+    "nightowl": "Written at half past two in the morning. Lovely and quiet.",
+}

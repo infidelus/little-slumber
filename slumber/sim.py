@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, cats, chatter, christmas, council, dinner, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, council, dinner, gazette, ghosts, gossip, letters, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -61,6 +61,7 @@ class Village:
         self.show = None           # the latest pantomime (see theatre.py)
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
         self.angling, self.line = None, None    # the fishing record book, and your line, if it is in the water (see fishing.py)
+        self.post = None           # your letters, and the answers (see letters.py)
         self.dinner = None         # who is sitting where at Christmas (see dinner.py)
         self.council = None        # the parish council, and what it has built (see council.py)
         self.year, self.annuals = annual.blank(self), []     # the tally for the Review of the Year, and old ones (see annual.py)
@@ -272,6 +273,7 @@ class Village:
             stranger.watch(self)
             christmas.watch(self)
             dinner.watch(self)
+            letters.watch(self)
             visiting.watch(self)
             allotments.watch(self)
             if now % 60 == 0:
@@ -973,12 +975,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
