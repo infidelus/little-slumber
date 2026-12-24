@@ -632,3 +632,34 @@ UNMOVED = ["{name} said they would bear it in mind, and possibly will.", "{name}
 OTHER_BUSINESS = ["The matter of the hedge was put off again.", "The biscuits were found to be last month's.", "Somebody asked who had moved the noticeboard. Nobody had noticed.", "The minutes of the last meeting were read, and denied.",
                   "The drains were mentioned with feeling.", "A window was opened, and then, after a vote, closed.", "The matter of the goose was referred to a smaller committee.", "It was agreed that something should be done, though not what.",
                   "The clerk asked for a new pencil. It was refused.", "The meeting closed early, so that people could talk about it properly outside."]
+
+# ---------------------------------------------------------------------------
+# Fishing (see fishing.py). How common each fish is, what it eats, when it is
+# about, whether it prefers poor light, and how heavy it gets, in ounces.
+# ---------------------------------------------------------------------------
+BAIT = {"bread": "a bit of bread", "worm": "a worm", "maggots": "maggots", "cheese": "cheese"}
+_ALL_YEAR = list(range(1, 13))
+FISH = {
+    "minnow": dict(short="Minnow", name="a minnow", common=2.0, bait=["maggots", "bread"], months=[4, 5, 6, 7, 8, 9], dim=False, wet=False, ounces=(0.1, 0.9), about="It has gone back in to grow.", hint="Maggots, on a bright summer's day."),
+    "roach": dict(short="Roach", name="a roach", common=2.2, bait=["bread", "maggots"], months=_ALL_YEAR, dim=False, wet=False, ounces=(2, 34), about="A sensible fish.", hint="Bread, by daylight, all year round."),
+    "perch": dict(short="Perch", name="a perch", common=1.8, bait=["worm"], months=[8, 9, 10, 11, 12, 1, 2], dim=False, wet=False, ounces=(3, 48), about="It has put its back up.", hint="A worm, in the cold months."),
+    "chub": dict(short="Chub", name="a chub", common=1.5, bait=["cheese", "bread"], months=_ALL_YEAR, dim=False, wet=True, ounces=(10, 96), about="It had already eaten.", hint="Cheese. It is not fussy, but it likes cheese."),
+    "grayling": dict(short="Grayling", name="a grayling", common=1.2, bait=["maggots", "worm"], months=[10, 11, 12, 1, 2, 3], dim=False, wet=False, ounces=(5, 40), about="It smells very faintly of thyme.", hint="Maggots, on a clear winter's day."),
+    "trout": dict(short="Trout", name="a trout", common=1.2, bait=["worm"], months=[4, 5, 6, 7, 8, 9], dim=True, wet=True, ounces=(6, 80), about="It has spots, and knows they suit it.", hint="A worm on a wet summer's evening."),
+    "bream": dict(short="Bream", name="a bream", common=1.0, bait=["bread", "worm"], months=[6, 7, 8, 9, 10], dim=True, wet=False, ounces=(24, 144), about="It is the shape of a tea tray.", hint="Bread, at dusk, in summer."),
+    "eel": dict(short="Eel", name="an eel", common=1.0, bait=["worm", "cheese"], months=[5, 6, 7, 8, 9, 10], dim=True, wet=True, ounces=(8, 72), about="It left by itself, over the grass.", hint="A worm, after dark, in the rain."),
+    "barbel": dict(short="Barbel", name="a barbel", common=0.7, bait=["cheese"], months=[6, 7, 8, 9, 10, 11], dim=True, wet=True, ounces=(48, 208), about="It has a better moustache than the constable.", hint="Cheese, late on, in summer or autumn."),
+    "bishop": dict(short="The Bishop", name="the Bishop", common=0.12, bait=["cheese"], months=[10, 11, 12, 1, 2], dim=True, wet=False, ounces=(400, 640), about="", hint="Something very large lives under the bridge. It comes up on winter nights, and the older people say it likes cheese."),
+}
+RIVERBED = {
+    "boot": dict(name="a boot", said="{name} has the other one, and has been hopping since March."),
+    "teeth": dict(name="a set of false teeth", said="They belong to {name}, who said \u201cThank you\u201d, and then, a moment later, said it again more clearly."),
+    "kettle": dict(name="a kettle", said="{name} says that it only needs a rinse."),
+    "umbrella": dict(name="an umbrella", said="{name} lost it in a gale, along with the argument about whether to take one."),
+    "bottle": dict(name="a message in a bottle", said="It says \u201cHelp\u201d. {name} wrote it, during a very long lunch."),
+    "trombone": dict(name="a trombone", said="{name} had thrown it in, by request, and there will be a meeting about this."),
+    "crown": dict(name="a crown", said="It is from the school play. {name} was King Herod in it, and has never really stopped."),
+    "sign": dict(name="a sign saying NO FISHING", said="{name} put it up in 1998 and had wondered why people kept fishing."),
+}
+TOO_SOON = ["Too soon. That was only a nibble. The bait has gone, and so has the fish.", "You pulled up a clean hook and a small amount of weed.", "Not yet! It was only reading the label."]
+TOO_LATE = ["Too late. It has eaten the bait and gone. It was the size of {size}.", "It got away. You are nearly sure that it was the size of {size}.", "By the time you pulled, it had finished and wiped its mouth. It was as big as {size}, at least."]

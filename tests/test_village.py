@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -994,6 +994,57 @@ class ParishCouncil(unittest.TestCase):
             self.assertLessEqual(set(thing["likes"] + thing["hates"]), set(words.TRAITS))
 
 
+class Fishing(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = Village(5, date(2026, 12, 20), warm_up=2).dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+        fishing.dice.seed(4)
+
+    def catch(self, kind, ounces=0):
+        self.v.line = dict(kind=kind, ounces=ounces, due=time.monotonic() - 1)
+        return fishing.pull(self.v)
+
+    def test_timing(self):
+        with self.assertRaises(ValueError):
+            fishing.pull(self.v)
+        with self.assertRaises(ValueError):
+            fishing.cast(self.v, "dynamite")
+        told = fishing.cast(self.v, "worm")
+        self.assertTrue(all(n < told["wait"] for n in told["nibbles"]))
+        self.assertIsNone(fishing.pull(self.v)["got"])                    # much too soon
+        self.v.line = dict(kind="roach", ounces=9, due=time.monotonic() - 60)
+        self.assertIsNone(fishing.pull(self.v)["got"])                    # much too late
+        self.assertEqual(self.catch("roach", 9)["got"], "roach")
+
+    def test_everything_in_the_river(self):
+        for kind in words.FISH:
+            self.assertEqual(self.catch(kind, words.FISH[kind]["ounces"][1])["got"], kind)
+        for thing in words.RIVERBED:
+            self.assertNotIn("{", self.catch(thing)["said"])
+        board = json.loads(json.dumps(fishing.board(self.v)))
+        self.assertEqual((len(board["found"]), board["left"]), (len(words.RIVERBED), 0))
+        self.assertTrue(all(p["caught"] and p["record"]["name"] == "You" for p in board["pages"] if p["kind"] != "bishop"))
+        self.assertTrue(any("the Bishop" in l["text"] for l in self.v.chronicle))
+        again = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(fishing.board(again), fishing.board(self.v))
+
+    def test_the_right_bait(self):
+        for kind, fish in words.FISH.items():
+            self.assertLessEqual(set(fish["bait"]), set(words.BAIT))
+            wrong = next(b for b in words.BAIT if b not in fish["bait"])
+            self.assertGreater(fishing.chances(self.v, fish["bait"][0])[kind], 3 * fishing.chances(self.v, wrong)[kind])
+
+    def test_it_changes_nothing_else(self):
+        state = self.v.rng.getstate()
+        for bait in words.BAIT:
+            fishing.cast(self.v, bait)
+        self.catch("boot")
+        self.assertEqual(self.v.rng.getstate(), state)
+
+
 class ReviewOfTheYear(unittest.TestCase):
     def test_new_year(self):
         v = Village(5, date(2026, 12, 20))
@@ -1088,7 +1139,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

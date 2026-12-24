@@ -60,6 +60,7 @@ class Village:
         self.trips = dict(sent=[], hosted=[], twins=[])     # comings and goings between villages (see visiting.py)
         self.show = None           # the latest pantomime (see theatre.py)
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
+        self.angling, self.line = None, None    # the fishing record book, and your line, if it is in the water (see fishing.py)
         self.council = None        # the parish council, and what it has built (see council.py)
         self.year, self.annuals = annual.blank(self), []     # the tally for the Review of the Year, and old ones (see annual.py)
         self.last_meddle = -1      # the day number on which you last interfered
@@ -962,12 +963,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}
@@ -985,7 +986,7 @@ class Village:
         # If you have taken a mishap out of my_village.py, the stories about it go too.
         known = {i["key"] for i in words.INCIDENTS}
         village.stories = [s for s in village.stories if s["versions"][0]["key"] in known]
-        village.chats, village.whys, village.overheard, village.saying = [], {}, [], []
+        village.chats, village.whys, village.overheard, village.saying, village.line = [], {}, [], [], None
         village.start = date.fromisoformat(data["start"])
         kind, numbers, gauss = data["rng"]
         village.rng = random.Random()

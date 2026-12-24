@@ -82,6 +82,9 @@ class Soundscape {
     for (let i = 0; i < 7; i++) this.tone(1500 + Math.random() * 2200, .15 + Math.random() * .7, .05, .012, 900);
   }
 
+  /* A float going under. */
+  plop() { if (this.on && this.audio) { this.tone(420, 0, .12, .12, 130); this.tone(260, .09, .16, .08, 90); } }
+
   /* Called several times a second with the latest news from the village. */
   update(state) {
     if (!this.on || !this.audio) return;

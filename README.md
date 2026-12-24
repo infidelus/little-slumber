@@ -95,6 +95,9 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Sit on the parish council.** It meets on the first Monday of the month and votes on one motion.
   Put one down yourself, or argue for or against somebody else's, with one word a day in the right
   ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
+- **Fish from the bridge.** Click on it, choose some bait, and pull when the float goes right under.
+  There are ten kinds of fish, some old records to beat, and a good deal that is not fish. The
+  very large thing under the bridge only comes up on winter nights.
 - **Click on a cat.** There are five. Each has an official home, and several others where it
   goes by a different name and has another dinner.
 - **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
@@ -157,6 +160,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
+| `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |
 | `slumber/annual.py` | The Review of the Year, and who wins what |
 | `slumber/chatter.py` | What people say to each other, when anybody is listening |
