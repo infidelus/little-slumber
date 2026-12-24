@@ -102,8 +102,8 @@ def pass_on(village, teller, listener):
                 village.tell(f"{listener.name} has told {teller.name} that it is simply not true that \u201c{told}\u201d, "
                              f"and would like to know who started it.", "gossip", 6, [listener, teller])
                 return None
-            village.tell(f"{listener.name} was surprised to learn from {teller.name} that \u201c{told}\u201d.",
-                         "gossip", 5, [listener, teller])
+            line = words.CONFRONTED[story["id"] % len(words.CONFRONTED)]
+            village.tell(line.format(who=listener.name, teller=teller.name, told=told), "gossip", 5, [listener, teller])
         return None
     changed = slip(village, story["versions"][index], teller)
     if changed:

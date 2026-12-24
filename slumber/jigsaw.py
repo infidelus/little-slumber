@@ -48,7 +48,7 @@ def watch(village):
     if puzzle["ended"]:
         if village.minute - puzzle["ended"] >= ON_SHOW and 11 * 60 <= village.minute % DAY < 22 * 60:
             _open_box(village, puzzle["number"] + 1)
-            village.tell(f"There is a new jigsaw out on the corner table at {village.map.places['pub']['name']}. It is {_title(village)}, and all the pieces are said to be there.", "village", 3)
+            village.tell(words.JIGSAW_NEW[village.jigsaw["number"] % len(words.JIGSAW_NEW)].format(pub=village.map.places["pub"]["name"], title=_title(village)), "village", 3)
         return
     if puzzle["full"]:
         keeper = village.people[puzzle["who"]]
@@ -76,7 +76,7 @@ def _put_in(village, n, who):
     if not loose(village):
         puzzle["full"] = village.minute
         puzzle["who"] = _pocket(village, puzzle)
-        village.tell(f"The jigsaw at {village.map.places['pub']['name']} is finished, apart from one piece. Everybody has looked under the table, and at each other.", "village", 4)
+        village.tell(words.JIGSAW_NEARLY[puzzle["number"] % len(words.JIGSAW_NEARLY)].format(pub=village.map.places["pub"]["name"]), "village", 4)
 
 
 def _pocket(village, puzzle, not_this_one=""):

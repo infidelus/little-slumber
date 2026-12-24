@@ -62,6 +62,31 @@ class LivingVillage(unittest.TestCase):
         cls.village = Village(7, WINTER)
         cls.village.run(40 * DAY)
 
+    def test_not_the_same_thing_every_week(self):
+        village = Village(6, date(2027, 1, 3), warm_up=0)
+        village.run(60 * DAY)
+        happened = [s["versions"][0]["key"] for s in village.stories if not s.get("invented")]
+        self.assertGreater(len(happened), 40)
+        self.assertGreater(len(set(happened)), len(happened) * 0.6)
+        for i, key in enumerate(happened):
+            self.assertNotIn(key, happened[max(0, i - 15):i])
+
+    def test_rumours_to_choose_from(self):
+        village = Village(6, date(2027, 1, 3), warm_up=0)
+        someone = village.living()[0]
+        today = meddling.rumours_today(village, someone)
+        self.assertEqual(len({r["key"] for r in today}), 24)
+        self.assertEqual(today, meddling.rumours_today(village, someone))
+        village.run(DAY)
+        self.assertNotEqual(today, meddling.rumours_today(village, someone))
+
+    def test_every_way_of_saying_it(self):
+        for line in words.CONFRONTED:
+            self.assertEqual({p for p in ("{who}", "{teller}", "{told}") if p in line}, {"{who}", "{teller}", "{told}"})
+        for line in words.BIRTHDAYS:
+            self.assertIn("{age}", line)
+            self.assertIn("{name}", line)
+
     def test_same_village_every_time_the_program_starts(self):
         """Python shuffles its sets differently each time it is started, so this has to start it twice."""
         script = ("import hashlib; from datetime import date; from slumber.sim import Village; v = Village(2, date(2027, 4, 25), warm_up=0); "

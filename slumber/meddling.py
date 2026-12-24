@@ -5,6 +5,8 @@ You can start a rumour, invite two people to tea, or leave a pie on a doorstep.
 None of them does anything by magic. The rumour spreads (or doesn't) like any
 other, the tea is a real appointment, and the pie sets somebody wondering.
 """
+import random
+
 from . import gossip, words
 
 DAY = 1440
@@ -27,6 +29,16 @@ def rumours_about(village, subject):
         if season in needs.get("season", [season]) and (not needs.get("adult") or village.is_adult(subject)):
             choices.append(dict(key=incident["key"], text=f"{incident['did'][0]} {incident['thing'][0]}"))
     return choices
+
+
+def rumours_today(village, subject):
+    """Two dozen of them, and a different two dozen tomorrow. Your own (see mine.py) are always there."""
+    everything = rumours_about(village, subject)
+    yours = [r for r in everything if r["key"].startswith("mine: ")]
+    others = [r for r in everything if r not in yours]
+    dice = random.Random(f"rumours {village.seed} {village.minute // DAY} {subject.id}")
+    picked = [r["key"] for r in dice.sample(others, min(24, len(others)))]
+    return yours + [r for r in others if r["key"] in picked]
 
 
 def whisper(village, listener, subject, key):

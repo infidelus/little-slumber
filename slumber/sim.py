@@ -596,7 +596,7 @@ class Village:
     def _incident(self, only=None):
         """Something small happens to somebody, somewhere it could really have happened. Returns whether it did."""
         rng, season, sky = self.rng, self.season(), self.sky()
-        recent = [s["versions"][0]["key"] for s in self.stories[-7:]]
+        recent = [s["versions"][0]["key"] for s in self.stories[-20:]]
         possible = []
         for p in self.living():
             if not p.place or p.activity == "asleep" or p.age(self.today()) < 5 or (only and p is not only):
@@ -785,7 +785,8 @@ class Village:
             age = p.age(today)
             p.mood += 15
             note = " A telegram from the King is expected." if age == 100 else ""
-            self.tell(f"{p.name} is {age} today.{note}", "birthday", 5 if age % 10 == 0 else 2, [p])
+            line = words.BIRTHDAYS[(age + p.she) % len(words.BIRTHDAYS)] if age > 12 else words.BIRTHDAYS[0]
+            self.tell(line.format(name=p.name, age=age) + note, "birthday", 5 if age % 10 == 0 else 2, [p])
             if age == 66 and p.job:
                 title = JOBS[p.job][0]
                 p.job = ""

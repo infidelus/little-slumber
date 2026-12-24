@@ -717,7 +717,7 @@ def bonds(keeper, query):
 
 def sayable(keeper, query):
     v = keeper.village
-    return meddling.rumours_about(v, v.people[query["id"][0]])
+    return meddling.rumours_today(v, v.people[query["id"][0]])
 
 
 def meddle(keeper, body):
