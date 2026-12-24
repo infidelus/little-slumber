@@ -412,3 +412,13 @@ div.option.wrong { text-decoration: line-through; }
 .marsh { cursor: pointer; }
 .marsh ~ .row { margin: 10px 0; }
 .marsh ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.slip { margin: 14px 0; padding: 12px 14px; background: #f4ecd6; color: #2b2622; border-radius: 2px; box-shadow: 0 2px 0 #00000033; }
+.slip:nth-of-type(odd) { transform: rotate(-.35deg); }
+.slip blockquote { margin: 0 0 8px; font-style: italic; font-size: 1.08em; }
+.slip ul { margin: 0 0 6px; padding-left: 18px; }
+.slip p { margin: 6px 0; }
+.slip .small { color: #6b6252; font-size: .88em; }
+.slip .link { color: #2f5b56; }
+.slip .row { margin-top: 8px; }
+.slip .action { text-align: left; }
+.bench ~ p.answer { margin-top: 10px; }

@@ -96,6 +96,9 @@ and everything below can be reached from there. Or just watch.
   bear who keeps it under his hat.") You have two tries at each.
 - **Lead a walk across the marsh.** It is the short way to the pub, and it is different every day. The
   ground tells you how many bogs it is next to. Each mistake costs somebody a wellington.
+- **Look in the jar in the church porch.** People leave slips in it about things they would like and would
+  never ask for. Work out whose they are, and see to it quietly. If somebody wants a different hat, they
+  will wear it.
 - **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
   that really happened, and the labels give the best version going round. You may point out the
   mistakes, if you must.
@@ -223,6 +226,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/bells.py` | Who is on the other ropes in the bell tower |
 | `slumber/counter.py` | Minding the shop |
 | `slumber/marsh.py` | The way across the marsh |
+| `slumber/hopes.py` | The jar in the church porch |
 | `slumber/museum.py` | The museum, and its curator |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |

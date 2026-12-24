@@ -1386,3 +1386,33 @@ MARSH_SUNK = ["{a} has gone in up to the knee. The leg has come back. The wellin
               "That was not grass. {a} would like everybody to stop laughing.", "The marsh has taken a wellington from {a}, and does not give receipts."]
 MARSH_ARRIVED = ["Everybody has reached the pub, with both feet dry. The landlord has asked which way you came, and does not believe you.", "Everybody has reached the pub. One of them has one wet sock, and will be telling people about it.",
                  "Everybody has reached the pub, though two of them are sharing a pair of wellingtons.", "Everybody has reached the pub, eventually. The landlord has put newspaper down.", "Everybody has reached the pub. They have asked whether there is a road, and there is."]
+
+
+# ---------------------------------------------------------------------------
+# The jar in the church porch. "slips" are what is written, "favour" is what you can do
+# about it, and "after" is what the news says, which never knows that it was you.
+# ---------------------------------------------------------------------------
+HOPES = {
+    "sorry": dict(slips=["I said something I should not have said. I have thought of a better thing to say, but it has been too long now.", "I would like it to be over. I can't be the one to go first, because I said that I wouldn't.", "I cross the road so as not to meet somebody. It's a very small village, and I'm wearing out my shoes."],
+                  favour="Put a note through {b}'s door that says 'Sorry', and is not signed", after="{b} has had a note that said 'Sorry', and went straight round to {a}, who had not written it, and was sorry too. They are speaking again."),
+    "friend": dict(slips=["I would like somebody to sit next to. I don't mind if they talk.", "I know everybody, and I say good morning to all of them. It's the afternoons.", "I made too much soup again. It would be nice to make the right amount, for two."],
+                   favour="Leave two cups out at the hall, and tell {first} and {b} separately that there is tea", after="{a} and {b} have found that they take their tea the same way. They were at it until somebody wanted to lock up."),
+    "dog": dict(slips=["I talk to the kettle. I think I would rather talk to something that looks up.", "I have a hook by the door that's just right for a lead.", "I go for a walk every evening, and people look at me as though I've lost something."],
+                favour="Mention {first} to the farmer, whose dog has had puppies", after="{a} opened the door to find a basket on the step, with {thing} in it. {thing} has already had one of the slippers."),
+    "birthday": dict(slips=["It's my birthday soon. I'm not saying anything. I'm only saying that I'm not saying anything.", "I don't want any fuss made this year. A bit of fuss. Not none.", "I shall be a year older shortly, and I expect that nobody has noticed, and I'm quite all right."],
+                     favour="Leave a card for {first}, signed 'From everybody'", after="{a} has had a birthday card signed 'From everybody', a little early, and has put it where people can see it from the road."),
+    "hobby": dict(slips=["Everybody thinks that I only care about one thing. I should like to have a go at something else, and not be asked about it.", "I've done the same thing every Saturday for years, and I've started to go off it, and I've still got all the equipment.", "I want to try something new. If I'm no good at it, I would like nobody to have been watching."],
+                  favour="Leave what {first} will need for {thing} on the back step, after dark", after="{a} has taken up {thing}. {first} says that it was meant to be, and that somebody must have left the things there by mistake."),
+    "hat": dict(slips=["I saw myself in the shop window, and I thought, who's that, and why is that on their head? Or not on it.", "I should like to be somebody who can wear a different hat.", "My head's been the same since I came here. I'm not brave enough to go into the shop and try one on."],
+                favour="Leave {thing} on the peg nearest the door, with {first}'s name in it", after="{a} has been seen in {thing}. Four people have said that it suits {them}, and one of those was not even asked."),
+    "coat": dict(slips=["This coat has been to more funerals than the vicar.", "I'd like a different colour, just once. I've been the same colour since I was measured for it.", "People wave at my coat from the far side of the green. I'm not sure they know that I'm in it."],
+                 favour="Send a parcel to {first}, with a {thing} coat in it", after="{a} has had a parcel with a {thing} coat in it, and has been round the green three times, slowly."),
+    "noticed": dict(slips=["I do it every week, and I do it well, and nobody's ever said. I don't suppose anybody will.", "I'm not asking for a medal. I wouldn't know where to put it. I'd only like somebody to say 'That's good, that is.'", "If I stopped, I wonder how long it would be before anybody asked where I'd got to."],
+                    favour="Leave {first} an unsigned note that says 'That's good, that is', and is about the {hobby}", after="{a} has had a note, from nobody, to say how well {their} {hobby} is coming along. {first} has read it to the postman."),
+}
+HAND = {      # how each sort of person writes a slip
+    "chatty": "It goes on over the back, and up the side.", "nosy": "Somebody has unfolded all the others, to have a look.", "kind": "It has a small flower drawn in the corner, and 'only if it's no trouble'.", "grumpy": "The pen has gone through the paper.", "shy": "The writing is so small that you have to hold it up to the window.", "proud": "It is written with a very good pen.",
+    "dreamy": "There is a picture of a cloud on it, and one word is missing.", "tidy": "It has been folded exactly into eight, and there are lines ruled on it in pencil.", "daring": "It is written in red, and underlined.", "honest": "It begins 'I may as well say so'.", "early": "It was in the jar before the church was unlocked.", "nightowl": "There is candle wax on it.",
+}
+HOPE_YES = ["{a} went pink, and asked who told you, and then looked at the floor and said yes.", "{a} said 'I don't know what you mean', in a way that meant that you had it right.", "{a} looked round to see who was listening, and nodded."]
+HOPE_NO = ["{a} has no idea what you are talking about, and would now like to.", "It was not {a}, who has told you what they would have written, at length.", "{a} says no, and that it's a very good jar, though.", "Not {a}. You have been asked whether you are feeling quite well."]
