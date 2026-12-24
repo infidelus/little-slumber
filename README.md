@@ -124,6 +124,8 @@ are worth looking out for:
 
 - **Every Saturday** the village plays one of its neighbours at football or cricket, with whoever
   turns up. If too few do, there is always the labrador.
+- **On Easter Sunday** twelve painted eggs are hidden about the map, each with a clue. The children start
+  at two o'clock, so be quick. Any that nobody finds are there for a week.
 - **On the second Saturday in July** it is the Village Fete. Guess the weight of the cake, throw things
   at coconuts, and judge the dog show, which nobody who lives there would dare to do.
 - **At Hallowe'en** some of the owners of the headstones get up, each with something left
@@ -193,6 +195,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/eggs.py` | The Easter egg hunt |
 | `slumber/fete.py` | The stalls at the Village Fete |
 | `slumber/skating.py` | Skating, and how the judges tell a star from a potato |
 | `slumber/snowman.py` | The snowman, from first snow to puddle |

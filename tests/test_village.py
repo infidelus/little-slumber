@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1155,6 +1155,54 @@ class TheFete(unittest.TestCase):
         self.assertEqual(len(words.SHY_SAYS), fete.COCONUTS)
 
 
+class EasterEggs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2027, 3, 28), warm_up=2)
+        cls.v.run((9 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_without_you(self):
+        v = self.copy()
+        v.run(7 * 60)
+        self.assertEqual(len(eggs.left(eggs.current(v))), eggs.LEFT)
+        self.assertTrue(any("won the egg hunt" in l["text"] and "Four eggs are still" in l["text"] for l in v.chronicle))
+        self.assertTrue(all(e.get("clue") or e["note"] for e in eggs.page(v)["eggs"]))
+        v.run(8 * DAY)
+        self.assertFalse(eggs.page(v)["on"])
+        self.assertEqual(eggs.on_the_map(v), [])
+
+    def test_all_of_them(self):
+        v = self.copy()
+        for n in (-1, 12, True, None, "1", 1.0):
+            with self.assertRaises(ValueError):
+                eggs.find(v, n)
+        for n in range(eggs.MANY):
+            self.assertEqual(eggs.find(v, n)["left"], eggs.MANY - 1 - n)
+        with self.assertRaises(ValueError):
+            eggs.find(v, 3)
+        self.assertTrue(any("Every one of them" in l["text"] for l in v.chronicle))
+        v.run(7 * 60)
+        self.assertTrue(any("against children" in l["text"] for l in v.chronicle))
+
+    def test_hiding_places(self):
+        for seed in range(25):
+            v = Village(seed, date(2027, 3, 28), warm_up=0)
+            v.run((8 * 60 - v.minute) % DAY)
+            found = eggs.current(v)["eggs"]
+            self.assertEqual(len(found), eggs.MANY)
+            self.assertEqual(len({e["style"] for e in found}), eggs.MANY)
+            for i, e in enumerate(found):
+                self.assertNotIn(v.map.get(int(e["x"]), int(e["y"])), ("~", None), (seed, e["spot"]))
+                for other in found[:i]:
+                    self.assertGreater(math.dist((e["x"], e["y"]), (other["x"], other["y"])), 1, (seed, e["spot"], other["spot"]))
+
+    def test_words(self):
+        self.assertGreaterEqual(len(words.EGG_NOTES), eggs.MANY)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1509,7 +1557,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

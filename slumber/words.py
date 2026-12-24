@@ -936,3 +936,30 @@ DOG_WINS = ["{owner} cried. {dog} ate the card.", "There was applause, and a cer
 DOG_AGAIN = ["", "{dog} again. There was a murmur.", "{dog} once more. {owner} has started to make a speech."]
 SHY_SAYS = ["Not one. A man in the next field has asked you to stop.", "One coconut. It may have been about to fall off anyway.", "Two. The stallholder has stopped smiling.",
             "Three! That is a prize, and the prize is a coconut.", "Four! Every one that isn't glued on. The stallholder would like a word."]
+
+
+# ---------------------------------------------------------------------------
+# The Easter egg hunt
+# ---------------------------------------------------------------------------
+NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+EGG_CLUES = {
+    "church": "I could have reached this one from the pulpit, with a longer arm.", "pub": "Hiding eggs is thirsty work. I leaned on a wall to think about it.",
+    "shop": "This one is next to a great many things that cost more than they did last year.", "bakery": "It smelled of buns, and I was very brave.",
+    "school": "By the wall that the seven times table is kept behind.", "hall": "Where the raffle is drawn, but on the outside.",
+    "surgery": "Somebody inside was saying \u2018aah\u2019.", "farm": "Something mooed at me. I put the egg down and left.",
+    "bench": "Sit down for a minute. You are nearly on it.", "churchyard": "It is among people who can be trusted not to tell.",
+    "pond": "The ducks know, and one of them has been sitting on it.", "bridge": "On the near bank. If it rolls, it belongs to the sea.",
+    "shed": "With the rakes, where a marrow might mistake it for a relation.", "scarecrow": "A person in a field held out both arms, and said nothing. I took it as permission.",
+    "wood": "You will not see it for the trees. It is at the foot of the last one.",
+}
+EGG_HOMES = ["By a wall belonging to {name}, who was in the bath, and singing.", "Beside {name}\u2019s cottage. I knocked something over, and blamed a cat.",
+             "Under the end window at {name}\u2019s. The curtains moved. I waved."]
+EGG_NOTES = [
+    "Painted by {first}, who has included the vicar. The vicar has not noticed.", "Painted by {first}, in the dark, by the look of it.",
+    "Painted by {first}. It is signed, dated, and numbered one of one.", "{first} painted this, and is not happy with the back of it.",
+    "{first} painted this one while on the telephone.", "Painted by {first}, who had meant to have it for breakfast.",
+    "The work of {first}, who used up the paint from the kitchen window.", "Painted by {first}. A second name has been scratched out.",
+    "{first} says that it is a view of the village from above. It is a very good likeness of an egg.", "Painted by {first}. It rattles.",
+    "Painted by {first}, who asks for it to be sent back afterwards.", "{first} painted this. There is a thumb print, which is also {first}\u2019s.",
+    "Painted by {first}. On the bottom, very small, it says \u2018help\u2019.", "By {first}, after a famous painting, though not very closely after.",
+]

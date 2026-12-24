@@ -58,7 +58,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete() };
+  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -66,7 +66,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   drawToday(); fill(todays,
-    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.fete ? also("The Village Fete", () => drawFete()) : null, state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
+    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.eggs.length ? also("The Easter egg hunt", () => drawEggs()) : null, state.fete ? also("The Village Fete", () => drawFete()) : null, state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("A map to keep", () => openWallMap()), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
@@ -91,7 +91,7 @@ function newVillage() {
   const fill2 = (...c) => box.replaceChildren(...c.flat());
   const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
   const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["Christmas Day, as dinner is served", `${year}-12-25`, 12.75], ["The night of the pantomime", `${year}-12-29`, 18.25], ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6],
-    ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 12]];
+    ["Easter Sunday, before the egg hunt", state.easter, 9], ["May Day morning", `${year}-05-01`, 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 12]];
   fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
     el("p", { className: "quiet" }, "When should the new one begin?"),
     days.map(([label, date, hour]) => el("div", { className: "line" }, el("button", { className: "link", onclick: () => found(date, hour) }, label))),
@@ -533,6 +533,7 @@ function frame(time) {
   for (const [turn, len, wide] of [[state.now / 720, 3.6, 1.4], [state.now / 60, 5.6, .9]]) { const a = turn * Math.PI * 2 - Math.PI / 2; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); pen.stroke(); }
   if (state.frozen) scratches(pen); else ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
+  hiddenEggs(pen);
   if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
   for (const w of creatures.values()) if (!NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed);
@@ -724,6 +725,7 @@ let drag = null; const touches = new Map();
 const toMap = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / view.zoom + view.x, (e.clientY - r.top) / view.zoom + view.y]; };
 function under([x, y]) {
   for (const [cx, cy, chat] of earshot) if (Math.hypot(cx - x, cy - y) < 11) return { chat };
+  const egg = eggUnder(x, y); if (egg) return { egg };
   let best = null, near = 14;
   for (const f of figures.values()) if (!f.inside) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
   for (const g of spirits.values()) if (Math.hypot(g.x - x, g.y - 14 - y) < 18) return { creature: { ghost: g.id, name: g.name } };
@@ -759,6 +761,7 @@ canvas.addEventListener("pointermove", e => {
   else if (hit.cat !== undefined) tip.replaceChildren(el("b", {}, state.cats[hit.cat][0]), ", a cat. Click to see what it has been up to");
   else if (hit.river) tip.replaceChildren(el("b", {}, "The bridge"), ". Click to fish from it");
   else if (hit.thing) tip.replaceChildren(el("b", {}, hit.thing[0].toUpperCase() + hit.thing.slice(1)), ", by order of the parish council");
+  else if (hit.egg) tip.replaceChildren(el("b", {}, "An egg!"), " Click to pick it up");
   else if (hit.snowman) tip.replaceChildren(el("b", {}, state.snowman.name), ". Click to see to its hat");
   else if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
   else if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
@@ -771,7 +774,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
