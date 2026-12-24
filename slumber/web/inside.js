@@ -57,6 +57,12 @@ class Room {
     this.disc(x + 33, f - 78, 9, "#f4f0e2"); c.beginPath(); for (const [turn, len] of [[state.now / 720, 4], [state.now / 60, 7]]) { const a = turn * Math.PI * 2 - Math.PI / 2; c.moveTo(x + 33, f - 78); c.lineTo(x + 33 + Math.cos(a) * len, f - 78 + Math.sin(a) * len); } c.stroke();
   }
   tree(x, y) { const c = this.c; this.box(x - 6, y - 9, 12, 9, "#a5533f"); for (let i = 0; i < 4; i++) this.poly(["#2f5a3d", "#356444", "#3c6e4b", "#447853"][i], [x - 24 + i * 5, y - 9 - i * 14], [x, y - 34 - i * 14], [x + 24 - i * 5, y - 9 - i * 14]); for (let i = 0; i < 13; i++) { const h = scatter(i, 40); this.c.fillStyle = ["#f4c74f", "#e2604a", "#8fc4e0", "#fff3c9"][i % 4]; c.beginPath(); c.arc(x + (scatter(i, 41) - .5) * 38 * (1 - h), y - 13 - h * 52, 2.4, 0, 7); c.fill(); } }
+  /* The same sort of wireless as yours. The dial lights up if anybody is listening to it. */
+  wireless(x, y, on) {
+    const c = this.c; c.fillStyle = "#8f5f38"; c.strokeStyle = INK; c.beginPath(); c.roundRect(x, y - 21, 32, 21, [8, 8, 1, 1]); c.fill(); c.stroke(); this.box(x + 4, y - 17.5, 24, 6.5, "#c9ad78", "#5a371f"); this.box(x + 4, y - 9, 24, 4, on ? "#ffe9ae" : "#4a4030", "#5a371f"); if (!on) return;
+    const g = c.createRadialGradient(x + 16, y - 8, 2, x + 16, y - 8, 34); g.addColorStop(0, "rgba(255,214,130,.5)"); g.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = g; c.fillRect(x - 18, y - 42, 68, 68); c.fillStyle = c.strokeStyle = "#3a2317"; c.lineWidth = 1.2;
+    for (let i = 0; i < 2; i++) { const k = calm || !state.speed ? .35 + i * .3 : (performance.now() / 2600 + i / 2) % 1, nx = x + 8 + i * 13 + Math.sin(k * 6 + i) * 4, ny = y - 23 - k * 22; c.globalAlpha = Math.min(1, (1 - k) * 2, k * 5); c.beginPath(); c.ellipse(nx, ny, 2.4, 1.8, -.4, 0, 7); c.fill(); c.beginPath(); c.moveTo(nx + 2.1, ny); c.lineTo(nx + 2.1, ny - 8); c.lineTo(nx + 5, ny - 6); c.stroke(); } c.globalAlpha = 1; c.lineWidth = 1.6;
+  }
   cat(x, y, colour) { const c = this.c; this.disc(x, y - 7, 15, colour, .5); this.disc(x - 12, y - 10, 6.5, colour, .9); this.poly(colour, [x - 17, y - 14], [x - 17, y - 21], [x - 12, y - 16]); this.poly(colour, [x - 11, y - 16], [x - 8, y - 21], [x - 7, y - 14]); c.lineWidth = 3; c.beginPath(); c.moveTo(x + 13, y - 4); c.quadraticCurveTo(x + 2, y + 1, x - 7, y - 3); c.stroke(); c.lineWidth = 1.6; }
 
   person(f, x, y, seat, extra = {}) {
@@ -109,6 +115,7 @@ const ROOMS = {
     c.fillStyle = "rgba(255,255,255,.16)"; for (let i = 0; i < 90; i++) { c.beginPath(); c.arc((i % 15) * 26 + (Math.floor(i / 15) % 2) * 13, 12 + Math.floor(i / 15) * 24, n % 2 ? 3 : 1.8, 0, 7); c.fill(); }
     r.window(40, 38); r.curtains(40, 38, ["#a5533f", "#4d7a6a", "#79446b", "#c08a2d"][n % 4]); r.picture(124, 40, 38, 30, n); r.fire(180, state.temp < 13);
     r.shelf(272, 56, 80, (x, y, i) => i % 4 === 3 ? r.disc(x + 4, y - 5, 4.4, "#c4553f") : r.box(x, y - 14 - (i * n) % 5, 7, 14 + (i * n) % 5, ["#3d6690", "#c4553f", "#4d7a45", "#e0ae4d"][(i + n) % 4])); r.box(280, ROOM.floor - 44, 66, 44, "#8a6240"); for (const d of [0, 1]) { r.box(284 + d * 31, ROOM.floor - 40, 27, 36, "#9c7350"); r.disc(284 + d * 31 + (d ? 4 : 23), ROOM.floor - 22, 1.8, "#e0ae4d"); }
+    r.wireless(298, ROOM.floor - 44, folk.some(f => /wireless/.test(f.activity)));
     c.fillStyle = ["#79446b", "#3d6690", "#a5533f"][n % 3]; c.globalAlpha = .55; c.beginPath(); c.ellipse(186, 214, 130, 24, 0, 0, 7); c.fill(); c.globalAlpha = 1;
     if (state.month === 12) { r.tree(332, 172); c.strokeStyle = "#4d7a45"; c.lineWidth = 4; c.beginPath(); c.moveTo(176, 88); c.quadraticCurveTo(213, 102, 250, 88); c.stroke(); c.lineWidth = 1.6; }
     if (folk.some(f => /4\.15/.test(f.activity))) { c.strokeStyle = "#5a4632"; c.lineWidth = 5; c.setLineDash([2, 4]); c.beginPath(); c.ellipse(186, 236, 120, 10, 0, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 1.6; const a = calm || !state.speed ? 4 : performance.now() / 1500; for (let i = 0; i < 3; i++) { const b = a - i * .22; r.box(186 + Math.cos(b) * 120 - 10, 236 + Math.sin(b) * 10 - 13, 20, 12, i ? "#a5533f" : "#2f5a3d"); if (!i) { r.box(186 + Math.cos(b) * 120 - 7, 236 + Math.sin(b) * 10 - 19, 5, 6, INK); steam(c, 182 + Math.cos(b) * 120, 214 + Math.sin(b) * 10); } } }
@@ -209,7 +216,8 @@ function lookInside(p) {
       if (key !== said || !list.children.length) {
         said = key; note.hidden = !inside.length;
         list.replaceChildren(el("p", { className: "quiet" }, inside.length ? "Inside just now:" : "Nobody in at the moment."), ...inside.map(f => el("div", { className: "line" }, link({ id: f.id, name: f.full }), `, ${f.activity}`)),
-          ...(inside.filter(f => f.activity !== "asleep").length > 1 ? [el("button", { className: "action plain gap", onclick: () => drawListening({ place: p.id }).catch(() => {}) }, "Listen at the door")] : []));
+          el("div", { className: "row gap" }, inside.filter(f => f.activity !== "asleep").length > 1 ? el("button", { className: "action plain", onclick: () => drawListening({ place: p.id }).catch(() => {}) }, "Listen at the door") : null,
+            inside.some(f => /wireless/.test(f.activity)) ? el("button", { className: "action plain", onclick: () => { Object.assign(wireless, { at: 14, to: null, tape: null, since: wireless.on ? wireless.since : performance.now(), on: true }); drawWireless().catch(() => {}); } }, "Listen to the wireless as well") : null));
       }
     }
     requestAnimationFrame(paint);

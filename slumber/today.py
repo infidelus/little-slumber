@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, dominoes, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole
+from . import allotments, almanac, christmas, council, dinner, dominoes, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -107,6 +107,17 @@ def suggestions(village):
     man = village.snowman
     if man and not man["dressed"]:
         add(70, f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", "Do something about that", "snowman")
+
+    # The wireless.
+    radio = village.wireless or dict(heard=[], written=-1, solved=0)
+    if wireless.expected(village):
+        add(93, "Somebody is on the bench by the pond, trying to look as if they are not waiting for anybody.", "Go and sit down", "wireless")
+    elif radio["written"] == radio["solved"]:
+        add(42, "There is an envelope with some numbers on it, and you have not worked out what they say.", "Have another look", "wireless")
+    elif village.is_dark() and "numbers" not in radio["heard"]:
+        add(41, "There is something on the wireless that is not in the listings. It is only there after dark.", "Turn the dial", "wireless")
+    elif not radio["heard"]:
+        add(25, "There is an old wireless on the shelf, and it still works, if you give it a moment.", "Switch it on", "wireless")
 
     # The council.
     board, meeting = council.current(village), council.next_meeting(village)

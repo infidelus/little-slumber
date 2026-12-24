@@ -113,6 +113,10 @@ and everything below can be reached from there. Or just watch.
 - **Play dominoes in the pub.** Fives and threes, and the first to thirty-one, against anybody who is in there.
   How they play depends on who they are: one eases off when winning, one can see your dominoes in the window, and
   one or two will peg more than they should if you aren't counting.
+- **Switch on the wireless.** It is on a shelf, with a cat on it. There is a Pond Forecast, an everyday story of
+  lane folk, and a request programme that will read out anything you send in. All of it is about your own
+  village. Every word appears on the screen as well, so it works with the sound off. Turn the dial slowly, as not
+  everything is marked on it, and one or two things are only there after dark.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -144,6 +148,7 @@ and everything below can be reached from there. Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
@@ -248,6 +253,8 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/album.py` | The photograph album |
 | `slumber/museum.py` | The museum, and its curator |
 | `slumber/dominoes.py` | Dominoes in the pub, and how everybody plays |
+| `slumber/wireless.py` | The wireless: what is on, and when |
+| `slumber/programmes.py` | Everything that is said on the wireless |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/football.py` | The Boxing Day football match |

@@ -22,7 +22,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, wireless, words
+from slumber import programmes
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -2481,6 +2482,234 @@ class Dominoes(unittest.TestCase):
         self.assertEqual(dominoes.page(v)["beaten"], len(players))
 
 
+class TheWireless(unittest.TestCase):
+    TUNES = {"The Pips", "A Cat", "Three Blind Mice", "Silent Night", "Good King Wenceslas", "Deck the Halls", "Jingle Bells", "We Wish You a Merry Christmas"} | set(wireless.TUNES)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2027, 3, 4), warm_up=8)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def until(self, v, wanted, days=3):
+        for _ in range(days * DAY):
+            if wanted():
+                return
+            v.tick()
+        self.fail("it never happened")
+
+    def after_dark(self, v):
+        """Wait until somebody is reading out numbers, and work out what they say from the number of ducks."""
+        self.until(v, lambda: len(wireless.broadcast(v, "numbers")["lines"]) > 4)
+        lines = wireless.broadcast(v, "numbers")["lines"]
+        ducks = next(line for line in lines if type(line) is str and "Duck." in line).count("Duck.")
+        code = [[int(n) for n in re.findall(r"\d+", line["text"])] for line in lines if type(line) is dict and "code" in line]
+        text = " ".join("".join(chr((n - 1 - ducks) % 26 + 65) for n in word) for word in code)
+        return code, text, {str(n): letter for word, plain in zip(code, text.split()) for n, letter in zip(word, plain)}
+
+    def test_there_is_always_something_on(self):
+        for seed, day in ((3, date(2027, 2, 28)), (8, date(2026, 12, 30)), (14, date(2027, 10, 30)), (21, date(2026, 12, 23))):
+            v, last = Village(seed, day, warm_up=1), {}
+            for _ in range(2 * 24 * 3):
+                v.run(20)
+                for key, _ in wireless.STATIONS:
+                    show = wireless.broadcast(v, key)
+                    self.assertTrue(show["start"] <= v.minute < show["until"], (key, v.clock(v.minute)))
+                    self.assertEqual(show, wireless.broadcast(v, key))
+                    # Nothing begins until the last thing has finished.
+                    before = last.get(key, show)
+                    self.assertTrue(show["id"] == before["id"] or v.minute >= before["until"], (key, show["title"]))
+                    last[key] = show
+                    self.assertTrue(show["title"] and show["lines"])
+                    for line in show["lines"]:
+                        if type(line) is dict and "tune" in line:
+                            self.assertIn(line["tune"], self.TUNES)
+                            continue
+                        text = line["text"] if type(line) is dict else line
+                        self.assertNotRegex(text, r"[{}]|  | ,|,,|the the ", text)
+                        self.assertRegex(text, r"^[\u201c\u2018(A-Z0-9].*[.?!)\u201d\u2019\u2026:]$")
+                        self.assertEqual(text.count("("), text.count(")"), text)
+
+    def test_every_tune_is_in_the_browser(self):
+        web = Path(wireless.__file__).parent / "web"
+        written = (web / "wireless.js").read_text("utf-8").replace("\\u00e8", "\u00e8") + (web / "sound.js").read_text("utf-8")
+        for name in self.TUNES:
+            self.assertIn(f'"{name}"', written)
+
+    def test_listening_changes_nothing(self):
+        v = self.copy()
+        before = v.dumps()
+        for key in ("local", "numbers"):
+            wireless.broadcast(v, key)
+        page = wireless.page(v)
+        self.assertEqual(v.dumps(), before)
+        self.assertEqual(([s["key"] for s in page["stations"]], page["heard"], page["envelope"], page["bench"]), ([k for k, _ in wireless.STATIONS], [], None, False))
+        self.assertEqual([s["key"] for s in page["stations"] if s["marked"]], ["local", "light", "heavy", "over"])
+        self.assertEqual(sum(g["on"] for g in page["guide"]) + (v.minute % DAY < 320), 1)
+
+    def test_the_forecast_is_never_wrong(self):
+        for seed in range(4):
+            v = Village(seed, date(2027, 1, 5 + seed), warm_up=1)
+            for _ in range(8):
+                self.until(v, lambda: v.minute % DAY == 5 * 60 + 25)
+                said = " ".join(wireless.broadcast(v, "local")["lines"])
+                self.assertIn(programmes.POND_WEATHER[v.weather["am"]], said)
+                if v.weather["pm"] != v.weather["am"]:
+                    self.assertIn(programmes.POND_WEATHER[v.weather["pm"]][:-1] + " later", said)
+                v.tick()
+
+    def test_the_tapes(self):
+        v = self.copy()
+        self.until(v, lambda: v.minute % DAY == 13 * 60)
+        on_now = wireless.broadcast(v, "local", v.minute - v.minute % DAY + 7 * 60)
+        taped = wireless.tape(v, 7 * 60)
+        self.assertEqual((taped["title"], taped["lines"], taped["key"]), (on_now["title"], on_now["lines"], "tape"))
+        for wrong in (18 * 60, 7 * 60 + 1, None, "420", 7.0, True, -1):
+            with self.assertRaises(ValueError):
+                wireless.tape(v, wrong)
+
+    def test_finding_them(self):
+        v = self.copy()
+        for key, _ in reversed(wireless.STATIONS):
+            page = wireless.found(v, key)
+        self.assertEqual(page["heard"], [k for k, _ in wireless.STATIONS])
+        self.assertEqual(len(wireless.found(v, "sea")["heard"]), 8)
+        for wrong in ("teapot", None, 3, ["sea"]):
+            with self.assertRaises(ValueError):
+                wireless.found(v, wrong)
+
+    def test_the_numbers(self):
+        v, friends = self.copy(), None
+        for go in range(wireless.TINS):
+            code, text, answer = self.after_dark(v)
+            with self.assertRaises(ValueError):
+                wireless.check(v, answer)               # there is nothing on the envelope yet
+            page = wireless.write_down(v)
+            self.assertEqual(page["envelope"]["words"], code)
+            self.assertNotIn(text, json.dumps(page))
+            self.assertIn("not written anything", wireless.check(v, {})["said"])
+            first = next(iter(answer))
+            got = wireless.check(v, dict(answer, **{first: "Q" if answer[first] != "Q" else "Z"}))
+            self.assertEqual((got["solved"], got["said"]), (False, "One of those is wrong."))
+            got = wireless.check(v, {n: a for n, a in answer.items() if n != first})
+            self.assertEqual((got["solved"], got["said"]), (False, "So far, so good. There is one letter still to find."))
+            self.assertEqual(wireless.page(v)["envelope"]["letters"], {n: a for n, a in answer.items() if n != first})
+            for n in range(len(programmes.HINTS)):
+                self.assertEqual(len(wireless.ask_for_a_hint(v)["envelope"]["hints"]), n + 1)
+            with self.assertRaises(ValueError):
+                wireless.ask_for_a_hint(v)
+            v = Village.from_dict(json.loads(v.dumps()))
+            got = wireless.check(v, {n: a.lower() for n, a in answer.items()})
+            self.assertEqual((got["solved"], got["message"], got["tins"], got["envelope"]), (True, text, go + 1, None))
+            self.assertIn("biscuit", " ".join(got["story"]))
+            self.assertNotIn("{", " ".join(got["story"]))
+            # That is all until tomorrow night.
+            self.assertEqual(wireless.broadcast(v, "numbers")["title"], "A hum")
+            with self.assertRaises(ValueError):
+                wireless.write_down(v)
+        self.assertTrue(got["bench"])
+        self.assertFalse(wireless.expected(v))
+        with self.assertRaises(ValueError):
+            wireless.sit_down(v)
+        self.until(v, lambda: wireless.expected(v))
+        self.assertEqual([s["page"] for s in today.suggestions(v) if "bench" in s["text"]], ["wireless"])
+        one, shelf = wireless.sender(v), len(v.museum["shelf"])
+        friends = {p.id: p.relations.get(one.id, 0) for p in v.living()}
+        got = wireless.sit_down(v)
+        friend = v.people[v.wireless["friend"]]
+        self.assertGreater(friend.relations[one.id], friends[friend.id])
+        self.assertGreaterEqual(min(friend.relations[one.id], one.relations[friend.id]), 45)
+        self.assertEqual((got["met"], got["bench"], len(v.museum["shelf"])), (one.name, False, shelf + 1))
+        self.assertIn(one.first, v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            wireless.sit_down(v)
+        # They carry on, as they have got used to it. If they cannot, then somebody else does.
+        code, text, answer = self.after_dark(v)
+        self.assertIn(one.first, " ".join(line for line in wireless.broadcast(v, "numbers")["lines"] if type(line) is str))
+        one.alive = False
+        self.assertIn(friend.first, " ".join(line for line in wireless.broadcast(v, "numbers")["lines"] if type(line) is str))
+        one.alive = True
+        wireless.write_down(v)
+        self.assertEqual(wireless.check(v, answer)["message"], text)
+
+    def test_every_message_can_be_worked_out(self):
+        v = self.copy()
+        self.after_dark(v)
+        seen = []
+        for solved in range(wireless.TINS + len(programmes.SIGNALS)):
+            wireless._state(v).update(solved=solved, rest=-1)
+            seen.append(self.after_dark(v)[1])
+            self.assertRegex(seen[-1], r"^[A-Z]+( [A-Z]+)*$")
+        self.assertEqual(sorted(seen[wireless.TINS:]), sorted(programmes.SIGNALS))
+        self.assertTrue(all(any(place in text for place in programmes.PLACES) for text in seen[:wireless.TINS]))
+
+    def test_scribbling(self):
+        v = self.copy()
+        self.after_dark(v)
+        wireless.write_down(v)
+        for wrong in (None, [], "A", {"1": "AB"}, {"1": ""}, {"1": 3}, {"0": "A"}, {"27": "A"}, {"x": "A"}, {1: "A"}, {"1": "\u00e9"}, {"\u0661": "A"}, {"1": None}, {str(n): "A" for n in range(1, 40)}):
+            with self.assertRaises(ValueError):
+                wireless.fill(v, wrong)
+        self.assertEqual(wireless.page(v)["envelope"]["letters"], {})
+        # Whatever was on the envelope is still there in the morning, although the voice is not.
+        wireless.fill(v, {"07": "e"})
+        self.until(v, lambda: not v.is_dark())
+        self.assertEqual(wireless.page(v)["envelope"]["letters"], {"7": "E"})
+
+    def test_a_record_for_somebody(self):
+        for n, say in enumerate(programmes.REQUESTS):
+            v = self.copy()
+            v.run(n * 400)
+            someone = wireless.page(v)["ask"]["people"][n]["id"]
+            page = wireless.ask(v, someone, say, "Daisy Bell")
+            self.assertEqual((page["ask"]["done"], page["ask"]["coming"]["name"]), (True, v.people[someone].name))
+            with self.assertRaises(ValueError):
+                wireless.ask(v, someone, say, "Daisy Bell")
+            self.until(v, lambda: v.minute >= v.wireless["request"]["at"])
+            lines = wireless.broadcast(v, "light")["lines"]
+            self.assertIn(programmes.REQUESTS[say], lines[1])
+            self.assertIn({"tune": "Daisy Bell"}, lines)
+            self.assertTrue(any(v.people[someone].first in c["text"] and "wireless" in c["text"] for c in v.chronicle[-6:]), [c["text"] for c in v.chronicle[-6:]])
+            self.assertIsNone(wireless.page(v)["ask"]["coming"])
+            v.run(DAY)
+            wireless.ask(v, someone, say, "Greensleeves")
+        v = self.copy()
+        for who, say, tune in (("nobody", "know", "Daisy Bell"), (someone, "teapot", "Daisy Bell"), (someone, "know", "Teapot"), (None, None, None), ([], {}, 3), (someone, ["know"], "Daisy Bell"), (someone, "know", {})):
+            with self.assertRaises(ValueError):
+                wireless.ask(v, who, say, tune)
+
+    def test_saying_sorry(self):
+        """Somebody who has done something knows very well what the message means."""
+        v = self.copy()
+        a = v.people[wireless.page(v)["ask"]["people"][0]["id"]]
+        b = next(p for p in v.living() if v.is_adult(p) and not p.visiting and p.home != a.home)
+        for p in v.living():
+            p.memories = [m for m in p.memories if m[1] != a.id or m[2] >= 0]
+        v.recall(b, a, -40, "sat on my hat")
+        before = b.relations.get(a.id, 0)
+        wireless.ask(v, a.id, "know", "Greensleeves")
+        self.until(v, lambda: v.wireless["request"]["played"])
+        self.assertGreater(b.relations.get(a.id, 0), before)
+        self.assertIn("say sorry", b.memories[-1][3])
+
+    def test_worth_doing(self):
+        v = self.copy()
+        said = lambda: [s["text"] for s in today.suggestions(v) if s["page"] == "wireless"]
+        keep, today.ENOUGH = today.ENOUGH, 99
+        try:
+            self.until(v, lambda: v.minute % DAY == 12 * 60)
+            self.assertIn("still works", said()[0])
+            self.after_dark(v)
+            self.assertIn("after dark", said()[0])
+            wireless.found(v, "numbers")
+            self.assertEqual(said(), [])
+            wireless.write_down(v)
+            self.assertIn("envelope", said()[0])
+        finally:
+            today.ENOUGH = keep
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2835,7 +3064,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
