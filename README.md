@@ -95,6 +95,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Sit on the parish council.** It meets on the first Monday of the month and votes on one motion.
   Put one down yourself, or argue for or against somebody else's, with one word a day in the right
   ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
+- **Not sure where to start?** The News page begins with a few things worth doing at that moment.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
   what they are doing. Click on one of them to follow them home.
 - **Fish from the bridge.** Click on it, choose some bait, and pull when the float goes right under.
@@ -164,6 +165,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
+| `slumber/today.py` | What is worth doing just now |
 | `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |
 | `slumber/annual.py` | The Review of the Year, and who wins what |

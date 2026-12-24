@@ -52,14 +52,23 @@ async function render() {
 /* Worked out afresh each time, because today does not stay today. */
 function whenabouts(l) { const gone = Math.floor(state.t / 1440) - Math.floor(l.t / 1440); return `${["today", "yesterday"][gone] || l.on}, ${l.at}`; }
 
+/* What is worth doing just now. It is kept between drawings, so that the page does not jump. */
+const todays = el("div", { className: "todays" });
+let todaySaid = "";
+async function drawToday() {
+  const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
+  const pages = { churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing };
+  todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
+}
+
 function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
-  fill(el("h2", {}, "What's been going on"),
+  drawToday(); fill(todays,
     el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
-    lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
+    el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
 

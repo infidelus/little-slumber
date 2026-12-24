@@ -64,6 +64,12 @@ def wording(village, motion):
     return f"that {the(name)} be taken away" if motion["remove"] else f"that the village should have {name}"
 
 
+def question(village, motion):
+    """The same thing, to go after the word "whether"."""
+    name = label(village, motion["key"], motion["subject"])
+    return f"{the(name)} should be taken away" if motion["remove"] else f"the village should have {name}"
+
+
 # ---------------------------------------------------------------------------
 # Opinions
 # ---------------------------------------------------------------------------

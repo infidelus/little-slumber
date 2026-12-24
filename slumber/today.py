@@ -1,0 +1,80 @@
+"""
+What is worth doing in the village at this very moment.
+
+There is a good deal going on, and not all of it can wait. This picks out the
+few things that matter most just now. Once you have done something, it drops
+off the list. Looking at the list changes nothing.
+"""
+from . import almanac, allotments, christmas, council, ghosts, mystery, stranger, theatre
+
+DAY = 1440
+ENOUGH = 4                     # any more than this and it starts to feel like work
+
+
+def suggestions(village):
+    """The most pressing first: a sentence, what the button says, and the page that it opens."""
+    found, now, today = [], village.minute % DAY, village.today()
+
+    def add(matters, text, see, page):
+        found.append((matters, dict(text=text, see=see, page=page)))
+
+    # Tonight only.
+    up = ghosts.about(village)
+    if up:
+        add(100, f"{len(up)} of the people in the churchyard {'have' if len(up) > 1 else 'has'} got up, and only until dawn.", "Find out what they want", "churchyard")
+    elif (today.month, today.day) == (10, 31) and now < ghosts.RISE:
+        add(60, "It is Hallowe'en. They say the churchyard is best avoided after eight.", "Read the headstones", "churchyard")
+    show = village.show
+    if show and show["script"] and not show["done"]:
+        add(99, "The pantomime has started.", "Take your seat", "panto")
+    elif theatre.may_cast(village):
+        days = (almanac.date(today.year, *theatre.SHOW_DAY) - today).days
+        add(66, f"The pantomime is {'tomorrow' if days == 1 else f'in {days} days'}, and it is not too late to change who plays the cow.", "See the cast", "panto")
+
+    # Things to be solved.
+    case, visit = mystery.open_case(village), stranger.current(village)
+    if case:
+        left = case["guesses"]
+        add(80, f"Somebody has taken {case['item']}. You have {left} guess{'es' if left != 1 else ''} left.", "Look into it", "case")
+    if visit and visit["due"] is not None:
+        add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "case")
+    elif visit and not visit.get("guess"):
+        add(58, "There is a stranger at the pub, and you have not said who you think it is.", "See what has been noticed", "case")
+
+    # The council.
+    board, meeting = council.current(village), council.next_meeting(village)
+    days, motion = (meeting - today).days, board["motion"]
+    when = "this evening" if not days else "tomorrow evening" if days == 1 else f"in {days} days"
+    if motion and board["word"] != village.minute // DAY:
+        add(85 if days < 2 else 50, f"The parish council votes {when} on whether {council.question(village, motion)}.", "Have a word with somebody", "council")
+    elif not motion and days > council.NOTICE:
+        add(28, "The parish council has nothing to discuss. You could change that.", "Put down a motion", "council")
+
+    # The allotments.
+    plots = allotments.current(village)
+    if allotments.may_act(village):
+        mine, veg = plots["plots"][allotments.YOURS], plots["veg"]
+        name = plots["named"] or f"your {veg}"
+        days = (almanac.date.fromisoformat(plots["weighed"]) - today).days
+        if mine["pests"]:
+            add(75, f"Something is eating {name}.", "Go and see to it", "allotments")
+        elif plots["clues"] and not plots["caught"]:
+            add(62, f"Somebody has been interfering with the {veg}s at night, and has left clues.", "Work out who", "allotments")
+        else:
+            add(56 if days < 14 else 40, f"Nobody has seen to {name} today." + (f" It is weighed in {days} day{'s' if days != 1 else ''}." if 0 < days < 14 else ""), "Visit the allotments", "allotments")
+
+    # Christmas.
+    swap = christmas.this_year(village)
+    if swap and not swap["opened"]:
+        add(64, "There are parcels under the tree, and nobody has said that you can't feel them.", "Feel the parcels", "presents")
+
+    # And if there is nothing else.
+    quiz = village.quiz
+    if not quiz or quiz["day"] != village.minute // DAY or len(quiz["answers"]) < len(quiz["questions"]):
+        add(30, "Today's quiz is about the people who live here.", "See how well you know them", "quiz")
+    if village.is_dark() and today.month in (10, 11, 12, 1, 2) and "bishop" not in (village.angling or {}).get("book", {}):
+        add(45, "Something very large is moving about under the bridge.", "Fetch some cheese", "fishing")
+    else:
+        add(20, "The river is quiet, and there is room on the bridge.", "Go fishing", "fishing")
+    found.sort(key=lambda f: -f[0])
+    return [thing for _, thing in found[:ENOUGH]]

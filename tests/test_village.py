@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -1045,6 +1045,37 @@ class Fishing(unittest.TestCase):
         self.assertEqual(self.v.rng.getstate(), state)
 
 
+class WorthDoing(unittest.TestCase):
+    def pages(self, v):
+        found = today.suggestions(v)
+        self.assertLessEqual(len(found), today.ENOUGH)
+        for thing in found:
+            self.assertTrue(thing["text"].endswith("."), thing)
+            self.assertNotIn("{", thing["text"])
+        return [thing["page"] for thing in found]
+
+    def test_all_the_year_round(self):
+        v = Village(5, date(2026, 10, 25))
+        seen = set()
+        for _ in range(75 * 4):
+            seen |= set(self.pages(v))
+            v.run(DAY // 4)
+        self.assertLessEqual({"churchyard", "council", "allotments", "presents", "panto"}, seen)
+
+    def test_looking_changes_nothing(self):
+        v = Village(5, date(2026, 12, 20), warm_up=2)
+        before = v.dumps()
+        self.pages(v)
+        self.assertEqual(v.dumps(), before)
+
+    def test_what_is_done_drops_off(self):
+        v = Village(5, date(2026, 6, 10), warm_up=2)
+        v.plots["plots"][allotments.YOURS]["pests"] = True
+        self.assertIn("allotments", self.pages(v))
+        allotments.act(v, "pests", {})
+        self.assertNotIn("allotments", self.pages(v))
+
+
 class ReviewOfTheYear(unittest.TestCase):
     def test_new_year(self):
         v = Village(5, date(2026, 12, 20))
@@ -1139,7 +1170,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
