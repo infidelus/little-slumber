@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, bonfire, cats, chatter, christmas, council, diaries, jigsaw, dinner, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, theatre, visiting, wildlife, wireless, words, wassail
+from . import album, allotments, almanac, annual, bonfire, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, theatre, visiting, wildlife, wireless, words, wassail
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -307,6 +307,7 @@ class Village:
             album.watch(self)
             wireless.watch(self)
             stars.watch(self)
+            eclipses.watch(self)
             visiting.watch(self)
             allotments.watch(self)
             if now % 60 == 0:
@@ -396,10 +397,10 @@ class Village:
                 self._because(p, "event")
                 return self._send(p, event["place"], f"at {event['name']}", event["end"] - now)
 
-        # 3. A clear night, for anybody who would rather look at that than go to bed.
-        above = stars.lying_down(self, p)
+        # 3. An eclipse, or a clear night, for anybody who would rather look at that than go to bed.
+        above = eclipses.going(self, p) or stars.lying_down(self, p)
         if above:
-            self._because(p, "stars")
+            self._because(p, "event" if "Moon" in above[1] or "eclipse" in above[1] else "stars")
             return self._send(p, *above)
 
         # 4. Bed.

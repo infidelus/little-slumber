@@ -666,7 +666,8 @@ def point_at(keeper, body):
     v, do = keeper.village, body.get("do")
     try:
         got = {"look": lambda: stars.look(v), "found": lambda: stars.found(v, body["key"], body["stars"]), "name": lambda: stars.make_up(v, body["lines"], body["name"], body["turn"]),
-               "rub out": lambda: stars.rub_out(v, body["id"]), "wish": lambda: stars.make_a_wish(v, body["key"])}[do]()
+               "rub out": lambda: stars.rub_out(v, body["id"]), "wish": lambda: stars.make_a_wish(v, body["key"]),
+               "point": lambda: stars.point(v, body["key"]), "draw": lambda: stars.draw(v)}[do]()
         return dict(ok=True, **got, **stars.page(v))
     except ValueError as problem:
         said = str(problem)

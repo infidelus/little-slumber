@@ -121,6 +121,11 @@ and everything below can be reached from there. Or just watch.
   where they would be on that night over the middle of England. Somebody who can't sleep has drawn the village's own
   constellations on beer mats, and there are 23 to find, not all of them in the same month. Make up a few of your own,
   borrow the binoculars, wish on a shooting star, or look up whose starlight set out in the year that they were born.
+- **Earn the telescope.** Find five of the figures, and somebody will lend it to you. Saturn's rings, the craters along
+  the edge of the shadow on the Moon, and Jupiter's moons are all as they really are tonight. Draw the moons in the
+  notebook every night, as Galileo did, and you can work out which is which.
+- **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
+  the evening.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -154,6 +159,7 @@ and everything below can be reached from there. Or just watch.
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
+| ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
 | ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
@@ -263,6 +269,8 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/heavens.py` | Where the Sun, the Moon, the planets and the stars are, on any night |
 | `slumber/constellations.py` | The beer mats, and what everybody says about them |
 | `slumber/stars.py` | Who is lying on the green, and what they have shown you |
+| `slumber/telescope.py` | What there is to see through the telescope |
+| `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/football.py` | The Boxing Day football match |

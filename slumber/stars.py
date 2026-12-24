@@ -13,7 +13,7 @@ import random
 from datetime import date
 from pathlib import Path
 
-from . import almanac, constellations as up, heavens, wireless
+from . import almanac, constellations as up, eclipses, heavens, telescope, wireless
 from .people import JOBS
 
 DAY = 1440
@@ -285,6 +285,9 @@ def found(village, key, stars):
     first = stargazer(village)
     if len(state["found"]) == len(up.FIGURES) and first:
         village.tell(f"{first.name} has run out of beer mats. Every figure in the sky has been found, and the pub would like the rest back.", "village", 5, who=[first])
+    if len(state["found"]) == telescope.FIRST and first:
+        village.tell(f"{first.name} has carried a telescope out to the green, and is letting other people have a go.", "village", 4, who=[first])
+        return dict(told=_about(village, figure), lent=telescope.LENT.format(first=first.first))
     return dict(told=_about(village, figure))
 
 
@@ -377,6 +380,25 @@ def make_a_wish(village, key):
     return dict(said=up.WISHED)
 
 
+# -- the telescope ---------------------------------------------------------------
+def _things(village):
+    now = days(village)
+    return telescope.places(village, now, wanderers(village), heavens.sun_height(now) > -4, village.sky() in up.SOLID)
+
+
+def point(village, key):
+    """You have looked at something through the telescope."""
+    first = stargazer(village)
+    if telescope.see(village, _state(village), key, _things(village)) and first:
+        village.tell(f"{first.name} has shown you everything that there is to see through a telescope, and has gone in to put the kettle on.", "village", 4, who=[first])
+    return {}
+
+
+def draw(village):
+    telescope.draw(village, _state(village), _night(village.minute), days(village), _things(village))
+    return {}
+
+
 # -- the page --------------------------------------------------------------------
 def _about(village, figure):
     first = stargazer(village)
@@ -413,9 +435,10 @@ def page(village, turn=0):
     falling, many = shower(village.date_of(_night(village.minute) * DAY + 12 * 60))
     left = [f for f in up.FIGURES if f["key"] not in state["found"]]
     mats = [] if _nothing_to_see(village) else [dict(_shape(f), mat=f["mat"], needed=needed(f)) for f in left if _is_up(f["key"], now)]
-    sun = heavens.sun(now)
+    sun, soon = heavens.sun(now), now + 1 / 24
     return dict(t=village.minute, days=now, latitude=heavens.LATITUDE, longitude=heavens.LONGITUDE, sky=village.sky(), solid=village.sky() in up.SOLID, dark=is_dark(village), sun=sun,
-                moon=list(heavens.moon(now)) + list(heavens.moon_lit(now)), wanderers=[dict(name=w["name"], at=w["at"], bright=w["bright"], up=w["up"], far=w["far"], looks=w["looks"], text=_line_about(village, w)) for w in wanderers(village)],
+                moon=list(heavens.moon(now)) + list(heavens.moon_lit(now)), soon=[heavens.sun(soon), heavens.moon(soon)], shadow=round(heavens.shadow_wide(now), 4), eclipse=eclipses.page(village),
+                scope=telescope.page(village, state, _night(village.minute), now, _things(village), first.first if first else "Somebody"), wanderers=[dict(name=w["name"], at=w["at"], bright=w["bright"], up=w["up"], far=w["far"], looks=w["looks"], text=_line_about(village, w)) for w in wanderers(village)],
                 greeting=_greeting(village, first, there), cloudy=up.CLOUDY if village.sky() == "cloud" else "", waits=max(0, next_dark(village) - village.minute),
                 who=dict(id=first.id, name=first.name, first=first.first, there=first in there) if first else None, there=[dict(id=p.id, name=p.name, coat=p.coat) for p in there],
                 mats=mats, none="" if mats else up.ALL_FOUND if not left else up.NONE_UP, total=len(up.FIGURES),
@@ -428,7 +451,7 @@ def page(village, turn=0):
 
 def chart(village):
     """Everything that does not change from one minute to the next, so that it only has to be asked for once."""
-    return dict(facts={str(_by_name()[name]): fact for name, fact in up.STARS.items()}, smudges=up.SMUDGES, planets=up.PLANETS, moon=up.MOON,
+    return dict(craters=telescope.CRATERS, seas=telescope.SEAS, facts={str(_by_name()[name]): fact for name, fact in up.STARS.items()}, smudges=up.SMUDGES, planets=up.PLANETS, moon=up.MOON,
                 people=[dict(id=p.id, name=p.name, born=int(p.born[:4])) for p in sorted(village.living(), key=lambda p: p.name) if not p.guest and not p.visiting])
 
 
@@ -448,6 +471,9 @@ def up_there(village, start, dice):
         figure, stars = dice.choice(ready), catalogue()
         height, bearing = heavens.above(stars[joined(figure["key"])[0][0]], now)
         lines.append(up.UP_THERE_FIGURE.format(name=figure["name"].replace("The ", "the ", 1), where=whereabouts(height, bearing), proper=figure["proper"]))
+    next_one = eclipses.coming(village.date_of(start))
+    if next_one and (next_one - village.date_of(start)).days <= 7:
+        lines.append(eclipses.page(village)["next"] or eclipses.NOW[eclipses.on(next_one)["kind"]])
     falling, _ = shower(village.date_of(start))
     if falling:
         lines.append(up.UP_THERE_SHOWER.format(shower=falling["name"], about=falling["about"]))

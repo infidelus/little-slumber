@@ -517,4 +517,9 @@ canvas.sky.held { cursor: grabbing; }
 .whose select, .whose input { font: inherit; min-width: 0; max-width: 100%; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
 .whose input { width: 5em; }
 .whose [hidden] { display: none; }
-.sky ~ div > h3 { margin-top: 18px; color: var(--brass); font-weight: 400; }
+.sky ~ div h3 { margin-top: 18px; color: var(--brass); font-weight: 400; }
+.eyepiece { width: 300px; height: auto; margin: 6px auto; display: block; touch-action: none; }
+.eyepiece[hidden] { display: none; }
+.eyepiece ~ .row { margin: 8px 0; }
+.eyepiece ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.sky ~ div [hidden] { display: none; }

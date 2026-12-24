@@ -3,8 +3,8 @@ Where everything is in the sky, which nobody in the village has any say in.
 
 This is real astronomy, with nothing made up. Give it a date and a time, and it works
 out where the Sun, the Moon and the five planets that you can see without a telescope
-would be, if you were lying on your back in the middle of England. It knows nothing
-about the village.
+would be, if you were lying on your back in the middle of England. It also knows about
+Jupiter's moons, and eclipses. It knows nothing about the village.
 
 Every star has a fixed address, which works like latitude and longitude: how far round
 the sky it is, and how far up or down from the middle. (Astronomers call these right
@@ -170,6 +170,12 @@ def ring_tilt(along, off):
     return asin(sin(28.075) * cos(off) * sin(along - 169.508) - cos(28.075) * sin(off))
 
 
+def saturn_tilt(place):
+    """The same, from its address."""
+    x, y, z = cos(place[0]) * cos(place[1]), sin(place[0]) * cos(place[1]), sin(place[1])
+    return ring_tilt(atan2(y * cos(TILT) + z * sin(TILT), x), asin(z * cos(TILT) - y * sin(TILT)))
+
+
 def planet(name, days):
     """Its address, how bright it is, how much of it is lit, and how far away it is (1 is as far as the Sun)."""
     here, there = _from_the_sun("Earth", days), _from_the_sun(name, days)
@@ -181,6 +187,63 @@ def planet(name, days):
     bright = {"Mercury": -.42 + .038 * corner - 2.73e-4 * corner ** 2 + 2e-6 * corner ** 3, "Venus": -4.4 + .0009 * corner + 2.39e-4 * corner ** 2 - 6.5e-7 * corner ** 3,
               "Mars": -1.52 + .016 * corner, "Jupiter": -9.4 + .005 * corner, "Saturn": -8.88 + .044 * corner - 2.6 * tipped + 1.25 * tipped ** 2}[name] + 5 * math.log10(out * away)
     return address(along, off) + (round(bright, 1), round((1 + cos(corner)) / 2, 3), round(away, 3))
+
+
+# ---------------------------------------------------------------------------
+# Things for which you want a telescope
+# ---------------------------------------------------------------------------
+JUPITERS = ("Io", "Europa", "Ganymede", "Callisto")
+
+
+def jupiter_moons(days):
+    """The four that Galileo saw. For each: how far to the west of the middle of Jupiter it is, how far
+    to the north (1 is from the middle of Jupiter to the edge), and whether it is on the near side."""
+    slow = 172.74 + .00111588 * days
+    ours, its = 357.529 + .9856003 * days, 20.02 + .0830853 * days + .329 * sin(slow)
+    a, b = 1.915 * sin(ours) + .02 * sin(2 * ours), 5.555 * sin(its) + .168 * sin(2 * its)
+    between = 66.115 + .9025179 * days - .329 * sin(slow) + a - b
+    near, far = 1.00014 - .01671 * cos(ours) - .00014 * cos(2 * ours), 5.20872 - .25208 * cos(its) - .00611 * cos(2 * its)
+    away = math.sqrt(far * far + near * near - 2 * far * near * cos(between))
+    corner = asin(near / away * sin(between))
+    along = 34.35 + .083091 * days + .329 * sin(slow) + b
+    nod = 3.12 * sin(along + 42.8) - 2.22 * sin(corner) * cos(along + 22) - 1.3 * (far - away) / away * sin(along - 100.5)
+    then = days - away / 173                    # what you see is where they were three quarters of an hour ago
+    io, europa, ganymede, callisto = (start + speed * then + corner - b for start, speed in ((163.8069, 203.4058646), (358.414, 101.2916335), (5.7176, 50.234518), (224.8092, 21.48798)))
+    g, h = 331.18 + 50.310482 * then, 87.45 + 21.569231 * then
+    places = ((io + .473 * sin(2 * (io - europa)), 5.9057 - .0244 * cos(2 * (io - europa))), (europa + 1.065 * sin(2 * (europa - ganymede)), 9.3966 - .0882 * cos(2 * (europa - ganymede))),
+              (ganymede + .165 * sin(g), 14.9883 - .0216 * cos(g)), (callisto + .843 * sin(h), 26.3627 - .1939 * cos(h)))
+    return [(round(size * sin(turn), 2), round(-size * cos(turn) * sin(nod), 2), cos(turn) > 0) for turn, size in places]
+
+
+def _sun_wide(days):
+    """From the middle of the Sun to the edge. It is a little bigger in January, when we are nearer."""
+    return .26656 / (1.00014 - .01671 * cos(357.529 + .9856003 * days))
+
+
+def sun_covered(days):
+    """How much of the Sun is behind the Moon, from where you are standing: 0 nearly always, and 1 hardly ever."""
+    height, bearing = moon_above(days)
+    gap = apart((bearing, height), above(sun(days), days)[::-1])
+    ours, its = _sun_wide(days), asin(1737.4 / (moon(days)[2] - EARTH_KM * sin(height)))
+    if gap >= ours + its:
+        return 0.0
+    if gap <= abs(ours - its):
+        return min(1.0, (its / ours) ** 2)
+    a, b = acos((gap ** 2 + ours ** 2 - its ** 2) / (2 * gap * ours)), acos((gap ** 2 + its ** 2 - ours ** 2) / (2 * gap * its))
+    lens = ours ** 2 * (math.radians(a) - sin(2 * a) / 2) + its ** 2 * (math.radians(b) - sin(2 * b) / 2)
+    return lens / (math.pi * ours ** 2)
+
+
+def shadow_wide(days):
+    """How big the shadow of the Earth is, out where the Moon is."""
+    return 1.02 * (asin(EARTH_KM / _moon(days)[2]) + .0024 - _sun_wide(days))
+
+
+def moon_shaded(days):
+    """How far the Moon is into the shadow of the Earth. Less than 0 is not at all, and 1 or more is right inside."""
+    along, off, away = _moon(days)
+    gap, wide = acos(-cos(off) * cos(along - _sun_along(days))), asin(1737.4 / away)
+    return (shadow_wide(days) + wide - gap) / (2 * wide)
 
 
 # -- night and day ---------------------------------------------------------------

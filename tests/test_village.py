@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, theatre, today, visiting, wassail, wildlife, wireless, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
 from slumber import programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
@@ -2874,6 +2874,91 @@ class TheNightSky(unittest.TestCase):
             server.point_at(keeper, dict(do="explode"))
         self.assertEqual(len(server.sky_page(keeper, {"turn": ["-1"]})["names"]), stars.OFFERED)
         self.assertEqual(len(stars.chart(v)["people"]), len([p for p in v.living() if not p.guest and not p.visiting]))
+
+
+MOONS = [(3000.25, [(3.85, False), (7.18, True), (12.34, False), (24.4, False)]), (9907.5, [(5.19, False), (6.09, False), (0.16, False), (3.5, True)]), (11000.75, [(0.77, True), (9.01, True), (3.75, True), (26.19, True)])]
+
+
+class TheTelescope(unittest.TestCase):
+    def night(self, day=date(2027, 2, 14), many=5):
+        v = Village(3, day, warm_up=2)
+        v.weather.update(am="clear", pm="clear")
+        while v.minute % DAY != 22 * 60:
+            v.tick()
+        stars._state(v)["found"] = [f["key"] for f in constellations.FIGURES[:many]]
+        return v
+
+    def test_the_moons_of_jupiter(self):
+        """How far out each of them was, from the same proper library, and whether it was on the near side."""
+        for days, theirs in MOONS:
+            for (x, y, near), (out, side) in zip(heavens.jupiter_moons(days), theirs):
+                self.assertAlmostEqual(math.hypot(x, y), out, delta=.2)
+                self.assertEqual(near, side)
+
+    def test_you_have_to_earn_it(self):
+        v = self.night(many=4)
+        self.assertEqual((stars.page(v)["scope"]["lent"], "one more figure" in stars.page(v)["scope"]["said"]), (False, True))
+        with self.assertRaises(ValueError):
+            stars.point(v, "moon")
+        with self.assertRaises(ValueError):
+            stars.draw(v)
+        left = next(m for m in stars.page(v)["mats"])
+        self.assertIn("telescope", stars.found(v, left["key"], [n for line in left["lines"] for n in line])["lent"])
+        self.assertTrue(stars.page(v)["scope"]["lent"])
+
+    def test_looking_and_drawing(self):
+        v = self.night()
+        up = {t["key"]: t["up"] for t in stars.page(v)["scope"]["things"]}
+        self.assertEqual((up["moon"], up["jupiter"], up["sun"]), (True, True, False))
+        stars.point(v, "moon")
+        for wrong in ("sun", "teapot", None, 3):
+            with self.assertRaises(ValueError):
+                stars.point(v, wrong)
+        stars.draw(v)
+        with self.assertRaises(ValueError):
+            stars.draw(v)                                    # one row a night
+        scope = stars.page(Village.from_dict(json.loads(v.dumps())))["scope"]
+        self.assertEqual(([t["key"] for t in scope["things"] if t["seen"]], scope["drawings"][0]["day"], len(scope["drawings"][0]["moons"]), scope["drawn"]), (["moon"], "14 Feb", 4, True))
+        v.stars["scope"]["seen"] = [t[0] for t in telescope.THINGS if t[0] != "jupiter"]
+        stars.point(v, "jupiter")
+        self.assertTrue(any("put the kettle on" in c["text"] for c in v.chronicle))
+        v.weather["pm"] = "rain"
+        self.assertFalse(any(t["up"] for t in stars.page(v)["scope"]["things"]))
+
+    def test_the_eclipses_are_the_real_ones(self):
+        real = {date(1999, 8, 11): "Sun", date(2015, 3, 20): "Sun", date(2015, 9, 28): "Moon", date(2026, 8, 12): "Sun", date(2026, 8, 28): "Moon", date(2027, 8, 2): "Sun", date(2028, 1, 26): "Sun", date(2028, 12, 31): "Moon", date(2029, 12, 20): "Moon"}
+        for day, kind in real.items():
+            self.assertEqual((eclipses.on(day) or {}).get("kind"), kind, day)
+        self.assertEqual(eclipses._in(2027), [date(2027, 8, 2)])                       # and no others
+        self.assertGreater(eclipses.on(date(2026, 8, 12))["much"], .88)
+        self.assertEqual(eclipses.coming(date(2026, 12, 25)), date(2027, 8, 2))
+        self.assertIsNone(eclipses.on(date(2026, 3, 3)))                               # that one was for Australia
+
+    def test_everybody_comes_out(self):
+        for day, seen in ((date(2027, 8, 1), "colander"), (date(2029, 12, 19), "The shadow is round")):
+            best = eclipses.on(day + timedelta(days=1))["best"]
+            v, most = Village(3, day, warm_up=2), 0
+            v.run(17 * 60 + 5 - v.minute % DAY)
+            self.assertTrue(any("eclipse of the" in c["text"] and "tomorrow" in c["text"] for c in v.chronicle))
+            v.run(DAY - 17 * 60)
+            v.weather.update(am="clear", pm="clear")
+            while v.minute % DAY != best + 10 - best % 10:
+                v.tick()
+            most = sum(p.activity in eclipses.LOOKING.values() for p in v.living())
+            self.assertGreater(most, 8)
+            page = stars.page(v)
+            self.assertTrue(page["eclipse"]["now"]["clear"])
+            self.assertTrue(any(s["page"] == "stars" and "eclipse" in s["text"] for s in today.suggestions(v)))
+            v.run(50)
+            self.assertTrue(any(seen in c["text"] and "tomorrow" not in c["text"] for c in v.chronicle), day)
+            self.assertFalse(any(p.activity in eclipses.LOOKING.values() for p in v.living()))
+
+    def test_every_word_of_it(self):
+        text = [t[3] for t in telescope.THINGS] + [c[-1] for c in telescope.CRATERS + telescope.SEAS]
+        self.assertEqual(len(text), len(set(text)))
+        for name, up, along, km, said in telescope.CRATERS + telescope.SEAS:
+            self.assertLess(max(abs(up), abs(along)), 72, name)
+            self.assertTrue(said.endswith("."), name)
 
 
 class ThePost(unittest.TestCase):
