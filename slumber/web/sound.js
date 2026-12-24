@@ -82,9 +82,13 @@ class Soundscape {
     for (let i = 0; i < 7; i++) this.tone(1500 + Math.random() * 2200, .15 + Math.random() * .7, .05, .012, 900);
   }
 
-  /* A float going under. */
+  /* A domino going down, and somebody who cannot go. */
+  clack() { if (this.on && this.audio) { this.tone(1250, 0, .035, .16, 520, "triangle"); this.tone(310, 0, .07, .16, 130); } }
+  rap() { if (this.on && this.audio) for (const at of [0, .17]) { this.tone(190, at, .09, .3, 75); this.tone(620, at, .03, .08, 240, "triangle"); } }
+
   /* A cracker, which is mostly disappointment. */
   snap() { if (this.on && this.audio) { this.tone(1900, 0, .05, .2, 300); this.tone(700, .02, .08, .16, 120); } }
+  /* A float going under. */
   plop() { if (this.on && this.audio) { this.tone(420, 0, .12, .12, 130); this.tone(260, .09, .16, .08, 90); } }
 
   /* Called several times a second with the latest news from the village. */

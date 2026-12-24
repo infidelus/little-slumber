@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole
+from . import allotments, almanac, christmas, council, dinner, dominoes, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -76,6 +76,13 @@ def suggestions(village):
 
     if jigsaw.suspects(village):
         add(50, "The jigsaw in the pub is finished, apart from the last piece. Somebody has it in their pocket.", "Work out who", "jigsaw")
+
+    bones, sitting = dominoes.current(village), dominoes.here(village)
+    if bones and not bones["done"]:
+        yours, theirs = (words.COUNTING[n] for n in bones["score"])
+        add(55, f"Your game of dominoes is still on the table in the pub. It is {yours} to you, and {theirs} to {village.people[bones['who']].first}.", "Sit down again", "dominoes")
+    elif sitting and now >= 18 * 60 and (village.dominoes or {}).get("day") != village.minute // DAY:
+        add(46, f"{sitting[0].name} is in the pub, and would like a game of dominoes.", "Sit down", "dominoes")
 
     hunt = eggs.current(village)
     if hunt and eggs.left(hunt):

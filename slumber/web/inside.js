@@ -2,7 +2,7 @@
 "use strict";
 
 const ROOM = { w: 372, h: 250, floor: 152 };
-const SITTING = /crossword|paper|wireless|cup of tea|lunch|reading|quiet half|knitting|cribbage|service|quiz|council|drawing|at school|circle/;
+const SITTING = /crossword|paper|wireless|cup of tea|lunch|reading|quiet half|knitting|cribbage|dominoes|service|quiz|council|drawing|at school|circle/;
 /* What somebody is holding, or has in front of them, by what they are up to. Drawn with their hands at 0, 0. */
 const HOLDING = [
   [/crossword|paper|small print/, (c, r) => { r(-9, -7, 18, 13, "#f4f0e2"); c.fillStyle = "#8a8578"; for (let i = 0; i < 4; i++) c.fillRect(-7, -5 + i * 3, i % 2 ? 6 : 14, 1); }],
@@ -12,6 +12,7 @@ const HOLDING = [
   [/knitting/, (c, r) => { c.lineWidth = 1.6; c.beginPath(); c.moveTo(-7, -6); c.lineTo(5, 3); c.moveTo(7, -6); c.lineTo(-5, 3); c.stroke(); for (let i = 0; i < 7; i++) r(-4 + Math.sin(i) * 1.4, 2 + i * 4, 8, 4.4, i % 2 ? "#c4553f" : "#d9b54a"); }],
   [/sponge/, (c, r) => { c.fillStyle = "#c9d6d4"; c.beginPath(); c.moveTo(-10, -4); c.lineTo(10, -4); c.quadraticCurveTo(8, 7, 0, 7); c.quadraticCurveTo(-8, 7, -10, -4); c.fill(); c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(2, -4); c.lineTo(8, -15); c.stroke(); }],
   [/reading|cribbage|circle/, (c, r) => { r(-9, -6, 9, 11, "#a5533f"); r(0, -6, 9, 11, "#a5533f"); r(-7.6, -5, 7.6, 9, "#f4f0e2"); r(0, -5, 7.6, 9, "#f4f0e2"); }],
+  [/dominoes/, (c, r) => { for (let i = 0; i < 4; i++) r(-9 + i * 4.8, -6, 4, 8, "#2b2622"); }],
   [/choir|service/, (c, r) => { r(-7, -6, 14, 10, "#3d6690"); }],
   [/post/, (c, r) => { r(-8, -5, 13, 9, "#f4f0e2"); c.beginPath(); c.moveTo(-8, -5); c.lineTo(-1.5, 0); c.lineTo(5, -5); c.stroke(); }],
   [/few bits/, (c, r) => { r(-7, 0, 14, 9, "#b98a4a"); c.beginPath(); c.arc(0, 0, 6, Math.PI, 0); c.stroke(); r(-4, -4, 4, 5, "#c4553f"); r(1, -6, 3, 7, "#4d7a45"); }],
@@ -172,11 +173,16 @@ function drawRoom(r) {
   if (staff.length || ["pub", "shop"].includes(kind)) { const x0 = kind === "pub" ? 100 : kind === "bakery" ? 200 : 66; at(staff, kind === "pub" ? 134 : 145, x0, x0 + 130, false); if (kind === "pub") ROOMS.bar(r); else { if (kind === "bakery") { c.save(); c.translate(148, 0); } ROOMS.counter(r, kind === "bakery" ? "#c9a36a" : undefined); if (kind === "bakery") c.restore(); } }
   const parson = kind === "church" && on && rest.find(f => f.id === state.vicar); if (parson) { rest.splice(rest.indexOf(parson), 1); r.person(parson, 186, 152, false); }
   const throwing = kind === "pub" && rest.find(f => /darts|double top/.test(f.activity)); if (throwing) { rest.splice(rest.indexOf(throwing), 1); r.person(throwing, 236, 172, false, { dart: true, ...(party ? { hat: HATS[0] } : {}) }); c.lineWidth = 1.4; c.beginPath(); for (const [a, b] of [[252, 50], [263, 60]]) { c.moveTo(a, b); c.lineTo(a - 7, b + 3); } c.stroke(); c.lineWidth = 1.6; }
+  // Whoever is playing you at dominoes, with your chair on the other side of the table.
+  const opposite = kind === "pub" && rest.find(f => f.activity === "playing dominoes"); if (opposite) {
+    rest.splice(rest.indexOf(opposite), 1); r.person(opposite, 24, 190, true); for (const x of [47, 82]) r.box(x, 184, 4, 20, "#5a371f"); r.box(40, 178, 52, 7, "#875833"); for (let i = 0; i < 5; i++) r.box(48 + i * 7, 175.4, 6, 2.6, "#f8f1df");
+    r.box(100, 158, 4, 46, "#7a5535"); r.box(100, 182, 20, 5, "#94694a"); r.box(115, 187, 4, 17, "#7a5535");
+  }
   if (kind === "home") inBed.slice(0, 4).forEach((f, i) => r.bed(f, 14 + i * 92, 186 + (i % 2) * 6, i));
   const meeting = kind === "hall" && up.some(f => /council|circle/.test(f.activity)), front = 240, back = kind === "home" && inBed.length ? 236 : 188;
   if (kind === "school") { at(rest.filter(f => f.age >= 18), 178, 40, 332); at(rest.filter(f => f.age < 18), 236, 14, 358); }
-  else if (rest.length <= 5) at(rest, rest.length && kind === "home" && inBed.length ? 240 : 222, 20, 352);
-  else { const half = Math.min(9, Math.floor(rest.length / 2)); at(rest.slice(0, half), back, 34, 338); if (meeting) ROOMS.table(r); at(rest.slice(half, half + 10), front, 14, 358); }
+  else if (rest.length <= 5) at(rest, rest.length && kind === "home" && inBed.length ? 240 : 222, opposite ? 112 : 20, 352);
+  else { const half = Math.min(9, Math.floor(rest.length / 2)); at(rest.slice(0, half), back, opposite ? 124 : 34, 338); if (meeting) ROOMS.table(r); at(rest.slice(half, half + 10), front, 14, 358); }
   if (kind === "home") { const door = p.door, cat = state.cats.find(([, x, y]) => Math.hypot(x - door[0], y - door[1]) < 2.5); if (cat) r.cat(213, 178, cat[3]); }
   dusk(c, up.length);
 }

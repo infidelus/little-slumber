@@ -1495,3 +1495,77 @@ CROSSWORD = [
     ("CHUTNEY", "It is what happens to tomatoes in the end"), ("MARMALADE", "Bears like it"), ("TANDEM", "The one at the back is not pedalling"), ("DAISY", "She loves me, she loves me not"), ("FOG", "What there is instead of a view"), ("SULK", "To say that nothing is the matter"), ("OATS", "Wild, when young"), ("AUNT", "She has knitted you something"),
     ("POCKET", "String, a conker, and half a biscuit are in here"), ("SPADE", "To be called one, by honest people"), ("WALTZ", "One, two, three, sorry"),
 ]
+
+# Dominoes in the pub (see dominoes.py). This is how somebody plays, once you have sat opposite them and paid attention.
+SPOTS = ["blank", "one", "two", "three", "four", "five", "six"]
+COUNTING = ["nought"] + NUMBERS[1:] + ["thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"] + [f"twenty-{n}" for n in NUMBERS[1:10]] + ["thirty", "thirty-one"]
+DOMINO_WAYS = {
+    "chatty":   "talks the whole time, and now and then puts down the wrong one",
+    "nosy":     "can see your dominoes in the window behind you",
+    "kind":     "eases off when winning, and hopes that you haven't noticed",
+    "grumpy":   "would sooner stop you than score",
+    "shy":      "never likes to take more than four at once, in case people look round",
+    "proud":    "is waiting for a fifteen, and will say so when it comes",
+    "dreamy":   "plays whichever is nearest, and can't always count",
+    "tidy":     "gets rid of the heavy ones first, and straightens the rest",
+    "daring":   "will peg one hole too many, if nobody is counting",
+    "honest":   "counts everything twice, and has never pegged a wrong hole",
+    "early":    "is very good until half past eight, and then starts to yawn",
+    "nightowl": "is no use at all until half past eight, and then wakes up",
+}
+DOMINO_STEADY = {"dreamy": "plays whichever is nearest", "daring": "takes whatever is going, and never minds what you might do next"}      # for those of them who can be trusted with a peg
+DOMINO_CRIBBAGE = "plays cribbage, and can see a fifteen coming from across the green"
+DOMINO_CLAIMS = ["{total}. That's {n}.", "{total}, for {n}.", "{total}. {N} to me.", "{total}, so that's {n}."]
+DOMINO_NOTHING = ["{total}. Nothing.", "{total}. No good to anybody.", "{total}. Not a sausage.", "{total}, for nothing."]
+DOMINO_TALK = {
+    "begin": ["{a} turns them all face down and stirs them about. It sounds like a very small landslide.", "{a} clears a space between the crisps, and shuffles.", "\u201cFives and threes,\u201d says {a}. \u201cFirst to thirty-one. Loser puts them away.\u201d",
+              "{a} stands seven of them up in a row without looking at them, which is worrying.", "{a} tips them out of the box. There are twenty-eight, and one has been chewed.", "{a} asks whether you know how to play, and deals before you can answer."],
+    "shuffling": ["{a} leans over while the dominoes are being shuffled. \u201c{told}\u201d", "{a} shuffles, and speaks to the table. \u201c{told}\u201d", "{a} stops shuffling. \u201c{told}\u201d Then {a} goes on shuffling.", "\u201c{told}\u201d That was {a}, shuffling."],
+    "again": ["They go round again. It still sounds like a landslide.", "{a} shuffles, and the double blank falls on the floor. It is put back.", "\u201cAnother,\u201d says {a}, and shuffles.", "The landlord takes the glasses, and wipes round you."],
+    "big": ["{a} would like it known that this was planned.", "\u201cI nearly didn't play that one,\u201d says {a}.", "{a} moves the peg slowly, so that everybody can see it go.", "\u201cI had an aunt who used to do that,\u201d says {a}. \u201cThey had to stop her.\u201d",
+            "{a} blows on the peg.", "\u201cPure luck,\u201d says {a}, not meaning it.", "{a} says sorry, and is not."],
+    "nothing": ["{a} looks at it for some time, as though it might change.", "\u201cIt had to go somewhere,\u201d says {a}.", "\u201cDon't say anything,\u201d says {a}.", "\u201cThat's tactics, that is,\u201d says {a}.", "{a} says that it is all part of the plan.", "{a} looks round to see who was watching."],
+    "small": ["{a} straightens the line with one finger.", "{a} has a sip of something, and looks at the ceiling.", "\u201cI know what you're thinking,\u201d says {a}. \u201cYou're wrong.\u201d", "{a} eats a crisp, and offers you the bag, which is empty.",
+              "\u201cIt all adds up,\u201d says {a}.", "{a} hums something, and stops."],
+    "yours": ["\u201cHm,\u201d says {a}.", "\u201cOh, very nice,\u201d says {a}, as if it were a cardigan.", "{a} asks whether you have played before.", "{a} counts the spots, and then counts them again.", "\u201cI was going to go there,\u201d says {a}.",
+              "Somebody at the bar turns round.", "{a} says that it is early days."],
+    "missed": ["{b}, who is only watching, breathes in.", "{b} starts to say something, and has a crisp instead.", "Behind you, {b} closes {btheir} eyes.", "{b} says that it isn't {btheir} place to say, and very nearly says it.", "{b} coughs, and looks at one of your other dominoes."],
+    "knock": ["{a} can't go, and knocks on the table. Somebody at the bar says \u201cCome in\u201d.", "{a} goes through them twice, and knocks.", "{a} knocks, as if it were the table's fault.", "\u201cKnocking,\u201d says {a}, and knocks.", "{a} can't go, and knocks. A dog by the fire gets up, and lies down again."],
+    "you knock": ["You knock. \u201cWho's there?\u201d says {a}. It has never been funny, and nobody has ever left it out.", "You can't go, and knock on the table. {a} tries not to look pleased.", "You knock. \u201cOh dear,\u201d says {a}, in the wrong voice.", "You knock. The glasses jump."],
+    "they out": ["That was the last one. \u201cAnd one for going out,\u201d says {a}.", "It was the last one, and {a} takes another hole for going out."],
+    "you out": ["That was your last one, so there is another hole for going out.", "You are out, which is another hole. {a} turns the rest over, to show you what might have been."],
+    "stuck": ["Neither of you can go, so you both go to the bar.", "Nobody can go. {a} looks at you, and you look at {a}, and that is the end of that one.", "Neither of you can go. It is like a Sunday afternoon."],
+    "won": ["{a} shakes hands, and says that the table slopes.", "{a} shakes hands, and asks to see the double blank again.", "\u201cWell played,\u201d says {a}, after a struggle.", "{a} shakes hands, and tells everybody that it was a present. It was not.", "{a} buys you a packet of crisps, and eats most of them."],
+    "lost": ["{a} shakes hands, and tells you not to mind. Then {a} tells everybody else not to mind.", "{a} shakes hands, and says that it was closer than it looked. It was exactly as close as it looked.", "{a} shakes hands, and lets you put them away.",
+             "\u201cYou'll get the hang of it,\u201d says {a}, shaking hands. \u201cI did. It took a winter.\u201d", "{a} shakes hands, and has already started telling somebody about it."],
+    "caught": ["{a} counts it again, more slowly. It is {n}, and not {said}. \u201cWell, I never,\u201d says {a}, who had. The difference goes to you.", "\u201cIs it?\u201d says {a}. \u201cSo it is.\u201d It is {n}, and not {said}. That peg goes back, and yours goes on.",
+               "There is a silence. It is {n}, and not {said}. {a} says that it must be the light. You take the difference."],
+    "owned up": ["You point out that it is {n}, and not {said}. {a} looks at you as if you had handed in a wallet.", "You say that it is {n}, and not {said}. {a} moves the peg, and thanks you. Somebody at the bar shakes their head slowly."],
+    "right after all": ["{a} counts it again, aloud, touching every spot. It is {n}. {a} takes another hole for the trouble.", "\u201cBy all means,\u201d says {a}, and counts it again. It is {n}, as it was before. That will cost you a hole.", "{a} counts it again. It is {n}, and {a} is hurt. A hole is thought to make up for it."],
+}
+DOMINO_HABITS = {
+    "chatty":   ["\u201cSo I said, I said, is it my go? It was my go,\u201d says {a}. \u201cSo I said.\u201d", "\u201cWhere was I?\u201d says {a}. \u201cOh yes. It was a Tuesday.\u201d", "{a} is telling you about a gate."],
+    "nosy":     ["{a} asks you to sit up a bit straighter, and looks at the window.", "{a} wonders aloud whether you will be playing the {tile} soon.", "\u201cNice, the {tile},\u201d says {a}. \u201cIf you had it, I mean.\u201d"],
+    "kind":     ["\u201cTake your time,\u201d says {a}. \u201cIt's only dominoes.\u201d", "{a} pushes the crisps towards you.", "\u201cYou're doing ever so well,\u201d says {a}."],
+    "grumpy":   ["\u201cThey don't make dominoes like they used to,\u201d says {a}. \u201cThey used to make them heavier.\u201d", "\u201cPut one down,\u201d says {a}. \u201cIt won't hatch.\u201d", "{a} says that it was better when there was a draught."],
+    "shy":      ["{a} says something. It might have been \u201cyour go\u201d.", "{a} puts it down so quietly that you both have to look for it.", "{a} thanks you, and then wonders what for."],
+    "proud":    ["\u201cI once had three fifteens running,\u201d says {a}. \u201cPeople still talk about it. I do.\u201d", "{a} mentions that there used to be a cup for this.", "{a} plays it as if there were a photographer."],
+    "dreamy":   ["{a} is looking at the spots. \u201cThat one's Orion,\u201d says {a}.", "\u201cIs it me?\u201d says {a}. It has been for some time.", "{a} has made a small gate out of the others."],
+    "tidy":     ["{a} moves the whole line half an inch to the left. \u201cThere,\u201d says {a}.", "{a} lifts your glass, wipes under it, and puts it back.", "{a} squares up the ends with a beer mat."],
+    "daring":   ["{a} plays it with both eyes shut.", "\u201cBet you a pound,\u201d says {a}, and does not say what about.", "{a} moves the peg rather quickly."],
+    "honest":   ["\u201cI'll be honest with you,\u201d says {a}. \u201cThat last one of yours was a mistake.\u201d", "{a} counts the holes aloud, touching each of them.", "{a} tells you that your collar is up on one side."],
+    "early":    ["\u201cI've been up since five,\u201d says {a}. \u201cI could do this all day.\u201d", "{a} plays before you have let go of yours."],
+    "early late": ["{a} yawns, and apologises to the double four.", "{a} asks what time it is, and does not like the answer.", "{a} is holding one of them upside down, and arguing with it."],
+    "nightowl": ["{a} looks at the dominoes as if somebody had put them there for a joke.", "{a} asks whether it is always this bright in here.", "{a} says good morning."],
+    "nightowl late": ["\u201cRight,\u201d says {a}, and sits up.", "{a} asks for another half, and looks at you properly for the first time.", "{a} says that the night is young, and plays without looking."],
+}
+DOMINO_WON = ["{you} has beaten {a} at dominoes, by {best} to {least}. {first} says that the table slopes.", "{a} has lost at dominoes to {you}, by {best} to {least}, and has asked to see the box.",
+              "{you} has beaten {a} at dominoes, by {best} to {least}. {first} is taking it well, and will be taking it well all week."]
+DOMINO_LOST = ["{a} has beaten {you} at dominoes, by {best} to {least}, and has only mentioned it to the people who came in.", "{a} has beaten {you} at dominoes, by {best} to {least}. There was a very small dance.",
+               "{a} has beaten {you} at dominoes, by {best} to {least}, and is being nice about it, which is worse."]
+DOMINO_STOPPED = ["\u201cI was winning,\u201d says {a}.", "{a} puts them back in the box, and counts them.", "{a} says that it doesn't matter, and then asks what the score was."]
+DOMINO_GONE = "{a} has just left, and the chair is still warm"
+DOMINO_RANKS = [(0, "Nobody here has seen you win."), (1, "You have won once, and it has been put down to luck."), (2, "You have won, and it has been put down to the chair."), (4, "People have begun to sit up when you come in."), (8, "Somebody has shown you which is the good chair."),
+                (14, "They have stopped asking whether you know the rules."), (20, "When you sit down, other people stand up.")]
+DOMINO_BEST = "There is nobody left to beat. Your name is on a small brass plate over the fireplace, and it is spelt right."
+DOMINO_CHAMPION = "{you} has now beaten everybody in the village who plays dominoes. There is to be a small brass plate at {pub}, and the spelling is being checked."

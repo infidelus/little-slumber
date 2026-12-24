@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
+  const others = { allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), dominoes: () => drawDominoes(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -62,7 +62,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
+  const pages = { dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -74,7 +74,7 @@ function drawNews() {
     // Whatever will not last comes first, and only while there is any of it.
     links("Only for now", [state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()], state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()],
       state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]]),
-    links("To do", [["The crossword", () => drawCrossword()], ["Mind the shop", () => drawCounter()], ["Across the marsh", () => drawMarsh()], ["The allotments", () => drawAllotments()], ["The parish council", () => drawCouncil()], ["Fish from the bridge", () => drawFishing()], ["The bell tower", () => drawBells()], ["The jigsaw in the pub", () => drawJigsaw()], ["The quiz", () => drawQuiz()], [state.you ? "Your life here" : "Move in yourself", drawYou]]),
+    links("To do", [["The crossword", () => drawCrossword()], ["Mind the shop", () => drawCounter()], ["Across the marsh", () => drawMarsh()], ["The allotments", () => drawAllotments()], ["The parish council", () => drawCouncil()], ["Fish from the bridge", () => drawFishing()], ["The bell tower", () => drawBells()], ["Dominoes in the pub", () => drawDominoes()], ["The jigsaw in the pub", () => drawJigsaw()], ["The quiz", () => drawQuiz()], [state.you ? "Your life here" : "Move in yourself", drawYou]]),
     links("To read, or overhear", [["The jar in the porch", () => drawHopes()], [state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()], ["Listen in", () => drawListening()], ["Other people's diaries", () => drawDiaries()], ["The museum", () => drawMuseum()], [state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard], ["Other people's villages", () => drawVisits()]]),
     links("To look up", [["The photograph album", () => drawAlbum()], ["A map to keep", () => openWallMap()], ["The league", drawLeague], ["Nature notebook", () => drawNotebook()], ["Parish register", drawRegister], ["The cats", () => drawCats()], ["The year", () => drawAnnual()]]),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
@@ -476,7 +476,13 @@ function clampView() {
   view.zoom = Math.min(5, Math.max(Math.max(w / W, h / H), view.zoom));
   view.x = Math.max(0, Math.min(W - w / view.zoom, view.x)); view.y = Math.max(0, Math.min(H - h / view.zoom, view.y));
 }
-function resize() { const r = devicePixelRatio || 1; canvas.width = canvas.clientWidth * r; canvas.height = canvas.clientHeight * r; if (painter) clampView(); }
+let stageSize = null;
+/* The map keeps what was in the middle of it in the middle. */
+function resize() {
+  const r = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight; canvas.width = w * r; canvas.height = h * r;
+  if (painter && stageSize) { view.x += (stageSize[0] - w) / 2 / view.zoom; view.y += (stageSize[1] - h) / 2 / view.zoom; clampView(); }
+  stageSize = [w, h, r];
+}
 
 /* 0 at midday, 1 in the dead of night. */
 function darkness() {
@@ -522,6 +528,7 @@ function frame(time) {
   requestAnimationFrame(frame);
   if (!state || !painter) return;
   const dt = Math.min(.1, (time - lastFrame) / 1000), ratio = devicePixelRatio || 1; lastFrame = time;
+  if (stageSize[0] !== canvas.clientWidth || stageSize[1] !== canvas.clientHeight || stageSize[2] !== ratio) resize();
   painter.refresh(state);
   // Glide everybody towards where Python says they are.
   for (const f of figures.values()) {
@@ -805,7 +812,7 @@ function showPlace(p) {
   followed = null; chosen = null; tab = "place"; lastPlace = p;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   content.scrollTop = 0;
-  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p), p.id === "pub" ? el("button", { className: "action plain gap", onclick: () => drawJigsaw().catch(() => {}) }, "The jigsaw on the corner table") : p.id === "hall" ? el("button", { className: "action plain gap", onclick: () => drawMuseum().catch(() => {}) }, "The museum, at the back") : p.id === "church" ? [el("button", { className: "action plain gap", onclick: () => drawBells().catch(() => {}) }, "Up the bell tower"), " ", el("button", { className: "action plain gap", onclick: () => drawHopes().catch(() => {}) }, "The jar in the porch")] : p.id === "shop" ? el("button", { className: "action plain gap", onclick: () => drawCounter().catch(() => {}) }, "Mind the shop for a bit") : null);
+  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p), p.id === "pub" ? [el("button", { className: "action gap", onclick: () => drawDominoes().catch(() => {}) }, "A game of dominoes"), " ", el("button", { className: "action plain gap", onclick: () => drawJigsaw().catch(() => {}) }, "The jigsaw on the corner table")] : p.id === "hall" ? el("button", { className: "action plain gap", onclick: () => drawMuseum().catch(() => {}) }, "The museum, at the back") : p.id === "church" ? [el("button", { className: "action plain gap", onclick: () => drawBells().catch(() => {}) }, "Up the bell tower"), " ", el("button", { className: "action plain gap", onclick: () => drawHopes().catch(() => {}) }, "The jar in the porch")] : p.id === "shop" ? el("button", { className: "action plain gap", onclick: () => drawCounter().catch(() => {}) }, "Mind the shop for a bit") : null);
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */
@@ -890,5 +897,4 @@ for (const b of document.querySelectorAll("#speeds button")) b.onclick = () => p
 $("#sound").onclick = () => { $("#sound").textContent = sound.toggle() ? "Turn sound off" : "Turn sound on"; };
 $("#postcard").onclick = () => postcard().catch(() => {});
 $("#recentre").onclick = () => { followed = null; fitView(); };
-addEventListener("resize", resize);
 begin().catch(() => { $("#weather").textContent = "The village is not answering. Is village.py running?"; });

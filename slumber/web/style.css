@@ -153,6 +153,8 @@ dialog .action { margin-top: 20px; }
   #controls button { padding: 8px 10px; }
   #recentre, #postcard { display: none; }
   #content { padding: 16px 16px 30px; }
+  /* Anything with a picture to play on needs the room more than the map does. */
+  body:has(.bench:not(.room, .print)) { grid-template-rows: minmax(200px, 30%) minmax(0, 1fr); }
 }
 
 /* Meddling, and the picture of who likes whom */
@@ -310,6 +312,7 @@ div.option.wrong { text-decoration: line-through; }
 
 /* The allotments */
 .bench { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 6px; }
+@media (max-width: 900px) { .bench:not(.room, .print) { width: auto; max-width: 100%; max-height: 50vh; margin-inline: auto; } .bench.dominoes { max-height: 40vh; } .bench.jigsaw { max-height: 62vh; } }
 .weighin { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--enamel-light); }
 .weighin b { font-weight: 400; white-space: nowrap; }
 .weighin i { margin-left: 8px; color: var(--quiet); }
@@ -448,3 +451,18 @@ div.option.wrong { text-decoration: line-through; }
 .newsprint .clue { display: block; width: 100%; text-align: left; font: inherit; line-height: 1.25; color: inherit; background: none; border: 0; padding: 4px 3px; cursor: pointer; break-inside: avoid; }
 .newsprint .clue[aria-current=true] { background: #f3d98a; }
 .newsprint .cols h3 { break-after: avoid; }
+.hand { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 372px; min-height: 104px; margin: 0 auto 12px; }
+.hand button { display: flex; flex-direction: column; align-items: center; min-width: 0; color: var(--letter); font: 700 16px/1.3 Alegreya, Georgia, serif; border-radius: 6px; transition: transform .12s; }
+.hand + .row { max-width: 372px; margin: 0 auto 14px; }
+.hand canvas { width: 100%; max-width: 44px; height: auto; display: block; }
+.hand button:hover, .hand button[aria-pressed=true] { transform: translateY(-6px); }
+.hand button[aria-pressed=true] { color: var(--brass); }
+.hand button.no { transform: none; }
+.hand button.no canvas { opacity: .42; }
+.hand button.gone { visibility: hidden; }
+.action:disabled { opacity: .45; cursor: default; }
+.says { min-height: 6em; }
+.says:empty { display: none; }
+.says p + p { margin-top: 6px; }
+.beermat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; width: 210px; margin: 14px auto; padding: 16px 20px; text-align: center; color: #3a2718; background: #ead9b4; border: 3px double #a8433a; border-radius: 14px; transform: rotate(-2deg); }
+.beermat b { color: #a8433a; }

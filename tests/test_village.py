@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -2201,6 +2201,286 @@ class ThePageHasTurned(unittest.TestCase):
             self.assertTrue(server.crossword_move(keeper, dict(do="check", week=v.crossword["week"]))["ok"])
 
 
+class Dominoes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2027, 3, 4), warm_up=2)
+        cls.v.run((19 * 60 + 45 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def seat(self, v, *traits, hobby="fishing", first=0):
+        """Put somebody at the table who plays like this."""
+        person = [p for p in v.living() if v.is_adult(p)][first]
+        person.place, person.activity, person.traits, person.hobby = "pub", "having a quiet half", list(traits), hobby
+        return person
+
+    def go(self, v):
+        """Do something sensible, and say what came of it."""
+        game = dominoes.current(v)
+        if game["won"] or game["result"]:
+            return dominoes.carry_on(v, game["turn"])
+        found = dominoes.moves(game["line"], game["yours"])
+        if not found:
+            return dominoes.knock(v, game["turn"])
+        best = max(found, key=lambda m: m["points"])
+        return dominoes.play(v, game["turn"], best["tile"], best["end"])
+
+    def test_the_rules(self):
+        self.assertEqual([dominoes.points(n) for n in (0, 1, 2, 3, 5, 6, 9, 10, 12, 15, 18, 20)], [0, 0, 0, 1, 1, 2, 3, 2, 4, 8, 6, 4])
+        self.assertEqual([dominoes.total(line) for line in ([], [[6, 6]], [[3, 5]], [[6, 6], [6, 3]], [[1, 4], [4, 4]], [[5, 5], [5, 2], [2, 2]])], [0, 12, 8, 15, 9, 14])
+        line = [[2, 5], [5, 1]]
+        self.assertEqual(dominoes.laid(line, [2, 6], "left"), [[6, 2]] + line)
+        self.assertEqual(dominoes.laid(line, [0, 1], "right"), line + [[1, 0]])
+        self.assertIsNone(dominoes.laid(line, [2, 6], "right"))
+        self.assertEqual({m["end"] for m in dominoes.moves(line, [[1, 2]])}, {"left", "right"})
+        self.assertEqual(dominoes.moves(line, [[3, 4]]), [])
+        # The beer mat has every total that is worth anything.
+        possible = {a * (2 if da else 1) + b * (2 if db else 1) for a in range(7) for b in range(7) for da in (0, 1) for db in (0, 1)} | {sum(t) for t in dominoes.BOX}
+        self.assertEqual(sorted(n for n in possible - {0} if dominoes.points(n) and n not in (24, 21)), list(dominoes.WORTH))
+
+    def test_whole_games(self):
+        for n, traits in enumerate((("chatty", "kind"), ("grumpy", "tidy"), ("dreamy", "daring"), ("shy", "proud"), ("honest", "early"), ("nosy", "nightowl"))):
+            v = self.copy()
+            person, dice, news = self.seat(v, *traits), v.rng.getstate(), len(v.chronicle)
+            v.seed = 100 + n
+            dominoes.start(v, person.id)
+            self.assertEqual(person.activity, "playing dominoes")
+            for _ in range(400):
+                game = dominoes.current(v)
+                line = game["line"]
+                self.assertTrue(all(a[1] == b[0] for a, b in zip(line, line[1:])))
+                out = [tuple(sorted(t)) for t in line + game["yours"] + game["theirs"]]
+                self.assertEqual((len(out), len(set(out))), (14, 14))
+                self.assertLessEqual(max(game["score"]), dominoes.TARGET)
+                if line:
+                    self.assertLess(game["first"], len(line))
+                if game["done"]:
+                    break
+                before = game["turn"]
+                for step in self.go(v)["steps"]:
+                    self.assertNotIn("{", step["said"])
+                    self.assertTrue(step["said"][-1] in ".\u201d" and step["said"][0].isupper() or step["said"][0] == "\u201c", step["said"])
+                self.assertEqual(game["turn"], before + 1)
+            self.assertTrue(game["done"])
+            self.assertEqual(max(game["score"]), 31)
+            self.assertEqual(v.dominoes["slate"], {person.id: [1, 0] if game["won"] == "you" else [0, 1]})
+            self.assertEqual(len(v.chronicle), news + 1)
+            self.assertIn("dominoes", v.chronicle[-1]["text"])
+            self.assertEqual(v.rng.getstate(), dice)
+            self.assertEqual(dominoes.page(v)["here"][0]["ways"], dominoes.ways(person))
+            with self.assertRaises(ValueError):
+                dominoes.carry_on(v, game["turn"])
+
+    def test_you_cannot_see_theirs(self):
+        v = self.copy()
+        dominoes.start(v, self.seat(v, "honest", "tidy").id)
+        shown = 0
+        for _ in range(400):
+            game, page = dominoes.current(v), dominoes.page(v)["game"]
+            if game["done"]:
+                break
+            self.assertEqual(page["theirs"], len(game["theirs"]))
+            if game["result"] or game["won"]:
+                shown += 1
+                self.assertEqual(page["shown"], game["theirs"])
+            else:
+                self.assertEqual(page["shown"], [])
+                self.assertNotIn("right", json.dumps([page["claim"], page["note"]]))
+                self.assertEqual(page["knock"], not dominoes.moves(game["line"], game["yours"]))
+            self.go(v)
+        self.assertGreater(shown, 1)
+
+    def test_under_the_tea_towel(self):
+        v = self.copy()
+        person = self.seat(v, "kind", "shy")
+        dominoes.start(v, person.id)
+        self.go(v)
+        self.assertFalse(dominoes.page(v)["game"]["waited"])
+        before, v = v.dominoes, Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(v.dominoes, before)
+        v.run(9 * DAY + 6 * 60)
+        v.people[person.id].place, v.people[person.id].activity = "farm", "looking at a gate"
+        page = dominoes.page(v)["game"]
+        self.assertTrue(page["waited"])
+        self.assertIn("looking at a gate", page["note"])
+        while not dominoes.current(v)["done"]:
+            self.go(v)
+        self.assertFalse(dominoes.page(v)["game"]["waited"])
+        # If they are no longer about, the landlord puts it away.
+        dominoes.start(v, self.seat(v, "kind", "shy", first=1).id)
+        v.people[v.dominoes["game"]["who"]].alive = False
+        page = dominoes.page(v)
+        self.assertIsNone(page["game"])
+        self.assertIn("put away", page["said"])
+
+    def test_worth_doing(self):
+        from slumber import today
+        v, enough = self.copy(), today.ENOUGH
+        person = self.seat(v, "honest", "tidy")
+        self.addCleanup(setattr, today, "ENOUGH", enough)
+        today.ENOUGH = 99
+        said = lambda: [s["text"] for s in today.suggestions(v) if s["page"] == "dominoes"]
+        self.assertIn("would like a game", said()[0])
+        dominoes.start(v, person.id)
+        self.assertIn(f"nought to {person.first}" if not any(dominoes.current(v)["score"]) else person.first, said()[0])
+        while not dominoes.current(v)["done"]:
+            self.go(v)
+        self.assertEqual(said(), [])                        # once a day is enough to be asked
+        v.run((9 * 60 - v.minute) % DAY)
+        self.assertEqual(said(), [])                        # and nobody asks at breakfast
+
+    def test_nonsense(self):
+        from slumber import server
+        v = self.copy()
+        keeper, person = SimpleNamespace(village=v), self.seat(v, "honest", "tidy")
+        child = next(p for p in v.living() if not v.is_adult(p))
+        child.place = "pub"
+        for who in (None, 3, [], "nobody", child.id, next(p for p in v.living() if p.place != "pub").id):
+            answer = server.domino_move(keeper, dict(do="start", **{"with": who}))
+            self.assertFalse(answer["ok"])
+            self.assertTrue(answer["said"][0].isupper() and answer["said"].endswith("."))
+        with self.assertRaises(KeyError):
+            server.domino_move(keeper, dict(do="cheat"))
+        self.assertTrue(server.domino_move(keeper, dict(do="start", **{"with": person.id}))["ok"])
+        self.assertFalse(server.domino_move(keeper, dict(do="start", **{"with": person.id}))["ok"])
+        game = dominoes.current(v)
+        while not dominoes.moves(game["line"], game["yours"]):
+            self.go(v)
+        turn, move, was = game["turn"], dominoes.moves(game["line"], game["yours"])[0], json.dumps(v.dominoes)
+        for body in (dict(tile=move["tile"], end="up"), dict(tile=[9, 9], end="left"), dict(tile=None, end=None), dict(tile="66", end="left"), dict(tile=game["theirs"][0], end=move["end"]), dict(tile=move["tile"], end=move["end"], turn=turn - 1),
+                     dict(tile=move["tile"], end=move["end"], turn=str(turn)), dict(do="knock"), dict(do="next"), dict(do="count", on="yes")):
+            answer = server.domino_move(keeper, {**dict(do="play", turn=turn), **body})
+            self.assertFalse(answer["ok"], body)
+            self.assertTrue(answer["said"][0].isupper() and answer["said"].endswith("."))
+        self.assertEqual(json.dumps(v.dominoes), was)
+        good = dict(do="play", tile=move["tile"], end=move["end"], turn=turn)
+        self.assertTrue(server.domino_move(keeper, good)["ok"])
+        self.assertFalse(server.domino_move(keeper, good)["ok"])                 # a double click
+        self.assertTrue(server.domino_move(keeper, dict(do="count", on=False))["ok"])
+        self.assertFalse(dominoes.page(v)["counting"])
+        self.assertTrue(server.domino_move(keeper, dict(do="stop"))["ok"])
+        self.assertIsNone(dominoes.page(v)["game"])
+        self.assertEqual(v.dominoes["slate"], {})
+
+    def claim(self, said, right, before=(4, 9), out=False):
+        """A game in which they have just said that something was worth this much."""
+        v = self.copy()
+        v.resident = None
+        person = self.seat(v, "daring", "dreamy")
+        dominoes.start(v, person.id)
+        game = dominoes.current(v)
+        while game["result"] or not dominoes.moves(game["line"], game["yours"]):
+            self.go(v)
+        game["score"], game["was"], game["won"], game["slipped"], game["spared"] = list(before), list(before), "", max(0, said - right), max(0, right - said)
+        game["claim"] = dict(said=said, right=right, total=9, before=before[1], out=out)
+        dominoes._peg(game, 1, said + out)
+        return v, game
+
+    def test_count_that_again(self):
+        v, game = self.claim(4, 3)
+        self.assertEqual(game["score"], [4, 13])
+        said = dominoes.check(v, game["turn"])["steps"][0]["said"]
+        self.assertEqual((game["score"], game["caught"], game["slipped"]), ([5, 12], 1, 0))
+        self.assertIn("three holes", said)
+        with self.assertRaises(ValueError):
+            dominoes.check(v, game["turn"])                  # once is enough
+        v, game = self.claim(2, 3)
+        dominoes.check(v, game["turn"])
+        self.assertEqual((game["score"], game["spared"]), ([4, 12], 0))
+        v, game = self.claim(3, 3)
+        dominoes.check(v, game["turn"])
+        self.assertEqual(game["score"], [4, 13])
+
+    def test_a_win_that_was_not(self):
+        v, game = self.claim(3, 2, before=(20, 28))
+        self.assertEqual((game["score"], game["won"], game["done"]), ([20, 31], "them", False))
+        with self.assertRaises(ValueError):
+            dominoes.stop(v)
+        dominoes.check(v, game["turn"])
+        self.assertEqual((game["score"], game["won"], game["done"]), ([21, 30], "", False))
+        # Or you may shake hands, and be told about it afterwards.
+        v, game = self.claim(3, 2, before=(20, 28))
+        said = dominoes.carry_on(v, game["turn"])["steps"][-1]["said"]
+        self.assertTrue(game["done"])
+        self.assertIn("one hole more than was right", said)
+        # Their mistake can be enough to win it for you.
+        v, game = self.claim(3, 2, before=(30, 28))
+        dominoes.check(v, game["turn"])
+        self.assertEqual((game["score"], game["won"], game["done"]), ([31, 30], "you", True))
+
+    def test_who_will_play(self):
+        v = self.copy()
+        for p in v.living():
+            if p.place == "pub" and p.activity != "at work":
+                p.place, p.activity = "farm", "looking at a gate"
+        self.assertTrue(all(p.activity == "at work" for p in dominoes.here(v)))
+        for p in v.living():
+            if p.place == "pub":
+                p.place = "farm"
+        self.assertEqual(dominoes.here(v), [])
+        self.assertIn("nobody", dominoes.page(v)["why"])
+        person = self.seat(v, "honest", "tidy")
+        self.assertEqual(dominoes.here(v), [person])
+        person.activity = "at the pub quiz"
+        self.assertEqual(dominoes.here(v), [])
+        v.events = [dict(key="quiz", name="the pub quiz", place="pub", start=0, end=DAY, keen=0.5, grand=False, going=[person.id])]
+        self.assertIn("the pub quiz", dominoes.page(v)["why"])
+
+    def test_how_they_play(self):
+        v = self.copy()
+        # Nobody honest, and nobody who plays cribbage, pegs a wrong one. The daring go one over, until they are caught.
+        dice, game = random.Random(1), dict(caught=0)
+        self.assertEqual({dominoes._claims(game, self.seat(v, "honest", "daring"), 3, dice) for _ in range(200)}, {3})
+        self.assertEqual({dominoes._claims(game, self.seat(v, "dreamy", "daring", hobby="cribbage"), 3, dice) for _ in range(200)}, {3})
+        self.assertEqual({dominoes._claims(game, self.seat(v, "shy", "daring"), 3, dice) for _ in range(200)}, {3, 4})
+        self.assertEqual({dominoes._claims(dict(caught=1), self.seat(v, "shy", "daring"), 3, dice) for _ in range(200)}, {3})
+        self.assertEqual({dominoes._claims(game, self.seat(v, "shy", "dreamy"), 3, dice) for _ in range(200)}, {2, 3, 4})
+        # Given a fifteen, nearly everybody takes it. The shy would rather not, and the kind let you catch up.
+        hand = dict(line=[[6, 6], [6, 4]], theirs=[[3, 4], [0, 4], [4, 5]], yours=[[0, 0], [1, 1]], score=[4, 5], cannot=[])
+        takes = lambda person, **more: sum(dominoes._choose(v, {**hand, **more}, person, random.Random(n))["points"] == 8 for n in range(60))
+        self.assertGreater(takes(self.seat(v, "honest", "proud")), 57)
+        self.assertGreater(takes(self.seat(v, "kind", "honest")), 57)
+        self.assertLess(takes(self.seat(v, "kind", "honest"), score=[4, 15]), 6)
+        self.assertLess(takes(self.seat(v, "shy", "honest")), 6)
+        # An early riser is a different person after half past eight.
+        early = self.seat(v, "early", "honest")
+        self.assertTrue(dominoes._awake(v, early))
+        v.run(60)
+        self.assertFalse(dominoes._awake(v, early))
+
+    def test_the_words(self):
+        from slumber import words
+        self.assertEqual((len(words.COUNTING), words.COUNTING[15], words.COUNTING[31]), (32, "fifteen", "thirty-one"))
+        traits = {t for p in self.v.people.values() for t in p.traits}
+        self.assertEqual(set(words.DOMINO_WAYS), {k for k in words.DOMINO_HABITS if " " not in k})
+        self.assertLessEqual(traits, set(words.DOMINO_WAYS))
+        self.assertEqual([many for many, _ in words.DOMINO_RANKS], sorted(many for many, _ in words.DOMINO_RANKS))
+        filled = dict(a="Una", their="their", them="them", b="Bill", btheir="their", told="A thing.", total="nine", n="three holes", said="four", tile="double six")
+        for lines in list(words.DOMINO_TALK.values()) + list(words.DOMINO_HABITS.values()):
+            for line in lines:
+                said = line.format(**filled)
+                self.assertTrue(said[-1] in ".\u201d" and (said[0].isupper() or said[0] == "\u201c"), said)
+                self.assertEqual(said.count("\u201c"), said.count("\u201d"), said)
+
+    def test_beating_everybody(self):
+        v = self.copy()
+        players = dominoes._players(v)
+        dominoes.start(v, self.seat(v, "honest", "tidy").id)
+        game = dominoes.current(v)
+        v.dominoes["slate"] = {p.id: [1, 0] for p in players if p.id != game["who"]}
+        self.assertNotIn("brass plate", dominoes.page(v)["rank"])
+        while game["result"] or not dominoes.moves(game["line"], game["yours"]):
+            self.go(v)
+        game["score"], game["won"], game["claim"] = [30, 2], "", dict(said=4, right=3, total=9, before=2, out=False)
+        dominoes.check(v, game["turn"])
+        self.assertTrue(game["done"])
+        self.assertIn("brass plate", v.chronicle[-1]["text"])
+        self.assertIn("brass plate", dominoes.page(v)["rank"])
+        self.assertEqual(dominoes.page(v)["beaten"], len(players))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2555,7 +2835,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

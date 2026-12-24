@@ -110,6 +110,9 @@ and everything below can be reached from there. Or just watch.
 - **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
   that really happened, and the labels give the best version going round. You may point out the
   mistakes, if you must.
+- **Play dominoes in the pub.** Fives and threes, and the first to thirty-one, against anybody who is in there.
+  How they play depends on who they are: one eases off when winning, one can see your dominoes in the window, and
+  one or two will peg more than they should if you aren't counting.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -140,6 +143,7 @@ and everything below can be reached from there. Or just watch.
 | ![Minding the shop, where nobody will say what they want](docs/shop.jpg) | ![Singing to the apple trees on Twelfth Night](docs/wassail.jpg) |
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
+| ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
 | ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
@@ -243,6 +247,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/bonfire.py` | Bonfire Night: the guy and the fireworks |
 | `slumber/album.py` | The photograph album |
 | `slumber/museum.py` | The museum, and its curator |
+| `slumber/dominoes.py` | Dominoes in the pub, and how everybody plays |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/football.py` | The Boxing Day football match |
