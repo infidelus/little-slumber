@@ -523,3 +523,25 @@ canvas.sky.held { cursor: grabbing; }
 .eyepiece ~ .row { margin: 8px 0; }
 .eyepiece ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
 .sky ~ div [hidden] { display: none; }
+
+/* The seating plan */
+.longtable { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.warmside { grid-column: 1 / -1; text-align: center; font-size: 13px; color: #2b1d14; border-radius: 4px; background: repeating-linear-gradient(90deg, #d8d3c6 0 9px, #a9a497 9px 12px); }
+.warmside, .cloth { letter-spacing: .02em; }
+.cloth { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: #5b3a24; background: repeating-conic-gradient(#f1e6cc 0 25%, #d98f80 0 50%) 0 0 / 22px 22px; }
+.cloth span { background: #f1e6cc; padding: 1px 7px; border-radius: 9px; }
+.place { font: inherit; font-size: 14px; line-height: 1.1; color: var(--letter); background: var(--enamel-deep); border: 2px solid var(--enamel-light); border-radius: 7px; padding: 4px 1px 5px; min-width: 0; min-height: 68px; cursor: pointer; overflow: hidden; }
+.place canvas { display: block; width: 44px; height: 40px; margin: 0 auto 2px; }
+.place span { display: block; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place.empty { border-style: dashed; }
+@media (max-width: 380px) { .place { font-size: 12px; } }
+.place.happy { border-color: #8fc48a; }
+.place.cross { border-color: #e0785f; }
+.place[aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.standing { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 14px 0; }
+.standing[hidden] { display: none; }
+.want p { margin: 0; }
+.want p + p { margin-top: 4px; }
+.want.chosen { box-shadow: -4px 0 0 var(--brass); padding-left: 8px; }
+.want .kept i { color: #8fc48a; }
+.want .broken i { color: #f09a83; }

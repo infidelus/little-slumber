@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, dominoes, eclipses, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, christmas, council, dinner, dominoes, eclipses, supper, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -107,6 +107,11 @@ def suggestions(village):
     man = village.snowman
     if man and not man["dressed"]:
         add(70, f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", "Do something about that", "snowman")
+
+    plan = supper.page(village) if supper.ready(village) else None      # looking must not change anything
+    if plan and plan["guests"] and plan["ahead"] <= 2 and not plan["begun"] and not supper.finished(village):
+        when = ("tonight", "tomorrow", "on " + plan["day"].split()[0])[plan["ahead"]]
+        add(84, f"{plan['name']} is {when}, and nobody has worked out who is sitting where.", "Do the seating plan", "supper")
 
     # The sky.
     eclipse = eclipses.now(village)

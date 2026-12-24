@@ -99,7 +99,7 @@ def make_issue(village):
     for i in range(7):
         day = today + almanac.timedelta(days=i)
         for event in almanac.events_on(day):
-            if event["grand"] or event["key"] in ("sport", "quiz", "service"):
+            if event["grand"] or event["key"] in ("sport", "quiz", "service", "supper"):
                 place = village.place_name(event["place"])
                 where = "" if place in event["name"] else f", {place}"
                 ahead.append(f"{day:%A} {village.clock(event['start'])}: {event['name']}{where}")

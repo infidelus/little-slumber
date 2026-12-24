@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, bonfire, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, theatre, visiting, wildlife, wireless, words, wassail
+from . import album, allotments, almanac, annual, bonfire, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, supper, theatre, visiting, wildlife, wireless, words, wassail
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -67,6 +67,7 @@ class Village:
         self.counter = None                     # who is waiting to be served in the shop (see counter.py)
         self.marsh = None                       # the way across the marsh, and what it has cost (see marsh.py)
         self.hopes = None                       # the slips in the jar in the church porch (see hopes.py)
+        self.supper = None                      # the seating plan for the next supper in the hall (see supper.py)
         self.stars = None                       # what you have found in the sky, and who lies on the green looking at it (see stars.py)
         self.wireless = None                    # what you have found on it, and what is written on the envelope (see wireless.py)
         self.dominoes = None                    # the slate behind the bar, and any game that is on (see dominoes.py)
@@ -308,6 +309,7 @@ class Village:
             wireless.watch(self)
             stars.watch(self)
             eclipses.watch(self)
+            supper.watch(self)
             visiting.watch(self)
             allotments.watch(self)
             if now % 60 == 0:
@@ -676,6 +678,9 @@ class Village:
         album.occasion(self, event)
         if event["key"] == "council":
             return council.meet(self, [p for p in self.living() if p.place == event["place"]])
+        if event["key"] == "supper":
+            said = supper.result(self)
+            return said and self.tell(f"Ten people sat down to {supper.NAMES[self.today().month]}. {said}", "event", 5)
         if event["key"] == "panto" or not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
             return
         there = [p for p in self.living() if p.place == event["place"]]
@@ -693,7 +698,7 @@ class Village:
         race = match = ""
         if event["key"] == "pancake":
             race, star, other = pancakes.result(self)
-        verse = " " + wassail.result(self) if event["key"] == "wassail" else " " + bonfire.result(self) if event["key"] == "bonfire" else " " + maypole.result(self) if event["key"] == "mayday" else ""
+        verse = " " + wassail.result(self) if event["key"] == "wassail" else " " + bonfire.result(self) if event["key"] == "bonfire" else " " + maypole.result(self) if event["key"] == "mayday" else " " + supper.result(self) if event["key"] == "harvest" else ""
         if event["key"] == "boxing":
             match, star = football.result(self)
         lines = {
@@ -704,7 +709,7 @@ class Village:
             "mayday": "{n} people danced round the maypole. {a} had to be unwound from it.{verse}",
             "midsummer": "{n} people stayed up for the longest day. {a} fell asleep before the sandwiches.",
             "fete": "{a} took first prize at the Village Fete, to the visible distress of {b}. {n} people came.",
-            "harvest": "{n} people sat down to the Harvest Supper. {a} and {b} both brought the same pie.",
+            "harvest": "{n} people sat down to the Harvest Supper. {a} and {b} both brought the same pie.{verse}",
             "halloween": "{a} won best costume at the Hallowe'en party and has explained that it was not a costume.",
             "bonfire": "{n} people watched the bonfire. {a} was in charge of the matches, and will not be again.{verse}",
             "carols": "{n} people sang carols on the green. {a} held the last note until asked to put it down.",
@@ -806,6 +811,8 @@ class Village:
                     keen = 1                 # it would be noticed
                 if p.age(today) >= 4 and rng.random() < keen:
                     going.append(p.id)
+            if event["key"] in ("supper", "harvest"):          # there is a card on the table with their name on it
+                going += [i for i in supper.going(self) if i not in going]
             event["going"] = going
         for tea in self.invitations[:]:
             if tea["day"] <= self.minute // DAY:
@@ -1029,12 +1036,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes", "album", "guy", "maypole", "crossword", "dominoes", "wireless", "stars"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes", "album", "guy", "maypole", "crossword", "dominoes", "wireless", "stars", "supper"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, album=lambda: None, guy=lambda: None, maypole=lambda: None, crossword=lambda: None, dominoes=lambda: None, stars=lambda: None, wireless=lambda: None, thawed=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, album=lambda: None, guy=lambda: None, maypole=lambda: None, crossword=lambda: None, dominoes=lambda: None, stars=lambda: None, supper=lambda: None, wireless=lambda: None, thawed=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

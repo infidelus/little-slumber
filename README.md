@@ -126,6 +126,9 @@ and everything below can be reached from there. Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Do the seating plan.** There is a supper in the hall on the last Friday of the month. Ten people are coming, and each
+  of them has told you whom they will and won't sit beside, and why. The reasons are things that really happened. There is
+  always a way to please everybody, but if you don't find one they will remember.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -160,7 +163,8 @@ and everything below can be reached from there. Or just watch.
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
-| ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
+| ![The seating plan, with two people still to please](docs/supper.jpg) | ![The Gazette crossword, begun](docs/crossword.jpg) |
+| ![The Moon in the shadow of the Earth, in December 2029](docs/eclipse.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
 | | |
@@ -271,6 +275,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/stars.py` | Who is lying on the green, and what they have shown you |
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
+| `slumber/supper.py` | The supper in the hall, and who will not sit next to whom |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/football.py` | The Boxing Day football match |

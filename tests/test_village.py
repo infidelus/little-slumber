@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
 from slumber import programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
@@ -2961,6 +2961,109 @@ class TheTelescope(unittest.TestCase):
             self.assertTrue(said.endswith("."), name)
 
 
+class TheSupper(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2027, 1, 26), warm_up=12)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def answer(self, plan):
+        """Somebody who is good at this sort of thing."""
+        at, fuss = {}, lambda g: -sum(g == w["who"] or g in w["others"] for w in plan["wishes"])
+        order = sorted(plan["guests"], key=fuss)
+
+        def place(n):
+            if n == len(order):
+                return True
+            for seat in set(range(supper.SEATS)) - set(at.values()):
+                at[order[n]] = seat
+                if all(supper.kept(w, at) is not False for w in plan["wishes"]) and place(n + 1):
+                    return True
+                del at[order[n]]
+            return False
+        self.assertTrue(place(0), "it can't be done")
+        return at
+
+    def test_the_calendar(self):
+        for year in range(2026, 2034):
+            days = [date(year, 1, 1) + timedelta(days=n) for n in range(365)]
+            days = [d for d in days if any(e["key"] in ("supper", "harvest") for e in almanac.events_on(d))]
+            self.assertIn(len(days), (10, 11))                                     # Hallowe'en sometimes has the hall
+            self.assertTrue(all(d.month != 12 and (d + timedelta(days=7)).month != d.month for d in days))
+            for d in days:
+                self.assertEqual(sum(e["place"] == "hall" and e["end"] > 18 * 60 for e in almanac.events_on(d)), 1, d)
+
+    def test_it_can_always_be_done(self):
+        for seed in range(1, 7):
+            v = Village(seed, date(2027, 1, 26), warm_up=4)
+            plan = supper.current(v)
+            self.assertEqual((len(set(plan["guests"])), len(plan["wishes"]) >= supper.SEATS), (supper.SEATS, True))
+            self.answer(plan)
+            for wish in plan["wishes"]:
+                self.assertFalse(re.search(r"[{}]|\.\.|  ", wish["text"]), wish["text"])
+                self.assertTrue(wish["text"].endswith("."))
+
+    def test_pleasing_everybody(self):
+        v = self.copy()
+        for who, seat in self.answer(supper.current(v)).items():
+            supper.sit(v, who, seat)
+        self.assertTrue(all(w["kept"] for w in supper.page(v)["wishes"]))
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(3 * DAY + 19 * 60 - v.minute % DAY)
+        self.assertEqual(v.today().weekday(), 4)
+        guests = supper.current(v)["guests"]
+        self.assertGreater(sum(v.people[g].place == "hall" for g in guests), 7)
+        self.assertTrue(supper.page(v)["begun"])
+        with self.assertRaises(ValueError):
+            supper.sit(v, guests[0], 3)
+        with self.assertRaises(ValueError):
+            supper.clear(v)
+        v.run(3 * 60)
+        self.assertTrue(any("Every single person got the seat" in c["text"] for c in v.chronicle))
+        page = supper.page(v)
+        self.assertEqual((page["name"], page["past"][0]["kept"] == page["past"][0]["of"], page["past"][0]["notes"], page["seats"]), ("The Pie Supper", True, [], [None] * supper.SEATS))
+
+    def test_not_bothering(self):
+        v = self.copy()
+        v.run(3 * DAY + 22 * 60 - v.minute % DAY)
+        self.assertTrue(any("alphabetical order" in c["text"] for c in v.chronicle))
+        last = supper.page(v)["past"][0]
+        self.assertEqual((last["planned"], len(last["notes"])), (False, last["of"] - last["kept"]))
+
+    def test_the_harvest_supper(self):
+        v = Village(4, date(2027, 9, 25), warm_up=2)
+        v.run(22 * 60 - v.minute % DAY)
+        self.assertTrue(any("sat down to the Harvest Supper" in c["text"] and "alphabetical" in c["text"] for c in v.chronicle))
+
+    def test_moving_people_about(self):
+        v = self.copy()
+        a, b = supper.current(v)["guests"][:2]
+        supper.sit(v, a, 0)
+        supper.sit(v, b, 4)
+        supper.sit(v, a, 4)
+        self.assertEqual((supper.current(v)["seats"][0], supper.current(v)["seats"][4]), (b, a))
+        supper.sit(v, a, None)
+        self.assertNotIn(a, supper.current(v)["seats"])
+        for who, seat in ((a, 10), (a, -1), (a, True), (a, "1"), (a, 1.0), ("p999", 1), (None, 1)):
+            with self.assertRaises(ValueError):
+                supper.sit(v, who, seat)
+        supper.clear(v)
+        self.assertEqual(supper.current(v)["seats"], [None] * supper.SEATS)
+        v.people[a].alive = False                                                   # somebody can't come after all
+        self.assertNotIn(a, supper.current(v)["guests"])
+
+    def test_what_is_worth_doing(self):
+        v = self.copy()
+        v.run(2 * DAY)
+        self.assertTrue(any(s["page"] == "supper" for s in today.suggestions(v)))
+        keeper = type("K", (), dict(village=v))
+        got = server.seat_somebody(keeper, dict(do="sit", who="nobody", seat=1))
+        self.assertEqual((got["ok"], got["said"]), (False, "They are not coming."))
+        self.assertTrue(server.seat_somebody(keeper, dict(do="clear"))["ok"])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3315,7 +3418,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
