@@ -399,3 +399,9 @@ div.option.wrong { text-decoration: line-through; }
 .pitch ~ [hidden] , .pitch ~ .row > [hidden] { display: none; }
 .pitch ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
 .pitch { cursor: pointer; }
+.orchard ~ .row { margin: 10px 0; }
+.orchard ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.verse { border: 0; margin: 14px 0 0; padding: 0; }
+.verse legend { padding: 0; color: var(--brass); }
+.verse label { display: block; padding: 6px 0; cursor: pointer; }
+.sung { margin: 12px 0; padding-left: 14px; border-left: 3px solid var(--brass); font-style: italic; }

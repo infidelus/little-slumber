@@ -1287,3 +1287,26 @@ GAZETTE_CAME = ["The {village} Gazette arrived, still warm.", "The {village} Gaz
                 "The {village} Gazette arrived, slightly chewed.", "The {village} Gazette is here, and denies everything it said last week."]
 FIRM_FRIENDS = ["{a} and {b} have become firm friends.", "{a} and {b} have become firm friends, and are finishing each other's biscuits.", "{a} and {b} are now firm friends. Neither of them can remember how it started.", "{a} and {b} have become such good friends that they have stopped being polite.",
                 "{a} and {b} are thick as thieves these days, and nothing has been stolen yet."]
+
+
+# ---------------------------------------------------------------------------
+# The Twelfth Night wassail
+# ---------------------------------------------------------------------------
+TREE_NAMES = ["Old Gregory", "The Duchess", "Aunt Prudence", "The Bishop", "Long Meg", "Captain Pippin", "Granny Russet", "The Leaning Major", "Lady Codlin", "Black Tom"]
+TREE_HINTS = {      # what somebody will tell you about a tree, for each of the four tempers
+    "flatter": ["That one came up better after the Queen's cousin admired it. It has been waiting for somebody else to.", "I told it that it was looking well, and it stood up straighter. I know what I saw.", "It leans towards the photographer. Every year."],
+    "threaten": ["My grandfather used to walk up to it with an axe, whistling. Never had to use it. Forty baskets.", "It does nothing until it is frightened. We had a man here for the drains, with a saw, and it blossomed in March.", "You have to be firm with that one. It thinks we're soft."],
+    "bribe": ["Somebody spilt a pint on its roots once, and it fruited until December.", "It never does anything for nothing, that tree. I respect that.", "I left my sandwiches under it, and they were gone, and we had a very good year. I say no more."],
+    "joke": ["It shakes when the children fall over. That's not wind.", "I dropped a ladder on my foot under that tree, and it had blossom on it by teatime.", "The vicar read to it, and it sulked. It wants cheering up, if you ask me."],
+}
+WASSAIL_VERSES = [      # three verses of two lines. Any first line rhymes with any second line
+    [dict(flatter="There never was a finer tree,", threaten="We've brought an axe for you to see,", bribe="There's cider here, and some for thee,", joke="A pigeon sat on you for tea,"),
+     dict(flatter="So tall and fair for all to see!", threaten="And firewood's what you soon may be!", bribe="And cake, as much as you can... tree!", joke="And what it left fell down on me!")],
+    [dict(flatter="We bow our heads to every bough,", threaten="The saw is sharp, we tell you now,", bribe="We've toast to hang on every bough,", joke="Last night you frightened Farmer's cow,"),
+     dict(flatter="The King has none as fine, we vow!", threaten="So bear, or we will show you how!", bribe="And ale, if you will take it now!", joke="She's up a ladder even now!")],
+    [dict(flatter="You are the glory of the shire here,", threaten="We burnt the last one, very near here,", bribe="We'll pour you half a pint of beer here,", joke="The vicar sang, and lost his ear here,"),
+     dict(flatter="And people come for miles to peer here!", threaten="And there's a stump that you should fear here!", bribe="And twice as much, if you bear this year here!", joke="We've stuck it on a branch, just here, here!")],
+]
+TREE_ANSWERS = ["Nothing. {name} has the look of somebody waiting for a bus.", "{name} creaked, in a considering sort of way. It liked some of that.", "Every twig on {name} shivered at once, and there was no wind at all."]
+APPLE_DAY = ["They have been put in one bowl, and people are being careful with them.", "There will be pies until Christmas.", "There are apples in the bath, the font and the Post Office. Please take some."]
+APPLE_THANKS = ["Somebody has remembered who wrote the wassail in January.", "Some of the credit goes to whoever wrote the wassail in January.", "Whoever wrote the wassail in January has been asked to do it again, for ever."]
