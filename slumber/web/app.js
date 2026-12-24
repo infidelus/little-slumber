@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { allotments: drawAllotments, annual: drawAnnual, bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, eggs: drawEggs, fete: drawFete, fishing: drawFishing, league: drawLeague, letters: drawLetters, listening: drawListening,
+  const others = { allotments: drawAllotments, annual: drawAnnual, bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, league: drawLeague, letters: drawLetters, listening: drawListening,
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -70,7 +70,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   drawToday(); fill(todays,
-    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.pancakes ? also("The Pancake Race", () => drawPancakes()) : null, state.eggs.length ? also("The Easter egg hunt", () => drawEggs()) : null, state.fete ? also("The Village Fete", () => drawFete()) : null, state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
+    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), also("Other people's diaries", () => drawDiaries()), state.pancakes ? also("The Pancake Race", () => drawPancakes()) : null, state.eggs.length ? also("The Easter egg hunt", () => drawEggs()) : null, state.fete ? also("The Village Fete", () => drawFete()) : null, state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("A map to keep", () => openWallMap()), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
@@ -142,6 +142,7 @@ async function drawPerson() {
       p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
     p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
     p.alive && !p.you && p.age >= 5 ? el("button", { className: "action plain gap", onclick: () => writeTo(p.id).catch(() => {}) }, `Write to ${p.first || p.name.split(" ")[0]}`) : null,
+    p.diarist ? el("button", { className: "action plain gap", onclick: () => drawDiaries(p.id).catch(() => {}) }, "Read their diary") : null,
     p.talk.length ? talker(p) : null,
     p.alive ? meddler(p) : null,
     p.memories.length ? el("h3", {}, "Hasn't forgotten") : null,

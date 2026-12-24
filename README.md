@@ -90,6 +90,9 @@ and everything below can be reached from there. Or just watch.
 
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
   is best not to complain to a child about the ducks.
+- **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
+  night. What it says about its owner is true, so it is the place to find out what really happened, and who is
+  secretly fond of whom. They will notice, though.
 - **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. Go to the
   pub, pay compliments, offer opinions, and see what people say about you afterwards. You may
   have a dog.
@@ -197,6 +200,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/pancakes.py` | The Pancake Race |
 | `slumber/eggs.py` | The Easter egg hunt |
 | `slumber/fete.py` | The stalls at the Village Fete |

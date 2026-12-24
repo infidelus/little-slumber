@@ -379,6 +379,8 @@ div.option.wrong { text-decoration: line-through; }
 .writing label[hidden] { display: none; }
 .letter-paper { position: relative; overflow: hidden; background: #f1ead8; color: var(--ink); border-radius: 2px; padding: 20px 22px 16px; margin: 14px 0 8px; box-shadow: 0 3px 12px #0006; font: italic 19px/1.45 Fell, Georgia, serif; overflow-wrap: anywhere; }
 .letter-paper p { margin: 0 0 .7em; }
+.letter-paper .diary-date { margin: 0 0 .1em; font: 15px Fell, Georgia, serif; opacity: .75; }
+.letter-paper .diary-date:not(:first-child) { margin-top: 1.1em; }
 .letter-paper .sign { text-align: right; }
 .stamp { float: right; width: 110px; height: 65px; margin: -8px -10px 4px 8px; }
 .child-duck { display: block; width: 130px; height: 75px; }
@@ -389,3 +391,4 @@ div.option.wrong { text-decoration: line-through; }
 .wallmap { display: block; width: min(100%, 160vh); height: auto; margin: 0 auto; box-shadow: 0 6px 30px #0009; }
 @page sideways { size: A4 landscape; margin: 0; }
 @media print { .wallmap { page: sideways; width: 297mm; height: 209.5mm; box-shadow: none; } }
+#content > .action.plain + .action.plain { margin-left: 8px; }

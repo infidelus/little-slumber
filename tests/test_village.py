@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1243,6 +1243,59 @@ class PancakeDay(unittest.TestCase):
         self.assertEqual(len(words.PANCAKE_PLACES), pancakes.RUNNERS + 1)
 
 
+class Diaries(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2027, 5, 10), warm_up=6)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_some_people_keep_one(self):
+        books = diaries.shelf(self.v)["books"]
+        self.assertEqual(len({b["where"] for b in books}), len(books))
+        self.assertTrue(4 < len(books) < len(self.v.living()) * 0.6)
+        for book in books:
+            pages = diaries.read(self.copy(), book["id"])["pages"]
+            self.assertTrue(all(p["text"] and "{" not in p["text"] for p in pages))
+
+    def test_it_tells_the_truth(self):
+        """Whatever the village is saying, the owner writes down what really happened."""
+        v, seen = self.copy(), 0
+        for _ in range(12):
+            v.run(DAY)
+            for story in v.stories:
+                book = v.diaries.get(story["who"])
+                text = next((t for m, t in book["pages"] if m // DAY == story["t"] // DAY), "") if book else ""
+                if text and not story.get("invented"):
+                    seen += f"I {diaries._wording(story['versions'][0])}" in text
+        self.assertGreater(seen, 3)
+
+    def test_they_notice(self):
+        v = self.copy()
+        pid = diaries.shelf(v)["books"][0]["id"]
+        for day in range(diaries.PATIENCE):
+            diaries.read(v, pid)
+            diaries.read(v, pid)                   # twice in one day is no worse than once
+            v.run(DAY)
+            last = v.diaries[pid]["pages"][-1][1]
+            self.assertTrue(any(last.startswith(t) for t in sum(words.DIARY_SUSPICION, words.DIARY_HIDING)), last)
+        with self.assertRaises(ValueError):
+            diaries.read(v, pid)
+        self.assertTrue(next(b for b in diaries.shelf(v)["books"] if b["id"] == pid)["hidden"])
+        v.run(diaries.HIDDEN * DAY)
+        diaries.read(v, pid)
+
+    def test_nobody_at_all(self):
+        for pid in ("nobody", None, 7):
+            with self.assertRaises(ValueError):
+                diaries.read(self.v, pid)
+
+    def test_words(self):
+        self.assertEqual(set(words.DIARY_WENT), set(words.TRAITS))
+        self.assertEqual(set(words.DIARY_MUSINGS), set(words.TRAITS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1597,7 +1650,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
