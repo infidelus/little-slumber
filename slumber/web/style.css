@@ -353,3 +353,7 @@ div.option.wrong { text-decoration: line-through; }
 .small-fish { flex: none; width: 80px; height: 38px; padding: 4px 0; background: #dfe6d6; border-radius: 5px; box-sizing: content-box; }
 .small-fish.unseen { filter: brightness(0) opacity(.45); background: none; }
 .record-book p { margin: 0 0 8px; }
+
+/* Looking in at the window */
+.room { max-width: 372px; margin-bottom: 6px; }
+.room-note { min-height: 1.5em; margin: 0 0 8px; }

@@ -770,10 +770,8 @@ canvas.addEventListener("wheel", e => { e.preventDefault(); if (painter) zoomAt(
 function showPlace(p) {
   followed = null; chosen = null; tab = "place";
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
-  const inside = [...figures.values()].filter(f => f.inside === p.id);
-  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), el("p", { className: "quiet" }, inside.length ? "Inside just now:" : "Nobody in at the moment."),
-    inside.map(f => el("div", { className: "line" }, link({ id: f.id, name: f.full }), `, ${f.activity}`)),
-    inside.length > 1 ? el("button", { className: "action plain gap", onclick: () => drawListening({ place: p.id }).catch(() => {}) }, "Listen at the door") : null);
+  content.scrollTop = 0;
+  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p));
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */

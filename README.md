@@ -95,6 +95,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Sit on the parish council.** It meets on the first Monday of the month and votes on one motion.
   Put one down yourself, or argue for or against somebody else's, with one word a day in the right
   ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
+- **Look in at the window.** Click on any building to see inside, with everybody in there doing
+  what they are doing. Click on one of them to follow them home.
 - **Fish from the bridge.** Click on it, choose some bait, and pull when the float goes right under.
   There are ten kinds of fish, some old records to beat, and a good deal that is not fish. The
   very large thing under the bridge only comes up on winter nights.
@@ -117,6 +119,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   bonfire night and more, all on their proper dates.
 
 ![Listening in on a story going wrong](docs/listening.jpg)
+
+![The pub on quiz night](docs/inside.jpg)
 
 ![The parish council, with everything it has ever approved on the green](docs/council.jpg)
 
