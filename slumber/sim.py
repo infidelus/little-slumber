@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, cats, chatter, christmas, council, diaries, jigsaw, dinner, eggs, fete, gazette, ghosts, gossip, letters, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, council, diaries, jigsaw, dinner, eggs, fete, football, gazette, ghosts, gossip, letters, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -62,6 +62,7 @@ class Village:
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
         self.angling, self.line = None, None    # the fishing record book, and your line, if it is in the water (see fishing.py)
         self.post = None           # your letters, and the answers (see letters.py)
+        self.football = None                    # the last Boxing Day match, and who has won before (see football.py)
         self.bells = None                       # how the ringing has gone (see bells.py)
         self.museum = None                      # what is in the cabinet in the hall (see museum.py)
         self.jigsaw = None                      # the one on the corner table in the pub (see jigsaw.py)
@@ -311,7 +312,7 @@ class Village:
         if now == 6 * 60 and self.today().weekday() == 5:
             self.papers.append(gazette.make_issue(self))
             del self.papers[:-30]
-            self.tell(f"The {self.names['village']} Gazette arrived, still warm.", "paper", 2)
+            self.tell(words.GAZETTE_CAME[self.minute // DAY // 7 % len(words.GAZETTE_CAME)].format(village=self.names["village"]), "paper", 2)
 
     # -- getting about ----------------------------------------------------------
     def _walk(self, person):
@@ -573,7 +574,8 @@ class Village:
             reason = self.strongest_memory(a, b, good=True)
             self.bonds[key] = dict(kind="friends", since=self.minute, cause=reason)
             since = f" It goes back to {reason}." if reason else ""
-            self.tell(f"{a.name} and {b.name} have become firm friends.{since}", "friendship", 4 if reason else 3, [a, b])
+            line = words.FIRM_FRIENDS[self.minute // DAY % len(words.FIRM_FRIENDS)]
+            self.tell(line.format(a=a.name, b=b.name) + since, "friendship", 4 if reason else 3, [a, b])
             return
         today = self.today()
         free = self._might_court(a, b)
@@ -662,9 +664,11 @@ class Village:
                 self.tell(f"Hardly anybody came to {event['name']}. The biscuits were not wasted.", "event", 5)
             return
         star, other = rng.sample(adults, 2)
-        race = ""
+        race = match = ""
         if event["key"] == "pancake":
             race, star, other = pancakes.result(self)
+        if event["key"] == "boxing":
+            match, star = football.result(self)
         lines = {
             "newyear": "{n} people walked off the mince pies. {a} led the way, confidently, into a bog.",
             "wassail": "{n} people sang to the apple trees. {a} insists the trees joined in.",
@@ -679,13 +683,13 @@ class Village:
             "carols": "{n} people sang carols on the green. {a} held the last note until asked to put it down.",
             "midnight": "{n} people walked home from church by lantern. {a} wished everybody a merry Christmas, twice.",
             "christmas": "{n} people came to church on Christmas morning. {a} wore the jumper. {b} averted their eyes.",
-            "boxing": "Boxing Day football: The Top End {x}, The Bottom End {y}. {a} scored with a thermos flask.",
+            "boxing": "{match}",
             "nye": "{n} people saw the old year out. {a} knew all the words to Auld Lang Syne, or some words, anyway.",
             "wedding": "{n} people threw confetti. {a} caught the bouquet. {b} caught a cold.",
         }
         if event["key"] in lines:
             text = lines[event["key"]].format(a=star and star.name, b=other and other.name, race=race, n=len(there), eggs=eggs.result(self) if event["key"] == "eggs" else "",
-                                              x=rng.randint(0, 6), y=rng.randint(0, 6))
+                                              match=match)
             self.tell(text, "event", 8, [star] if star else [])
         else:
             loser = other.name
@@ -996,12 +1000,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, thawed=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, thawed=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

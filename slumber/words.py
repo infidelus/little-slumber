@@ -1262,3 +1262,28 @@ JIGSAW_NEARLY = ["The jigsaw at {pub} is finished, apart from one piece. Everybo
                  "The jigsaw at {pub} has a hole in it. Nobody has seen anything, and they all said so at once.", "Twenty-nine pieces of the jigsaw at {pub} are in. Somebody has suggested a search, and somebody else has gone home."]
 JIGSAW_NEW = ["There is a new jigsaw out on the corner table at {pub}. It is {title}, and all the pieces are said to be there.", "{title} is the new jigsaw at {pub}. Somebody has already lost their temper with the sky.",
               "Somebody has tipped out a new jigsaw at {pub}. The lid says {title}, and nobody is allowed to look at the lid."]
+
+
+# ---------------------------------------------------------------------------
+# The Boxing Day football match
+# ---------------------------------------------------------------------------
+FOOTBALL_STRAIGHT = {"honest": 0.25, "kind": 0.12, "shy": 0.1, "tidy": 0.1, "daring": -0.25, "nosy": -0.2, "chatty": -0.1, "grumpy": -0.15, "nightowl": -0.35}      # how likely they are to kick it where they are looking
+FOOTBALL_TALK = {
+    "honest": "I'm going to kick it where I'm looking. It seems only fair.", "daring": "Watch my eyes. Go on, watch them.", "nosy": "I've been studying you. You'll go the wrong way.", "kind": "Do say if it's too hard.",
+    "grumpy": "I'm not telling you where it's going.", "shy": "Could everybody look somewhere else?", "chatty": "I'm not looking at anything in particular, am I? Am I?", "tidy": "I shall put it neatly in, and fetch it afterwards.",
+    "proud": "I scored one of these in 1987. You may have read about it.", "dreamy": "Which one is our goal?", "early": "I've been warmed up since six.", "nightowl": "I can't see the ball. That might be the goal.",
+}
+FOOTBALL_SILENT = "Right, then."
+FOOTBALL_AFTER = {
+    "won": ["You won, just. You have been carried as far as the pub, and dropped.", "You won easily. They are talking about a plaque, or at least a mug."],
+    "lost": ["You lost, but only just, and everybody has been very decent about it. You will hear about it until next December.", "You lost rather badly. Somebody has given you a satsuma."],
+    "drew": ["Level again. Both sides have claimed it.", "Level again. Both sides have claimed it."],
+}
+FOOTBALL_NOTES = [
+    "{a} scored with a thermos flask.", "{a} played the whole match in a paper hat.", "{a} was sent off for eating.", "{a} went in goal and was later found there.", "{a} headed the ball and has had to sit down.", "The ball was a sprout for some of it. {a} has apologised.",
+    "{a} changed sides at half-time, for the better biscuits.", "A dog scored twice. {a} is claiming one of them.", "{a} blew the whistle, which was not theirs.", "{a} took a free kick and lost a slipper.",
+]
+GAZETTE_CAME = ["The {village} Gazette arrived, still warm.", "The {village} Gazette came through the door, and so did some of the hedge.", "The {village} Gazette is out. Everybody has turned to the back page first.", "The {village} Gazette arrived. Those who are in it have bought two.",
+                "The {village} Gazette arrived, slightly chewed.", "The {village} Gazette is here, and denies everything it said last week."]
+FIRM_FRIENDS = ["{a} and {b} have become firm friends.", "{a} and {b} have become firm friends, and are finishing each other's biscuits.", "{a} and {b} are now firm friends. Neither of them can remember how it started.", "{a} and {b} have become such good friends that they have stopped being polite.",
+                "{a} and {b} are thick as thieves these days, and nothing has been stolen yet."]

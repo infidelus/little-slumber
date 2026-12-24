@@ -138,6 +138,8 @@ are worth looking out for:
 
 - **Every Saturday** the village plays one of its neighbours at football or cricket, with whoever
   turns up. If too few do, there is always the labrador.
+- **On Boxing Day** the Top End of the village plays the Bottom End at football. It goes to penalties, and
+  everybody is too full to take them, so you do. Watch where they look, and remember who is honest.
 - **On Pancake Day** there is a race across the green, and a spare frying pan. The higher you toss it, the
   faster you go, provided that you catch it.
 - **On Easter Sunday** twelve painted eggs are hidden about the map, each with a clue. The children start
@@ -215,6 +217,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/museum.py` | The museum, and its curator |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
+| `slumber/football.py` | The Boxing Day football match |
 | `slumber/pancakes.py` | The Pancake Race |
 | `slumber/eggs.py` | The Easter egg hunt |
 | `slumber/fete.py` | The stalls at the Village Fete |

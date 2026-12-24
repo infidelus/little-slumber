@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, bells, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, bells, cats, chatter, council, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1497,6 +1497,55 @@ class TheBellTower(unittest.TestCase):
         self.assertLessEqual(set(words.BELL_LEAN), set(words.TRAITS))
 
 
+class BoxingDay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2026, 12, 26), warm_up=1)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def news(self, v):
+        v.run(4 * 60)
+        return [l["text"] for l in v.chronicle if l["text"].startswith("Boxing Day football")][-1]
+
+    def test_the_two_ends(self):
+        ends = football.ends(self.v)
+        self.assertEqual(len(ends["top"]) + len(ends["bottom"]), len([p for p in self.v.living() if p.home and not p.guest]))
+        self.assertFalse({p.home for p in ends["top"]} & {p.home for p in ends["bottom"]})
+        self.assertLess(abs(len(ends["top"]) - len(ends["bottom"])), 10)
+        page = football.page(self.v)
+        self.assertEqual((len(page["sides"]["top"]), len(page["sides"]["bottom"])), (5, 5))
+        self.assertEqual(page, football.page(self.copy()))
+
+    def test_without_you(self):
+        v = self.copy()
+        self.assertNotIn("penalties", self.news(v))
+        self.assertEqual(len(football.page(v)["past"]), 1)
+        with self.assertRaises(ValueError):
+            football.played(v, "top", 5, 5)
+        v.run(DAY)
+        self.assertEqual((football.page(v)["on"], len(football.page(v)["past"])), (False, 1))
+
+    def test_with_you(self):
+        for end, scored, saved, how, winner in (("top", 4, 3, "won", "top"), ("top", 1, 0, "lost", "bottom"), ("bottom", 5, 5, "won", "bottom"), ("bottom", 3, 2, "drew", "")):
+            v = self.copy()
+            for wrong in (("up", 1, 1), ("top", 6, 1), ("top", 1, -1), ("top", "3", 1), ("top", True, 1), ("top", 1.0, 1), (None, 1, 1)):
+                with self.assertRaises(ValueError):
+                    football.played(v, *wrong)
+            self.assertEqual(football.played(v, end, scored, saved)["how"], how)
+            with self.assertRaises(ValueError):
+                football.played(v, end, 5, 5)
+            self.assertIn("penalties", self.news(v))
+            self.assertEqual(football.page(v)["past"][0]["winner"], winner)
+
+    def test_words(self):
+        self.assertLessEqual(set(words.FOOTBALL_STRAIGHT) | set(words.FOOTBALL_TALK), set(words.TRAITS))
+        for line in words.FOOTBALL_NOTES:
+            self.assertIn("{a}", line)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1851,7 +1900,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
