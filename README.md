@@ -98,6 +98,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 - **Not sure where to start?** The News page begins with a few things worth doing at that moment.
 - **Christmas dinner.** At one o'clock on Christmas Day everybody sits down, and nobody eats alone. Look in at any
   cottage to pull the crackers. The jokes are the usual ones.
+- **A map to keep.** The whole village on one sheet of A4, with everybody's name on it, to print or save. It's on the
+  News page, under "To look up".
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It is best not to
   complain to a child about the ducks.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
@@ -131,6 +133,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 ![Christmas dinner, with crackers](docs/dinner.jpg)
 
 ![A letter, with paw prints](docs/letter.jpg)
+
+![A map to keep](docs/map.jpg)
 
 ![The parish council, with everything it has ever approved on the green](docs/council.jpg)
 

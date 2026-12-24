@@ -374,3 +374,8 @@ div.option.wrong { text-decoration: line-through; }
 .child-duck { display: block; width: 130px; height: 75px; }
 .paws { position: absolute; left: 0; bottom: 34px; width: 100%; pointer-events: none; }
 .writing select { width: 100%; font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
+
+/* The map to keep: A4, on its side */
+.wallmap { display: block; width: min(100%, 160vh); height: auto; margin: 0 auto; box-shadow: 0 6px 30px #0009; }
+@page sideways { size: A4 landscape; margin: 0; }
+@media print { .wallmap { page: sideways; width: 297mm; height: 209.5mm; box-shadow: none; } }

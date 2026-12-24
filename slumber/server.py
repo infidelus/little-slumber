@@ -235,7 +235,7 @@ def roll(keeper, query):
     """Everybody, for the People tab."""
     v = keeper.village
     return [dict(id=p.id, name=p.name, title=p.title(v.today()), age=p.age(v.today()), coat=p.coat,
-                 height=p.height, hobby=p.hobby, adult=v.is_adult(p), guest=p.guest)
+                 height=p.height, hobby=p.hobby, adult=v.is_adult(p), guest=p.guest, home=p.home, first=p.first, last=p.last)
             for p in sorted(v.living(), key=lambda p: (p.last, -p.age(v.today())))]
 
 
