@@ -93,7 +93,10 @@ def watch(village):
         _announce(village)
     if now == SIT and current(village):
         for who in sum(current(village)["tables"].values(), []):
-            village.people[who].until = village.minute
+            person = village.people[who]
+            person.until = village.minute
+            if person.going and person.alive:          # somebody already out for a walk has to be turned round
+                village._decide(person)
     if now == DONE and current(village):
         _washing_up(village)
 

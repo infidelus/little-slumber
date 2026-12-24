@@ -22,8 +22,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import programmes
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, theatre, today, visiting, wassail, wildlife, wireless, words
+from slumber import programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1257,8 +1257,10 @@ class PancakeDay(unittest.TestCase):
         v = self.copy()
         race = pancakes.page(v)
         self.assertEqual(len(race["runners"]), pancakes.RUNNERS)
-        self.assertTrue(self.news(v).startswith(min(race["runners"], key=lambda r: r["time"])["name"]))
-        self.assertEqual(pancakes.page(v)["record"]["time"], race["order"][0]["time"])
+        first = race["order"][0]                    # two of them can have the same time, and then it is by a nose
+        self.assertEqual(first["time"], min(r["time"] for r in race["runners"]))
+        self.assertTrue(self.news(v).startswith(first["name"]))
+        self.assertEqual(pancakes.page(v)["record"]["time"], first["time"])
         v.run(DAY)
         self.assertFalse(pancakes.page(v)["on"])
 
@@ -2710,6 +2712,170 @@ class TheWireless(unittest.TestCase):
             today.ENOUGH = keep
 
 
+class TheNightSky(unittest.TestCase):
+    """The sums were checked against a proper astronomy library, and these are its answers."""
+
+    # The day, the minutes past midnight in Greenwich, and then how high up each thing was, and in which direction.
+    TRUTH = [
+            (date(2026, 12, 24), 1320, [('Sun', -52.2, 308.4), ('Moon', 46.1, 110.8), ('Venus', -48.8, 25.2), ('Mars', 3.0, 75.6), ('Jupiter', 12.1, 83.7), ('Saturn', 22.0, 240.0)]),
+            (date(1969, 7, 20), 1260, [('Sun', -5.7, 315.5), ('Moon', 10.3, 246.9), ('Venus', -17.2, 357.8), ('Mars', 12.7, 191.1), ('Jupiter', 12.3, 254.9), ('Saturn', -18.7, 36.7)]),
+            (date(2061, 7, 28), 60, [('Sun', -17.8, 11.7), ('Moon', -8.8, 234.7), ('Venus', -25.4, 335.2), ('Mars', -23.5, 282.0), ('Jupiter', -12.2, 24.6), ('Saturn', -2.1, 47.9)]),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2027, 1, 14), warm_up=8)
+
+    def night(self, sky="clear", hour=22):
+        """The same village, on a night with that weather."""
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        for day in (v.weather, v.tomorrow):
+            day.update(am=sky, pm=sky)
+        while v.minute % DAY != hour * 60:
+            v.tick()
+        return v
+
+    def test_the_heavens_are_where_they_should_be(self):
+        for day, minutes, bodies in self.TRUTH:
+            now = heavens.days_since_2000(day, minutes)
+            for name, height, bearing in bodies:
+                mine = heavens.moon_above(now) if name == "Moon" else heavens.above(heavens.sun(now) if name == "Sun" else heavens.planet(name, now), now)
+                self.assertLess(heavens.apart((bearing, height), mine[::-1]), .4, (day, name))
+        self.assertAlmostEqual(heavens.days_since_2000(date(2027, 7, 1), 60, summer=True), heavens.days_since_2000(date(2027, 7, 1), 0))
+        full, growing = heavens.moon_lit(heavens.days_since_2000(date(2026, 12, 24), 90))
+        self.assertGreater(full, .995)
+        self.assertGreater(heavens.above((37.95, 89.26), 9000)[0], 51.5)        # the Pole Star does not go anywhere
+
+    def test_every_figure_is_made_of_real_stars(self):
+        many = stars.catalogue()
+        self.assertEqual(len(many), 2913)
+        self.assertEqual([s[2] for s in many], sorted(s[2] for s in many))
+        self.assertEqual((many[0][4], many[1][4], many[2][4]), ("Sirius", "Arcturus", "Vega"))
+        for figure in constellations.FIGURES:
+            points = [n for line in stars.joined(figure["key"]) for n in line]
+            self.assertLessEqual(stars.needed(figure), len(set(points)))
+            self.assertLess(max(heavens.apart(many[points[0]], many[n]) for n in points), 40, figure["key"])
+            # Every one of them can be seen on some night or other.
+            self.assertTrue(any(stars._is_up(figure["key"], 9900 + k * 7.31) for k in range(60)), figure["key"])
+        self.assertLessEqual(set(constellations.STARS), set(stars._by_name()))
+        self.assertEqual(set(constellations.LYING), set(words.TRAITS))
+
+    def test_it_gets_dark_every_night_of_the_year(self):
+        for n in range(0, 366, 9):
+            day = date(2027, 1, 1) + timedelta(days=n)
+            self.assertTrue(16 * 60 < stars.dark_from(day) < 23 * 60 + 30, (day, stars.dark_from(day)))
+
+    def test_somebody_lies_on_the_green_when_it_is_clear(self):
+        v = self.night()
+        first = stars.stargazer(v)
+        self.assertIn(first.id, [p.id for p in stars.out_there(v)])
+        self.assertEqual(server.why(type("K", (), dict(village=v)), {"id": [first.id]})["rule"], "stars")
+        self.assertEqual([s["page"] for s in today.suggestions(v) if "lying" in s["text"]], ["stars"])
+        stars.look(v)
+        self.assertFalse(any("lying" in s["text"] for s in today.suggestions(v)))
+        v.run(3 * 60)
+        self.assertEqual(stars.out_there(v), [])
+        for sky in ("rain", "fog", "cloud"):
+            self.assertEqual(stars.out_there(self.night(sky)), [], sky)
+
+    def test_finding_one(self):
+        v = self.night()
+        mats = stars.page(v)["mats"]
+        self.assertEqual([m["key"] for m in mats][:3], ["saucepan", "nail", "hanger"])
+        self.assertTrue(all(stars._is_up(m["key"], stars.days(v)) for m in mats))
+        points = stars.joined("saucepan")[0]
+        for key, chosen in (("saucepan", points[:3]), ("saucepan", points[:3] * 2), ("saucepan", points[:3] + [0]), ("teacup", points), ("saucepan", None), ("saucepan", ["1", "2", "3", "4"]), ("saucepan", [True] * 4)):
+            with self.assertRaises(ValueError):
+                stars.found(v, key, chosen)
+        self.assertIn("lid", stars.found(v, "saucepan", points[:4])["told"]["story"])
+        with self.assertRaises(ValueError):
+            stars.found(v, "saucepan", points)
+        page = stars.page(Village.from_dict(json.loads(v.dumps())))
+        self.assertEqual(([f["key"] for f in page["found"]], page["mats"][0]["key"]), (["saucepan"], "nail"))
+        for sky, hour in (("rain", 22), ("clear", 12)):
+            v = self.night(sky, hour)
+            self.assertEqual(stars.page(v)["mats"], [])
+            with self.assertRaises(ValueError):
+                stars.found(v, "nail", stars.joined("nail")[0])
+
+    def test_everything_that_is_said_makes_sense(self):
+        v = self.night()
+        for figure in constellations.FIGURES:
+            told = stars._about(v, figure)
+            self.assertFalse(re.search(r"[{}]|\.\.|  ", " ".join(told.values())), told)
+            self.assertFalse(figure["proper"].endswith("."), figure["key"])
+        for n in range(24 * 9):
+            text = " ".join(stars._line_about(v, w) for w in stars.wanderers(v, v.minute + n * 157)) + " ".join(wireless.broadcast(v, "local", v.minute - v.minute % DAY + n * DAY + 22 * 60 + 6)["lines"] if n < 4 else [])
+            self.assertFalse(re.search(r"[{}]|None|\.\.|  ", text), text)
+        self.assertEqual(wireless.broadcast(v, "local", v.minute - v.minute % DAY + 22 * 60 + 6)["title"], "What Is Up There")
+
+    def test_one_of_your_own(self):
+        v = self.night()
+        name = stars.offered(v, 2)[0]
+        for lines, called, turn in (([], name, 2), ([[1, 1]], name, 2), ([[1, 2, 3]], name, 2), ([[0, 99999]], name, 2), ([[-1, 2]], name, 2), ([[1, True]], name, 2), ("no", name, 2), ([[1, 2]] * 13, name, 2), ([[1, 2]], "Rude Word", 2), ([[1, 2]], name, "2"), ([[1, 2]], None, 2)):
+            with self.assertRaises(ValueError):
+                stars.make_up(v, lines, called, turn)
+        for n in range(stars.MOST_OWN):
+            stars.make_up(v, [[n, n + 1], [n + 1, n + 2]], stars.offered(v, 0)[0], 0)
+        page = stars.page(v)
+        self.assertEqual((len({y["name"] for y in page["yours"]}), page["room"]), (stars.MOST_OWN, False))
+        with self.assertRaises(ValueError):
+            stars.make_up(v, [[1, 2]], stars.offered(v, 0)[0], 0)
+        stars.rub_out(v, page["yours"][0]["id"])
+        for wrong in (page["yours"][0]["id"], "2", None, True):
+            with self.assertRaises(ValueError):
+                stars.rub_out(v, wrong)
+
+    def test_wishes(self):
+        v = self.night("cloud")
+        choices = {c["key"]: c["label"] for c in stars.page(v)["wish"]["choices"]}
+        self.assertEqual(set(choices), set(constellations.WISHES))
+        with self.assertRaises(ValueError):
+            stars.make_a_wish(v, "money")
+        stars.make_a_wish(v, "snow")
+        with self.assertRaises(ValueError):
+            stars.make_a_wish(v, "fine")
+        v.run(12 * 60)
+        self.assertEqual((v.sky(), v.weather["snow"] > 5), ("snow", True))
+        self.assertTrue(any("everybody has gone to look for a tray" in c["text"] for c in v.chronicle))
+        # One made in the small hours, and another the next evening, both come true.
+        v = self.night("cloud", hour=2)
+        stars.make_a_wish(v, "friends")
+        a, b = (v.people[i] for i in v.stars["coming"][0]["who"])
+        while v.minute % DAY != 22 * 60:
+            v.tick()
+        v.weather["pm"] = "clear"
+        stars.make_a_wish(v, "secret")
+        self.assertEqual(len(v.stars["coming"]), 2)
+        v.run(DAY)
+        self.assertEqual(v.stars["coming"], [])
+        self.assertTrue(any(a.name in c["text"] and "pleasant" in c["text"] for c in v.chronicle))
+
+    def test_the_best_night_of_the_year(self):
+        v = Village(3, date(2027, 8, 12), warm_up=2)
+        v.weather.update(am="clear", pm="clear")
+        while v.minute % DAY != 23 * 60 + 35:
+            v.tick()
+        self.assertGreater(len(stars.out_there(v)), 2)
+        self.assertEqual(stars.page(v)["shower"]["name"], "the Perseids")
+        v.run(10 * 60)
+        self.assertTrue(any("shooting stars last night" in c["text"] for c in v.chronicle))
+
+    def test_what_the_browser_is_told(self):
+        v = self.night()
+        keeper = type("K", (), dict(village=v))
+        for body in (dict(do="look"), dict(do="found", key="nail", stars=stars.joined("nail")[0]), dict(do="name", lines=[[3, 4]], name=stars.offered(v, 0)[0], turn=0), dict(do="rub out", id=1), dict(do="wish", key="secret")):
+            got = server.point_at(keeper, body)
+            self.assertTrue(got["ok"], body)
+            self.assertIn("mats", got)
+        got = server.point_at(keeper, dict(do="wish", key="secret"))
+        self.assertEqual((got["ok"], got["said"][-1]), (False, "."))
+        with self.assertRaises(KeyError):
+            server.point_at(keeper, dict(do="explode"))
+        self.assertEqual(len(server.sky_page(keeper, {"turn": ["-1"]})["names"]), stars.OFFERED)
+        self.assertEqual(len(stars.chart(v)["people"]), len([p for p in v.living() if not p.guest and not p.visiting]))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3064,7 +3230,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

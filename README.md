@@ -117,6 +117,10 @@ and everything below can be reached from there. Or just watch.
   lane folk, and a request programme that will read out anything you send in. All of it is about your own
   village. Every word appears on the screen as well, so it works with the sound off. Turn the dial slowly, as not
   everything is marked on it, and one or two things are only there after dark.
+- **Lie on the green and look at the stars.** They are the real ones: 2,913 of them, with the Moon and the planets,
+  where they would be on that night over the middle of England. Somebody who can't sleep has drawn the village's own
+  constellations on beer mats, and there are 23 to find, not all of them in the same month. Make up a few of your own,
+  borrow the binoculars, wish on a shooting star, or look up whose starlight set out in the year that they were born.
 - **Help with the jigsaw.** There is always one out on the corner table in the pub, and it is always a
   picture of your own village. The last piece is in somebody's pocket.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
@@ -149,6 +153,7 @@ and everything below can be reached from there. Or just watch.
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
+| ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Gazette crossword, begun](docs/crossword.jpg) | ![The spare rope in the bell tower](docs/bells.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
@@ -255,6 +260,9 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/dominoes.py` | Dominoes in the pub, and how everybody plays |
 | `slumber/wireless.py` | The wireless: what is on, and when |
 | `slumber/programmes.py` | Everything that is said on the wireless |
+| `slumber/heavens.py` | Where the Sun, the Moon, the planets and the stars are, on any night |
+| `slumber/constellations.py` | The beer mats, and what everybody says about them |
+| `slumber/stars.py` | Who is lying on the green, and what they have shown you |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |
 | `slumber/football.py` | The Boxing Day football match |
@@ -313,4 +321,5 @@ villages travel only in the messages you send yourself. A visitor's code holds a
 name, looks and habits, their village's name and a little gossip, and nothing about you or
 your computer. (If you send yourself, it holds whatever name you moved in with.)
 You may use, change and share it as you like, under the [MIT licence](LICENSE).
+The stars come from the Yale Bright Star Catalogue, fifth edition (D. Hoffleit and W. H. Warren Jr, 1991).
 The fonts are Alegreya and IM Fell English, both under the SIL Open Font Licence.

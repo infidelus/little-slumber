@@ -37,7 +37,7 @@ const QUESTIONS = [["event", "Is there something on, that they said they would g
 function whyBox(p, w) {
   const toggle = el("button", { className: "link", "aria-expanded": Boolean(w), onclick: () => { whyOpen = w ? null : p.id; drawPerson().catch(() => {}); } }, w ? "Never mind why" : "Why?");
   if (!w) return toggle;
-  const plain = { small: "They are very small, and go where they are taken.", told: "Because you said so.", mine: "Because you wrote it in my_village.py.", secret: "They say they are just stretching their legs, and would rather not discuss it.", "": "They have not made up their mind about anything since you arrived. Give it a minute." }[w.rule];
+  const plain = { stars: "It is a clear night, and they would sooner look at that than go to bed.", small: "They are very small, and go where they are taken.", told: "Because you said so.", mine: "Because you wrote it in my_village.py.", secret: "They say they are just stretching their legs, and would rather not discuss it.", "": "They have not made up their mind about anything since you arrived. Give it a minute." }[w.rule];
   const stop = QUESTIONS.findIndex(q => q[0] === w.rule), most = Math.max(1, ...w.options.map(o => o[1]));
   return el("div", { className: "why" }, toggle, plain ? el("p", {}, plain) : [
     el("p", { className: "quiet" }, `At ${w.decided}, ${w.first} asked these questions, in this order, and stopped at the first yes.${w.until ? ` The next time will be about ${w.until}.` : ""}`),

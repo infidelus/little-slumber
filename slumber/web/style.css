@@ -498,3 +498,23 @@ canvas.wireless { touch-action: pan-y; margin-bottom: 8px; }
 .asking { display: grid; gap: 8px; margin: 10px 0 12px; }
 .asking label { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); align-items: center; gap: 8px; }
 .asking select { font: inherit; min-width: 0; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
+
+/* The night sky */
+canvas.sky { touch-action: none; cursor: grab; margin-bottom: 8px; background: #0b1130; }
+canvas.sky.held { cursor: grabbing; }
+.sky ~ .row { margin: 8px 0; }
+.sky ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.sky ~ [hidden] { display: none; }
+.sky ~ .answer { min-height: 50px; margin-top: 10px; }
+.skymat { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: start; margin: 10px 0 14px; }
+.skymat canvas { width: 116px; height: 116px; }
+.skymat p { margin: 0 0 6px; }
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 10px 0; }
+.mats button { padding: 0; border-radius: 50%; line-height: 0; }
+.mats button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--brass); }
+.mats canvas { width: 100%; }
+.whose { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.whose select, .whose input { font: inherit; min-width: 0; max-width: 100%; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
+.whose input { width: 5em; }
+.whose [hidden] { display: none; }
+.sky ~ div > h3 { margin-top: 18px; color: var(--brass); font-weight: 400; }

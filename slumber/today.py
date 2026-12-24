@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, dominoes, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless
+from . import allotments, almanac, christmas, council, dinner, dominoes, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -107,6 +107,13 @@ def suggestions(village):
     man = village.snowman
     if man and not man["dressed"]:
         add(70, f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", "Do something about that", "snowman")
+
+    # The sky.
+    lying = [] if stars.looked_tonight(village) or not stars.is_dark(village) else stars.out_there(village)
+    if lying and stars.best_night(village.date_of(village.minute - 12 * 60)):
+        add(86, "It is one of the best nights of the year for shooting stars, and there are people lying all over the green.", "Lie down as well", "stars")
+    elif lying:
+        add(65, f"{lying[0].name} is lying on the green, looking at the stars.", "Lie down as well", "stars")
 
     # The wireless.
     radio = village.wireless or dict(heard=[], written=-1, solved=0)

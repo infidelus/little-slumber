@@ -12,7 +12,7 @@ dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import almanac, chatter, council, diaries, ghosts, gossip, museum, programmes as on, sport, words
+from . import almanac, chatter, council, diaries, ghosts, gossip, museum, programmes as on, sport, stars, words
 
 DAY = 1440
 PIPS = {"tune": "The Pips"}
@@ -30,6 +30,7 @@ LOCAL = [
     (15 * 60, "garden", "Gardeners' Answers, with the same questions"), (16 * 60, "castaway", "Castaway, again"), (17 * 60 + 14, "pond", "The Pond Forecast"),
     (18 * 60, "news", "The News"), (19 * 60 + 2, "lane", "The Lane"), (19 * 60 + 45, "council", "The Week at the Parish Council, unfortunately"),
     (20 * 60 + 30, "thought", "A Thought for the Morning, for people who lie in"), (21 * 60, "news", "The News"), (21 * 60 + 45, "bedtime", "A Book at Bedtime"),
+    (22 * 60 + 5, "above", "What Is Up There"),
     (22 * 60 + 30, "castaway", "Castaway, if you are still up"), (23 * 60 + 30, "close", "Good Night"),
 ]
 GAP = 2 * 60                   # how long a talk goes on, or a taxi is lost
@@ -255,7 +256,11 @@ def _close(village, start, dice):
     return on.CLOSE_OLD_YEAR if (day.month, day.day) == (12, 31) else on.CLOSE
 
 
-SHOWS = dict(pond=_pond, news=_news, thought=_thought, castaway=_castaway, garden=_garden, lane=_lane, story=_story, council=_council, bedtime=_bedtime, waking=_waking, nobody=_nobody, close=_close)
+def _above(village, start, dice):
+    return stars.up_there(village, start, dice)
+
+
+SHOWS = dict(pond=_pond, news=_news, thought=_thought, castaway=_castaway, garden=_garden, lane=_lane, story=_story, council=_council, bedtime=_bedtime, waking=_waking, nobody=_nobody, close=_close, above=_above)
 
 
 def _slot(now):

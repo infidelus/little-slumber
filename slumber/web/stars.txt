@@ -1,0 +1,2916 @@
+# The stars that can be seen from the middle of England without a telescope, brightest first.
+# From the Yale Bright Star Catalogue (Hoffleit and Warren, 1991), which belongs to everybody, by way of github.com/brettonw/YaleBrightStarCatalog
+# How far round the sky it is, how far up or down from the middle (both in degrees, for the year 2000), how bright (less is brighter), its colour, and its name if it has one.
+101.29 -16.72 -1.5 w Sirius
+213.92 19.18 -0.0 o Arcturus
+279.23 38.78 0.0 w Vega
+79.17 46.00 0.1 y Capella
+78.63 -8.20 0.1 w Rigel
+114.83 5.23 0.4 c Procyon
+88.79 7.41 0.5 r Betelgeuse
+297.70 8.87 0.8 c Altair
+68.98 16.51 0.8 o Aldebaran
+247.35 -26.43 1.0 r Antares
+201.30 -11.16 1.0 b Spica
+116.33 28.03 1.1 y Pollux
+344.41 -29.62 1.2 w Fomalhaut
+310.36 45.28 1.2 w Deneb
+152.09 11.97 1.4 b Regulus
+104.66 -28.97 1.5 b Adhara
+113.65 31.89 1.6 w Castor
+263.40 -37.10 1.6 b Shaula
+81.28 6.35 1.6 b Bellatrix
+81.57 28.61 1.6 b Elnath
+84.05 -1.20 1.7 b Alnilam
+193.51 55.96 1.8 w Alioth
+51.08 49.86 1.8 c Mirfak
+165.93 61.75 1.8 y Dubhe
+107.10 -26.39 1.8 c Wezen
+276.04 -34.38 1.9 w Kaus Australis
+206.88 49.31 1.9 b Alkaid
+89.88 44.95 1.9 w Menkalinan
+85.19 -1.94 1.9 b Alnitak
+99.43 16.40 1.9 w Alhena
+95.67 -17.96 2.0 b Mirzam
+141.90 -8.66 2.0 o Alphard
+31.79 23.46 2.0 o Hamal
+239.88 25.92 2.0 b
+37.95 89.26 2.0 c Polaris
+283.82 -26.30 2.0 b Nunki
+10.90 -17.99 2.0 y Diphda
+2.10 29.09 2.1 w Alpheratz
+17.43 35.62 2.1 r Mirach
+86.94 -9.67 2.1 b Saiph
+211.67 -36.37 2.1 y Menkent
+200.98 54.93 2.1 w Mizar
+222.68 74.16 2.1 o Kochab
+263.73 12.56 2.1 w Rasalhague
+47.04 40.96 2.1 w Algol
+177.26 14.57 2.1 w Denebola
+30.97 42.33 2.2 o Almach
+305.56 40.26 2.2 c Sadr
+10.13 56.54 2.2 y Schedar
+83.00 -0.30 2.2 b Mintaka
+233.67 26.71 2.2 w Alphecca
+269.15 51.49 2.2 o Eltanin
+2.29 59.15 2.3 c Caph
+252.54 -34.29 2.3 o Epsilon Scorpii
+154.99 19.84 2.3 o Algieba
+240.08 -22.62 2.3 b Dschubba
+165.46 56.38 2.4 w Merak
+326.05 9.88 2.4 o Enif
+345.94 28.08 2.4 r Scheat
+257.59 -15.72 2.4 w Sabik
+178.46 53.69 2.4 w Phecda
+319.65 62.59 2.4 c Alderamin
+111.02 -29.30 2.5 b Aludra
+311.55 33.97 2.5 y Aljanah
+14.18 60.72 2.5 b Navi
+346.19 15.21 2.5 w Markab
+241.36 -19.81 2.5 b Acrab
+45.57 4.09 2.5 r Menkar
+168.53 20.52 2.6 w Zosma
+249.29 -10.57 2.6 b Zeta Ophiuchi
+83.18 -17.82 2.6 c Arneb
+221.25 27.07 2.6 y Izar
+183.95 -17.54 2.6 w Gienah
+285.65 -29.88 2.6 w Ascella
+229.25 -9.38 2.6 w Zubeneschamali
+89.93 37.21 2.6 w Mahasim
+28.66 20.81 2.6 w Sheratan
+84.91 -34.07 2.6 b Phact
+188.60 -23.40 2.6 y Kraz
+236.07 6.43 2.6 o Unukalhai
+21.45 60.24 2.7 w Ruchbah
+208.67 18.40 2.7 y Muphrid
+74.25 33.17 2.7 o Hassaleh
+262.69 -37.30 2.7 b Lesath
+109.29 -37.10 2.7 o Pi Puppis
+275.25 -29.83 2.7 o Kaus Media
+296.56 10.61 2.7 o Tarazed
+243.59 -3.69 2.7 r Yed Prior
+246.00 61.51 2.7 y Eta Draconis
+200.15 -36.71 2.8 w Iota Centauri
+222.72 -16.04 2.8 w Zubenelgenubi
+83.86 -5.91 2.8 b Hatysa
+247.56 21.49 2.8 y Kornephoros
+265.87 4.57 2.8 o Cebalrai
+76.96 -5.09 2.8 w Cursa
+262.61 52.30 2.8 y Rastaban
+121.89 -24.30 2.8 c Tureis
+250.32 31.60 2.8 y Zeta Herculis
+276.99 -25.42 2.8 o Kaus Borealis
+194.01 38.32 2.8 w Cor Caroli
+248.97 -28.22 2.8 b Paikauhale
+3.31 15.18 2.8 b Algenib
+195.54 10.96 2.8 y Vindemiatrix
+82.06 -20.76 2.8 y Nihal
+58.53 31.88 2.9 b Zeta Persei
+56.87 24.11 2.9 b Alcyone
+296.24 45.13 2.9 w Fawaris
+326.76 -16.13 2.9 w Deneb Algedi
+95.74 22.51 2.9 r Tejat
+59.46 40.01 2.9 b Epsilon Persei
+239.71 -26.11 2.9 b Pi Scorpii
+245.30 -25.59 2.9 b Alniyat
+287.44 -21.02 2.9 c Albaldah
+111.79 8.29 2.9 w Gomeisa
+322.89 -5.57 2.9 y Sadalsuud
+190.41 -1.45 2.9 c Porrima
+292.68 27.96 2.9 o Albireo
+46.20 53.51 2.9 y Gamma Persei
+340.75 30.22 2.9 y Matar
+59.51 -13.51 3.0 r Zaurak
+187.47 -16.52 3.0 w Algorab
+331.45 -0.32 3.0 y Sadalmelik
+100.98 25.13 3.0 y Mebsuta
+146.46 23.77 3.0 y Algenubi
+75.49 43.82 3.0 c Almaaz
+271.45 -30.42 3.0 y Alnasl
+286.35 13.86 3.0 w Okab
+32.39 34.99 3.0 w Beta Trianguli
+84.41 21.14 3.0 b Tianguan
+182.53 -22.62 3.0 o Minkar
+199.73 -23.17 3.0 y Gamma Hydrae
+55.73 47.79 3.0 b Delta Persei
+167.42 44.50 3.0 o Psi Ursae Majoris
+328.48 -37.37 3.0 w Aldhanab
+95.08 -30.06 3.0 b Furud
+105.76 -23.83 3.0 b Omicron Canis Majoris
+218.02 38.31 3.0 c Seginus
+34.84 -2.98 3.0 r Mira
+233.70 10.54 3.0 c Delta Serpentis
+155.58 41.50 3.0 r Tania Australis
+230.18 71.83 3.0 w Pherkad
+288.14 67.66 3.1 y Altais
+305.25 -14.78 3.1 c Dabih
+133.85 5.95 3.1 y Hydrobius
+162.41 -16.19 3.1 o Nu Hydrae
+274.41 -36.76 3.1 r Eta Sagittarii
+87.74 -35.77 3.1 o Wazn
+140.26 34.39 3.1 o Alpha Lyncis
+134.80 48.04 3.1 c Talitha
+258.76 24.84 3.1 w Sarin
+258.76 36.81 3.2 o Pi Herculis
+76.63 41.23 3.2 b Haedus
+143.21 51.68 3.2 c Sarir
+257.20 65.71 3.2 b Aldhibain
+281.41 -26.99 3.2 w Phi Sagittarii
+72.46 6.96 3.2 c Tabit
+76.37 -22.37 3.2 o Epsilon Leporis
+254.42 9.38 3.2 o Kappa Ophiuchi
+318.23 30.23 3.2 y Zeta Cygni
+267.46 -37.04 3.2 o
+354.84 77.63 3.2 o Errai
+302.83 -0.82 3.2 w Theta Aquilae
+322.16 70.56 3.2 b Alfirk
+244.58 -4.69 3.2 y Yed Posterior
+284.74 32.69 3.2 w Sulafat
+275.33 -2.90 3.3 y Eta Serpentis
+9.83 30.86 3.3 o Delta Andromedae
+211.59 -26.68 3.3 o Pi Hydrae
+260.50 -25.00 3.3 b Theta Ophiuchi
+343.66 -15.82 3.3 w Skat
+93.72 22.51 3.3 r Propus
+226.02 -25.28 3.3 r Brachium
+231.23 58.97 3.3 o Edasich
+258.66 14.39 3.3 r Rasalgethi
+78.23 -16.21 3.3 w Mu Leporis
+183.86 57.03 3.3 w Megrez
+286.74 -27.67 3.3 o Tau Sagittarii
+117.32 -24.86 3.3 y Azmidiske
+168.56 15.43 3.3 w Chertan
+269.76 -9.77 3.3 y Sinistra
+332.71 58.20 3.4 o Zeta Cephei
+81.12 -2.40 3.4 b Eta Orionis
+101.32 12.90 3.4 c Alzir
+127.57 60.72 3.4 y Muscida
+291.37 3.11 3.4 c Delta Aquilae
+203.67 -0.60 3.4 w Heze
+28.60 63.67 3.4 b Segin
+131.69 6.42 3.4 y Epsilon Hydrae
+193.90 3.40 3.4 r Auva
+83.78 9.93 3.4 b Meissa
+46.29 38.84 3.4 r Gorgonea Tertia
+67.17 15.87 3.4 c Theta Tauri
+340.37 10.83 3.4 w Homam
+28.27 29.58 3.4 c Mothallah
+266.61 27.72 3.4 y Mu Herculis
+311.32 61.84 3.4 y Eta Cephei
+12.28 57.82 3.4 y Achird
+154.17 23.42 3.4 c Adhafera
+286.56 -4.88 3.4 w Al Thalimain
+17.15 -10.18 3.5 o Dheneb
+154.27 42.91 3.5 w Tania Borealis
+282.52 33.36 3.5 w Sheliak
+40.83 3.24 3.5 w Kaffaljidhma
+60.17 12.49 3.5 b Lambda Tauri
+105.43 -27.93 3.5 o Sigma Canis Majoris
+228.88 33.31 3.5 y Delta Boötis
+299.69 19.49 3.5 r Gamma Sagittae
+169.62 33.09 3.5 o Alula Borealis
+342.50 24.60 3.5 y Sadalbari
+26.02 -15.94 3.5 y Tau Ceti
+225.49 40.39 3.5 y Nekkar
+284.43 -21.11 3.5 o Xi Sagittarii
+124.13 9.19 3.5 o Altarf
+145.29 9.89 3.5 c Subra
+151.83 16.76 3.5 w Eta Leonis
+342.42 66.20 3.5 y Iota Cephei
+67.15 19.18 3.5 y Ain
+110.03 21.98 3.5 c Wasat
+237.41 -3.43 3.5 w Mu Serpentis
+250.72 38.92 3.5 y Eta Herculis
+332.55 6.20 3.5 w Biham
+55.81 -9.76 3.5 y Rana
+173.25 -31.86 3.5 y Xi Hydrae
+264.40 -15.40 3.5 c Xi Serpentis
+86.74 -14.82 3.5 w Zeta Leporis
+4.86 -8.82 3.6 o Deneb Kaitos Schemali
+64.47 -33.80 3.6 w Upsilon Eridani
+169.84 -14.78 3.6 y Delta Crateris
+230.45 -36.26 3.6 o Phi Lupi
+24.50 48.63 3.6 o Nembus
+116.11 24.40 3.6 y Kappa Geminorum
+275.26 72.73 3.6 c Chi Draconis
+304.51 -12.54 3.6 y Algedi
+109.52 16.54 3.6 w Lambda Geminorum
+217.96 30.37 3.6 o Rho Boötis
+234.26 -28.13 3.6 o Upsilon Librae
+21.01 -8.18 3.6 y Theta Ceti
+51.20 9.03 3.6 y Omicron Tauri
+79.40 -6.84 3.6 b Tau Orionis
+86.12 -22.45 3.6 c Gamma Leporis
+103.20 33.96 3.6 w Theta Geminorum
+135.91 47.16 3.6 w Talitha Australis
+116.31 -37.97 3.6 o
+152.65 -12.35 3.6 y Lambda Hydrae
+177.67 1.76 3.6 y Zavijava
+22.87 15.35 3.6 y Kullat Nunu
+345.48 42.33 3.6 b Omicron Andromedae
+42.50 27.26 3.6 w 41 Arietis
+57.29 24.05 3.6 w Atlas
+309.39 14.60 3.6 c Rotanev
+64.95 15.63 3.6 y Prima Hyadum
+211.10 64.38 3.6 w Thuban
+9.24 53.90 3.7 b Zeta Cassiopeiae
+234.66 -29.78 3.7 b Tau Librae
+347.36 -21.17 3.7 o 88 Aquarii
+142.88 63.06 3.7 c 23 Ursae Majoris
+236.55 15.42 3.7 w Chow
+130.90 -33.19 3.7 b Alpha Pyxidis
+231.96 29.11 3.7 c Nusakan
+325.02 -16.66 3.7 c Nashira
+49.88 -21.76 3.7 r Tau Eridani
+72.80 5.60 3.7 b Pi Orionis
+349.29 3.28 3.7 y Gamma Piscium
+56.22 24.11 3.7 b Electra
+269.44 29.25 3.7 y Xi Herculis
+89.10 -14.17 3.7 c Eta Leporis
+176.51 47.78 3.7 y Al Kaphrah
+237.70 4.48 3.7 w Epsilon Serpentis
+298.83 6.41 3.7 y Alshain
+73.56 2.44 3.7 b 8 Orionis
+89.88 54.28 3.7 y Delta Aurigae
+221.56 1.89 3.7 w 109 Virginis
+316.23 43.93 3.7 o Xi Cygni
+318.70 38.05 3.7 c Tau Cygni
+27.87 -10.34 3.7 y Baten Kaitos
+53.23 -9.46 3.7 o Ran
+271.84 9.56 3.7 w 72 Ophiuchi
+51.79 9.73 3.7 w Xi Tauri
+321.67 -22.41 3.7 y Zeta Capricorni
+343.15 -7.58 3.7 r Lambda Aquarii
+337.21 -0.02 3.7 c Zeta Aquarii
+75.62 41.08 3.8 o Saclateni
+245.48 19.15 3.8 c Gamma Herculis
+266.97 2.71 3.8 w Gamma Ophiuchi
+268.38 56.87 3.8 o Grumium
+337.29 58.42 3.8 c Delta Cephei
+42.67 55.90 3.8 o Miram
+65.73 17.54 3.8 y Secunda Hyadum
+331.75 25.34 3.8 c Iota Pegasi
+56.30 42.58 3.8 c Nu Persei
+286.17 -21.74 3.8 y Omicron Sagittarii
+289.28 53.37 3.8 y Kappa Cygni
+309.91 15.91 3.8 w Sualocin
+311.92 -9.50 3.8 w Albali
+337.82 50.28 3.8 w Alpha Lacertae
+106.03 20.57 3.8 c Mekbuda
+111.43 27.80 3.8 y Iota Geminorum
+292.43 51.73 3.8 w Iota Cygni
+303.41 46.74 3.8 o 31 Cygni
+47.37 44.86 3.8 y Misam
+147.75 59.04 3.8 c Upsilon Ursae Majoris
+264.87 46.01 3.8 b Iota Herculis
+114.71 -26.80 3.8 b
+84.69 -2.60 3.8 b Sigma Orionis
+87.83 -20.88 3.8 y Delta Leporis
+156.52 -16.84 3.8 o Mu Hydrae
+68.89 -30.56 3.8 y Theemin
+139.71 36.80 3.8 w 38 Lyncis
+247.73 1.98 3.8 w Marfik
+296.85 18.53 3.8 r Delta Sagittae
+354.39 46.46 3.8 y Lambda Andromedae
+56.08 32.29 3.8 b Atik
+163.33 34.22 3.8 y Praecipua
+271.89 28.76 3.8 w Omicron Herculis
+297.04 70.27 3.8 y Tyl
+67.14 15.96 3.8 y 77 Tauri
+172.85 69.33 3.8 r Gianfar
+235.69 26.30 3.8 w Gamma Coronae Borealis
+275.92 21.77 3.8 o 109 Herculis
+335.41 -1.39 3.8 w Sadachbia
+95.53 -33.44 3.9 y Delta Columbae
+108.70 -26.77 3.9 b Omega Canis Majoris
+158.20 9.31 3.9 b Rho Leonis
+239.11 15.66 3.9 c Gamma Serpentis
+278.80 -8.24 3.9 o Alpha Scuti
+220.29 13.73 3.9 w Zeta Boötis
+269.06 37.25 3.9 o Theta Herculis
+273.44 -21.06 3.9 w Mu Sagittarii
+169.55 31.53 3.9 y Alula Australis
+311.66 16.12 3.9 o Gamma Delphini
+14.19 38.50 3.9 w Mu Andromedae
+48.02 -28.99 3.9 c Dalim
+56.46 24.37 3.9 w Maia
+69.54 -14.30 3.9 o Sceptrum
+82.80 -35.47 3.9 o Epsilon Columbae
+103.53 -24.18 3.9 o 16 Canis Majoris
+188.37 69.79 3.9 b Kappa Draconis
+44.80 21.34 3.9 w Epsilon Arietis
+138.59 2.31 3.9 w Theta Hydrae
+148.19 26.01 3.9 o Rasalas
+220.76 -5.66 3.9 c Rijl al Awwa
+239.22 -29.21 3.9 b Rho Scorpii
+44.11 -8.90 3.9 o Azha
+184.98 -0.67 3.9 w Zaniah
+244.94 46.31 3.9 b Tau Herculis
+299.08 35.08 3.9 y Eta Cygni
+126.41 -3.91 3.9 w
+298.12 1.01 3.9 c Eta Aquilae
+60.79 5.99 3.9 w Nu Tauri
+144.96 -1.14 3.9 o Iota Hydrae
+233.88 -14.79 3.9 y Zuben-el-Akrab
+97.20 -7.03 3.9 b Beta Monocerotis
+255.07 30.93 3.9 w Epsilon Herculis
+318.96 5.25 3.9 y Kitalpha
+69.08 -3.35 3.9 b Nu Eridani
+115.31 -9.55 3.9 y Alpha Monocerotis
+290.42 -17.85 3.9 c Rho Sagittarii
+30.51 2.76 3.9 w Alrescha
+131.17 18.15 3.9 y Asellus Australis
+170.98 10.53 3.9 c Iota Leonis
+314.29 41.17 3.9 w Nu Cygni
+43.56 52.76 4.0 y Tau Persei
+99.17 -19.26 4.0 o Nu Canis Majoris
+237.74 -33.63 4.0 w Chi Lupi
+341.63 23.57 4.0 y Lambda Pegasi
+66.01 -34.02 4.0 o 43 Eridani
+102.46 -32.51 4.0 b Kappa Canis Majoris
+115.95 -28.95 4.0 w 3 Puppis
+241.70 -20.67 4.0 b Omega Scorpii
+87.87 39.15 4.0 y Nu Aurigae
+130.03 -35.31 4.0 y Beta Pyxidis
+135.16 41.78 4.0 c
+270.16 2.93 4.0 b 67 Ophiuchi
+350.74 -20.10 4.0 y 98 Aquarii
+30.86 72.42 4.0 w 50 Cassiopeiae
+93.71 -6.27 4.0 o Gamma Monocerotis
+303.87 47.71 4.0 o 32 Cygni
+30.00 -21.08 4.0 r Upsilon Ceti
+220.49 -37.79 4.0 b
+34.33 33.85 4.0 w Gamma Trianguli
+132.63 -27.71 4.0 o Gamma Pyxidis
+201.31 54.99 4.0 w Alcor
+240.47 58.57 4.0 c Theta Draconis
+243.00 -19.46 4.0 b Jabbah
+307.35 30.37 4.0 c 41 Cygni
+342.40 -13.59 4.0 r Tau Aquarii
+359.83 6.86 4.0 c Omega Piscium
+71.38 -3.25 4.0 b Mu Eridani
+131.67 28.76 4.0 y Iota Cancri
+182.10 -24.73 4.0 c Alchiba
+284.91 15.07 4.0 o Epsilon Aquilae
+285.42 -5.74 4.0 o 12 Aquilae
+323.50 45.59 4.0 y Rho Cygni
+338.84 -0.12 4.0 w Eta Aquarii
+75.85 60.44 4.0 y Beta Camelopardalis
+176.47 6.53 4.0 r Nu Virginis
+271.36 2.50 4.0 y 70 Ophiuchi
+308.30 11.30 4.0 b Deneb Dulfim
+284.06 4.20 4.0 w Alya
+28.38 19.29 4.0 w Mesarthim
+59.74 35.79 4.0 b Menkib
+62.17 47.71 4.0 b 48 Persei
+62.97 -6.84 4.0 c Beid
+283.83 43.95 4.0 r 13 Lyrae
+47.27 49.61 4.0 y Iota Persei
+170.28 6.03 4.0 w Sigma Leonis
+215.14 -37.89 4.0 w Psi Centauri
+216.30 51.85 4.0 c Asellus Primus
+220.91 -35.17 4.0 o
+11.83 24.27 4.1 o Zeta Andromedae
+113.98 26.90 4.1 r Upsilon Geminorum
+25.91 50.69 4.1 b Phi Persei
+39.87 0.33 4.1 b Delta Ceti
+74.09 13.51 4.1 o Omicron Orionis
+103.55 -12.04 4.1 o Theta Canis Majoris
+207.37 15.80 4.1 o Upsilon Boötis
+316.49 -17.23 4.1 w Theta Capricorni
+164.94 -18.30 4.1 y Alkes
+171.22 -17.68 4.1 w Gamma Crateris
+214.00 -6.00 4.1 c Syrma
+320.52 19.80 4.1 o 1 Pegasi
+325.88 58.78 4.1 r Garnet Star
+281.19 37.61 4.1 w Zeta Lyrae
+24.20 41.41 4.1 c Upsilon Andromedae
+45.60 -23.62 4.1 w 11 Eridani
+84.23 9.29 4.1 y Phi Orionis
+237.19 18.14 4.1 r Kappa Serpentis
+52.72 12.94 4.1 y 5 Tauri
+287.37 -37.90 4.1 w Alfecca Meridiana
+312.96 -26.92 4.1 r Omega Capricorni
+41.05 49.23 4.1 c Theta Persei
+90.60 9.65 4.1 w Mu Orionis
+105.94 -15.63 4.1 w Muliphein
+147.87 -14.85 4.1 y Upsilon Hydrae
+181.30 8.73 4.1 y Omicron Virginis
+263.07 55.17 4.1 w Kuma
+326.16 25.64 4.1 c Kappa Pegasi
+333.99 37.75 4.1 o 1 Lacertae
+354.99 5.63 4.1 c Iota Piscium
+63.72 48.41 4.1 y Mu Persei
+80.99 -7.81 4.1 y 29 Orionis
+233.23 31.36 4.1 b Theta Coronae Borealis
+311.52 -25.27 4.1 c Psi Capricorni
+355.10 44.33 4.1 w Kappa Andromedae
+260.92 37.15 4.1 w Rho Herculis
+97.24 20.21 4.2 b Nu Geminorum
+107.97 -0.49 4.2 w Delta Monocerotis
+238.46 -16.73 4.2 y Theta Librae
+239.40 26.88 4.2 o Epsilon Coronae Borealis
+241.09 -11.37 4.2 c Graffias
+8.25 62.93 4.2 b Kappa Cassiopeiae
+91.03 23.26 4.2 y 1 Geminorum
+129.41 5.70 4.2 w Delta Hydrae
+249.09 -35.26 4.2 o
+334.21 -7.78 4.2 y Ancha
+57.36 -36.20 4.2 y
+261.59 -24.18 4.2 w 44 Ophiuchi
+340.16 -27.04 4.2 w Epsilon Piscis Austrini
+56.58 23.95 4.2 b Merope
+112.28 31.78 4.2 c Rho Geminorum
+214.10 46.09 4.2 w Lambda Boötis
+207.36 -34.45 4.2 r 2 Centauri
+213.22 -10.27 4.2 o Kappa Virginis
+281.42 20.55 4.2 c 110 Herculis
+333.76 57.04 4.2 c Epsilon Cephei
+341.67 12.17 4.2 c Xi Pegasi
+82.70 5.95 4.2 b 32 Orionis
+119.21 -22.88 4.2 c 11 Puppis
+248.53 42.44 4.2 w Sigma Herculis
+286.60 -37.06 4.2 c Gamma Coronae Australis
+52.27 59.94 4.2 w
+156.97 36.71 4.2 y Beta Leonis Minoris
+343.99 -32.54 4.2 y Delta Piscis Austrini
+348.97 -9.09 4.2 y Psi Aquarii
+66.34 22.29 4.2 c Kappa Tauri
+275.19 71.34 4.2 w Phi Draconis
+281.79 -4.75 4.2 y Beta Scuti
+307.40 62.99 4.2 c Theta Cephei
+311.42 30.72 4.2 y 52 Cygni
+348.58 -6.05 4.2 r Phi Aquarii
+42.65 38.32 4.2 c 16 Persei
+54.12 48.19 4.2 b Psi Persei
+56.71 -23.25 4.2 c 27 Eridani
+206.42 -33.04 4.2 c 1 Centauri
+241.65 -36.80 4.2 b Theta Lupi
+247.85 -34.70 4.2 b
+251.49 82.04 4.2 y Epsilon Ursae Minoris
+297.64 32.91 4.2 r Chi Cygni
+319.35 39.39 4.2 w Sigma Cygni
+326.70 49.31 4.2 b Pi Cygni
+304.41 -12.51 4.2 y Al Giedi
+17.19 86.26 4.2 o
+17.38 47.24 4.2 b Phi Andromedae
+41.03 -13.86 4.2 b Pi Ceti
+68.91 10.16 4.2 w 88 Tauri
+69.17 41.26 4.2 o 58 Persei
+125.71 43.19 4.2 o Alsciaukat
+134.62 11.86 4.2 w Acubens
+156.79 -31.07 4.2 o Alpha Antliae
+216.88 75.70 4.2 o 5 Ursae Minoris
+26.35 9.16 4.3 y Torcularis Septentrionalis
+89.98 45.94 4.3 r Pi Aurigae
+188.44 41.36 4.3 y Chara
+197.97 27.88 4.3 y Beta Comae Berenices
+210.41 1.54 4.3 w Tau Virginis
+242.19 44.93 4.3 w Phi Herculis
+265.35 -12.88 4.3 w Omicron Serpentis
+57.15 -37.62 4.3 w
+41.24 10.11 4.3 c Mu Ceti
+53.45 -21.63 4.3 w 19 Eridani
+69.54 12.51 4.3 w 90 Tauri
+77.29 -8.75 4.3 b Lambda Eridani
+331.61 -13.87 4.3 w Iota Aquarii
+15.74 7.89 4.3 y Epsilon Piscium
+37.04 8.46 4.3 w Xi Ceti
+54.22 0.40 4.3 y 10 Tauri
+66.58 22.81 4.3 c Upsilon Tauri
+70.56 22.96 4.3 b Tau Tauri
+115.83 28.88 4.3 o Sigma Geminorum
+178.23 -33.91 4.3 w Beta Hydrae
+247.78 -16.61 4.3 y Phi Ophiuchi
+320.56 -16.83 4.3 y Iota Capricorni
+351.99 6.38 4.3 o Theta Piscium
+61.65 50.35 4.3 w Lambda Persei
+63.88 8.89 4.3 b Mu Tauri
+66.37 17.93 4.3 w Delta Tauri
+73.51 66.34 4.3 b Alpha Camelopardalis
+79.89 -13.18 4.3 b Lambda Leporis
+144.27 81.33 4.3 o
+261.84 -29.87 4.3 c 45 Ophiuchi
+326.36 61.12 4.3 w Nu Cephei
+330.95 64.63 4.3 w Kurhah
+332.50 33.18 4.3 c Pi Pegasi
+337.88 -32.35 4.3 w Beta Piscis Austrini
+354.53 43.27 4.3 w Iota Andromedae
+56.30 24.47 4.3 b Taygeta
+130.81 3.40 4.3 b Eta Hydrae
+174.24 -0.82 4.3 y Upsilon Leonis
+283.63 36.90 4.3 r Delta Lyrae
+303.35 56.57 4.3 w 33 Cygni
+14.65 -29.36 4.3 b Alpha Sculptoris
+142.93 22.97 4.3 o Alterf
+188.02 -16.20 4.3 c Eta Corvi
+231.12 37.38 4.3 c Alkalurops
+270.38 21.60 4.3 w 95 Herculis
+70.11 -19.67 4.3 r 54 Eridani
+112.04 8.93 4.3 o Gamma Canis Minoris
+131.59 -13.55 4.3 y 12 Hydrae
+236.01 77.79 4.3 w Zeta Ursae Minoris
+241.85 -20.87 4.3 y 10 Scorpii
+309.58 -1.11 4.3 y 71 Aquilae
+17.78 55.15 4.3 c Marfark
+97.96 -23.42 4.3 b Xi Canis Majoris
+260.21 -12.85 4.3 w Nu Serpentis
+274.97 36.06 4.3 o Kappa Lyrae
+258.84 -26.60 4.3 y 36 Ophiuchi
+122.15 -2.98 4.3 y Zeta Monocerotis
+229.46 -30.15 4.3 y 2 Lupi
+261.63 4.14 4.3 o Sigma Ophiuchi
+326.13 17.35 4.3 y 9 Pegasi
+326.24 -33.03 4.3 w Iota Piscis Austrini
+47.91 19.73 4.3 o Botein
+93.84 29.50 4.3 y Kappa Aurigae
+104.32 58.42 4.3 y 15 Lyncis
+83.85 -5.42 4.4 b Theta Orionis
+9.22 33.72 4.4 b Pi Andromedae
+52.64 48.00 4.4 o Sigma Persei
+61.17 22.08 4.4 y 37 Tauri
+72.65 8.90 4.4 w 2 Orionis
+78.31 -12.94 4.4 w Kappa Leporis
+89.38 -35.28 4.4 b Gamma Columbae
+132.11 5.84 4.4 w Rho Hydrae
+186.73 28.27 4.4 o Gamma Comae Berenices
+263.05 86.59 4.4 w Yildun
+272.19 20.81 4.4 b 102 Herculis
+281.76 18.18 4.4 w 111 Herculis
+289.09 38.13 4.4 y Theta Lyrae
+294.18 -1.29 4.4 b Iota Aquilae
+337.38 47.71 4.4 r 5 Lacertae
+9.64 29.31 4.4 y Epsilon Andromedae
+33.25 8.85 4.4 y 65 Ceti
+94.14 -35.14 4.4 y Kappa Columbae
+104.03 -17.05 4.4 b Iota Canis Majoris
+151.98 10.00 4.4 o 31 Leonis
+295.02 18.01 4.4 y Sham
+295.26 17.48 4.4 y Beta Sagittae
+299.93 -35.28 4.4 b Theta Sagittarii
+353.24 -37.82 4.4 w Beta Sculptoris
+83.05 18.59 4.4 r 119 Tauri
+197.49 -5.54 4.4 w Theta Virginis
+253.50 10.17 4.4 w Iota Ophiuchi
+83.76 -6.00 4.4 b
+73.22 -5.45 4.4 c Omega Eridani
+120.57 2.33 4.4 o
+260.25 -21.11 4.4 c Xi Ophiuchi
+288.44 39.15 4.4 b Aladfar
+302.22 77.71 4.4 w Kappa Cephei
+349.48 -9.18 4.4 b 93 Aquarii
+351.51 -20.64 4.4 o 99 Aquarii
+109.68 -24.95 4.4 b Tau Canis Majoris
+122.26 -19.25 4.4 b 16 Puppis
+225.72 2.09 4.4 y 110 Virginis
+351.35 23.40 4.4 c Upsilon Pegasi
+0.49 -6.01 4.4 r 30 Piscium
+83.70 9.49 4.4 b 37 Orionis
+88.60 20.28 4.4 y Chi Orionis
+107.79 30.25 4.4 o Tau Geminorum
+222.57 -27.96 4.4 o 58 Hydrae
+262.68 26.11 4.4 o Maasym
+269.63 30.19 4.4 c Nu Herculis
+346.97 75.39 4.4 y Pi Cephei
+349.71 -32.53 4.4 o Gamma Sculptoris
+14.30 23.42 4.4 y Eta Andromedae
+56.54 -12.10 4.4 r Pi Eridani
+91.89 14.77 4.4 b Nu Orionis
+165.58 20.18 4.4 w 60 Leonis
+246.76 -18.46 4.4 b Chi Ophiuchi
+311.93 -5.03 4.4 r 3 Aquarii
+12.17 7.58 4.4 o Delta Piscium
+63.82 -7.65 4.4 o Keid
+99.47 -18.24 4.4 o 8 Canis Majoris
+236.61 7.35 4.4 y Lambda Serpentis
+305.97 32.19 4.4 o 39 Cygni
+310.86 15.07 4.4 c Delta Delphini
+319.48 34.90 4.4 b Upsilon Cygni
+335.89 52.23 4.4 y Beta Lacertae
+3.66 -18.93 4.4 r 7 Ceti
+25.36 5.49 4.4 o Nu Piscium
+95.94 4.59 4.4 w Epsilon Monocerotis
+129.69 3.34 4.4 o Minchir
+292.18 24.66 4.4 r Anser
+78.07 -11.87 4.5 w Iota Leporis
+113.51 -22.30 4.5 c
+124.64 -36.66 4.5 c
+248.03 -21.47 4.5 c Omega Ophiuchi
+270.44 1.31 4.5 w 68 Ophiuchi
+288.89 73.36 4.5 o Tau Draconis
+293.52 7.38 4.5 o Mu Aquilae
+42.27 -32.41 4.5 y Beta Fornacis
+78.32 2.86 4.5 y Rho Orionis
+141.16 26.18 4.5 o Al Minliar al Asad
+218.67 29.75 4.5 c Sigma Boötis
+340.13 44.28 4.5 o 11 Lacertae
+343.13 -32.88 4.5 w Gamma Piscis Austrini
+197.50 17.53 4.5 c Diadem
+41.28 -18.57 4.5 c 1 Eridani
+50.09 29.05 4.5 o
+57.38 65.53 4.5 r
+74.32 53.75 4.5 w 7 Camelopardalis
+74.64 1.71 4.5 o 10 Orionis
+101.96 2.41 4.5 y 18 Monocerotis
+169.17 -3.65 4.5 c Phi Leonis
+346.67 -23.74 4.5 y 86 Aquarii
+92.98 14.21 4.5 b Xi Orionis
+94.91 59.01 4.5 w 2 Lyncis
+97.04 -32.58 4.5 b Lambda Canis Majoris
+137.22 51.60 4.5 c 15 Ursae Majoris
+151.86 35.24 4.5 c 21 Leonis Minoris
+167.91 -22.83 4.5 w Beta Crateris
+294.11 50.22 4.5 c Theta Cygni
+66.59 15.62 4.5 c 71 Tauri
+101.00 13.23 4.5 y 30 Geminorum
+151.98 -0.37 4.5 w Alpha Sextantis
+224.30 -4.35 4.5 c 16 Librae
+318.62 10.01 4.5 c Delta Equulei
+333.47 39.72 4.5 o
+355.68 -14.54 4.5 w Omega Aquarii
+281.10 39.61 4.5 c Epsilon Lyrae
+98.23 7.33 4.5 w 13 Monocerotis
+117.02 -25.94 4.5 b Omicron Puppis
+143.71 52.05 4.5 w 26 Ursae Majoris
+163.90 24.75 4.5 w 54 Leonis
+206.82 17.46 4.5 c Tau Boötis
+246.03 -20.04 4.5 y Psi Ophiuchi
+316.78 -25.01 4.5 r 24 Capricorni
+332.10 -32.99 4.5 w Mu Piscis Austrini
+355.51 1.78 4.5 c Lambda Piscium
+17.91 30.09 4.5 y Tau Piscium
+41.98 29.25 4.5 o 39 Arietis
+68.38 -29.77 4.5 y 50 Eridani
+142.31 -35.95 4.5 o Epsilon Antliae
+300.70 67.87 4.5 o Rho Draconis
+311.34 57.58 4.5 c
+317.40 -11.37 4.5 y Nu Aquarii
+322.18 -21.81 4.5 y 36 Capricorni
+337.62 43.12 4.5 b 6 Lacertae
+4.58 36.79 4.5 w Sigma Andromedae
+37.27 67.40 4.5 w Iota Cassiopeiae
+87.29 39.18 4.5 y Tau Aurigae
+214.78 -13.37 4.5 w Lambda Virginis
+235.39 19.67 4.5 w Iota Serpentis
+299.24 -27.17 4.5 o 59 Sagittarii
+303.94 27.81 4.5 o 23 Vulpeculae
+346.75 9.41 4.5 r 55 Pegasi
+348.14 49.41 4.5 c 7 Andromedae
+249.06 52.92 4.5 w 17 Draconis
+12.45 41.08 4.5 b Nu Andromedae
+42.88 35.06 4.5 o 17 Persei
+90.01 -3.07 4.5 o
+114.34 -34.97 4.5 w
+177.00 20.22 4.5 y 93 Leonis
+311.85 36.49 4.5 b Lambda Cygni
+345.97 3.82 4.5 b Fum al Samakah
+11.18 48.28 4.5 b Omicron Cassiopeiae
+30.49 70.91 4.5 w 48 Cassiopeiae
+52.48 58.88 4.5 w
+79.54 33.37 4.5 o 16 Aurigae
+98.76 -22.96 4.5 w 5 Canis Majoris
+112.45 12.01 4.5 o 6 Canis Minoris
+213.37 51.79 4.5 c Kappa Boötis
+226.11 26.95 4.5 o Psi Boötis
+228.06 -19.79 4.5 w Iota Librae
+230.79 -36.86 4.5 b
+261.66 -5.09 4.5 c
+266.89 -27.83 4.5 c 3 Sagittarii
+358.60 57.50 4.5 y Rho Cassiopeiae
+0.94 -17.34 4.5 w 2 Ceti
+76.10 -35.48 4.5 o Gamma Caeli
+105.02 76.98 4.5 o
+143.56 36.40 4.5 y 10 Leonis Minoris
+222.85 19.10 4.5 y Xi Boötis
+245.16 -24.17 4.5 w Omicron Scorpii
+316.65 47.65 4.5 o 63 Cygni
+352.29 12.76 4.5 y 70 Pegasi
+136.63 38.45 4.6 y
+143.62 69.83 4.6 y 24 Ursae Majoris
+207.96 -32.99 4.6 b 3 Centauri
+325.48 71.31 4.6 o 11 Cephei
+84.80 4.12 4.6 b Omega Orionis
+143.00 -1.19 4.6 w Tau Hydrae
+246.35 14.03 4.6 w Kajam
+272.02 -28.46 4.6 y
+322.49 23.64 4.6 r 2 Pegasi
+335.26 46.54 4.6 b 2 Lacertae
+336.13 49.48 4.6 w 4 Lacertae
+357.23 -28.13 4.6 w Delta Sculptoris
+88.33 27.61 4.6 w 136 Tauri
+137.01 -25.86 4.6 o Kappa Pyxidis
+265.48 72.15 4.6 c Dsiban
+298.37 24.08 4.6 w 13 Vulpeculae
+300.66 -27.71 4.6 r 62 Sagittarii
+239.22 -33.97 4.6 w Xi Lupi
+55.71 -37.31 4.6 o
+81.71 3.10 4.6 b Psi Orionis
+83.85 -4.84 4.6 b 42 Orionis
+115.89 -28.41 4.6 o 1 Puppis
+148.03 54.06 4.6 w Phi Ursae Majoris
+238.40 -25.33 4.6 b 2 Scorpii
+243.08 -27.93 4.6 b 13 Scorpii
+283.69 22.64 4.6 y 113 Herculis
+290.17 65.71 4.6 w Pi Draconis
+313.03 27.10 4.6 y 31 Vulpeculae
+130.05 64.33 4.6 o Pi Ursae Majoris
+142.29 -2.77 4.6 c 31 Hydrae
+151.28 -13.06 4.6 w 40 Hydrae
+164.18 -37.14 4.6 o Iota Antliae
+221.31 16.96 4.6 y Omicron Boötis
+224.40 65.93 4.6 r
+294.18 -24.88 4.6 w 52 Sagittarii
+350.16 23.74 4.6 w Salm
+1.33 -5.71 4.6 y 33 Piscium
+4.27 38.68 4.6 w Theta Andromedae
+64.56 50.30 4.6 w
+119.97 -18.40 4.6 w
+290.43 -15.96 4.6 b Upsilon Sagittarii
+308.48 35.25 4.6 o 47 Cygni
+28.39 3.19 4.6 y Xi Piscium
+82.98 -7.30 4.6 b Thabit
+130.92 -7.23 4.6 y
+138.94 -37.41 4.6 c
+233.54 -10.06 4.6 o 37 Librae
+238.17 42.45 4.6 c Chi Herculis
+264.46 -8.12 4.6 w Mu Ophiuchi
+270.12 -3.69 4.6 c Zeta Serpentis
+14.17 59.18 4.6 y Upsilon Cassiopeiae
+47.82 39.61 4.6 o Omega Persei
+57.59 71.33 4.6 w Gamma Camelopardalis
+90.98 20.14 4.6 b 62 Orionis
+166.25 7.34 4.6 c Chi Leonis
+168.80 23.10 4.6 r 72 Leonis
+237.40 26.07 4.6 y Delta Coronae Borealis
+246.95 -8.37 4.6 w Upsilon Ophiuchi
+339.34 51.55 4.6 c 9 Lacertae
+75.77 21.59 4.6 c Iota Tauri
+109.15 -27.88 4.6 r
+111.68 49.21 4.6 w 21 Lyncis
+113.84 -28.37 4.6 w
+237.74 -25.75 4.6 b 1 Scorpii
+270.07 4.37 4.6 b 66 Ophiuchi
+271.83 8.73 4.6 y 71 Ophiuchi
+300.28 27.75 4.6 w 15 Vulpeculae
+18.44 24.58 4.7 y Phi Piscium
+58.43 -24.61 4.7 b 33 Eridani
+68.46 14.84 4.7 c Rho Tauri
+73.72 10.15 4.7 w 7 Orionis
+103.66 13.18 4.7 c 38 Geminorum
+112.68 -30.96 4.7 y
+207.86 64.72 4.7 r 10 Draconis
+252.46 -10.78 4.7 c 20 Ophiuchi
+259.42 37.29 4.7 w 69 Herculis
+274.51 -27.04 4.7 o
+346.05 50.05 4.7 y 3 Andromedae
+17.86 21.03 4.7 y Chi Piscium
+40.86 27.71 4.7 b 35 Arietis
+59.98 -24.02 4.7 b 36 Eridani
+100.24 9.90 4.7 b 15 Monocerotis
+108.56 -26.35 4.7 b 27 Canis Majoris
+109.58 -36.73 4.7 b
+130.82 21.47 4.7 w Asellus Borealis
+180.22 6.61 4.7 w Pi Virginis
+189.81 -8.00 4.7 o Chi Virginis
+205.18 54.68 4.7 r 83 Ursae Majoris
+282.80 59.39 4.7 y Omicron Draconis
+291.63 0.34 4.7 c Nu Aquilae
+336.32 1.38 4.7 b Pi Aquarii
+359.44 25.14 4.7 r Psi Pegasi
+27.40 -10.69 4.7 c Chi Ceti
+52.34 49.51 4.7 b 34 Persei
+91.54 -14.94 4.7 w Theta Leporis
+137.73 63.51 4.7 c Tau Ursae Majoris
+234.94 -34.41 4.7 y Psi Lupi
+270.01 16.75 4.7 y 93 Herculis
+315.32 -32.26 4.7 y Gamma Microscopii
+325.52 51.19 4.7 b Azelfafage
+76.14 15.40 4.7 w 11 Orionis
+103.91 -20.14 4.7 c Pi Canis Majoris
+120.31 -1.39 4.7 o 28 Monocerotis
+144.61 4.65 4.7 o
+275.91 -8.93 4.7 y Zeta Scuti
+293.09 69.66 4.7 y Alsafi
+308.83 14.67 4.7 w Zeta Delphini
+324.27 -19.47 4.7 b Kastra
+31.12 -29.30 4.7 w Nu Fornacis
+66.65 14.71 4.7 y Pi Tauri
+69.82 15.92 4.7 w Sigma Tauri
+140.80 -28.83 4.7 y Lambda Pyxidis
+141.83 -22.34 4.7 o
+202.99 -6.26 4.7 r 74 Virginis
+271.26 -29.58 4.7 c Gamma Sagittarii
+294.84 30.15 4.7 y Phi Cygni
+317.59 10.13 4.7 c Gamma Equulei
+324.44 -7.85 4.7 c Bunda
+330.83 -2.16 4.7 b Omicron Aquarii
+340.90 -18.83 4.7 o 66 Aquarii
+347.48 -22.46 4.7 y 89 Aquarii
+16.42 21.47 4.7 w Psi Piscium
+44.69 39.66 4.7 w Pi Persei
+44.93 8.91 4.7 b Lambda Ceti
+114.57 -25.36 4.7 w
+150.05 8.04 4.7 r Pi Leonis
+174.17 -9.80 4.7 w Theta Crateris
+175.05 -34.74 4.7 w Omicron Hydrae
+203.61 49.02 4.7 w 24 Canum Venaticorum
+277.30 -14.57 4.7 w Gamma Scuti
+298.96 -26.30 4.7 y Terebellum
+23.48 59.23 4.7 y Chi Cassiopeiae
+36.41 50.28 4.7 o 65 Andromedae
+63.72 40.48 4.7 y 52 Persei
+79.79 40.10 4.7 y Lambda Aurigae
+80.11 -21.24 4.7 w
+82.43 -1.09 4.7 o 31 Orionis
+159.68 31.98 4.7 y 37 Leonis Minoris
+163.49 43.19 4.7 w Omega Ursae Majoris
+298.56 8.46 4.7 y Libertas
+319.48 -32.17 4.7 w Epsilon Microscopii
+343.60 84.35 4.7 o
+353.32 -20.91 4.7 w 101 Aquarii
+122.82 -12.93 4.7 y 19 Puppis
+140.37 -25.97 4.7 r Theta Pyxidis
+280.57 -9.05 4.7 c Delta Scuti
+7.94 54.52 4.7 w Lambda Cassiopeiae
+52.65 -5.08 4.7 w 17 Eridani
+80.44 -0.38 4.7 b 22 Orionis
+176.19 -18.35 4.7 y Zeta Crateris
+199.39 40.57 4.7 c 20 Canum Venaticorum
+208.30 -31.93 4.7 b 4 Centauri
+259.15 -0.45 4.7 o 41 Ophiuchi
+313.16 -8.98 4.7 w Mu Aquarii
+324.48 62.08 4.7 b 9 Cephei
+325.66 -18.87 4.7 y Kappa Capricorni
+326.04 28.74 4.7 c Mu Cygni
+21.48 68.13 4.7 y Psi Cassiopeiae
+73.13 14.25 4.7 r 4 Orionis
+87.76 37.31 4.7 r Upsilon Aurigae
+156.48 33.80 4.7 c 30 Leonis Minoris
+165.46 -2.48 4.7 r 61 Leonis
+185.18 17.79 4.7 y 11 Comae Berenices
+199.60 -18.31 4.7 y 61 Virginis
+207.95 34.44 4.7 o
+235.49 -19.68 4.7 r Kappa Librae
+292.94 34.45 4.7 b 8 Cygni
+314.96 47.52 4.7 b 59 Cygni
+341.87 83.15 4.7 o
+38.02 -15.24 4.8 c Sigma Ceti
+42.76 -21.00 4.8 y Angetenar
+158.31 40.43 4.8 c
+214.04 51.37 4.8 c Asellus Secundus
+235.67 -34.71 4.8 b 4 Lupi
+349.66 68.11 4.8 y Omicron Cephei
+11.05 -10.61 4.8 y Phi Ceti
+19.87 27.26 4.8 w Upsilon Piscium
+46.38 56.71 4.8 y
+83.18 32.19 4.8 b Chi Aurigae
+135.64 67.63 4.8 r Rho Ursae Majoris
+201.86 -15.97 4.8 y 69 Virginis
+225.95 47.65 4.8 y 44 Boötis
+237.82 20.98 4.8 o Rho Serpentis
+240.70 46.04 4.8 w Upsilon Herculis
+242.24 36.49 4.8 o Tau Coronae Borealis
+269.95 -23.82 4.8 w 4 Sagittarii
+305.17 -12.76 4.8 w Alshat
+346.78 25.47 4.8 y 56 Pegasi
+13.25 -1.14 4.8 r 20 Ceti
+101.83 8.04 4.8 o 17 Monocerotis
+145.32 -23.59 4.8 b
+172.58 -3.00 4.8 o 87 Leonis
+215.77 -27.75 4.8 o 51 Hydrae
+278.14 57.05 4.8 c 45 Draconis
+289.05 21.39 4.8 b 1 Vulpeculae
+300.89 -37.94 4.8 o
+67.64 16.19 4.8 w
+73.16 36.70 4.8 o 2 Aurigae
+88.11 1.85 4.8 o 56 Orionis
+123.37 -35.90 4.8 b
+169.78 38.19 4.8 w 55 Ursae Majoris
+194.73 17.41 4.8 r 36 Comae Berenices
+244.57 -28.61 4.8 w
+303.82 25.59 4.8 b
+307.21 -17.81 4.8 c Rho Capricorni
+313.31 44.39 4.8 b 57 Cygni
+29.48 23.60 4.8 c Lambda Arietis
+58.57 -2.95 4.8 y 32 Eridani
+74.98 -12.54 4.8 c 64 Eridani
+99.83 42.49 4.8 o Psi Aurigae
+109.15 -23.32 4.8 o
+119.42 -30.33 4.8 w
+139.94 -11.97 4.8 y 26 Hydrae
+146.05 -27.77 4.8 c Theta Antliae
+154.93 19.47 4.8 c 40 Leonis
+193.59 -9.54 4.8 r Psi Virginis
+247.55 -25.12 4.8 b 22 Scorpii
+332.45 72.34 4.8 y 24 Cephei
+336.96 4.70 4.8 y 35 Pegasi
+340.44 29.31 4.8 w Omicron Pegasi
+3.65 20.21 4.8 r Chi Pegasi
+10.52 50.51 4.8 b Xi Cassiopeiae
+48.96 -8.82 4.8 w Zibal
+56.51 63.34 4.8 y
+66.02 17.44 4.8 c 64 Tauri
+84.72 -7.21 4.8 w 49 Orionis
+94.71 69.32 4.8 w
+137.60 67.13 4.8 c Sigma Ursae Majoris
+140.12 -9.56 4.8 y 27 Hydrae
+186.01 51.56 4.8 y 5 Canum Venaticorum
+196.79 27.62 4.8 o 41 Comae Berenices
+199.40 5.47 4.8 r Sigma Virginis
+264.24 68.76 4.8 c Omega Draconis
+359.60 51.39 4.8 r
+6.98 -33.01 4.8 r Eta Sculptoris
+75.36 -7.17 4.8 b Psi Eridani
+143.77 39.62 4.8 y
+185.63 25.85 4.8 y 12 Comae Berenices
+188.71 22.63 4.8 w 23 Comae Berenices
+214.50 35.51 4.8 y
+217.05 -2.23 4.8 y Phi Virginis
+220.86 26.53 4.8 r 34 Boötis
+225.53 25.01 4.8 o Omega Boötis
+262.85 -23.96 4.8 w 51 Ophiuchi
+276.34 -20.54 4.8 o 21 Sagittarii
+304.45 38.03 4.8 b 34 Cygni
+335.33 28.33 4.8 w 32 Pegasi
+13.27 61.12 4.8 c
+32.12 37.86 4.8 w 58 Andromedae
+49.68 34.22 4.8 o
+77.43 15.60 4.8 c 15 Orionis
+89.50 25.95 4.8 b 139 Tauri
+99.82 -14.15 4.8 o
+159.39 -13.38 4.8 o
+204.37 36.29 4.8 c 25 Canum Venaticorum
+212.21 77.55 4.8 o 4 Ursae Minoris
+237.81 35.66 4.8 o Kappa Coronae Borealis
+245.52 1.03 4.8 c Sigma Serpentis
+252.31 45.98 4.8 w 52 Herculis
+255.27 -4.22 4.8 o 30 Ophiuchi
+259.33 33.10 4.8 b 68 Herculis
+276.50 65.56 4.8 o Fafnir
+283.60 71.30 4.8 y Upsilon Draconis
+309.63 21.20 4.8 w 29 Vulpeculae
+337.66 -10.68 4.8 w Sigma Aquarii
+355.44 -17.82 4.8 y 104 Aquarii
+13.75 58.97 4.8 o 26 Cassiopeiae
+21.91 45.41 4.8 c Omega Andromedae
+33.31 44.23 4.8 o 60 Andromedae
+49.84 3.37 4.8 y Kappa Ceti
+79.37 -34.90 4.8 y Omicron Columbae
+103.39 -20.22 4.8 b 15 Canis Majoris
+125.35 -33.05 4.8 o
+139.05 54.02 4.8 w 18 Ursae Majoris
+171.15 -10.86 4.8 o Epsilon Crateris
+212.60 25.09 4.8 y 12 Boötis
+240.57 22.80 4.8 w Pi Serpentis
+250.23 64.59 4.8 y 18 Draconis
+267.29 -31.70 4.8 w
+281.52 26.66 4.8 o
+283.54 -22.75 4.8 o Nu Sagittarii
+284.27 -5.85 4.8 o Eta Scuti
+299.74 -26.20 4.8 y 60 Sagittarii
+303.32 46.82 4.8 w 30 Cygni
+22.55 6.14 4.8 o Mu Piscium
+39.89 -11.87 4.8 c Epsilon Ceti
+50.00 65.65 4.8 b
+63.48 9.26 4.8 y 47 Tauri
+122.11 51.51 4.8 w 27 Lyncis
+157.66 55.98 4.8 c 36 Ursae Majoris
+158.77 75.71 4.8 y
+165.14 3.62 4.8 o 58 Leonis
+248.15 11.49 4.8 o 29 Herculis
+312.23 46.11 4.8 b 55 Cygni
+316.10 -19.86 4.8 w Armus
+331.42 5.06 4.8 o Nu Pegasi
+29.17 -22.53 4.8 o 56 Ceti
+65.39 46.50 4.8 b 53 Persei
+112.46 -23.02 4.8 w
+176.32 8.26 4.8 w Xi Virginis
+198.01 -37.80 4.8 y
+245.52 30.89 4.8 y Xi Coronae Borealis
+251.32 56.78 4.8 c
+288.88 -25.26 4.8 y Psi Sagittarii
+346.65 59.42 4.8 b 1 Cassiopeiae
+349.44 49.02 4.8 r 8 Andromedae
+38.97 5.59 4.9 y Nu Ceti
+78.36 38.48 4.9 w Mu Aurigae
+85.32 16.53 4.9 b 126 Tauri
+87.25 24.57 4.9 y 132 Tauri
+214.94 16.31 4.9 o 20 Boötis
+220.41 8.16 4.9 y 31 Boötis
+275.22 3.38 4.9 y 74 Ophiuchi
+296.59 -19.76 4.9 o 56 Sagittarii
+359.67 -3.56 4.9 y 27 Piscium
+34.26 34.22 4.9 y Delta Trianguli
+47.98 74.39 4.9 w
+63.60 -10.26 4.9 o 39 Eridani
+88.28 -33.80 4.9 b Lambda Columbae
+101.56 59.44 4.9 w 12 Lyncis
+256.21 -34.12 4.9 b
+265.86 -21.68 4.9 c 58 Ophiuchi
+281.08 -35.64 4.9 b
+284.68 -37.11 4.9 c Epsilon Coronae Australis
+356.76 58.65 4.9 o Tau Cassiopeiae
+20.59 45.53 4.9 y Adhil
+49.59 -22.51 4.9 y 15 Eridani
+72.48 37.49 4.9 o
+81.91 21.94 4.9 b 114 Tauri
+116.53 18.51 4.9 o 81 Geminorum
+130.43 -15.94 4.9 y 9 Hydrae
+148.55 -25.93 4.9 o
+190.47 10.24 4.9 w Rho Virginis
+239.55 -14.28 4.9 b 48 Librae
+339.82 39.05 4.9 b 10 Lacertae
+359.75 55.76 4.9 b Sigma Cassiopeiae
+2.82 -15.47 4.9 c 6 Ceti
+12.21 50.97 4.9 w Nu Cassiopeiae
+36.49 -12.29 4.9 w Rho Ceti
+48.73 21.04 4.9 w Zeta Arietis
+129.93 -29.56 4.9 y Zeta Pyxidis
+133.88 -27.68 4.9 w Delta Pyxidis
+159.31 -27.41 4.9 r
+254.01 65.13 4.9 c 19 Draconis
+296.07 37.35 4.9 y 15 Cygni
+309.18 -2.55 4.9 o 70 Aquilae
+21.41 -14.60 4.9 o 46 Ceti
+38.46 -28.23 4.9 w Omega Fornacis
+95.00 -2.94 4.9 r
+104.40 45.09 4.9 w 16 Lyncis
+107.91 39.32 4.9 o 63 Aurigae
+114.79 34.58 4.9 c Omicron Geminorum
+193.32 21.25 4.9 y 35 Comae Berenices
+195.07 30.79 4.9 y 37 Comae Berenices
+249.69 48.93 4.9 r 42 Herculis
+280.88 -8.28 4.9 y Epsilon Scuti
+312.49 -33.78 4.9 y Alpha Microscopii
+323.69 38.53 4.9 y 72 Cygni
+343.81 8.82 4.9 w Rho Pegasi
+40.56 40.19 4.9 y 12 Persei
+67.97 -0.04 4.9 o 45 Eridani
+75.36 -20.05 4.9 w
+85.62 1.47 4.9 o 51 Orionis
+87.39 12.65 4.9 w 134 Tauri
+96.22 49.29 4.9 o 46 Aurigae
+159.65 -16.88 4.9 y Phi Hydrae
+192.67 -34.00 4.9 w
+207.43 21.26 4.9 o 6 Boötis
+212.71 -16.30 4.9 r
+228.66 -31.52 4.9 c 1 Lupi
+256.34 12.74 4.9 w 60 Herculis
+307.41 -2.89 4.9 o 69 Aquilae
+311.22 25.27 4.9 o 30 Vulpeculae
+329.16 63.63 4.9 r
+352.51 58.55 4.9 b
+107.56 -4.24 4.9 y 20 Monocerotis
+198.43 40.15 4.9 y
+221.25 -35.19 4.9 w
+225.24 -8.52 4.9 w Zuben-el-Akribi
+283.31 50.71 4.9 y
+298.91 52.44 4.9 w Psi Cygni
+311.80 34.37 4.9 o
+332.54 -32.55 4.9 c Tau Piscis Austrini
+44.77 35.18 4.9 o 24 Persei
+65.10 34.57 4.9 y 54 Persei
+91.25 -16.48 4.9 w 17 Leporis
+119.93 -3.68 4.9 o 27 Monocerotis
+195.18 56.37 4.9 c 78 Ursae Majoris
+226.83 24.87 4.9 c 45 Boötis
+285.00 32.15 4.9 o Lambda Lyrae
+302.36 36.84 4.9 b 28 Cygni
+356.00 29.36 4.9 y 78 Pegasi
+1.13 -10.51 4.9 o 3 Ceti
+10.87 47.02 4.9 w Pi Cassiopeiae
+25.14 40.58 4.9 w Tau Andromedae
+33.09 30.30 4.9 y 6 Trianguli
+64.31 20.58 4.9 w Omega Tauri
+74.81 37.89 4.9 w Omega Aurigae
+79.82 22.10 4.9 y 109 Tauri
+115.10 -15.26 4.9 o
+120.88 27.79 4.9 o Chi Geminorum
+145.56 -23.92 4.9 y
+148.72 -19.01 4.9 r
+166.33 -27.29 4.9 c Chi Hydrae
+188.68 70.02 4.9 o 6 Draconis
+192.92 27.54 4.9 y 31 Comae Berenices
+203.53 3.66 4.9 w 78 Virginis
+220.18 16.42 4.9 w Pi Boötis
+221.50 -25.44 4.9 c 54 Hydrae
+222.75 -2.30 4.9 y 11 Librae
+231.05 -10.32 4.9 c Epsilon Librae
+243.00 -10.06 4.9 w Psi Scorpii
+298.97 38.49 4.9 b 22 Cygni
+343.01 43.31 4.9 r 15 Lacertae
+351.73 1.26 4.9 w Kappa Piscium
+25.45 42.61 5.0 y
+50.36 43.33 5.0 w 32 Persei
+65.09 27.35 5.0 o Phi Tauri
+81.19 1.85 5.0 b 25 Orionis
+85.21 -1.13 5.0 b
+90.46 -10.60 5.0 b 3 Monocerotis
+93.01 16.13 5.0 b 69 Orionis
+171.98 2.86 5.0 y Tau Leonis
+184.09 23.95 5.0 y 7 Comae Berenices
+186.60 27.27 5.0 c 14 Comae Berenices
+187.53 69.20 5.0 r 4 Draconis
+197.26 -23.12 5.0 o Psi Hydrae
+239.45 54.75 5.0 c
+244.38 75.76 5.0 c Eta Ursae Minoris
+275.07 21.96 5.0 r 106 Herculis
+294.22 -7.03 5.0 b Kappa Aquilae
+297.77 22.61 5.0 b 12 Vulpeculae
+303.57 15.20 5.0 w Rho Aquilae
+307.51 48.95 5.0 b Omega Cygni
+344.11 49.73 5.0 o
+356.51 46.42 5.0 y Psi Andromedae
+110.56 -19.02 5.0 b
+112.77 82.41 5.0 r
+185.09 3.31 5.0 y 16 Virginis
+232.85 77.35 5.0 o Theta Ursae Minoris
+235.07 -23.82 5.0 o 42 Librae
+250.39 -17.74 5.0 y
+289.41 -18.95 5.0 y 43 Sagittarii
+298.98 58.85 5.0 o
+55.59 33.97 5.0 b 40 Persei
+67.11 16.36 5.0 o 75 Tauri
+88.87 -37.12 5.0 o Xi Columbae
+113.45 -14.52 5.0 r
+118.37 26.77 5.0 w Phi Geminorum
+136.49 5.09 5.0 o Omega Hydrae
+142.99 11.30 5.0 y Xi Leonis
+156.03 65.57 5.0 w
+202.43 -23.28 5.0 r
+207.47 -18.13 5.0 y 89 Virginis
+217.04 -29.49 5.0 w 52 Hydrae
+272.98 31.41 5.0 r 104 Herculis
+291.03 29.62 5.0 b 2 Cygni
+303.63 36.81 5.0 w 29 Cygni
+20.02 58.23 5.0 c Phi Cassiopeiae
+24.84 44.39 5.0 y Chi Andromedae
+32.36 25.94 5.0 c 14 Arietis
+52.01 49.06 5.0 b
+94.48 61.52 5.0 r 1 Lyncis
+109.67 -24.56 5.0 b 29 Canis Majoris
+130.01 -12.48 5.0 o 6 Hydrae
+202.11 13.78 5.0 y 70 Virginis
+203.70 37.18 5.0 c
+255.78 14.09 5.0 r
+272.93 -23.70 5.0 y 11 Sagittarii
+275.98 58.80 5.0 w 39 Draconis
+349.74 -9.61 5.0 w 95 Aquarii
+351.21 62.28 5.0 r 4 Cassiopeiae
+353.49 31.33 5.0 o 72 Pegasi
+25.68 -3.69 5.0 o
+29.00 68.69 5.0 w Omega Cassiopeiae
+81.11 17.38 5.0 c 111 Tauri
+81.16 37.39 5.0 o Sigma Aurigae
+88.71 55.71 5.0 w Xi Aurigae
+102.72 -34.37 5.0 o
+105.73 -4.24 5.0 b 19 Monocerotis
+111.41 9.28 5.0 y Epsilon Canis Minoris
+115.75 58.71 5.0 w 24 Lyncis
+123.33 -15.79 5.0 y 20 Puppis
+165.19 6.10 5.0 w 59 Leonis
+170.71 43.48 5.0 y 56 Ursae Majoris
+191.28 45.44 5.0 r
+240.36 29.85 5.0 w Iota Coronae Borealis
+283.78 -22.67 5.0 o 35 Sagittarii
+288.48 57.71 5.0 o 54 Draconis
+296.61 33.73 5.0 c 17 Cygni
+301.08 -32.06 5.0 o
+332.11 -34.04 5.0 r Upsilon Piscis Austrini
+55.56 -31.94 5.0 b Delta Fornacis
+59.28 61.11 5.0 o
+76.67 51.60 5.0 c 9 Aurigae
+76.86 18.64 5.0 y 104 Tauri
+80.71 3.54 5.0 b 23 Orionis
+104.03 -14.04 5.0 y Mu Canis Majoris
+108.34 16.16 5.0 r 51 Geminorum
+144.30 6.84 5.0 o 10 Leonis
+160.77 69.08 5.0 o
+170.80 -36.16 5.0 o
+184.13 33.06 5.0 y
+186.75 26.83 5.0 w 16 Comae Berenices
+240.84 -25.87 5.0 o
+242.02 17.05 5.0 y Kappa Herculis
+247.00 68.77 5.0 w 15 Draconis
+260.08 18.06 5.0 r
+271.87 43.46 5.0 y
+293.65 19.77 5.0 w 9 Vulpeculae
+297.24 19.14 5.0 w Zeta Sagittae
+319.61 43.95 5.0 b 68 Cygni
+345.02 56.95 5.0 y
+354.95 -14.22 5.0 c 102 Aquarii
+0.58 -29.72 5.0 b Zeta Sculptoris
+69.72 -12.12 5.0 w
+93.94 -13.72 5.0 w
+112.45 27.92 5.0 o 65 Geminorum
+118.07 -34.71 5.0 c
+143.30 -21.12 5.0 y
+205.40 -8.70 5.0 r 82 Virginis
+209.14 27.49 5.0 o 9 Boötis
+213.07 2.41 5.0 w
+285.36 46.93 5.0 c 16 Lyrae
+290.14 -5.42 5.0 y 26 Aquilae
+313.64 28.06 5.0 o 32 Vulpeculae
+324.24 40.41 5.0 w 74 Cygni
+326.93 -30.90 5.0 w Theta Piscis Austrini
+335.38 12.21 5.0 b 31 Pegasi
+75.54 -26.27 5.0 o
+78.85 32.69 5.0 c 14 Aurigae
+91.88 -37.25 5.0 w Al Kurud
+100.77 44.52 5.0 o 55 Aurigae
+102.69 41.78 5.0 o 58 Aurigae
+186.46 39.02 5.0 y 6 Canum Venaticorum
+188.78 18.38 5.0 o 24 Comae Berenices
+229.27 71.82 5.0 o 11 Ursae Minoris
+232.73 40.83 5.0 o Nu Boötis
+232.95 40.90 5.0 w 53 Boötis
+246.40 -23.45 5.0 b Rho Ophiuchi
+267.27 50.78 5.0 w 30 Draconis
+281.21 2.06 5.0 w 4 Aquilae
+299.49 -15.49 5.0 w 61 Sagittarii
+2.58 46.07 5.0 c 22 Andromedae
+17.00 43.94 5.0 w 41 Andromedae
+31.64 22.65 5.0 w Kappa Arietis
+34.74 28.64 5.0 w 10 Trianguli
+49.05 50.94 5.0 y
+49.78 50.09 5.0 b 31 Persei
+59.36 63.07 5.0 w
+67.21 13.05 5.0 c 79 Tauri
+72.55 -16.22 5.0 y 60 Eridani
+80.00 33.96 5.0 w 19 Aurigae
+89.77 -9.56 5.0 w 2 Monocerotis
+109.21 -36.59 5.0 b
+110.87 25.05 5.0 y 57 Geminorum
+163.94 33.51 5.0 o 46 Ursae Majoris
+223.21 -37.80 5.0 b
+238.33 -20.17 5.0 b Lambda Librae
+255.47 -32.14 5.0 w
+259.65 10.86 5.0 o
+273.47 64.40 5.0 c 36 Draconis
+291.32 -24.51 5.0 w Chi Sagittarii
+292.67 -2.79 5.0 r 36 Aquilae
+297.66 52.99 5.0 o 20 Cygni
+329.81 73.18 5.0 c 16 Cephei
+339.44 -4.23 5.0 o Situla
+30.58 54.49 5.0 w 4 Persei
+90.81 -26.28 5.0 o
+94.11 12.27 5.0 c 74 Orionis
+116.49 -14.56 5.0 c 4 Puppis
+173.23 -31.09 5.0 r
+198.01 -16.20 5.0 c 53 Virginis
+247.16 41.88 5.0 r 30 Herculis
+252.94 24.66 5.0 y 51 Herculis
+267.36 76.96 5.0 c 35 Draconis
+271.76 30.56 5.0 c 99 Herculis
+280.66 55.54 5.0 w 46 Draconis
+309.63 24.12 5.0 b 28 Vulpeculae
+312.52 44.06 5.0 w 56 Cygni
+327.46 30.17 5.0 w 14 Pegasi
+332.88 59.41 5.0 b Lambda Cephei
+356.60 3.49 5.0 o 19 Piscium
+356.98 67.81 5.0 w
+69.98 53.08 5.0 y 3 Camelopardalis
+70.51 -37.14 5.0 c Beta Caeli
+80.64 79.23 5.0 c
+92.97 -6.55 5.0 b
+109.63 49.47 5.0 w
+112.33 28.12 5.0 w 64 Geminorum
+114.87 17.67 5.0 o 74 Geminorum
+129.78 -22.66 5.0 y
+148.13 -8.11 5.0 w Gamma Sextantis
+164.87 40.43 5.0 y Chalawan
+262.99 68.14 5.0 y 27 Draconis
+275.39 49.12 5.0 r
+300.34 50.10 5.0 o 26 Cygni
+309.78 10.09 5.0 y Kappa Delphini
+350.09 5.38 5.0 o 7 Piscium
+7.01 17.89 5.1 r 47 Piscium
+48.19 -1.20 5.1 c 94 Ceti
+61.11 59.16 5.1 c
+80.44 -24.77 5.1 y
+96.99 -4.76 5.1 b 10 Monocerotis
+104.60 -34.11 5.1 b
+145.08 -14.33 5.1 b Kappa Hydrae
+229.83 1.77 5.1 c 5 Serpentis
+271.51 22.22 5.1 r 98 Herculis
+281.09 39.67 5.1 w 4 Lyrae
+295.21 45.52 5.1 c
+295.63 -16.12 5.1 c 55 Sagittarii
+349.21 -7.73 5.1 r Chi Aquarii
+355.84 10.33 5.1 r 77 Pegasi
+12.24 16.94 5.1 c 64 Piscium
+57.07 11.14 5.1 b 30 Tauri
+69.79 15.80 5.1 w 91 Tauri
+75.09 81.19 5.1 o
+78.85 -26.94 5.1 w
+81.91 34.48 5.1 o Phi Aurigae
+101.90 -9.00 5.1 r
+115.13 87.02 5.1 r
+142.99 9.72 5.1 o 6 Leonis
+234.84 36.64 5.1 b Zeta Coronae Borealis
+301.72 23.61 5.1 b 17 Vulpeculae
+9.03 54.17 5.1 b
+76.54 58.97 5.1 b 11 Camelopardalis
+81.12 -0.89 5.1 y 27 Orionis
+123.49 -36.32 5.1 b
+158.50 -23.75 5.1 o 44 Hydrae
+158.70 6.95 5.1 y 48 Leonis
+160.85 23.19 5.1 w 41 Leonis Minoris
+165.21 39.21 5.1 c 49 Ursae Majoris
+213.19 -27.26 5.1 o 50 Hydrae
+257.39 40.78 5.1 o
+284.34 -20.66 5.1 w 36 Sagittarii
+328.27 25.93 5.1 b 16 Pegasi
+328.32 -13.55 5.1 c Mu Capricorni
+338.94 73.64 5.1 c 31 Cephei
+341.02 41.82 5.1 y 13 Lacertae
+349.78 -13.46 5.1 y 94 Aquarii
+350.77 12.31 5.1 o 66 Pegasi
+358.12 19.12 5.1 r Phi Pegasi
+50.69 20.74 5.1 o Tau Arietis
+52.50 55.45 5.1 w
+57.30 24.14 5.1 w Pleione
+147.15 46.02 5.1 y
+157.57 -0.64 5.1 b Beta Sextantis
+170.84 -18.78 5.1 c Lambda Crateris
+286.74 11.07 5.1 w 18 Aquilae
+326.25 -9.08 5.1 y 46 Capricorni
+0.46 -3.03 5.1 b 29 Piscium
+29.34 17.82 5.1 o Iota Arietis
+55.54 63.22 5.1 r
+62.51 80.70 5.1 y
+72.84 18.84 5.1 c 97 Tauri
+98.41 -1.22 5.1 b
+110.49 20.44 5.1 r 56 Geminorum
+163.39 54.59 5.1 o 44 Ursae Majoris
+184.00 14.90 5.1 w 6 Comae Berenices
+199.22 -31.51 5.1 o
+216.05 5.82 5.1 w
+272.22 20.05 5.1 c 101 Herculis
+283.68 -15.60 5.1 b
+289.64 1.09 5.1 o 23 Aquilae
+301.29 19.99 5.1 o Eta Sagittae
+310.01 -18.14 5.1 r Upsilon Capricorni
+324.89 2.24 5.1 y 25 Aquarii
+345.65 42.76 5.1 w 2 Andromedae
+44.32 31.93 5.1 w 21 Persei
+57.39 33.09 5.1 w 42 Persei
+58.41 -34.73 5.1 b
+68.55 -8.23 5.1 r 47 Eridani
+109.66 -36.74 5.1 b
+119.77 -23.31 5.1 o 12 Puppis
+177.19 -26.75 5.1 r
+233.81 39.01 5.1 r Mu Coronae Borealis
+237.81 -3.09 5.1 w 36 Serpentis
+297.76 10.42 5.1 c Omicron Aquilae
+325.05 43.27 5.1 r 75 Cygni
+331.29 62.28 5.1 b 19 Cephei
+345.87 -34.75 5.1 c Pi Piscis Austrini
+3.61 -7.78 5.1 r
+5.44 -20.06 5.1 r
+22.40 -21.63 5.1 w 48 Ceti
+65.97 9.46 5.1 w 66 Tauri
+76.69 -4.66 5.1 w 66 Eridani
+77.18 -4.46 5.1 c 68 Eridani
+103.43 68.89 5.1 b 43 Camelopardalis
+121.27 13.12 5.1 w 8 Cancri
+160.49 65.72 5.1 o 38 Ursae Majoris
+191.66 16.58 5.1 o 27 Comae Berenices
+215.84 8.45 5.1 w
+240.31 17.82 5.1 y 5 Herculis
+260.23 24.50 5.1 w 70 Herculis
+267.20 25.62 5.1 o 87 Herculis
+275.25 28.87 5.1 c 107 Herculis
+276.06 39.51 5.1 w Alathfar
+287.92 56.86 5.1 y 53 Draconis
+293.78 -10.56 5.1 y 37 Aquilae
+297.64 38.72 5.1 r 19 Cygni
+347.38 8.68 5.1 r 57 Pegasi
+9.19 44.49 5.1 o
+18.60 -7.92 5.1 c 37 Ceti
+105.91 10.95 5.1 o
+110.51 36.76 5.1 y 65 Aurigae
+114.32 -4.11 5.1 c 25 Monocerotis
+126.48 7.56 5.1 y
+138.59 61.42 5.1 y 16 Ursae Majoris
+228.66 67.35 5.1 y
+242.76 -29.42 5.1 o
+287.29 76.56 5.1 c 59 Draconis
+335.40 -21.60 5.1 o 47 Aquarii
+37.01 -33.81 5.1 w Phi Fornacis
+52.60 11.34 5.1 w 4 Tauri
+90.86 19.69 5.1 w 64 Orionis
+94.42 -16.82 5.1 o
+102.74 67.57 5.1 b 42 Camelopardalis
+116.88 33.42 5.1 r Pi Geminorum
+117.92 1.77 5.1 w Zeta Canis Minoris
+125.02 27.22 5.1 c Chi Cancri
+137.10 66.87 5.1 o 11 Ursae Majoris
+137.34 22.05 5.1 y Xi Cancri
+149.42 41.06 5.1 c 19 Leonis Minoris
+183.05 77.62 5.1 w
+185.23 -13.57 5.1 o
+214.89 -2.27 5.1 y Upsilon Virginis
+277.86 -18.40 5.1 w
+278.76 -10.98 5.1 y
+298.32 57.52 5.1 b 23 Cygni
+331.51 45.01 5.1 o
+38.03 36.15 5.2 o 14 Trianguli
+49.66 50.22 5.2 b 29 Persei
+97.85 -12.39 5.2 o
+132.99 43.73 5.2 y 35 Lyncis
+199.56 49.68 5.2 w 21 Canum Venaticorum
+206.74 -36.25 5.2 w
+208.68 -1.50 5.2 o 90 Virginis
+209.63 -24.97 5.2 w 47 Hydrae
+222.67 -16.00 5.2 c Alpha Librae
+233.66 -28.05 5.2 o 36 Librae
+251.46 8.58 5.2 o 43 Herculis
+288.43 2.29 5.2 w 21 Aquilae
+291.54 36.32 5.2 w 4 Cygni
+303.88 23.51 5.2 y 22 Vulpeculae
+17.78 31.42 5.2 c 82 Piscium
+19.45 3.61 5.2 w 89 Piscium
+39.51 72.82 5.2 y
+158.79 57.08 5.2 c 37 Ursae Majoris
+268.33 40.01 5.2 o 90 Herculis
+269.77 -30.25 5.2 r
+291.24 11.94 5.2 y 31 Aquilae
+291.37 19.80 5.2 y 4 Vulpeculae
+309.85 0.49 5.2 o 1 Aquarii
+320.72 6.81 5.2 w Beta Equulei
+343.10 9.84 5.2 c Sigma Pegasi
+347.93 8.72 5.2 w 59 Pegasi
+7.06 44.39 5.2 w
+17.07 54.92 5.2 y Marfak
+35.59 55.85 5.2 w 9 Persei
+44.16 -3.71 5.2 w
+65.92 -3.75 5.2 w Xi Eridani
+86.50 -32.31 5.2 b Mu Columbae
+117.94 -13.90 5.2 y 9 Puppis
+145.74 72.25 5.2 y 27 Ursae Majoris
+231.45 15.43 5.2 r Tau Serpentis
+232.16 1.84 5.2 c 10 Serpentis
+233.61 -9.18 5.2 b
+294.16 44.69 5.2 y
+294.80 5.40 5.2 b Sigma Aquilae
+304.66 34.98 5.2 c 35 Cygni
+313.90 13.72 5.2 y 17 Delphini
+325.77 72.32 5.2 y
+5.28 37.97 5.2 c Rho Andromedae
+5.38 -28.98 5.2 y Iota Sculptoris
+25.73 70.62 5.2 w 42 Cassiopeiae
+41.24 12.45 5.2 c 38 Arietis
+77.92 16.05 5.2 o
+84.93 25.90 5.2 b 125 Tauri
+105.60 24.22 5.2 y Omega Geminorum
+116.66 37.52 5.2 r
+117.42 -17.23 5.2 o 6 Puppis
+160.89 46.20 5.2 c
+169.32 2.01 5.2 r 75 Leonis
+179.00 -17.15 5.2 w Eta Crateris
+186.08 26.10 5.2 w 13 Comae Berenices
+290.71 26.26 5.2 b 3 Vulpeculae
+303.56 28.69 5.2 c 21 Vulpeculae
+316.60 -32.34 5.2 o
+319.84 64.87 5.2 b 6 Cephei
+325.39 -14.05 5.2 y 42 Capricorni
+357.84 -18.91 5.2 w 108 Aquarii
+7.59 -23.79 5.2 w
+12.53 -10.64 5.2 c 19 Ceti
+36.10 50.01 5.2 y 64 Andromedae
+64.18 53.61 5.2 w
+73.70 11.43 5.2 w 6 Orionis
+100.48 -9.17 5.2 r
+111.04 40.67 5.2 o 66 Aurigae
+196.97 -10.74 5.2 o 49 Virginis
+236.67 62.60 5.2 w
+299.98 37.04 5.2 b 25 Cygni
+339.66 63.58 5.2 w 30 Cephei
+8.81 -3.59 5.2 c 13 Ceti
+35.64 -23.82 5.2 y Kappa Fornacis
+61.65 27.60 5.2 w 41 Tauri
+88.74 59.89 5.2 w 31 Camelopardalis
+93.71 19.16 5.2 c 71 Orionis
+96.81 0.30 5.2 o
+99.70 39.90 5.2 w 52 Aurigae
+101.12 -31.07 5.2 b 10 Canis Majoris
+105.48 -5.72 5.2 r
+108.98 59.64 5.2 o 18 Lyncis
+125.34 -36.48 5.2 b
+134.31 15.32 5.2 w Omicron Cancri
+134.89 32.42 5.2 y Sigma Cancri
+146.63 57.13 5.2 r
+174.01 69.32 5.2 y 2 Draconis
+226.66 -16.26 5.2 o Nu Librae
+237.67 15.13 5.2 r
+245.59 33.80 5.2 r Nu Coronae Borealis
+259.50 -24.29 5.2 y Omicron Ophiuchi
+281.87 -5.71 5.2 y
+307.88 74.95 5.2 w 73 Draconis
+338.67 -20.71 5.2 c Upsilon Aquarii
+350.66 -15.04 5.2 w 97 Aquarii
+91.06 -6.71 5.2 b
+96.70 58.42 5.2 o 5 Lyncis
+100.60 17.65 5.2 w 26 Geminorum
+132.46 -32.78 5.2 y
+157.37 -2.74 5.2 w Delta Sextantis
+180.53 43.05 5.2 c 67 Ursae Majoris
+185.14 -22.22 5.2 w Zeta Corvi
+203.24 -10.17 5.2 y 76 Virginis
+276.80 0.20 5.2 y 59 Serpentis
+316.73 38.75 5.2 o 61 Cygni
+339.66 56.80 5.2 r
+31.38 76.11 5.2 y 49 Cassiopeiae
+42.32 17.46 5.2 b Pi Arietis
+63.65 10.01 5.2 w
+89.71 0.55 5.2 w 60 Orionis
+96.04 -11.53 5.2 o
+101.92 48.79 5.2 y 57 Aurigae
+111.94 21.45 5.2 c 63 Geminorum
+133.92 27.93 5.2 y Rho Cancri
+171.37 -36.06 5.2 y
+175.43 -32.50 5.2 o
+191.40 7.67 5.2 c 32 Virginis
+199.00 -19.94 5.2 o 57 Virginis
+199.19 9.42 5.2 y 59 Virginis
+243.46 -11.84 5.2 o Chi Scorpii
+284.26 32.90 5.2 y
+287.25 6.07 5.2 c 19 Aquilae
+300.51 24.94 5.2 c 16 Vulpeculae
+309.82 -14.95 5.2 b Tau Capricorni
+352.82 39.24 5.2 y Veritate
+7.53 29.75 5.2 c 28 Andromedae
+20.28 28.74 5.2 o 91 Piscium
+44.68 -2.78 5.2 w
+51.17 64.59 5.2 r
+54.07 -17.47 5.2 w 20 Eridani
+61.75 29.00 5.2 c Psi Tauri
+69.40 -2.47 5.2 c 51 Eridani
+80.45 41.80 5.2 b Rho Aurigae
+97.95 11.54 5.2 w
+149.72 -35.89 5.2 c Eta Antliae
+237.57 2.20 5.2 y Omega Serpentis
+246.93 -7.60 5.2 r
+263.75 61.88 5.2 y 26 Draconis
+284.77 13.62 5.2 c 11 Aquilae
+286.86 32.50 5.2 c 17 Lyrae
+314.77 4.29 5.2 c Epsilon Equulei
+11.18 -22.01 5.2 c
+18.43 7.58 5.2 c Zeta Piscium
+25.62 20.27 5.2 o 107 Piscium
+56.91 -23.87 5.2 w 28 Eridani
+98.09 -37.70 5.2 y
+136.94 10.67 5.2 w Kappa Cancri
+139.17 -6.35 5.2 o 23 Hydrae
+154.41 -8.07 5.2 c Epsilon Sextantis
+161.47 30.68 5.2 w 42 Leonis Minoris
+163.37 -20.14 5.2 c
+193.87 65.44 5.2 c 8 Draconis
+213.02 69.43 5.2 r
+221.94 -26.09 5.2 y 56 Hydrae
+234.46 40.35 5.2 y Phi Boötis
+235.66 -37.42 5.2 y
+251.94 5.25 5.2 w 45 Herculis
+270.77 -8.18 5.2 c Tau Ophiuchi
+282.42 -20.32 5.2 o 29 Sagittarii
+304.23 40.37 5.2 o
+318.91 -20.65 5.2 y Phi Capricorni
+322.36 46.54 5.2 y 71 Cygni
+325.50 -23.26 5.2 y 41 Capricorni
+332.95 56.84 5.2 c
+345.89 67.21 5.2 o
+356.05 -18.28 5.2 w 106 Aquarii
+2.93 -35.13 5.2 c Theta Sculptoris
+3.04 -17.94 5.2 o
+25.54 -32.33 5.2 y Pi Sculptoris
+37.88 2.27 5.2 o
+56.13 -1.16 5.2 b 24 Eridani
+80.88 -13.93 5.2 b 8 Leporis
+101.68 43.58 5.2 y 56 Aurigae
+112.01 6.94 5.2 c Eta Canis Minoris
+113.02 1.91 5.2 c Delta Canis Minoris
+113.40 15.83 5.2 w 68 Geminorum
+144.59 40.24 5.2 c 42 Lyncis
+196.44 35.80 5.2 w 14 Canum Venaticorum
+201.68 -12.71 5.2 r 68 Virginis
+212.07 49.46 5.2 r 13 Boötis
+226.57 54.56 5.2 y
+245.45 69.11 5.2 o
+247.64 20.48 5.2 y
+253.65 -6.15 5.2 o 23 Ophiuchi
+255.40 33.57 5.2 w 59 Herculis
+275.70 17.83 5.2 o
+282.47 32.55 5.2 w Nu Lyrae
+306.83 -18.21 5.2 w Okul
+340.37 40.23 5.2 b 12 Lacertae
+29.91 64.62 5.3 w
+46.07 -7.60 5.3 c Rho Eridani
+57.58 25.58 5.3 w
+65.15 15.10 5.3 c 58 Tauri
+68.55 -8.97 5.3 o
+83.91 -4.86 5.3 c 45 Orionis
+101.84 -37.93 5.3 w
+149.56 12.44 5.3 w Nu Leonis
+157.77 82.56 5.3 c
+175.20 21.35 5.3 o 92 Leonis
+180.21 -19.66 5.3 b
+228.62 29.16 5.3 w Chi Boötis
+234.12 10.01 5.3 y 16 Serpentis
+341.89 -19.61 5.3 y 68 Aquarii
+22.53 47.01 5.3 y 49 Andromedae
+33.20 21.21 5.3 c Eta Arietis
+46.64 -6.09 5.3 r
+65.17 65.14 5.3 y
+87.00 6.45 5.3 w 52 Orionis
+94.93 -7.82 5.3 b 7 Monocerotis
+98.80 28.02 5.3 w 49 Aurigae
+99.45 -32.34 5.3 o
+102.89 21.76 5.3 w 36 Geminorum
+116.02 50.43 5.3 w
+129.47 -26.25 5.3 w Eta Pyxidis
+138.96 56.74 5.3 o 17 Ursae Majoris
+148.93 49.82 5.3 w 31 Ursae Majoris
+176.73 55.63 5.3 o
+211.98 43.85 5.3 r
+274.79 24.45 5.3 o 105 Herculis
+281.44 74.09 5.3 y
+284.94 26.23 5.3 o
+295.64 11.83 5.3 y Chi Aquilae
+300.37 64.82 5.3 r 64 Draconis
+331.25 62.79 5.3 o 20 Cephei
+333.29 86.11 5.3 w
+24.63 73.04 5.3 y 40 Cassiopeiae
+33.23 -30.72 5.3 w Mu Fornacis
+33.98 33.36 5.3 w 7 Trianguli
+35.49 0.40 5.3 r 69 Ceti
+45.22 52.35 5.3 b
+50.31 21.15 5.3 b 61 Arietis
+59.15 50.70 5.3 c 43 Persei
+60.38 -1.55 5.3 b 35 Eridani
+66.35 22.20 5.3 c 67 Tauri
+66.53 31.44 5.3 o
+80.87 57.54 5.3 w 16 Camelopardalis
+109.71 -26.59 5.3 y
+126.27 -24.05 5.3 o
+192.31 83.41 5.3 w
+270.60 20.83 5.3 b 96 Herculis
+278.49 -33.02 5.3 b
+286.83 36.10 5.3 b Iota Lyrae
+289.45 11.60 5.3 c Omega Aquilae
+299.06 11.42 5.3 w Phi Aquilae
+304.85 -19.12 5.3 o Sigma Capricorni
+318.94 -15.17 5.3 r 29 Capricorni
+355.62 -15.45 5.3 o
+17.66 68.78 5.3 w 31 Cassiopeiae
+37.04 29.67 5.3 c 12 Trianguli
+50.80 49.21 5.3 b
+63.39 7.72 5.3 c 46 Tauri
+70.73 43.37 5.3 w 59 Persei
+85.56 -34.67 5.3 w
+86.93 13.90 5.3 b 133 Tauri
+99.14 38.45 5.3 o
+101.71 -14.43 5.3 w 11 Canis Majoris
+119.59 2.22 5.3 y 14 Canis Minoris
+131.81 -1.90 5.3 w
+184.95 48.98 5.3 r 3 Canum Venaticorum
+187.23 25.91 5.3 w 17 Comae Berenices
+213.71 10.10 5.3 o 15 Boötis
+249.50 56.02 5.3 o
+326.52 22.95 5.3 y 12 Pegasi
+327.54 17.29 5.3 c 13 Pegasi
+330.97 63.12 5.3 r 18 Cephei
+356.50 -18.68 5.3 c 107 Aquarii
+34.82 47.38 5.3 w 62 Andromedae
+39.26 34.26 5.3 r
+40.17 27.06 5.3 w 33 Arietis
+72.00 56.76 5.3 w 4 Camelopardalis
+76.95 20.42 5.3 w 106 Tauri
+80.00 -12.32 5.3 b Nu Leporis
+93.85 16.14 5.3 b 72 Orionis
+103.95 -22.94 5.3 b
+111.24 11.67 5.3 w 1 Canis Minoris
+116.57 10.77 5.3 w 11 Canis Minoris
+121.94 21.58 5.3 y Mu Cancri
+175.62 66.75 5.3 o 3 Draconis
+178.68 -25.71 5.3 y
+223.58 -24.64 5.3 o 12 Librae
+299.96 -34.70 5.3 w
+317.14 -21.19 5.3 w Chi Capricorni
+325.56 5.68 5.3 r 7 Pegasi
+331.20 -0.91 5.3 w 32 Aquarii
+354.78 50.47 5.3 w 18 Andromedae
+358.15 10.95 5.3 w 82 Pegasi
+14.01 -11.27 5.3 o 22 Ceti
+26.41 -25.05 5.3 c Epsilon Sculptoris
+33.40 51.07 5.3 y
+53.11 46.06 5.3 c 36 Persei
+69.31 1.00 5.3 b
+84.44 -28.69 5.3 c Nu Columbae
+91.92 -19.17 5.3 r 19 Leporis
+116.03 25.78 5.3 o 76 Geminorum
+121.07 -32.67 5.3 r
+132.34 -3.44 5.3 w 14 Hydrae
+152.52 -12.82 5.3 c
+172.27 39.34 5.3 w 57 Ursae Majoris
+222.33 -14.15 5.3 w Mu Librae
+262.60 -1.06 5.3 y
+305.79 5.34 5.3 y
+314.57 22.33 5.3 o 33 Vulpeculae
+321.71 48.84 5.3 w
+321.84 37.12 5.3 b 70 Cygni
+355.16 -32.07 5.3 o Mu Sculptoris
+45.68 -7.69 5.3 y 9 Eridani
+93.21 65.72 5.3 o 36 Camelopardalis
+101.50 -14.80 5.3 w
+123.20 68.47 5.3 y
+138.45 43.22 5.3 w 36 Lyncis
+147.97 24.40 5.3 w 22 Leonis
+168.97 13.31 5.3 o 73 Leonis
+176.98 8.25 5.3 w 4 Virginis
+185.90 -35.41 5.3 w
+194.98 66.60 5.3 o 9 Draconis
+216.20 -24.81 5.3 y
+223.94 -33.86 5.3 w
+253.24 31.70 5.3 c 53 Herculis
+302.80 -36.10 5.3 o
+304.20 24.67 5.3 y 24 Vulpeculae
+333.57 -21.07 5.3 y 41 Aquarii
+350.48 31.81 5.3 b 64 Pegasi
+353.37 22.50 5.3 r 71 Pegasi
+10.28 39.46 5.3 y 32 Andromedae
+43.43 38.34 5.3 c 20 Persei
+60.94 5.44 5.3 b 40 Tauri
+73.34 2.51 5.3 r 5 Orionis
+73.70 7.78 5.3 o
+93.94 12.55 5.3 w 73 Orionis
+103.27 59.45 5.3 y 14 Lyncis
+111.17 -16.20 5.3 b
+113.79 30.96 5.3 y
+117.26 -24.91 5.3 y
+128.18 20.44 5.3 o Eta Cancri
+175.26 34.20 5.3 y 61 Ursae Majoris
+198.55 -19.93 5.3 y 55 Virginis
+199.31 13.68 5.3 o
+228.80 4.94 5.3 y 3 Serpentis
+235.45 12.85 5.3 w Chi Serpentis
+258.12 10.59 5.3 r 37 Ophiuchi
+333.20 34.60 5.3 o
+346.91 46.39 5.3 o 4 Andromedae
+26.50 -5.73 5.3 o
+76.97 8.50 5.3 w 14 Orionis
+79.80 2.60 5.3 c 21 Orionis
+83.38 -1.16 5.3 b
+138.81 14.94 5.3 o Pi Cancri
+154.53 -28.99 5.3 w
+162.31 10.55 5.3 w 53 Leonis
+270.71 -24.28 5.3 c 7 Sagittarii
+275.72 -36.67 5.3 w
+277.77 -32.99 5.3 w
+288.17 -7.94 5.3 b 20 Aquilae
+334.20 -12.83 5.3 y 42 Aquarii
+355.39 -18.03 5.3 o 103 Aquarii
+30.31 -30.00 5.3 y Pi Fornacis
+38.04 -1.04 5.3 y 75 Ceti
+38.95 34.69 5.3 r 15 Trianguli
+56.42 6.05 5.3 b 29 Tauri
+64.86 21.14 5.3 w 53 Tauri
+69.99 53.47 5.3 c 2 Camelopardalis
+83.17 -1.59 5.3 b
+87.84 -7.52 5.3 b 55 Orionis
+93.92 60.00 5.3 o 40 Camelopardalis
+101.71 57.17 5.3 y 13 Lyncis
+108.58 3.11 5.3 o
+111.18 -31.81 5.3 y
+118.92 19.88 5.3 w 85 Geminorum
+127.90 18.09 5.3 o Theta Cancri
+145.93 14.02 5.3 r Psi Leonis
+154.06 29.31 5.3 w 23 Leonis Minoris
+187.49 58.41 5.3 w 74 Ursae Majoris
+230.26 0.72 5.3 o 6 Serpentis
+253.84 18.43 5.3 o 54 Herculis
+260.84 -28.14 5.3 o 43 Ophiuchi
+281.59 75.43 5.3 w 50 Draconis
+293.67 42.41 5.3 w
+333.01 60.76 5.3 o
+9.98 21.44 5.4 y 55 Piscium
+61.04 2.83 5.4 c
+83.57 3.77 5.4 w 38 Orionis
+91.65 38.48 5.4 w 40 Aurigae
+92.50 58.94 5.4 y 37 Camelopardalis
+94.71 -9.39 5.4 o
+95.44 53.45 5.4 c 45 Aurigae
+108.84 -30.69 5.4 b
+112.48 49.67 5.4 c 22 Lyncis
+122.89 -7.77 5.4 y
+150.25 31.92 5.4 y 20 Leonis Minoris
+174.62 8.13 5.4 r Omega Virginis
+205.77 3.54 5.4 o 84 Virginis
+278.49 52.35 5.4 y
+299.01 16.63 5.4 y 10 Sagittae
+301.59 35.97 5.4 y 27 Cygni
+5.15 8.19 5.4 o 41 Piscium
+58.99 47.87 5.4 b
+62.32 -16.39 5.4 b
+65.65 25.63 5.4 w Chi Tauri
+71.51 11.71 5.4 w
+116.40 -34.17 5.4 y
+130.25 45.83 5.4 y 34 Lyncis
+142.89 35.10 5.4 r 8 Leonis Minoris
+179.99 3.66 5.4 w 7 Virginis
+200.75 -17.74 5.4 o 63 Virginis
+230.45 32.93 5.4 w 50 Boötis
+238.66 43.14 5.4 r 2 Herculis
+242.46 -3.47 5.4 o
+264.16 48.59 5.4 o 82 Herculis
+281.59 -22.39 5.4 o 28 Sagittarii
+300.01 17.52 5.4 r 13 Sagittae
+315.30 46.16 5.4 b 60 Cygni
+332.48 -34.01 5.4 w
+335.05 -7.82 5.4 w Rho Aquarii
+335.11 5.79 5.4 b 30 Pegasi
+8.15 20.29 5.4 y 52 Piscium
+11.64 15.48 5.4 r 57 Piscium
+21.56 19.17 5.4 c Rho Piscium
+31.28 77.28 5.4 c 47 Cassiopeiae
+49.59 -0.93 5.4 y 95 Ceti
+60.65 -0.27 5.4 c
+64.90 21.77 5.4 w 56 Tauri
+65.16 -20.64 5.4 w
+74.96 -10.26 5.4 y 63 Eridani
+83.86 24.04 5.4 b 121 Tauri
+91.66 -4.19 5.4 b
+110.87 -27.83 5.4 o
+121.83 -20.55 5.4 w
+141.94 -6.07 5.4 y
+184.71 75.16 5.4 w
+234.73 -19.30 5.4 y 41 Librae
+242.03 -26.33 5.4 r
+260.04 25.54 5.4 w
+273.80 -20.73 5.4 b 15 Sagittarii
+284.17 -37.34 5.4 w
+284.56 17.36 5.4 c
+285.06 50.53 5.4 b
+286.23 53.40 5.4 w 51 Draconis
+293.71 29.46 5.4 c 9 Cygni
+308.49 13.03 5.4 w Eta Delphini
+12.68 64.25 5.4 y
+42.48 -27.94 5.4 w Gamma Fornacis
+65.45 60.74 5.4 r
+69.78 7.87 5.4 w
+94.28 9.94 5.4 w 75 Orionis
+102.24 -15.14 5.4 b
+106.67 -11.29 5.4 b
+110.88 -32.20 5.4 b
+133.56 30.58 5.4 y 57 Cancri
+171.01 1.41 5.4 y 79 Leonis
+216.61 19.23 5.4 c 22 Boötis
+219.71 44.40 5.4 w 33 Boötis
+238.47 -24.53 5.4 b
+245.62 33.70 5.4 o 21 Coronae Borealis
+247.14 0.67 5.4 o
+257.01 35.94 5.4 w
+260.16 32.47 5.4 y 72 Herculis
+274.79 7.26 5.4 o
+275.04 -15.83 5.4 o
+277.42 -1.99 5.4 y 60 Serpentis
+279.12 9.12 5.4 c
+297.69 -10.76 5.4 c 51 Aquilae
+301.39 62.00 5.4 o 66 Draconis
+310.55 50.34 5.4 b 51 Cygni
+311.89 80.55 5.4 o
+347.51 9.82 5.4 w 58 Pegasi
+6.20 61.83 5.4 w 12 Cassiopeiae
+28.32 40.73 5.4 o 55 Andromedae
+67.66 13.72 5.4 c 83 Tauri
+71.11 11.15 5.4 c
+84.66 30.49 5.4 y 26 Aurigae
+88.96 20.18 5.4 r
+202.11 59.95 5.4 w
+236.52 -1.80 5.4 w 25 Serpentis
+244.31 59.76 5.4 r
+294.86 42.82 5.4 w 14 Cygni
+332.79 50.82 5.4 w
+347.17 2.13 5.4 y 5 Piscium
+2.89 -27.80 5.4 o Kappa Sculptoris
+11.94 74.85 5.4 w 23 Cassiopeiae
+19.15 -2.50 5.4 y 39 Ceti
+29.94 -20.82 5.4 r 57 Ceti
+62.71 26.48 5.4 c 44 Tauri
+79.75 33.75 5.4 w
+120.05 73.92 5.4 o
+133.98 11.63 5.4 o 60 Cancri
+142.11 9.06 5.4 y Omega Leonis
+142.17 45.60 5.4 y
+143.91 35.81 5.4 y 11 Leonis Minoris
+154.17 13.73 5.4 r 37 Leonis
+214.82 13.00 5.4 c 18 Boötis
+236.02 -15.67 5.4 c Eta Librae
+240.26 33.30 5.4 y Rho Coronae Borealis
+253.73 20.96 5.4 y
+275.54 23.29 5.4 r
+321.04 -20.85 5.4 y 33 Capricorni
+321.92 27.61 5.4 w 35 Vulpeculae
+2.34 -27.99 5.4 c
+11.32 55.22 5.4 w
+14.46 28.99 5.4 y 68 Piscium
+24.00 -15.40 5.4 o 50 Ceti
+35.55 -0.89 5.4 c 70 Ceti
+81.79 17.96 5.4 b 115 Tauri
+82.54 63.07 5.4 r 17 Camelopardalis
+98.46 -36.23 5.4 o
+112.95 17.09 5.4 o
+121.20 79.48 5.4 w
+127.88 -19.58 5.4 w
+161.72 -17.30 5.4 w
+168.44 -0.07 5.4 w 69 Leonis
+188.41 33.25 5.4 y
+217.17 -6.90 5.4 o 106 Virginis
+238.48 -23.98 5.4 b
+246.13 -37.57 5.4 w
+279.15 33.47 5.4 w
+285.73 -3.70 5.4 w 14 Aquilae
+286.24 -4.03 5.4 o 15 Aquilae
+318.32 -27.62 5.4 o
+330.21 -28.45 5.4 w Eta Piscis Austrini
+9.79 49.35 5.4 o
+15.76 -4.84 5.4 y 25 Ceti
+30.80 0.13 5.4 w 60 Ceti
+39.70 21.96 5.4 c Nu Arietis
+41.02 44.30 5.4 y 14 Persei
+66.76 80.82 5.4 y
+77.33 9.83 5.4 w 16 Orionis
+78.09 73.95 5.4 w
+97.96 -8.16 5.4 o
+110.75 -31.92 5.4 b
+118.26 -36.36 5.4 y
+137.00 29.65 5.4 y Tau Cancri
+166.23 -35.80 5.4 w
+191.89 66.79 5.4 o 7 Draconis
+206.86 -17.86 5.4 r 87 Virginis
+213.85 -18.20 5.4 w
+239.64 -24.83 5.4 b
+243.03 -8.55 5.4 w 16 Scorpii
+289.43 23.03 5.4 b 2 Vulpeculae
+291.37 -23.96 5.4 o 49 Sagittarii
+309.45 11.38 5.4 w Iota Delphini
+319.49 -17.99 5.4 w 30 Capricorni
+333.58 -27.77 5.4 w Lambda Piscis Austrini
+342.44 55.90 5.4 o
+344.27 48.68 5.4 b
+344.86 0.96 5.4 o 2 Piscium
+346.29 -7.69 5.4 c 83 Aquarii
+357.21 62.21 5.4 w 6 Cassiopeiae
+57.31 70.87 5.4 w
+62.59 -6.92 5.4 y 37 Eridani
+73.02 63.51 5.4 r
+101.19 28.97 5.4 o 28 Geminorum
+107.09 15.93 5.4 y 45 Geminorum
+167.18 -28.08 5.4 w
+225.75 -32.64 5.4 b
+238.64 20.31 5.4 r
+241.58 67.81 5.4 w
+262.21 0.33 5.4 c
+273.57 -21.71 5.4 o 14 Sagittarii
+283.72 41.60 5.4 y
+307.83 49.22 5.4 r Ruchba
+321.94 66.81 5.4 b 7 Cephei
+349.87 48.63 5.4 y 11 Andromedae
+44.35 -23.86 5.5 w 4 Eridani
+50.08 77.73 5.5 w
+57.09 23.42 5.5 w
+64.81 50.05 5.5 c
+69.83 -14.36 5.5 o
+84.96 -32.63 5.5 y
+101.56 79.56 5.5 c
+103.60 -1.13 5.5 w
+107.85 -0.30 5.5 c 21 Monocerotis
+110.24 -14.36 5.5 y
+110.72 55.28 5.5 w 19 Lyncis
+118.68 47.56 5.5 o 26 Lyncis
+134.24 32.91 5.5 c 59 Cancri
+135.68 24.45 5.5 w Nu Cancri
+163.43 -2.13 5.5 y
+189.43 -27.14 5.5 c
+231.83 -36.77 5.5 b
+238.95 37.95 5.5 c Lambda Coronae Borealis
+268.80 72.00 5.5 c Psi Draconis
+279.16 6.67 5.5 c
+299.31 40.37 5.5 b
+313.33 45.18 5.5 y
+324.44 19.32 5.5 c 5 Pegasi
+13.17 -24.01 5.5 o
+35.51 -10.78 5.5 c
+56.20 24.29 5.5 b Celaeno
+60.99 8.20 5.5 c
+67.50 83.34 5.5 y
+70.01 12.20 5.5 w 93 Tauri
+82.81 3.29 5.5 b 33 Orionis
+83.06 17.06 5.5 b
+104.39 -24.63 5.5 c
+107.58 -27.49 5.5 y
+109.06 -15.59 5.5 w
+137.40 -8.79 5.5 y 20 Hydrae
+158.05 14.14 5.5 r 46 Leonis
+182.77 -23.60 5.5 w 3 Corvi
+187.75 24.57 5.5 w 21 Comae Berenices
+189.78 21.06 5.5 y 26 Comae Berenices
+204.88 52.92 5.5 w 82 Ursae Majoris
+211.68 -9.31 5.5 c 95 Virginis
+222.86 59.29 5.5 o
+224.19 -11.41 5.5 o Xi Librae
+231.57 34.34 5.5 o
+244.98 39.71 5.5 c
+268.86 26.05 5.5 c 89 Herculis
+294.45 -4.65 5.5 c 42 Aquilae
+307.06 81.42 5.5 y 75 Draconis
+329.10 -37.25 5.5 w
+332.66 -11.57 5.5 b 38 Aquarii
+336.77 65.13 5.5 b 26 Cephei
+13.74 23.63 5.5 o 36 Andromedae
+36.20 10.61 5.5 b Xi Arietis
+42.67 -35.68 5.5 o Eta Fornacis
+44.96 47.22 5.5 y
+49.45 44.02 5.5 w 30 Persei
+53.04 48.02 5.5 w
+61.09 24.11 5.5 y 36 Tauri
+82.32 25.15 5.5 w 118 Tauri
+86.47 49.83 5.5 w Omicron Aurigae
+91.63 -23.11 5.5 w
+108.35 51.43 5.5 r
+128.65 65.15 5.5 w 2 Ursae Majoris
+139.17 -8.74 5.5 w 24 Hydrae
+140.43 56.70 5.5 r
+165.06 45.53 5.5 o
+240.08 -16.53 5.5 c 49 Librae
+269.20 -4.08 5.5 y
+294.39 -14.30 5.5 c
+303.31 -1.01 5.5 o 66 Aquilae
+310.08 -33.43 5.5 o
+313.47 33.44 5.5 o
+336.50 70.77 5.5 o
+9.34 35.40 5.5 y
+58.17 -5.36 5.5 w 30 Eridani
+67.66 15.69 5.5 w 81 Tauri
+74.34 17.15 5.5 o
+79.57 42.79 5.5 r
+116.99 -12.19 5.5 c 5 Puppis
+142.48 -26.59 5.5 o
+149.97 56.81 5.5 o
+161.61 14.19 5.5 y 52 Leonis
+173.09 61.08 5.5 c
+174.67 -13.20 5.5 c Iota Crateris
+187.36 24.11 5.5 c 18 Comae Berenices
+188.45 -9.45 5.5 w 21 Virginis
+191.00 -28.32 5.5 o
+210.59 -27.43 5.5 o
+222.62 37.27 5.5 y
+242.71 75.88 5.5 w 19 Ursae Minoris
+243.31 5.02 5.5 o 9 Herculis
+254.30 -33.26 5.5 o 27 Scorpii
+272.01 36.40 5.5 o
+278.21 30.55 5.5 w
+283.07 21.43 5.5 w 112 Herculis
+285.18 55.66 5.5 y 49 Draconis
+314.61 10.84 5.5 y Musica
+337.49 4.43 5.5 c 37 Pegasi
+42.87 15.08 5.5 b Sigma Arietis
+46.53 79.42 5.5 r
+59.12 35.08 5.5 b
+86.86 17.73 5.5 c 130 Tauri
+87.40 -14.48 5.5 y
+116.51 -6.77 5.5 o
+118.55 -35.88 5.5 b
+161.60 18.89 5.5 o 51 Leonis
+244.89 -30.91 5.5 c
+252.58 7.25 5.5 w 47 Herculis
+278.47 -24.03 5.5 o 24 Sagittarii
+290.15 -0.89 5.5 w 27 Aquilae
+295.89 -15.47 5.5 c
+295.93 25.77 5.5 y 10 Vulpeculae
+299.66 30.98 5.5 w
+302.95 26.81 5.5 o 19 Vulpeculae
+321.05 -12.88 5.5 c 18 Aquarii
+321.32 -3.56 5.5 o 21 Aquarii
+325.78 41.16 5.5 r
+344.37 20.77 5.5 y Helvetios
+356.99 -2.76 5.5 y 20 Piscium
+11.55 -22.52 5.5 y
+11.76 11.97 5.5 y 58 Piscium
+15.61 -31.55 5.5 w Sigma Sculptoris
+15.70 31.80 5.5 w Sigma Piscium
+21.67 19.24 5.5 o 94 Piscium
+30.74 33.28 5.5 w Epsilon Trianguli
+51.08 24.72 5.5 o 64 Arietis
+62.29 19.61 5.5 o 43 Tauri
+77.03 24.27 5.5 b 103 Tauri
+78.68 5.16 5.5 o
+79.42 -13.52 5.5 y
+81.94 15.87 5.5 w 116 Tauri
+89.09 -31.38 5.5 c Sigma Columbae
+92.24 -22.43 5.5 w
+126.68 12.65 5.5 r 27 Cancri
+156.04 33.72 5.5 o 28 Leonis Minoris
+157.42 84.25 5.5 c
+165.81 -11.30 5.5 y
+189.10 59.49 5.5 r
+204.30 71.24 5.5 o
+206.75 38.54 5.5 y
+229.10 -22.40 5.5 o
+230.66 39.58 5.5 o
+233.23 -16.85 5.5 b Zeta Librae
+243.91 -8.37 5.5 y 18 Scorpii
+267.60 29.32 5.5 o
+278.18 -14.87 5.5 o
+286.10 -31.05 5.5 w
+332.66 70.13 5.5 c
+337.47 78.82 5.5 w Al Kalb al Rai
+1.43 13.40 5.5 y 86 Pegasi
+2.51 11.15 5.5 w 34 Piscium
+23.23 -36.87 5.5 y
+30.11 -8.52 5.5 r
+34.25 -6.42 5.5 y 67 Ceti
+62.15 38.04 5.5 c 50 Persei
+71.90 -16.93 5.5 y 58 Eridani
+74.10 -5.17 5.5 b 62 Eridani
+125.95 53.22 5.5 w
+160.76 26.33 5.5 w 40 Leonis Minoris
+206.48 -12.43 5.5 y 86 Virginis
+225.78 35.21 5.5 y
+230.04 29.62 5.5 y Omicron Coronae Borealis
+233.24 -1.19 5.5 y 11 Serpentis
+235.71 52.36 5.5 w
+252.85 1.22 5.5 w 21 Ophiuchi
+260.43 39.97 5.5 y
+272.67 3.32 5.5 o
+282.90 52.98 5.5 y
+288.31 -12.28 5.5 o
+310.26 32.31 5.5 y 49 Cygni
+314.23 -9.70 5.5 o 7 Aquarii
+314.86 59.44 5.5 o
+344.90 -29.46 5.5 w
+356.76 57.45 5.5 o
+17.09 5.65 5.5 c 80 Piscium
+28.00 55.15 5.5 b 1 Persei
+48.84 30.56 5.5 w
+50.35 -23.64 5.5 y
+50.55 27.61 5.5 y 62 Arietis
+73.76 55.26 5.5 w 5 Camelopardalis
+80.06 41.09 5.5 w
+87.62 14.31 5.5 y 135 Tauri
+94.56 -19.97 5.5 b
+99.15 -5.21 5.5 w
+159.77 53.67 5.5 o
+166.73 1.96 5.5 y 65 Leonis
+172.62 18.41 5.5 y 86 Leonis
+225.33 -2.75 5.5 r
+233.15 -19.67 5.5 w
+265.49 15.95 5.5 c
+265.62 24.56 5.5 o 83 Herculis
+271.95 -17.15 5.5 o
+292.47 -26.99 5.5 o
+296.50 -31.91 5.5 w
+298.63 24.32 5.5 w
+301.03 7.28 5.5 y Tau Aquilae
+302.64 26.90 5.5 w 18 Vulpeculae
+312.75 -37.91 5.5 o
+326.86 60.69 5.5 r 12 Cephei
+2.26 18.21 5.5 y 87 Pegasi
+39.00 -7.83 5.5 r 80 Ceti
+55.16 -5.21 5.5 w 22 Eridani
+66.82 23.00 5.5 b 72 Tauri
+71.03 -18.67 5.5 w
+94.26 -37.74 5.5 o
+95.15 -34.14 5.5 b
+98.40 14.16 5.5 o
+178.92 15.65 5.5 w 95 Leonis
+224.39 -0.17 5.5 o
+237.24 -3.82 5.5 w
+258.83 -33.55 5.5 b
+272.52 -30.73 5.5 o
+284.85 -12.84 5.5 b
+289.91 12.37 5.5 c 28 Aquilae
+292.83 50.31 5.5 o
+299.44 16.79 5.5 w 11 Sagittae
+322.75 60.46 5.5 b
+324.01 45.37 5.5 r
+328.12 28.79 5.5 c 15 Pegasi
+333.46 45.44 5.5 w
+335.88 -24.76 5.5 y 49 Aquarii
+354.49 18.40 5.5 w 75 Pegasi
+33.20 -2.39 5.5 c 66 Ceti
+36.87 31.80 5.5 o 11 Trianguli
+56.98 -30.17 5.5 y Rho Fornacis
+80.71 41.03 5.5 w
+84.27 17.04 5.5 c 122 Tauri
+112.00 -29.16 5.5 w
+113.46 -36.34 5.5 b
+122.67 -13.80 5.5 c 18 Puppis
+124.88 75.76 5.5 y
+126.67 -12.53 5.5 o
+132.89 -7.18 5.5 w 15 Hydrae
+185.08 26.62 5.5 o
+208.39 -35.66 5.5 c
+213.52 12.96 5.5 c 14 Boötis
+230.28 -5.82 5.5 o
+239.31 14.41 5.5 o Phi Serpentis
+242.47 -33.55 5.5 w
+246.35 37.39 5.5 w 25 Herculis
+261.70 20.08 5.5 b
+265.71 -36.95 5.5 o
+287.07 -19.29 5.5 b
+305.51 24.45 5.5 w 25 Vulpeculae
+329.24 12.08 5.5 w 17 Pegasi
+330.82 -6.52 5.5 y 30 Aquarii
+349.18 53.21 5.5 c
+0.40 61.22 5.5 c
+8.42 -29.56 5.5 o
+14.20 60.36 5.5 w
+16.99 20.74 5.5 w 79 Piscium
+17.45 19.66 5.5 y 81 Piscium
+17.86 64.20 5.5 w
+56.24 -0.30 5.5 o 25 Eridani
+65.05 50.92 5.5 b
+67.13 1.38 5.5 b
+82.78 -20.86 5.5 w 10 Leporis
+90.32 -33.91 5.5 o
+96.81 -0.28 5.5 o
+96.83 2.91 5.5 y
+97.14 30.49 5.5 c 48 Aurigae
+106.55 34.47 5.5 y
+120.20 17.31 5.5 o 3 Cancri
+180.19 -10.45 5.5 y
+185.21 57.86 5.5 o 70 Ursae Majoris
+186.72 -32.83 5.5 w
+197.14 -8.98 5.5 o
+203.22 -15.36 5.5 o 75 Virginis
+240.20 -8.41 5.5 w 50 Librae
+259.27 -32.66 5.5 c
+263.69 -11.24 5.5 w
+275.87 -36.24 5.5 y
+286.66 28.63 5.5 c
+305.02 68.88 5.5 r
+313.04 -5.51 5.5 w 5 Aquarii
+314.58 44.47 5.5 y
+345.33 -28.85 5.5 o
+348.89 -3.50 5.5 w
+349.85 -5.12 5.5 c 96 Aquarii
+357.99 2.93 5.5 o 22 Piscium
+359.29 55.71 5.5 c
+24.53 57.98 5.6 y
+44.92 -2.47 5.6 w 5 Eridani
+48.11 6.66 5.6 o
+79.02 11.34 5.6 w 18 Orionis
+87.74 27.97 5.6 y
+92.39 -14.58 5.6 o
+114.64 35.05 5.6 y 70 Geminorum
+115.30 48.13 5.6 y
+115.51 14.21 5.6 r
+143.64 -5.92 5.6 o 33 Hydrae
+144.18 31.16 5.6 r
+157.40 -30.61 5.6 w Delta Antliae
+215.58 -34.79 5.6 w
+220.43 11.66 5.6 y 32 Boötis
+236.00 32.52 5.6 y Pi Coronae Borealis
+240.88 76.79 5.6 w
+246.43 78.96 5.6 c
+251.34 15.75 5.6 r
+256.58 22.08 5.6 o
+257.45 -10.52 5.6 c
+258.14 62.87 5.6 c
+286.24 31.74 5.6 r
+292.34 14.60 5.6 y
+330.52 58.00 5.6 b 14 Cephei
+343.69 -16.27 5.6 o 77 Aquarii
+348.32 57.17 5.6 o
+348.91 70.89 5.6 c
+350.64 60.13 5.6 o
+6.07 52.02 5.6 b
+9.34 -24.77 5.6 y
+12.00 -21.72 5.6 w
+17.92 65.02 5.6 w 32 Cassiopeiae
+24.27 12.14 5.6 c Pi Piscium
+53.99 -11.19 5.6 y
+54.96 3.06 5.6 y 12 Tauri
+55.28 37.58 5.6 b
+67.05 83.81 5.6 b
+82.06 -37.23 5.6 w
+126.62 27.89 5.6 o Phi Cancri
+156.43 -7.06 5.6 o
+171.40 16.46 5.6 c 81 Leonis
+183.04 20.54 5.6 y 5 Comae Berenices
+204.89 10.75 5.6 c
+226.36 48.15 5.6 w 47 Boötis
+250.47 -19.92 5.6 c
+283.86 6.62 5.6 y
+284.32 2.54 5.6 w 64 Serpentis
+288.83 15.08 5.6 y
+298.01 24.99 5.6 w
+311.96 47.83 5.6 o
+320.27 23.86 5.6 o
+351.21 32.38 5.6 w 67 Pegasi
+16.52 -9.84 5.6 w 28 Ceti
+20.92 37.72 5.6 w 47 Andromedae
+24.72 -21.28 5.6 w
+30.75 64.39 5.6 w 53 Cassiopeiae
+33.93 25.04 5.6 c 21 Arietis
+34.51 1.76 5.6 y
+52.22 49.85 5.6 b
+67.54 15.64 5.6 c 80 Tauri
+70.03 -24.48 5.6 y
+72.30 31.44 5.6 o
+108.71 -27.04 5.6 o
+108.96 47.24 5.6 y
+124.57 -35.45 5.6 o
+125.34 -20.08 5.6 y
+134.16 64.60 5.6 y 6 Ursae Majoris
+157.37 -29.66 5.6 o
+157.75 -13.59 5.6 w
+158.38 34.99 5.6 w 34 Leonis Minoris
+162.85 59.32 5.6 o 42 Ursae Majoris
+178.76 8.44 5.6 y 6 Virginis
+188.39 -12.83 5.6 y
+195.94 -20.58 5.6 c
+230.80 30.29 5.6 y Eta Coronae Borealis
+236.35 5.45 5.6 w
+254.20 -23.15 5.6 w 24 Ophiuchi
+268.96 22.46 5.6 o
+272.50 36.47 5.6 y
+283.43 36.97 5.6 b 11 Lyrae
+290.16 -22.40 5.6 c
+304.62 37.00 5.6 w 36 Cygni
+305.52 45.79 5.6 y
+310.80 66.66 5.6 c 4 Cephei
+311.95 6.01 5.6 w 13 Delphini
+313.91 12.57 5.6 w 16 Delphini
+326.63 -11.37 5.6 w Lambda Capricorni
+330.27 0.60 5.6 o 28 Aquarii
+332.31 33.17 5.6 y 27 Pegasi
+333.44 -25.18 5.6 c
+337.28 9.13 5.6 o 36 Pegasi
+351.75 87.31 5.6 c
+1.61 64.20 5.6 w 10 Cassiopeiae
+12.36 -13.56 5.6 o
+25.59 68.04 5.6 w 43 Cassiopeiae
+35.24 50.15 5.6 w 63 Andromedae
+43.99 61.52 5.6 c
+52.40 -12.67 5.6 w
+56.13 36.46 5.6 w
+61.41 -27.65 5.6 c
+64.99 14.04 5.6 c 57 Tauri
+88.09 14.17 5.6 w 137 Tauri
+98.85 -36.78 5.6 w
+104.65 -25.41 5.6 b
+112.33 -1.91 5.6 o
+113.30 3.29 5.6 c 8 Canis Minoris
+126.61 -3.99 5.6 w 2 Hydrae
+137.49 -30.37 5.6 w Epsilon Pyxidis
+141.35 -5.12 5.6 o 28 Hydrae
+174.59 43.63 5.6 c 59 Ursae Majoris
+180.41 36.04 5.6 y
+190.49 6.81 5.6 w 31 Virginis
+217.16 49.84 5.6 y 24 Boötis
+260.09 46.24 5.6 r 74 Herculis
+262.84 2.72 5.6 y
+273.91 42.16 5.6 b
+289.13 4.83 5.6 w 22 Aquilae
+289.92 -35.42 5.6 b
+291.58 -21.78 5.6 o 50 Sagittarii
+309.27 26.46 5.6 w 27 Vulpeculae
+317.16 30.21 5.6 w
+344.10 41.60 5.6 b 16 Lacertae
+350.21 30.41 5.6 r 63 Pegasi
+353.66 40.24 5.6 w 15 Andromedae
+7.92 52.84 5.6 o
+55.89 -10.49 5.6 w
+59.88 -12.57 5.6 o
+67.28 -13.05 5.6 b
+83.81 10.24 5.6 w
+85.61 65.70 5.6 o
+98.10 -5.87 5.6 c
+115.80 -36.05 5.6 b
+117.40 -33.29 5.6 o
+137.18 -8.59 5.6 w 19 Hydrae
+151.79 -17.14 5.6 o
+196.59 22.62 5.6 r 40 Comae Berenices
+200.08 40.15 5.6 o 23 Canum Venaticorum
+203.53 55.35 5.6 w 81 Ursae Majoris
+206.12 -16.18 5.6 y 83 Virginis
+268.35 -34.90 5.6 o
+276.26 -30.76 5.6 y 18 Sagittarii
+320.75 -22.67 5.6 r
+321.33 46.71 5.6 c
+330.27 13.12 5.6 c 20 Pegasi
+330.74 44.65 5.6 w
+342.85 61.70 5.6 y
+347.09 -28.82 5.6 y
+351.82 70.36 5.6 w
+14.68 -11.38 5.6 y 23 Ceti
+25.17 43.30 5.6 c
+45.59 4.35 5.6 b 93 Ceti
+49.89 -24.12 5.6 r
+51.12 33.54 5.6 w
+52.09 33.81 5.6 w
+53.08 84.91 5.6 y
+61.09 -12.79 5.6 y
+75.97 -24.39 5.6 w
+80.09 62.65 5.6 o
+81.26 -10.33 5.6 o
+111.75 -23.09 5.6 b
+117.54 -9.18 5.6 o
+126.15 -3.75 5.6 c 1 Hydrae
+156.31 8.78 5.6 r 44 Leonis
+162.49 -34.06 5.6 w
+236.68 -34.68 5.6 b
+262.73 31.16 5.6 y
+278.88 23.61 5.6 y
+298.69 0.27 5.6 w 58 Aquilae
+314.63 50.46 5.6 b
+316.14 5.50 5.6 o 3 Equulei
+358.69 0.11 5.6 r
+13.72 83.71 5.6 w
+30.92 -4.10 5.6 o
+34.53 19.90 5.6 w Theta Arietis
+46.60 13.19 5.6 o
+96.00 -36.71 5.6 y
+98.65 -32.72 5.6 w
+106.02 -5.32 5.6 o
+108.64 12.12 5.6 y
+116.14 -24.67 5.6 b
+145.50 39.76 5.6 y 43 Lyncis
+205.26 22.50 5.6 y 2 Boötis
+207.16 31.19 5.6 y
+234.41 69.28 5.6 o
+238.88 -26.27 5.6 w 4 Scorpii
+239.74 36.64 5.6 o
+262.96 28.41 5.6 w 78 Herculis
+263.37 -5.74 5.6 w
+283.56 27.91 5.6 o
+298.00 47.03 5.6 b
+306.89 38.44 5.6 w 40 Cygni
+324.74 57.49 5.6 b
+359.87 -29.48 5.6 o
+0.62 8.49 5.6 c 32 Piscium
+23.66 -15.68 5.6 w 49 Ceti
+26.94 63.85 5.6 y
+30.91 25.94 5.6 c 10 Arietis
+32.72 39.04 5.6 w 59 Andromedae
+32.84 8.57 5.6 y 64 Ceti
+44.11 18.02 5.6 c Rho Arietis
+59.22 22.48 5.6 c 32 Tauri
+88.14 -37.63 5.6 o
+91.24 4.16 5.6 y 66 Orionis
+95.98 -25.58 5.6 o
+105.27 -25.22 5.6 b
+111.78 -17.86 5.6 w
+117.93 -21.17 5.6 y
+123.05 17.65 5.6 c Tegmine
+144.29 -32.18 5.6 y
+146.60 11.81 5.6 o 18 Leonis
+173.77 54.79 5.6 y
+187.57 -23.70 5.6 r
+196.47 45.27 5.6 o
+221.53 15.13 5.6 r
+221.84 -25.62 5.6 w 55 Hydrae
+224.10 49.63 5.6 c
+228.95 0.37 5.6 w 4 Serpentis
+241.91 9.89 5.6 c 45 Serpentis
+242.95 36.42 5.6 o
+248.15 5.52 5.6 w 28 Herculis
+275.24 29.86 5.6 w 108 Herculis
+284.11 65.26 5.6 y
+289.11 14.54 5.6 w
+291.56 20.10 5.6 w 5 Vulpeculae
+321.60 -37.83 5.6 o
+353.66 33.50 5.6 y 73 Pegasi
+18.07 79.67 5.6 w
+25.51 35.25 5.6 w
+56.29 24.84 5.6 w 18 Tauri
+65.85 16.78 5.6 w 63 Tauri
+83.48 14.31 5.6 b 35 Orionis
+95.35 -11.77 5.6 b
+96.61 56.28 5.6 w
+103.33 -19.03 5.6 c
+112.72 68.47 5.6 o
+115.70 -26.35 5.6 o
+123.29 29.66 5.6 w 15 Cancri
+124.46 59.57 5.6 c 29 Lyncis
+129.80 65.02 5.6 y 3 Ursae Majoris
+130.80 12.68 5.6 w 45 Cancri
+145.89 29.97 5.6 w 15 Leonis
+160.68 -32.72 5.6 w
+173.07 -29.26 5.6 c
+177.76 -5.33 5.6 y
+222.59 82.51 5.6 y
+224.90 39.27 5.6 c 40 Boötis
+232.06 -16.72 5.6 o 32 Librae
+243.67 33.86 5.6 y Sigma Coronae Borealis
+256.38 -0.89 5.6 b
+263.35 19.26 5.6 c
+277.44 77.55 5.6 o
+288.82 21.23 5.6 w 1 Sagittae
+294.26 -18.23 5.6 o
+301.15 32.22 5.6 b
+317.95 59.99 5.6 b
+326.81 2.69 5.6 w 11 Pegasi
+343.26 16.84 5.6 o
+350.31 -26.99 5.6 y
+17.58 42.08 5.7 c 44 Andromedae
+39.42 -3.40 5.7 y 81 Ceti
+64.60 21.58 5.7 c 51 Tauri
+81.12 -16.98 5.7 w
+91.08 -32.17 5.7 b
+93.89 -0.51 5.7 c
+102.61 13.41 5.7 o 35 Geminorum
+103.00 23.60 5.7 o
+114.13 46.18 5.7 r
+120.31 4.88 5.7 w
+127.62 -32.16 5.7 o
+146.60 1.79 5.7 c
+152.73 -8.42 5.7 o 18 Sextantis
+202.30 10.82 5.7 y 71 Virginis
+224.66 -27.66 5.7 w 59 Hydrae
+247.95 45.60 5.7 w
+255.24 22.63 5.7 o
+259.70 28.82 5.7 y
+261.42 60.05 5.7 w
+276.41 8.03 5.7 y
+285.62 -24.85 5.7 o
+294.01 -24.72 5.7 c 51 Sagittarii
+298.33 -3.11 5.7 w
+308.10 -9.85 5.7 y
+315.12 19.33 5.7 r
+325.86 38.28 5.7 w 79 Cygni
+330.29 8.26 5.7 o 19 Pegasi
+337.51 32.57 5.7 w 38 Pegasi
+345.02 -25.16 5.7 y
+354.42 -13.06 5.7 y
+11.41 74.99 5.7 w 21 Cassiopeiae
+21.71 -13.06 5.7 c 47 Ceti
+56.50 45.68 5.7 b
+57.52 44.97 5.7 y
+72.79 48.74 5.7 y
+74.76 -16.38 5.7 c
+88.68 -11.77 5.7 o
+101.66 -10.11 5.7 w
+113.33 -19.41 5.7 o
+129.59 53.40 5.7 y
+131.19 10.08 5.7 w 49 Cancri
+133.14 32.47 5.7 c 51 Cancri
+142.30 -20.75 5.7 r
+150.70 21.95 5.7 b
+163.57 -13.76 5.7 y
+182.96 25.87 5.7 o 4 Comae Berenices
+184.03 40.66 5.7 r 2 Canum Venaticorum
+192.11 -27.60 5.7 y
+230.02 51.96 5.7 w
+277.55 -18.73 5.7 y
+284.19 57.81 5.7 o 48 Draconis
+294.32 16.46 5.7 y Epsilon Sagittae
+300.08 -33.70 5.7 c
+303.85 33.73 5.7 y
+306.42 21.41 5.7 y
+319.82 58.62 5.7 r
+339.71 -33.08 5.7 w
+341.93 -14.06 5.7 w 69 Aquarii
+1.18 67.17 5.7 o
+4.04 -31.45 5.7 o
+8.10 6.96 5.7 w 51 Piscium
+11.11 47.86 5.7 b
+29.04 37.25 5.7 y 56 Andromedae
+32.17 58.42 5.7 w
+58.00 6.53 5.7 b 31 Tauri
+60.44 10.00 5.7 b
+70.35 48.30 5.7 w
+91.24 5.42 5.7 y 63 Orionis
+134.40 15.58 5.7 c 63 Cancri
+135.49 -0.48 5.7 y
+158.76 8.65 5.7 w 49 Leonis
+162.80 56.58 5.7 o 43 Ursae Majoris
+191.59 9.54 5.7 o 33 Virginis
+198.63 11.33 5.7 r
+220.26 -36.13 5.7 w
+227.10 26.30 5.7 o 46 Boötis
+243.07 -28.42 5.7 w 12 Scorpii
+245.95 61.70 5.7 y
+260.44 53.42 5.7 o
+269.98 45.50 5.7 r
+291.74 -29.74 5.7 w
+295.18 -0.62 5.7 w 45 Aquilae
+299.79 23.10 5.7 c 14 Vulpeculae
+300.88 16.03 5.7 w
+310.49 41.72 5.7 w
+313.96 47.42 5.7 w
+324.63 5.77 5.7 c 4 Pegasi
+325.54 1.29 5.7 o 26 Aquarii
+2.01 -33.53 5.7 o
+16.27 14.95 5.7 c 72 Piscium
+39.16 12.45 5.7 c 31 Arietis
+68.53 5.57 5.7 w
+70.79 -30.77 5.7 o
+77.68 46.96 5.7 c
+77.84 -11.85 5.7 r
+80.38 -0.42 5.7 b
+105.07 16.08 5.7 o 41 Geminorum
+105.34 70.81 5.7 o
+122.37 -16.25 5.7 b
+126.23 -23.15 5.7 w
+167.20 24.66 5.7 w 67 Leonis
+185.84 -24.84 5.7 o 6 Corvi
+189.24 17.09 5.7 o 25 Comae Berenices
+222.33 -24.25 5.7 o
+247.45 -14.55 5.7 y
+270.04 80.00 5.7 c 41 Draconis
+301.10 -0.71 5.7 o 62 Aquilae
+309.75 30.33 5.7 o
+316.51 -30.12 5.7 y Delta Microscopii
+320.21 32.45 5.7 y
+321.14 26.17 5.7 c
+328.41 19.67 5.7 w
+338.07 76.23 5.7 w
+354.10 2.10 5.7 c 16 Piscium
+24.04 -29.91 5.7 c Tau Sculptoris
+29.64 49.20 5.7 y 3 Persei
+40.59 20.01 5.7 w Mu Arietis
+50.28 3.68 5.7 y 97 Ceti
+55.58 19.70 5.7 w 13 Tauri
+83.38 18.54 5.7 b 120 Tauri
+95.02 14.65 5.7 o
+98.16 -32.03 5.7 b
+99.66 39.39 5.7 o 51 Aurigae
+107.43 -25.23 5.7 b
+118.08 -14.85 5.7 c 10 Puppis
+144.26 16.44 5.7 o 8 Leonis
+145.56 69.24 5.7 y
+187.43 20.90 5.7 w 20 Comae Berenices
+200.42 2.09 5.7 w
+203.15 -28.69 5.7 w
+221.38 0.72 5.7 w 108 Virginis
+222.42 48.72 5.7 c 39 Boötis
+243.87 18.81 5.7 o 16 Herculis
+263.41 16.32 5.7 y
+267.10 20.57 5.7 y
+272.47 3.12 5.7 c
+283.50 -21.36 5.7 o 33 Sagittarii
+284.03 18.11 5.7 o
+285.32 26.29 5.7 b
+291.34 -13.90 5.7 o
+297.66 40.60 5.7 b
+305.30 63.98 5.7 o
+306.76 49.38 5.7 c 43 Cygni
+320.50 49.39 5.7 y
+323.71 -20.08 5.7 c 37 Capricorni
+325.60 41.08 5.7 w 77 Cygni
+11.93 -18.06 5.7 o
+18.71 -0.97 5.7 c 38 Ceti
+23.36 58.33 5.7 y
+32.66 19.50 5.7 r 15 Arietis
+62.70 -8.82 5.7 y
+64.22 61.85 5.7 b
+73.78 -16.74 5.7 y
+80.93 -0.16 5.7 b
+89.72 12.81 5.7 o
+99.09 -18.66 5.7 y 6 Canis Majoris
+102.60 -31.71 5.7 b
+109.87 -16.39 5.7 c
+114.02 -14.49 5.7 b
+131.51 -2.05 5.7 y
+144.25 -25.30 5.7 o
+151.09 -24.29 5.7 c
+159.13 -12.23 5.7 c
+177.42 34.93 5.7 c
+184.38 28.94 5.7 w
+186.90 55.71 5.7 r 73 Ursae Majoris
+192.23 14.12 5.7 w 29 Comae Berenices
+206.65 54.43 5.7 w 84 Ursae Majoris
+208.30 17.93 5.7 y 7 Boötis
+208.46 53.73 5.7 w 86 Ursae Majoris
+219.55 43.64 5.7 o
+229.60 20.57 5.7 y
+242.91 23.49 5.7 r 10 Herculis
+263.68 -32.58 5.7 b
+280.96 31.93 5.7 c
+314.20 -26.30 5.7 c
+321.30 -9.75 5.7 c 19 Aquarii
+331.39 28.96 5.7 w 23 Pegasi
+346.94 49.30 5.7 c 5 Andromedae
+347.43 59.33 5.7 w 2 Cassiopeiae
+33.26 15.28 5.7 r 19 Arietis
+38.91 37.31 5.7 o
+40.31 -0.70 5.7 c 84 Ceti
+44.90 -25.27 5.7 c Zeta Fornacis
+49.67 -18.56 5.7 c
+51.89 -35.68 5.7 o Chi Fornacis
+54.20 0.59 5.7 y
+64.28 57.86 5.7 o
+73.20 42.59 5.7 w
+92.45 -22.77 5.7 c
+94.32 5.10 5.7 y
+99.31 -36.99 5.7 b
+99.93 -30.47 5.7 y
+102.42 32.61 5.7 o
+106.84 -23.84 5.7 b
+108.99 27.90 5.7 r 53 Geminorum
+124.82 62.51 5.7 y
+142.12 8.19 5.7 y 3 Leonis
+164.81 -33.74 5.7 c
+166.49 -27.29 5.7 w
+183.79 70.20 5.7 o
+189.59 1.85 5.7 r
+224.30 16.39 5.7 y
+225.45 -0.14 5.7 r
+236.82 14.12 5.7 w Upsilon Serpentis
+261.13 16.30 5.7 w
+265.84 24.33 5.7 y 84 Herculis
+271.46 32.23 5.7 y
+281.68 -10.12 5.7 c
+298.66 -8.23 5.7 b 57 Aquilae
+300.49 -13.64 5.7 w 63 Sagittarii
+300.91 29.90 5.7 y
+320.99 24.27 5.7 c
+328.00 55.80 5.7 b
+328.54 -4.28 5.7 o
+333.69 42.95 5.7 w
+338.42 56.62 5.7 y
+340.22 14.55 5.7 y
+347.68 17.59 5.7 o
+3.38 41.04 5.7 c 23 Andromedae
+7.51 -3.96 5.7 r 12 Ceti
+25.51 -36.83 5.7 w
+47.40 29.08 5.7 w 55 Arietis
+62.75 33.59 5.7 o
+62.83 5.52 5.7 c 45 Tauri
+65.51 14.08 5.7 w 60 Tauri
+67.00 21.62 5.7 w
+68.48 -6.74 5.7 w 46 Eridani
+71.27 -21.28 5.7 o
+73.83 -16.42 5.7 y
+84.15 -6.06 5.7 b
+86.80 14.49 5.7 w 131 Tauri
+92.64 -27.15 5.7 o
+112.22 48.18 5.7 w
+128.87 -7.98 5.7 w 3 Hydrae
+143.72 72.21 5.7 c 22 Ursae Majoris
+163.74 34.03 5.7 y
+182.51 5.81 5.7 c 11 Virginis
+230.97 -12.37 5.7 y
+252.66 29.81 5.7 r 50 Herculis
+259.90 80.14 5.7 o
+266.78 17.70 5.7 w
+277.86 -10.80 5.7 b
+291.55 -15.05 5.7 w
+297.18 11.82 5.7 y Pi Aquilae
+304.90 62.26 5.7 w 71 Draconis
+309.68 13.32 5.7 o Theta Delphini
+343.80 -4.99 5.7 y
+357.64 -14.40 5.7 o
+52.00 -11.29 5.7 o
+66.12 34.13 5.7 w 55 Persei
+76.32 -26.15 5.7 o
+84.15 54.43 5.7 r
+85.84 -18.56 5.7 w
+90.24 47.90 5.7 w 36 Aurigae
+92.24 2.50 5.7 w
+100.12 78.00 5.7 o
+103.83 25.38 5.7 y 37 Geminorum
+115.06 38.34 5.7 r
+122.61 25.51 5.7 y Psi Cancri
+126.40 2.10 5.7 o
+133.34 61.96 5.7 c 5 Ursae Majoris
+137.27 -18.33 5.7 w
+137.99 -19.75 5.7 y
+149.90 29.65 5.7 y
+175.39 31.75 5.7 c 62 Ursae Majoris
+186.34 -35.19 5.7 w
+203.88 -5.40 5.7 y 80 Virginis
+220.81 -25.00 5.7 w 4 Librae
+220.94 40.46 5.7 o
+241.82 -36.76 5.7 c
+242.12 8.53 5.7 r 47 Serpentis
+272.39 3.99 5.7 c 73 Ophiuchi
+275.80 -12.01 5.7 w
+276.99 6.19 5.7 w
+293.58 51.24 5.7 c
+303.82 -27.03 5.7 y
+317.57 53.56 5.7 w
+324.05 -26.17 5.7 c 8 Piscis Austrini
+338.97 39.63 5.7 b 8 Lacertae
+356.82 -11.91 5.7 o
+4.24 61.53 5.7 y
+6.28 53.05 5.7 w
+13.65 19.19 5.7 w 66 Piscium
+28.96 23.58 5.7 o 7 Arietis
+79.56 73.27 5.7 w
+81.78 30.21 5.7 w
+97.16 -32.37 5.7 b
+102.32 -2.27 5.7 w
+103.76 -20.40 5.7 w 17 Canis Majoris
+105.57 15.34 5.7 o
+114.17 -19.70 5.7 b
+134.21 45.63 5.7 o
+143.09 -19.40 5.7 w
+151.15 53.89 5.7 c
+167.33 36.31 5.7 r
+172.42 15.41 5.7 o 85 Leonis
+174.15 -33.57 5.7 y
+188.15 -13.86 5.7 c
+204.25 24.61 5.7 r
+218.66 49.37 5.7 r
+222.33 46.12 5.7 c Merga
+224.37 -21.42 5.7 o
+233.99 54.63 5.7 w
+246.11 55.21 5.7 w
+250.43 1.18 5.7 c 14 Ophiuchi
+261.03 22.96 5.7 c 73 Herculis
+263.28 41.24 5.7 o
+269.73 -36.86 5.7 y
+279.39 62.53 5.7 w
+291.60 13.02 5.7 c
+343.94 36.35 5.7 b
+0.54 27.08 5.8 y 85 Pegasi
+3.73 -9.57 5.8 w
+12.10 5.28 5.8 o
+25.44 -11.32 5.8 c
+34.50 57.90 5.8 o 8 Persei
+38.68 -7.86 5.8 o 77 Ceti
+39.04 -30.04 5.8 y Iota Fornacis
+45.29 -7.66 5.8 y 8 Eridani
+74.03 52.87 5.8 w
+75.69 -22.80 5.8 o 1 Leporis
+92.43 23.11 5.8 b 3 Geminorum
+93.01 19.79 5.8 w 68 Orionis
+102.08 -1.32 5.8 c
+106.96 7.47 5.8 y
+108.55 -3.90 5.8 o
+112.34 -10.33 5.8 o
+125.48 -17.59 5.8 o
+127.00 -35.11 5.8 b
+127.88 24.08 5.8 c Upsilon Cancri
+133.80 -18.24 5.8 o
+136.00 54.28 5.8 w
+139.61 35.36 5.8 c
+160.45 68.44 5.8 o
+171.49 55.85 5.8 y
+201.14 -5.16 5.8 c 66 Virginis
+205.17 19.96 5.8 w 1 Boötis
+234.57 46.80 5.8 c
+238.88 42.57 5.8 w 4 Herculis
+249.09 -2.32 5.8 o 12 Ophiuchi
+255.04 -24.99 5.8 c 26 Ophiuchi
+255.58 25.51 5.8 y
+264.54 -10.93 5.8 y
+266.00 53.80 5.8 w
+274.30 -17.37 5.8 o
+275.35 -18.86 5.8 c
+279.40 -0.31 5.8 w
+291.86 52.32 5.8 w 7 Cygni
+302.90 62.08 5.8 c 68 Draconis
+310.65 82.53 5.8 w 76 Draconis
+323.24 49.98 5.8 w
+331.87 19.48 5.8 c
+334.28 -5.39 5.8 y 44 Aquarii
+334.55 62.80 5.8 o 25 Cephei
+336.66 4.39 5.8 c 34 Pegasi
+344.80 11.73 5.8 c 52 Pegasi
+351.78 42.91 5.8 w 13 Andromedae
+358.21 -9.00 5.8 y
