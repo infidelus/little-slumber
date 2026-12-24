@@ -90,6 +90,8 @@ and everything below can be reached from there. Or just watch.
 
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
   is best not to complain to a child about the ducks.
+- **Ring the bells.** There is a spare rope in the church tower. Try rounds first, and then a plain
+  hunt, which is how English bells have been rung for four hundred years. Or just listen.
 - **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
   that really happened, and the labels give the best version going round. You may point out the
   mistakes, if you must.
@@ -209,6 +211,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/bells.py` | Who is on the other ropes in the bell tower |
 | `slumber/museum.py` | The museum, and its curator |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |

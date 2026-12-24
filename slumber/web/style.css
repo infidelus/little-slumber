@@ -395,3 +395,4 @@ div.option.wrong { text-decoration: line-through; }
 .jigsaw { touch-action: none; }
 .letter-paper.card { padding: 14px 20px 8px; }
 .letter-paper.card ~ .row { margin: 10px 0; }
+.tower ~ .row { margin: 10px 0; }

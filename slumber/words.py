@@ -1089,3 +1089,16 @@ MUSEUM_COMMENTS = {
     "grumpy": "Smaller than last time.", "shy": "I came when nobody was here. Thank you for nobody being here.", "proud": "I notice that I am not in it.", "dreamy": "I liked the one that looked like a cloud. I think it was the window.",
     "tidy": "The third card from the left is crooked. I have dealt with it.", "daring": "I touched one.", "honest": "I did not enjoy it, but I was indoors.", "early": "You were shut. It was ten past five.", "nightowl": "Looks best with a torch.",
 }
+
+
+# ---------------------------------------------------------------------------
+# The bell tower
+# ---------------------------------------------------------------------------
+BELL_LEAN = {"daring": -35, "early": -30, "chatty": -12, "proud": -10, "dreamy": 40, "nightowl": 30, "shy": 15, "grumpy": 10}      # thousandths of a second: minus is early
+BELL_LEVELS = [45, 80, 130, 210, 600]      # how far out you may be, on average, for each of the remarks below
+BELL_SAID = ["Beautifully struck. It sounded like one person with six arms.", "Very good. A cow stopped to listen.", "Not bad at all. You could tell what it was.", "It had its moments. They were not in order.", "People came out to see what had fallen over."]
+BELL_QUOTES = [["I have waited eleven years for that.", "Nobody say anything. Just listen to it stop."], ["You have done this before, or you have stood near somebody who has.", "We might let you do a wedding."],
+               ["You're getting it. Don't look at the rope, look at the people.", "Better than my first go. I went up with mine."], ["The trick is to pull it when it is your turn.", "I followed you, and I should not have done."],
+               ["We all have to start somewhere. It might be the handbells.", "The bats have left."]]
+BELL_NEWS = ["The church bells were rung today without a single mistake that anybody noticed.", "Somebody rang the changes today, and did it so well that people stopped arguing to listen."]
+BELL_COMPLAINTS = ["The church bells were rung today, in an order that has not been tried before.", "There was a noise from the church tower today. The vicar has explained that it was on purpose."]

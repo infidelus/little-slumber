@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { allotments: drawAllotments, annual: drawAnnual, bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
+  const others = { allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -69,10 +69,14 @@ async function drawToday() {
 function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
+  const links = (label, list) => { const some = list.filter(Boolean); return some.length ? el("div", { className: "also" }, el("span", {}, label), some.map(([name, open]) => also(name, open))) : null; };
   drawToday(); fill(todays,
-    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), also("The museum", () => drawMuseum()), also("The jigsaw in the pub", () => drawJigsaw()), also("Other people's diaries", () => drawDiaries()), state.pancakes ? also("The Pancake Race", () => drawPancakes()) : null, state.eggs.length ? also("The Easter egg hunt", () => drawEggs()) : null, state.fete ? also("The Village Fete", () => drawFete()) : null, state.frozen ? also("Skating", () => drawSkating()) : null, state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
-      also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
-    el("div", { className: "also" }, el("span", {}, "To look up"), also("A map to keep", () => openWallMap()), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
+    // Whatever will not last comes first, and only while there is any of it.
+    links("Only for now", [state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.pancakes && ["The Pancake Race", () => drawPancakes()],
+      state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]]),
+    links("To do", [["The allotments", () => drawAllotments()], ["The parish council", () => drawCouncil()], ["Fish from the bridge", () => drawFishing()], ["The bell tower", () => drawBells()], ["The jigsaw in the pub", () => drawJigsaw()], ["The quiz", () => drawQuiz()], [state.you ? "Your life here" : "Move in yourself", drawYou]]),
+    links("To read, or overhear", [[state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()], ["Listen in", () => drawListening()], ["Other people's diaries", () => drawDiaries()], ["The museum", () => drawMuseum()], [state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard], ["Other people's villages", () => drawVisits()]]),
+    links("To look up", [["A map to keep", () => openWallMap()], ["The league", drawLeague], ["Nature notebook", () => drawNotebook()], ["Parish register", drawRegister], ["The cats", () => drawCats()], ["The year", () => drawAnnual()]]),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
@@ -796,7 +800,7 @@ function showPlace(p) {
   followed = null; chosen = null; tab = "place"; lastPlace = p;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   content.scrollTop = 0;
-  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p), p.id === "pub" ? el("button", { className: "action plain gap", onclick: () => drawJigsaw().catch(() => {}) }, "The jigsaw on the corner table") : p.id === "hall" ? el("button", { className: "action plain gap", onclick: () => drawMuseum().catch(() => {}) }, "The museum, at the back") : null);
+  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p), p.id === "pub" ? el("button", { className: "action plain gap", onclick: () => drawJigsaw().catch(() => {}) }, "The jigsaw on the corner table") : p.id === "hall" ? el("button", { className: "action plain gap", onclick: () => drawMuseum().catch(() => {}) }, "The museum, at the back") : p.id === "church" ? el("button", { className: "action plain gap", onclick: () => drawBells().catch(() => {}) }, "Up the bell tower") : null);
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */

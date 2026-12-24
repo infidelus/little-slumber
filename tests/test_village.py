@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, bells, cats, chatter, council, diaries, dinner, eggs, fete, fishing, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1432,6 +1432,46 @@ class TheMuseum(unittest.TestCase):
         self.assertEqual(set(words.MUSEUM_COMMENTS), set(words.TRAITS))
 
 
+class TheBellTower(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 5, 10), warm_up=1)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_a_band(self):
+        page = bells.page(self.v)
+        self.assertEqual((page["why"], len({p["id"] for p in page["band"]})), ("", bells.BELLS - 1))
+        self.assertEqual(page, bells.page(self.copy()))
+        keen = sum(p.hobby == "bell-ringing" for p in self.v.living() if 12 <= p.age(self.v.today()) <= 80)
+        self.assertEqual(sum(p["keen"] for p in page["band"]), min(keen, bells.BELLS - 1))
+
+    def test_ringing(self):
+        v = self.copy()
+        for off in (0, 60, 100, 200, 600):
+            self.assertIn(bells.rung(v, "hunt", off)["said"], words.BELL_SAID)
+        self.assertEqual(bells.page(v)["best"], {"hunt": 0})
+        self.assertEqual(len([l for l in v.chronicle if l["text"] in words.BELL_NEWS + words.BELL_COMPLAINTS]), 1)       # not more than one a day
+        for piece, off in (("hunt", -1), ("hunt", 601), ("hunt", None), ("hunt", "5"), ("hunt", True), ("hunt", float("nan")), ("tune", 5), (None, 5)):
+            with self.assertRaises(ValueError):
+                bells.rung(v, piece, off)
+
+    def test_not_at_night(self):
+        v = self.copy()
+        v.run(12 * 60)
+        self.assertTrue(bells.page(v)["why"])
+        with self.assertRaises(ValueError):
+            bells.rung(v, "rounds", 5)
+
+    def test_words(self):
+        self.assertEqual(len(words.BELL_LEVELS), len(words.BELL_SAID))
+        self.assertEqual(len(words.BELL_LEVELS), len(words.BELL_QUOTES))
+        self.assertEqual(words.BELL_LEVELS[-1], bells.WORST)
+        self.assertLessEqual(set(words.BELL_LEAN), set(words.TRAITS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1786,7 +1826,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
