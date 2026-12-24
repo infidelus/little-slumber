@@ -124,6 +124,7 @@ and everything below can be reached from there. Or just watch.
 | | |
 | --- | --- |
 | ![The museum, where nothing is quite what it says on the card](docs/museum.jpg) | ![A jigsaw of the village, in the village pub](docs/jigsaw.jpg) |
+| ![Minding the shop, where nobody will say what they want](docs/shop.jpg) | ![Singing to the apple trees on Twelfth Night](docs/wassail.jpg) |
 
 | | |
 | --- | --- |

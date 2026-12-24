@@ -1622,6 +1622,13 @@ class MindingTheShop(unittest.TestCase):
         self.assertEqual((page["why"], len(page["queue"]), page["score"]), ("", counter.QUEUE, 0))
         self.assertEqual(page, counter.page(self.copy()))
         self.assertNotIn("wanted", page)                                 # that would be telling
+        self.assertEqual(len(page["shelves"]), counter.ROOM)
+        self.assertLessEqual(set(self.v.counter["wanted"]), set(page["shelves"]))
+        v, asked = self.copy(), []
+        for _ in range(4):
+            asked += counter.current(v)["wanted"]
+            v.run(DAY)
+        self.assertEqual(len(set(asked)), 4 * counter.QUEUE)             # nothing twice in the same few days
         self.assertIn(page["customer"]["clue"], words.SHELVES[self.v.counter["wanted"][0]])
 
     def test_everything_right(self):
@@ -1642,7 +1649,7 @@ class MindingTheShop(unittest.TestCase):
     def test_two_tries(self):
         v = self.copy()
         wanted = counter.current(v)["wanted"]
-        wrong = next(i for i in words.SHELVES if i not in wanted)
+        wrong = next(i for i in counter.page(v)["shelves"] if i not in wanted)
         first = counter.page(v)["customer"]
         self.assertEqual(counter.serve(v, wrong)["wanted"], "")
         second = counter.page(v)["customer"]

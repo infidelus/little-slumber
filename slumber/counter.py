@@ -15,6 +15,7 @@ DAY = 1440
 OPEN, SHUT = 9 * 60, 17 * 60
 QUEUE = 6
 MOST = QUEUE * 2
+ROOM = 24                      # how many different things fit on the shelves at once
 
 
 def _why_not(village):
@@ -36,13 +37,21 @@ def current(village):
     if _why_not(village):
         return old if old and old["day"] == day else None
     if not old or old["day"] != day:
-        dice, before = random.Random(f"counter {village.seed} {day}"), (old or {}).get("wanted", [])
+        dice, before = random.Random(f"counter {village.seed} {day}"), ((old or {}).get("before", []) + (old or {}).get("wanted", []))[-3 * QUEUE:]
         able = [p for p in village.living() if p.age(village.today()) >= 6 and not p.you and not p.guest and p.job != "shopkeeper"]
         people = dice.sample(able, min(QUEUE, len(able)))
         items = dice.sample([i for i in words.SHELVES if i not in before], len(people))
-        village.counter = dict(day=day, wanted=items, best=(old or {}).get("best", 0), days=(old or {}).get("days", 0), told=(old or {}).get("told", -99), at=0, score=0,
+        village.counter = dict(day=day, wanted=items, before=before, best=(old or {}).get("best", 0), days=(old or {}).get("days", 0), told=(old or {}).get("told", -99), at=0, score=0,
                                queue=[dict(id=p.id, clues=dice.sample(range(len(words.SHELVES[item])), 2), tries=0, got="") for p, item in zip(people, items)])
     return village.counter
+
+
+def stock(village, shop):
+    """What is on the shelves today: everything that will be asked for, and enough other things to hide it."""
+    dice = random.Random(f"stock {village.seed} {shop['day']}")
+    others = [i for i in words.SHELVES if i not in shop["wanted"]]
+    out = set(shop["wanted"] + dice.sample(others, ROOM - len(shop["wanted"])))
+    return [i for i in words.SHELVES if i in out]
 
 
 def _opening(village, person, day):
@@ -57,9 +66,9 @@ def serve(village, item):
     why = _why_not(village)
     if why:
         raise ValueError(why)
-    if type(item) is not str or item not in words.SHELVES:
-        raise ValueError("there is none of that on the shelves")
     shop = current(village)
+    if type(item) is not str or item not in stock(village, shop):
+        raise ValueError("there is none of that on the shelves")
     if shop["at"] >= len(shop["queue"]):
         raise ValueError("there is nobody left to serve")
     customer, wanted = shop["queue"][shop["at"]], shop["wanted"][shop["at"]]
@@ -94,7 +103,7 @@ def serve(village, item):
 def page(village):
     shop, why = current(village), _why_not(village)
     keeper = _keeper(village)
-    found = dict(why=why, shelves=list(words.SHELVES), keeper=dict(id=keeper.id, name=keeper.name, first=keeper.first) if keeper else None,
+    found = dict(why=why, shelves=stock(village, shop) if shop else [], keeper=dict(id=keeper.id, name=keeper.name, first=keeper.first) if keeper else None,
                  best=(village.counter or {}).get("best", 0), most=MOST, score=0, at=0, queue=[], customer=None, verdict="")
     if not shop:
         return found
