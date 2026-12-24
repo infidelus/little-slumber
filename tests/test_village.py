@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -851,8 +851,11 @@ class Allotments(unittest.TestCase):
 
     def test_hard_work_pays(self):
         idle = Village.from_dict(json.loads(self.saved))
+        for v in (self.v, idle):
+            v.plots["caught"] = True              # the rotter goes for whoever is winning, which is another matter
+        mine = self.v.plots["plots"][allotments.YOURS]
         for n in range(60):
-            allotments.act(self.v, "water" if n % 4 else "feed", {})
+            allotments.act(self.v, "pests" if mine["pests"] else "water" if n % 4 else "feed", {})
             self.v.run(DAY)
         idle.run(60 * DAY)
         mine, theirs = (allotments.ounces(v.plots, v.plots["plots"][allotments.YOURS]) for v in (self.v, idle))
@@ -937,6 +940,57 @@ class Cats(unittest.TestCase):
         cat["meals"] = {next(p.home for p in v.living()): 3}
         v.run(DAY)
         self.assertIn(cat["home"], {p.home for p in v.living()})
+
+
+class ParishCouncil(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(5, date(2026, 6, 10))       # the next meeting is on Monday 6 July
+
+    def test_from_motion_to_gnome(self):
+        v = self.v
+        self.assertEqual(council.next_meeting(v), date(2026, 7, 6))
+        council.current(v)["motion"] = None
+        council.propose(v, "gnome")
+        with self.assertRaises(ValueError):
+            council.propose(v, "swing")
+        for p in v.living():                          # everybody has been got at
+            v.council["motion"]["words"][p.id] = 9
+        v.run(28 * DAY)
+        minutes = v.council["minutes"][-1]
+        self.assertTrue(minutes["passed"])
+        self.assertEqual(minutes["noes"], 0)
+        v.run(12 * DAY)
+        self.assertIn(["gnome", "a six-foot gnome"], council.on_the_map(v))
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(council.on_the_map(again), council.on_the_map(v))
+        self.assertIn(("gnome", True), council.possible(v))
+        json.dumps(council.board(v))
+
+    def test_a_word_in_the_right_ear(self):
+        v = self.v
+        council.current(v)["motion"] = None
+        council.propose(v, "well")
+        person = next(p for p in council._adults(v) if "dreamy" in p.traits and not {"nosy", "daring"} & set(p.traits))
+        before = council.opinion(v, person, v.council["motion"])
+        council.speak(v, person.id, "feeling", 1)
+        self.assertAlmostEqual(council.opinion(v, person, v.council["motion"]), before + 1.5)
+        other = next(p for p in council._adults(v) if p is not person)
+        for wrong in ((other.id, "feeling", 1), (person.id, "feeling", 1), (other.id, "feeling", -1), (other.id, "bribe", 1), ("p999", "money", 1), (other.id, "money", 7)):
+            with self.assertRaises(ValueError):
+                council.speak(v, *wrong)
+
+    def test_nobody_comes(self):
+        council.current(self.v)["motion"] = None
+        council.propose(self.v, "lamps")
+        council.meet(self.v, [])
+        self.assertIsNotNone(self.v.council["motion"])
+
+    def test_it_runs_itself(self):
+        self.v.run(200 * DAY)
+        self.assertGreaterEqual(len(self.v.council["minutes"]), 5)
+        for key, thing in words.PROJECTS.items():
+            self.assertEqual({"label", "likes", "hates", "paid", "for", "against", "seen"}, set(thing))
+            self.assertLessEqual(set(thing["likes"] + thing["hates"]), set(words.TRAITS))
 
 
 class ReviewOfTheYear(unittest.TestCase):
@@ -1033,7 +1087,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

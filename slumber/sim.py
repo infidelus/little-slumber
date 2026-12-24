@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, cats, chatter, christmas, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, council, gazette, ghosts, gossip, meddling, mine, mystery, resident, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -60,6 +60,7 @@ class Village:
         self.trips = dict(sent=[], hosted=[], twins=[])     # comings and goings between villages (see visiting.py)
         self.show = None           # the latest pantomime (see theatre.py)
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
+        self.council = None        # the parish council, and what it has built (see council.py)
         self.year, self.annuals = annual.blank(self), []     # the tally for the Review of the Year, and old ones (see annual.py)
         self.last_meddle = -1      # the day number on which you last interfered
         self.chats = []            # who has just been nattering to whom (for the speech bubbles)
@@ -617,6 +618,8 @@ class Village:
                 self.recall(person, w, 8, f"{w.first} was there when {person.first} {what}")
 
     def _event_ends(self, event):
+        if event["key"] == "council":
+            return council.meet(self, [p for p in self.living() if p.place == event["place"]])
         if event["key"] == "panto" or not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
             return
         there = [p for p in self.living() if p.place == event["place"]]
@@ -686,6 +689,7 @@ class Village:
         allotments.new_day(self)
         annual.new_day(self)
         cats.new_day(self)
+        council.new_day(self)
         self._fill_jobs(today)
         self._plan_day()
         case = mystery.open_case(self)
@@ -730,6 +734,8 @@ class Village:
                     keen += 0.5
                 if p.job == "vicar" and event["place"] == "church":
                     keen = 1
+                if event["key"] == "council":
+                    keen = council.keenness(self, p) if self.is_adult(p) else 0
                 if event["key"] == "panto" and p.id in theatre.cast(self):
                     keen = 1
                 if p.age(today) >= 4 and rng.random() < keen:
@@ -956,12 +962,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

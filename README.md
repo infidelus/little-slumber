@@ -92,6 +92,9 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   has got it wrong you will be told what they actually heard.
 - **Look back on the year.** The Review of the Year comes out on New Year's Day, with prizes
   for whoever really did spend the most hours at the pond.
+- **Sit on the parish council.** It meets on the first Monday of the month and votes on one motion.
+  Put one down yourself, or argue for or against somebody else's, with one word a day in the right
+  ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
 - **Click on a cat.** There are five. Each has an official home, and several others where it
   goes by a different name and has another dinner.
 - **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
@@ -111,6 +114,10 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   bonfire night and more, all on their proper dates.
 
 ![Listening in on a story going wrong](docs/listening.jpg)
+
+![The parish council, with everything it has ever approved on the green](docs/council.jpg)
+
+![Eleven weeks to go on the allotments](docs/allotments.jpg)
 
 ![The pantomime, with somebody else at each end of the cow](docs/panto.jpg)
 
@@ -149,6 +156,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/resident.py` | Moving in yourself |
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
+| `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |
 | `slumber/annual.py` | The Review of the Year, and who wins what |
 | `slumber/chatter.py` | What people say to each other, when anybody is listening |

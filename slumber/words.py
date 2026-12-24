@@ -577,3 +577,58 @@ CAT_DINNERS = ["a tin of sardines", "the end of the chicken", "the good ham", "a
                "a bit of cheese, thrown", "the proper cat food, sniffed at", "a poached egg", "the inside of a sandwich", "kippers", "somebody else's cat's dinner"]
 CAT_BUILDS = ["Slim, and mentions it.", "In good shape.", "Comfortable.", "Well covered.", "Built like a cushion.", "Mostly horizontal.", "Has been mistaken for a pouffe."]
 CAT_COMMENTS = ["The cat has declined to comment.", "The cat was asleep throughout.", "Everybody has agreed to stop feeding it, and nobody has.", "The cat is looking for a fresh start, two doors down."]
+
+# ---------------------------------------------------------------------------
+# The parish council (see council.py). For each thing it may vote on: who is for
+# it, who is against it, what they say, how it was paid for and what comes of it.
+# ---------------------------------------------------------------------------
+PROJECTS = {
+    "statue": dict(label="a statue of {name}", likes=["proud", "chatty"], hates=["shy", "honest"], paid="It was paid for with a raffle, and the likeness is best from behind.",
+        **{"for": ["Every proper village has somebody on a plinth.", "The pigeons have nowhere to go."],
+           "against": ["We have to look at them as it is.", "I've seen the drawings. Why is there a cape?"]},
+        seen=["{name} said good morning to the statue of {whom}, and waited.", "{name} has put a hat on the statue of {whom}.", "{name} says the statue of {whom} follows you round the green.", "{name} was found explaining to a pigeon who {whom} was."]),
+    "lamps": dict(label="lamps round the green", likes=["nightowl", "nosy"], hates=["early", "dreamy"], paid="They were paid for by a sponsored silence, which was enjoyed by all.",
+        **{"for": ["I walked into the pond on Thursday. Again.", "I'd like to see who it is."],
+           "against": ["You won't be able to see the stars.", "If you can't find your way home, you've stayed too long."]},
+        seen=["{name} read a whole newspaper under a lamp, to get the value out of it.", "{name} has met several moths.", "{name} walked round the green after dark, purely because it is possible.", "{name} waved at somebody under a lamp, and it was the lamp."]),
+    "library": dict(label="a library in a telephone box", likes=["dreamy", "shy"], hates=["daring", "grumpy"], paid="The telephone box was found in a barn, with somebody still on hold.",
+        **{"for": ["It'd be somewhere to go that isn't the pub.", "I have four hundred books and one chair."],
+           "against": ["It'll be nothing but thrillers with the last page gone.", "What if I need to telephone?"]},
+        seen=["{name} borrowed a thriller from the telephone box. The last page has gone.", "{name} got stuck in the library, and had read most of it by teatime.", "{name} returned a book to the library with a full list of corrections.", "{name} picked up the telephone in the library, out of habit, and shushed it."]),
+    "swing": dict(label="a swing on the green", likes=["daring", "kind"], hates=["tidy", "grumpy"], paid="It was paid for out of the tea money, so there will be no biscuits until March.",
+        **{"for": ["It's for the children. Mostly.", "I haven't had a go on a swing since 1974."],
+           "against": ["There'll be laughing. At all hours.", "Think of the grass."]},
+        seen=["{name} was seen on the swing, and says it was a safety inspection.", "{name} has now been higher on the swing than the vicar.", "{name} got off the swing while it was still going.", "{name} queued for the swing behind three children, with dignity."]),
+    "duckhouse": dict(label="a house for the ducks", likes=["kind", "dreamy"], hates=["honest", "grumpy"], paid="It has two storeys and a veranda, and cost more than anybody is prepared to say.",
+        **{"for": ["They've been very patient.", "I've already bought the curtains."],
+           "against": ["They're ducks. They live outside. That's the whole idea.", "My own roof leaks."]},
+        seen=["{name} knocked at the duck house and was not let in.", "{name} says the ducks have started locking up at night.", "{name} is sure there was a light on in the duck house.", "{name} has been measuring the duck house, and then their own kitchen."]),
+    "hives": dict(label="beehives by the allotments", likes=["early", "daring"], hates=["shy", "tidy"], paid="The bees came on the bus, and most of them got off here.",
+        **{"for": ["Honey. That's my whole speech.", "They work harder than some of this council."],
+           "against": ["There are forty thousand of them and thirty of us.", "I don't care for the way they look at me."]},
+        seen=["{name} told the bees all the news, and they took it badly.", "{name} bought a jar of village honey and will not say what was in it.", "{name} came home from the beehives faster than usual.", "{name} wore two hats and a tea towel to visit the bees."]),
+    "gnome": dict(label="a six-foot gnome", likes=["daring", "chatty"], hates=["proud", "tidy"], paid="It arrived in the night, on a lorry, and the driver would not stop to be thanked.",
+        **{"for": ["It would put us on the map.", "Upper Muttering only has a five-foot one."],
+           "against": ["I moved here for the view.", "It's the eyes."]},
+        seen=["{name} maintains that the gnome has moved.", "{name} gave the gnome directions before noticing.", "{name} has started crossing the green on the other side from the gnome.", "{name} gave the gnome a fishing rod. It has caught as much as anybody."]),
+    "well": dict(label="a wishing well", likes=["dreamy", "proud"], hates=["honest", "early"], paid="It is four feet deep, and there is a tap at the bottom, but the effect is good.",
+        **{"for": ["I've got a wish ready.", "It would pay for itself, in pennies."],
+           "against": ["It's a hole with a roof on.", "I made a wish once, and look."]},
+        seen=["{name} made a wish at the well and has asked for a receipt.", "{name} dropped a glove down the wishing well, and wished for it back.", "{name} threw a button in the wishing well, and hopes nobody is checking.", "{name} heard a splash in the wishing well, and has decided not to look."]),
+}
+ARGUMENTS = {
+    "children": dict(text="Think of the children", likes=["kind", "chatty"], hates=["grumpy", "honest"],
+        yes=["{name} thought of the children, and had to sit down.", "{name} said that settled it."], no=["{name} said they had been thinking of the children, and would like to stop.", "{name} asked which children, and wanted names."]),
+    "neighbours": dict(text="Think how it will annoy the next village", likes=["proud", "daring"], hates=["shy", "kind"],
+        yes=["{name} smiled slowly.", "{name} asked whether it could be seen from there."], no=["{name} said that was not a very nice reason.", "{name} has a sister in the next village."]),
+    "gossip": dict(text="You'll never guess who's on the other side", likes=["nosy", "nightowl"], hates=["honest", "tidy"],
+        yes=["{name} guessed, and guessed right, and is with you.", "{name} pulled up a chair."], no=["{name} said they would rather hear about the motion.", "{name} did not care to know."]),
+    "money": dict(text="It will hardly cost a thing either way", likes=["tidy", "grumpy", "honest"], hates=["dreamy", "proud"],
+        yes=["{name} checked the figures, twice, and shook your hand.", "{name} said it was the first sense anybody had talked all year."], no=["{name} said that was exactly what was wrong with this village.", "{name} had stopped listening at \u201ccost\u201d."]),
+    "feeling": dict(text="Close your eyes and picture the green", likes=["dreamy", "shy", "early"], hates=["nosy", "daring"],
+        yes=["{name} closed their eyes, and was some time coming back.", "{name} pictured it, and sighed, and said very well."], no=["{name} closed one eye, and kept the other on you.", "{name} pictured it, and it was raining."]),
+}
+UNMOVED = ["{name} said they would bear it in mind, and possibly will.", "{name} nodded all the way through and then asked what the motion was.", "{name} said \u201cHm.\u201d It was a slightly helpful \u201cHm.\u201d"]
+OTHER_BUSINESS = ["The matter of the hedge was put off again.", "The biscuits were found to be last month's.", "Somebody asked who had moved the noticeboard. Nobody had noticed.", "The minutes of the last meeting were read, and denied.",
+                  "The drains were mentioned with feeling.", "A window was opened, and then, after a vote, closed.", "The matter of the goose was referred to a smaller committee.", "It was agreed that something should be done, though not what.",
+                  "The clerk asked for a new pencil. It was refused.", "The meeting closed early, so that people could talk about it properly outside."]

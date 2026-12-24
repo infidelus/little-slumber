@@ -43,7 +43,7 @@ class Painter {
 
   /* Repaint only if the look of the land has changed. */
   refresh(state) {
-    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12, state.decor, state.veg].join();
+    const key = [state.season, Math.round(state.snow / 2), state.frozen, state.month === 12, state.decor, state.veg, state.built].join();
     if (key === this.key) return;
     this.key = key;
     this.snow = state.snow;
@@ -74,6 +74,7 @@ class Painter {
     for (let i = 0; i < 6; i++) upright.push([yard.y + (i % 2), () => this.headstone(yard.x * CELL - 20 + (i % 3) * 15, yard.y * CELL - 4 + (i % 2) * 17)]);
     upright.push([a.y - 2, () => this.shed(43 * CELL + 6, 32 * CELL)]);
     upright.push([33, () => this.scarecrow(69.5 * CELL, 36 * CELL)]);
+    for (const [key] of state.built) for (const [x, y] of builtSpots(key, this.world.places)) upright.push([y / CELL - .5, () => { this.c.save(); this.c.translate(x, y); BUILT[key](this); this.c.restore(); }]);
     if (this.christmas) upright.push([g.y + 1.1, () => this.christmasTree(g.x * CELL - 14, g.y * CELL + 26)]);
     // Decorations for whatever is on today.
     const gx = g.x * CELL, gy = g.y * CELL, dry = this.world.places.pond.x < g.x ? 46 : -46;   // away from the pond
