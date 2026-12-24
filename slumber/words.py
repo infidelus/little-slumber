@@ -844,3 +844,30 @@ LETTER_PS = {
     "early": "Written at ten to five in the morning. Lovely and quiet.",
     "nightowl": "Written at half past two in the morning. Lovely and quiet.",
 }
+
+
+# ---------------------------------------------------------------------------
+# The snowman
+# ---------------------------------------------------------------------------
+SNOWMEN = ["Kevin", "Sir Walter Drift", "Big Susan", "Mr Cold", "Lady Slush", "Uncle Keith", "The Admiral", "Gerald", "Cousin Doreen",
+           "{first}, after {first} {last}, who has not been told", "Not {first} {last}, whatever anybody says", "Professor Frost", "Little Barry"]
+SNOW_HATS = {"none": "no hat", "bucket": "a bucket", "top": "a top hat from the dressing-up box"}
+SNOW_NOSES = {"carrot": "a carrot", "parsnip": "a parsnip", "sprout": "a sprout", "peg": "a clothes peg"}
+SNOW_SCARVES = {"none": "no scarf", "red": "a red scarf", "mustard": "a mustard scarf", "plum": "a plum scarf", "tinsel": "tinsel"}
+SNOW_FACES = {"smile": "pleased", "surprised": "surprised", "stern": "disappointed in you", "wink": "up to something"}
+SNOW_EPITAPHS = ["There will be a short silence at the pub.", "The ducks have been told.", "It is what anybody would have wanted, apart from staying.",
+                 "The children have been given a biscuit.", "People are saying that it is in a better place, by which they mean the pond."]
+SNOW_REMARKS = {
+    "chatty": "I had a lovely talk with {name}. Such a good listener.",
+    "nosy": "Whose carrots are they using? That's what I'd like to know. I've counted mine.",
+    "kind": "I took {name} a hot water bottle. I see now that I shouldn't have.",
+    "grumpy": "It hasn't done a day's work since it got here.",
+    "shy": "It's nice having somebody on the green who doesn't say good morning.",
+    "proud": "I built a bigger one in 1987. There was a photograph.",
+    "dreamy": "I think {name} moved. Only a bit. It was looking at the moon.",
+    "tidy": "Somebody will have to mop that up, and we all know who.",
+    "daring": "I dared {name} to go in the pond. It'll get there in the end.",
+    "honest": "The head's too big. I told it so.",
+    "early": "I say good morning to {name} at five o'clock. It's the only other one up.",
+    "nightowl": "It's very good company after midnight. It doesn't mind the owl.",
+}

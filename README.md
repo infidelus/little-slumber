@@ -42,113 +42,122 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 
 ## What to do there
 
-- **Watch.** Drag to move, scroll to zoom, click on anybody to follow them.
-  *Gallop* gets through a day in sixteen seconds.
+Not sure where to start? The *News* page begins with a few things worth doing at that moment,
+and everything below can be reached from there. Or just watch.
+
+### Look about
+
+- **Watch.** Drag to move, scroll to zoom, click on anybody to follow them. *Gallop* gets
+  through a day in sixteen seconds.
+- **Look in at the window.** Click on any building to see inside, with everybody in there doing
+  what they are doing. Try the hall during the pantomime, and the church during a wedding.
 - **Listen.** *Turn sound on*, under the map, for birds, weather and an owl, and church bells
   when there is a reason for them.
-  There are proper carols on the evening of 23 December, and in church at Christmas.
-- **Read the gossip.** Every rumour starts with something that really happened.
-  Each time it is retold it may slip a little. Open one to see exactly who
-  changed what.
-- **Meddle.** Once a village day, click on somebody and start a rumour, arrange
-  an awkward tea, or leave a pie on their doorstep.
-- **See who likes whom.** It's under *People*: friends, sweethearts and feuds,
-  with the reason for each feud. The reasons are real: villagers remember who
-  helped them out of the pond, and who stood there and laughed.
-- **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the
-  hour and the weather. Click on one to write it down. One of them does not exist.
-  The notebook is under *News*.
-- **Solve the mystery.** Every week or so something is stolen. Somebody really
-  did get up in the night and take it. Question people, rule them out, and
-  accuse somebody. Everyone tells the truth about where they were, except one.
-- **Work out the stranger.** Once or twice a year somebody takes the room above the
-  pub and won't say why. Every clue fits several explanations, but only one fits
-  them all. The village will have theories of its own.
-- **Follow the league.** Every Saturday the village plays one of its neighbours at
-  football or cricket, with whoever turns up on the green. If too few do, there
-  is always the labrador. Results and scorecards are in the Gazette, and the
-  table is under *News*.
-- **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to
-  see it as a proper newspaper page, which will print on one sheet of A4.
-- **Stay for years.** People marry, have children, retire, move away and die. The
-  young leave to seek their fortunes in Grimsby, and some of them come back.
-- **Move in yourself.** It's under *News*. Choose a name, a hat and two failings, and you
-  get a cottage. Go to the pub, pay compliments, offer opinions, and see what people
-  say about you afterwards. You may have a dog.
-- **Take the quiz.** Six questions a day about your own village, under *News*. The answers
-  are all out there somewhere.
-- **Send a postcard.** The button saves a picture of whatever you are looking at.
-- **Visit somebody else's village.** If a friend has one too, your people can go and stay in it. *Other people's villages*, under *News*, gives you a code to send in a
-  message. Five village days later your friend gets a code to send back, and your villager
-  comes home with a souvenir, a letter, and a reputation. You can go yourself.
-- **Direct the pantomime.** It is in the hall on 29 December. The village casts it badly, and
-  you may put that right, or not. What goes wrong on the night depends on who is playing
-  whom. Take a seat, and shout when you are supposed to.
-- **Grow something enormous.** Click on the allotments. Seven villagers and you each have a
-  plot, and the heaviest vegetable is weighed on the last Saturday in February and the second
-  in September. You may do one thing a day down there. One of the other growers is a rotter
-  who creeps about at night, so watch for hints, and sit up by the right plot.
 - **Listen in.** Click on a speech bubble. The gossip in it is the real gossip, and if somebody
   has got it wrong you will be told what they actually heard.
-- **Look back on the year.** The Review of the Year comes out on New Year's Day, with prizes
-  for whoever really did spend the most hours at the pond.
-- **Sit on the parish council.** It meets on the first Monday of the month and votes on one motion.
-  Put one down yourself, or argue for or against somebody else's, with one word a day in the right
-  ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
-- **Not sure where to start?** The News page begins with a few things worth doing at that moment.
-- **Christmas dinner.** At one o'clock on Christmas Day everybody sits down, and nobody eats alone. Look in at any
-  cottage to pull the crackers. The jokes are the usual ones.
-- **A map to keep.** The whole village on one sheet of A4, with everybody's name on it, to print or save. It's on the
-  News page, under "To look up".
-- **Write to people.** Anybody will answer by the next post, and what they tell you is true. It is best not to
-  complain to a child about the ducks.
-- **Look in at the window.** Click on any building to see inside, with everybody in there doing
-  what they are doing. Click on one of them to follow them home.
-  It is worth looking in on the hall during the pantomime, and the church during a wedding.
-- **Fish from the bridge.** Click on it, choose some bait, and pull when the float goes right under.
-  There are ten kinds of fish, some old records to beat, and a good deal that is not fish. The
-  very large thing under the bridge only comes up on winter nights.
-- **Click on a cat.** There are five. Each has an official home, and several others where it
-  goes by a different name and has another dinner.
-- **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between
-  and what the odds were.
-- **Read the headstones.** Click on the churchyard. On Hallowe'en some of the owners get
-  up, each with something left unfinished, and each needing one particular sort of
-  villager to put it right.
-- **Choose your day.** *Found a new village*, at the bottom of *News*, will start one on
-  Hallowe'en, Christmas Eve or any day you like. The one you leave is put away safely:
-  *Your other villages*, in the same place, takes you back.
-![Hallowe'en in Nether Snoring, with three ghosts about](docs/halloween.jpg)
+- **Ask why.** Click on somebody, then on *Why?*, to see what they were choosing between and
+  what the odds were.
+- **Click on a cat.** There are five. Each has an official home, and several others where it goes
+  by a different name and has another dinner.
 
-- **Enjoy Christmas.** The whole village does a Secret Santa. Feel the parcels under
-  *News*, find out who gave whom what on Christmas afternoon, and stay up late on
-  Christmas Eve if you can. If you have moved in, you choose what you give.
-- **Enjoy the rest of the calendar.** There are carols, a pancake race, a maypole, a fete,
-  bonfire night and more, all on their proper dates.
+| | |
+| --- | --- |
+| ![The pub on quiz night](docs/inside.jpg) | ![Listening in on a story going wrong](docs/listening.jpg) |
 
-![Listening in on a story going wrong](docs/listening.jpg)
+### Find things out
 
-![The pub on quiz night](docs/inside.jpg)
+- **Read the gossip.** Every rumour starts with something that really happened. Each time it is
+  retold it may slip a little. Open one to see exactly who changed what.
+- **Solve the mystery.** Every week or so something is stolen. Somebody really did get up in the
+  night and take it. Question people, rule them out, and accuse somebody. Everyone tells the
+  truth about where they were, except one.
+- **Work out the stranger.** Once or twice a year somebody takes the room above the pub and
+  won't say why. Every clue fits several explanations, but only one fits them all.
+- **See who likes whom.** It's under *People*: friends, sweethearts and feuds, with the reason
+  for each feud. Villagers remember who helped them out of the pond, and who stood there and
+  laughed.
+- **Take the quiz.** Six questions a day about your own village.
+- **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
+  weather. Click on one to write it down. One of them does not exist.
+- **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to see it as a
+  proper newspaper page, which will print on one sheet of A4.
 
-![Christmas dinner, with crackers](docs/dinner.jpg)
+| | |
+| --- | --- |
+| ![A page of the Gazette, opened out](docs/gazette.jpg) | ![The Village Fete in July, with one villager's page open](docs/fete.jpg) |
 
-![A letter, with paw prints](docs/letter.jpg)
+### Join in
 
-![A map to keep](docs/map.jpg)
+- **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
+  is best not to complain to a child about the ducks.
+- **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. Go to the
+  pub, pay compliments, offer opinions, and see what people say about you afterwards. You may
+  have a dog.
+- **Meddle.** Once a village day, click on somebody and start a rumour, arrange an awkward tea,
+  or leave a pie on their doorstep.
+- **Sit on the parish council.** It meets on the first Monday of the month and votes on one
+  motion. Put one down yourself, or have a word in the right ear about somebody else's. If it is
+  carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
+- **Grow something enormous.** Seven villagers and you each have an allotment, and the heaviest
+  vegetable is weighed twice a year. One of the other growers is a rotter who creeps about at
+  night, so watch for hints, and sit up by the right plot.
+- **Fish from the bridge.** Choose some bait, and pull when the float goes right under. There are
+  ten kinds of fish, and a good deal that is not fish. The very large thing under the bridge
+  only comes up on winter nights.
+- **Visit somebody else's village.** If a friend has one too, your people can go and stay in it.
+  *Other people's villages* gives you a code to send in a message. Five village days later your
+  friend gets a code to send back, and your villager comes home with a souvenir, a letter, and a
+  reputation. You can go yourself.
 
-![The parish council, with everything it has ever approved on the green](docs/council.jpg)
+| | |
+| --- | --- |
+| ![A letter, with paw prints](docs/letter.jpg) | ![The parish council, with everything it has ever approved on the green](docs/council.jpg) |
 
-![Eleven weeks to go on the allotments](docs/allotments.jpg)
+| | |
+| --- | --- |
+| ![Eleven weeks to go on the allotments](docs/allotments.jpg) | ![Carols on a wet evening, with the Gazette open](docs/evening.jpg) |
 
-![The pantomime, with somebody else at each end of the cow](docs/panto.jpg)
+### Follow the year
 
-![A postcard from Upper Nodding, in the snow](docs/postcard.jpg)
+There is a pancake race, a maypole, a fete, a bonfire and more, all on their proper dates. A few
+are worth looking out for:
 
-![Carols on a wet evening, with the Gazette open](docs/evening.jpg)
+- **Every Saturday** the village plays one of its neighbours at football or cricket, with whoever
+  turns up. If too few do, there is always the labrador.
+- **At Hallowe'en** some of the owners of the headstones get up, each with something left
+  unfinished, and each needing one particular sort of villager to put it right.
+- **When it snows** somebody builds a snowman on the green. You may choose its hat. Try not to
+  get too fond of it.
+- **At Christmas** there are carols on the 23rd, a Secret Santa, and a dinner where nobody eats
+  alone. Look in at any cottage to pull the crackers. Stay up late on Christmas Eve if you can.
+- **On 29 December** it is the pantomime. The village casts it badly, and you may put that right,
+  or not. Take a seat, and shout when you are supposed to.
+- **On New Year's Day** the Review of the Year has prizes for whoever really did spend the most
+  hours at the pond.
 
-![The Village Fete in July, with one villager's page open](docs/fete.jpg)
+You need not wait: *Found a new village*, at the bottom of *News*, will start one on any day you
+like. The one you leave is put away safely, and *Your other villages* takes you back.
 
-![A page of the Gazette, opened out](docs/gazette.jpg)
+| | |
+| --- | --- |
+| ![Hallowe'en in Nether Snoring, with three ghosts about](docs/halloween.jpg) | ![Christmas dinner, with crackers](docs/dinner.jpg) |
+
+| | |
+| --- | --- |
+| ![A snowman, in a borrowed hat](docs/snowman.jpg) | ![The pantomime, with somebody else at each end of the cow](docs/panto.jpg) |
+
+### Stay for years, and keep something
+
+People marry, have children, retire, move away and die. The young leave to seek their fortunes in
+Grimsby, and some of them come back.
+
+- **A map to keep** puts the whole village on one sheet of A4, with everybody's name on it, to
+  print or save.
+- **A postcard** saves a picture of whatever you are looking at.
+
+| | |
+| --- | --- |
+| ![A map to keep](docs/map.jpg) | ![A postcard from Upper Nodding, in the snow](docs/postcard.jpg) |
 
 ## Fiddling with it
 
@@ -179,6 +188,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/snowman.py` | The snowman, from first snow to puddle |
 | `slumber/dinner.py` | Christmas dinner, and the crackers |
 | `slumber/today.py` | What is worth doing just now |
 | `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |

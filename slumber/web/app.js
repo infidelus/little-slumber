@@ -57,7 +57,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters() };
+  const pages = { dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -65,7 +65,7 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   drawToday(); fill(todays,
-    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
+    el("div", { className: "also" }, el("span", {}, "To do"), also("The allotments", () => drawAllotments()), also("The parish council", () => drawCouncil()), also("Fish from the bridge", () => drawFishing()), also(state.post ? `The post (${state.post} new)` : "The post", () => drawLetters()), state.snowman ? also("The snowman", () => drawSnowman()) : null, also("Listen in", () => drawListening()), also("The quiz", () => drawQuiz()), state.panto ? also(state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()) : null, state.presents ? also("Under the tree", () => drawPresents()) : null,
       also(state.you ? "Your life here" : "Move in yourself", drawYou), also("Other people's villages", () => drawVisits())),
     el("div", { className: "also" }, el("span", {}, "To look up"), also("A map to keep", () => openWallMap()), also("The league", drawLeague), also("Nature notebook", () => drawNotebook()), also("Parish register", drawRegister), also("The cats", () => drawCats()), also("The year", () => drawAnnual()), also(state.haunted ? "The churchyard is restless" : "The churchyard", drawChurchyard)),
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
@@ -531,6 +531,7 @@ function frame(time) {
   for (const [turn, len, wide] of [[state.now / 720, 3.6, 1.4], [state.now / 60, 5.6, .9]]) { const a = turn * Math.PI * 2 - Math.PI / 2; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); pen.stroke(); }
   if (!state.frozen) ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
+  if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }
   [...figures.values()].filter(f => !f.inside).sort((a, b) => a.y - b.y).forEach(f => drawFigure(f, time));
   for (const w of creatures.values()) if (!NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed);
   if (state.match) visitors(time);
@@ -729,6 +730,7 @@ function under([x, y]) {
   if (best) return best;
   const cat = state.cats.findIndex(([, cx, cy]) => Math.hypot((cx + .5) * CELL - x, (cy + .8) * CELL - 4 - y) < 10); if (cat >= 0) return { cat };
   const river = world.places.bridge; if (Math.abs(x - (river.x + .5) * CELL) < 38 && Math.abs(y - (river.y + .5) * CELL) < 16) return { river: true };
+  if (state.snowman) { const [a, b] = snowmanSpot(); if (Math.abs(x - a) < 13 && y < b + 4 && y > b - 38) return { snowman: true }; }
   const thing = builtAt(x, y); if (thing) return { thing };
   const yard = world.places.churchyard, gx = x - yard.x * CELL, gy = y - yard.y * CELL;
   if (gx > -26 && gx < 26 && gy > -10 && gy < 28) return { yard: true };
@@ -755,6 +757,7 @@ canvas.addEventListener("pointermove", e => {
   else if (hit.cat !== undefined) tip.replaceChildren(el("b", {}, state.cats[hit.cat][0]), ", a cat. Click to see what it has been up to");
   else if (hit.river) tip.replaceChildren(el("b", {}, "The bridge"), ". Click to fish from it");
   else if (hit.thing) tip.replaceChildren(el("b", {}, hit.thing[0].toUpperCase() + hit.thing.slice(1)), ", by order of the parish council");
+  else if (hit.snowman) tip.replaceChildren(el("b", {}, state.snowman.name), ". Click to see to its hat");
   else if (hit.plots) tip.replaceChildren(el("b", {}, "The allotments"), `. Click to see how the ${state.veg[0]}s are coming on`);
   else if (hit.yard) tip.replaceChildren(el("b", {}, "The churchyard"), ". Click to read the headstones");
   else if (hit.creature && hit.creature.ghost) tip.replaceChildren(el("b", {}, hit.creature.name), ", deceased");
@@ -766,7 +769,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);

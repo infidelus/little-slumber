@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, letters, resident, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -259,7 +259,7 @@ class NewVillage(unittest.TestCase):
     def test_the_introduction(self):
         with tempfile.TemporaryDirectory() as folder:
             for seed in range(3):
-                hello = Keeper(Path(folder) / "village.json", new=True, seed=seed).away
+                hello = Keeper(Path(folder) / "village.json", new=True, seed=seed, day=date(2026, 5, 11)).away
                 self.assertTrue(hello["fresh"])
                 self.assertGreater(hello["people"], 25)
                 self.assertTrue(hello["going_on"])
@@ -315,7 +315,7 @@ class Christmas(unittest.TestCase):
 class Mishaps(unittest.TestCase):
     def test_one_bad_minute_does_not_stop_the_clock(self):
         with tempfile.TemporaryDirectory() as folder:
-            keeper = Keeper(Path(folder) / "village.json", new=True, seed=3)
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=3, day=date(2026, 5, 11))
             keeper.speed, honest, faults = 90, keeper.village.tick, []
 
             def tick():
@@ -557,7 +557,7 @@ class Churchyard(unittest.TestCase):
 
     def test_there_and_back_again(self):
         with tempfile.TemporaryDirectory() as folder:
-            keeper = Keeper(Path(folder) / "village.json", seed=4)
+            keeper = Keeper(Path(folder) / "village.json", seed=4, day=date(2026, 5, 11))
             keeper.village.run(30)
             minute = keeper.village.minute
             keeper.found_village(9, date(2026, 10, 31), 17.5)
@@ -944,6 +944,55 @@ class Cats(unittest.TestCase):
         self.assertIn(cat["home"], {p.home for p in v.living()})
 
 
+class Snowman(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(6, date(2026, 12, 1))
+        for _ in range(30 * 24):
+            if cls.v.snowman:
+                break
+            cls.v.run(60)
+
+    def test_a_whole_life(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        whole = v.snowman["name"]
+        name = whole.split(",")[0]
+        self.assertTrue(any(whole in l["text"] for l in v.chronicle))
+        sizes = [1]
+        for _ in range(120 * 24):
+            v.run(60)
+            if not v.snowman or v.snowman["name"] != whole:
+                break
+            sizes.append(v.snowman["size"])
+        self.assertLess(min(sizes), 0.7)
+        self.assertEqual(v.thawed[0]["name"], whole)
+        self.assertTrue(any("has gone, after" in l["text"] and name in l["text"] for l in v.chronicle))
+
+    def test_dressing(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        for part in snowman.page(v)["parts"]:
+            for option in part["options"]:
+                snowman.dress(v, part["key"], option["key"])
+                self.assertTrue(snowman.on_the_map(v))
+        for part, choice in (("hat", "crown"), ("legs", "two"), ("size", 9), ("nose", None)):
+            with self.assertRaises(ValueError):
+                snowman.dress(v, part, choice)
+        snowman.dress(v, "hat", "borrowed0")
+        owner = v.people[v.snowman["lenders"][0][0]]
+        v.run(2 * DAY)
+        self.assertTrue(any(owner.name in l["text"] and "back" in l["text"] and l["kind"] == "snowman" for l in v.chronicle))
+
+    def test_none_in_summer(self):
+        v = Village(6, date(2026, 6, 1), warm_up=2)
+        self.assertIsNone(v.snowman)
+        self.assertIsNone(snowman.page(v)["man"])
+        with self.assertRaises(ValueError):
+            snowman.dress(v, "hat", "bucket")
+
+    def test_words(self):
+        self.assertEqual(set(words.SNOW_REMARKS), set(words.TRAITS))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1273,7 +1322,7 @@ class Server(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         cls.save = Path(cls.folder.name) / "village.json"
-        cls.keeper = Keeper(cls.save, seed=5)
+        cls.keeper = Keeper(cls.save, seed=5, day=date(2026, 5, 11))   # a Monday in May: on Christmas Day nobody is at work
         cls.server = open_server(cls.keeper, 18642)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
@@ -1298,7 +1347,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
@@ -1348,7 +1397,7 @@ class Server(unittest.TestCase):
     def test_a_spoilt_save_is_put_aside(self):
         spoilt = Path(self.folder.name) / "spoilt.json"
         spoilt.write_text("{not json")
-        self.assertTrue(Keeper(spoilt, seed=5).village.living())
+        self.assertTrue(Keeper(spoilt, seed=5, day=date(2026, 5, 11)).village.living())
         self.assertTrue(list(Path(self.folder.name).glob("spoilt.*.old.json")))
 
 

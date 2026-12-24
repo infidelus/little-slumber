@@ -49,6 +49,10 @@ def suggestions(village):
     if new:
         add(88, "There is a letter for you." if new == 1 else f"There are {new} letters for you.", "Open the post", "letters")
 
+    man = village.snowman
+    if man and not man["dressed"]:
+        add(70, f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", "Do something about that", "snowman")
+
     # The council.
     board, meeting = council.current(village), council.next_meeting(village)
     days, motion = (meeting - today).days, board["motion"]
