@@ -94,6 +94,8 @@ and everything below can be reached from there. Or just watch.
   hunt, which is how English bells have been rung for four hundred years. Or just listen.
 - **Mind the shop.** Six people come in every day, and none of them will say what they want. ("There's a
   bear who keeps it under his hat.") You have two tries at each.
+- **Lead a walk across the marsh.** It is the short way to the pub, and it is different every day. The
+  ground tells you how many bogs it is next to. Each mistake costs somebody a wellington.
 - **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
   that really happened, and the labels give the best version going round. You may point out the
   mistakes, if you must.
@@ -220,6 +222,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/letters.py` | The post |
 | `slumber/bells.py` | Who is on the other ropes in the bell tower |
 | `slumber/counter.py` | Minding the shop |
+| `slumber/marsh.py` | The way across the marsh |
 | `slumber/museum.py` | The museum, and its curator |
 | `slumber/jigsaw.py` | The jigsaw in the pub |
 | `slumber/diaries.py` | What people write down last thing at night |

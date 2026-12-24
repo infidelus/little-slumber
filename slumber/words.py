@@ -1377,3 +1377,12 @@ COUNTER_WRONG = ["What would I do with that? It says '{item}' on it.", "No. No, 
 COUNTER_GONE = ["It was {wanted}. I'll try the next village.", "Never mind. It was only {wanted}. I'll go without, like we did in the old days.", "{wanted}. I wanted {wanted}. I don't know how I could have made it any plainer."]
 COUNTER_VERDICTS = ["Not one mistake. You have been offered the job, a brown coat and a stool.", "Very good. The till is nearly right, and only one person is waiting outside to complain.", "Well, the shop is still here. Several things have gone to the wrong homes.", "You have been thanked, and asked to leave by the back."]
 COUNTER_NEWS = ["Somebody minded the shop today and gave every single person what they wanted. It has never happened before.", "Everybody came out of the shop today with the right thing. One or two of them checked."]
+
+
+# ---------------------------------------------------------------------------
+# The walk across the marsh
+# ---------------------------------------------------------------------------
+MARSH_SUNK = ["{a} has gone in up to the knee. The leg has come back. The wellington has not.", "There was a noise like a kiss, and {a} is now wearing one wellington.", "{a} said 'It looks all right to me', and it wasn't.", "{a} has gone in, and come out, and is hopping.",
+              "That was not grass. {a} would like everybody to stop laughing.", "The marsh has taken a wellington from {a}, and does not give receipts."]
+MARSH_ARRIVED = ["Everybody has reached the pub, with both feet dry. The landlord has asked which way you came, and does not believe you.", "Everybody has reached the pub. One of them has one wet sock, and will be telling people about it.",
+                 "Everybody has reached the pub, though two of them are sharing a pair of wellingtons.", "Everybody has reached the pub, eventually. The landlord has put newspaper down.", "Everybody has reached the pub. They have asked whether there is a road, and there is."]

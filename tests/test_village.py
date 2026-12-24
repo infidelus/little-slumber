@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, jigsaw, letters, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1687,6 +1687,91 @@ class MindingTheShop(unittest.TestCase):
             self.assertIn(f'"{item}": c =>', script)
 
 
+class TheMarsh(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2027, 1, 1), warm_up=1)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def way(self, v):
+        """The shortest dry way, by somebody who has seen the map."""
+        bogs, came, edge = set(marsh.current(v)["bogs"]), {marsh.START: None}, [marsh.START]
+        while edge:
+            cell = edge.pop(0)
+            for n in marsh.around(cell, corners=False):
+                if n not in came and n not in bogs:
+                    came[n] = cell
+                    edge.append(n)
+        path, cell = [], marsh.GOAL
+        while cell != marsh.START:
+            path.append(cell)
+            cell = came[cell]
+        return path[::-1]
+
+    def test_the_ground(self):
+        page = marsh.page(self.v)
+        self.assertEqual((page["why"], page["trod"], page["bogs"], len(page["party"])), ("", {marsh.START: 0}, [], 9))
+        self.assertEqual(page, marsh.page(self.copy()))
+        self.assertEqual(len(marsh.around(0)), 3)
+        self.assertEqual(len(marsh.around(marsh.SIZE + 1)), 8)
+        self.assertEqual(len(marsh.around(marsh.SIZE - 1, corners=False)), 2)
+        for day in range(200):                                           # there is always a way
+            self.assertTrue(marsh._passable(set(marsh._lay(self.v, day))))
+
+    def test_leading_everybody_across(self):
+        v = self.copy()
+        for cell in self.way(v):
+            got = marsh.step(v, cell)
+            self.assertFalse(got["bog"])
+        page = marsh.page(v)
+        self.assertEqual((got["done"], page["done"], page["walks"], page["dry"], page["boots"]), (True, True, 1, 1, 0))
+        for again in (lambda: marsh.step(v, marsh.START), lambda: marsh.sniff(v)):
+            with self.assertRaises(ValueError):
+                again()
+        v.run(4 * 60)
+        self.assertTrue(any("without the loss of a single wellington" in l["text"] for l in v.chronicle))
+
+    def test_falling_in(self):
+        v = self.copy()
+        for wrong in (-1, marsh.SIZE ** 2, "3", None, True, 2.0, marsh.GOAL):
+            with self.assertRaises(ValueError):
+                marsh.step(v, wrong)
+        bogs = marsh.current(v)["bogs"]
+        for cell in self.way(v):
+            marsh.step(v, cell) if cell != marsh.GOAL else None
+            bog = next((b for b in bogs if b in marsh.around(cell, corners=False)), None)
+            if bog is not None:
+                break
+        self.assertTrue(marsh.step(v, bog)["bog"])
+        self.assertEqual((marsh.page(v)["boots"], marsh.page(v)["sunk"], marsh.page(v)["at"]), (1, [bog], cell))
+        with self.assertRaises(ValueError):
+            marsh.step(v, bog)
+
+    def test_the_dog_is_never_wrong(self):
+        v = self.copy()
+        for cell in self.way(v)[:-1]:
+            marsh.step(v, cell)
+        for _ in range(marsh.SNIFFS):
+            marsh.sniff(v)
+        self.assertLessEqual(set(marsh.page(v)["sniffed"]), set(v.marsh["bogs"]))
+
+    def test_not_in_the_dark(self):
+        v = self.copy()
+        marsh.page(v)
+        v.run(8 * 60)
+        self.assertTrue(marsh.page(v)["why"])
+        with self.assertRaises(ValueError):
+            marsh.step(v, marsh.START)
+        self.assertTrue(any("into a bog" in l["text"] for l in v.chronicle))
+        v.run(DAY - 2 * 60)
+        self.assertEqual(marsh.page(v)["on"], False)
+        v.run(DAY - 6 * 60)
+        self.assertEqual((marsh.page(v)["newyear"], len(marsh.page(v)["party"])), (False, 4))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2041,7 +2126,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail
+from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -57,6 +57,9 @@ def suggestions(village):
 
     if wassail.is_open(village) and not all(t["sung"] for t in wassail.current(village)["trees"]):
         add(97, "It is Twelfth Night, and three apple trees want singing to. Nobody can remember the words.", "Write some", "wassail")
+
+    if any(e["key"] == "newyear" for e in village.events) and not marsh.page(village).get("done") and not marsh.page(village)["why"]:
+        add(97, "It is the New Year's Day walk, and nobody wants to go in front.", "Lead the way", "marsh")
 
     if jigsaw.suspects(village):
         add(50, "The jigsaw in the pub is finished, apart from the last piece. Somebody has it in their pocket.", "Work out who", "jigsaw")

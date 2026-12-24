@@ -409,3 +409,6 @@ div.option.wrong { text-decoration: line-through; }
 .shelves button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 0; border-bottom: 4px solid #8a6340; border-radius: 4px 4px 0 0; background: #efe3c6; color: #2b2622; font: inherit; font-size: .82rem; line-height: 1.15; text-align: center; cursor: pointer; }
 .shelves button:hover, .shelves button:focus-visible { background: #fff6dc; }
 .heard { margin-top: 10px; font-style: italic; }
+.marsh { cursor: pointer; }
+.marsh ~ .row { margin: 10px 0; }
+.marsh ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
