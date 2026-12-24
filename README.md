@@ -96,6 +96,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
   Put one down yourself, or argue for or against somebody else's, with one word a day in the right
   ear. If it is carried, the lamps, the swing, the statue or the six-foot gnome really does go up.
 - **Not sure where to start?** The News page begins with a few things worth doing at that moment.
+- **Christmas dinner.** At one o'clock on Christmas Day everybody sits down, and nobody eats alone. Look in at any
+  cottage to pull the crackers. The jokes are the usual ones.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
   what they are doing. Click on one of them to follow them home.
   It is worth looking in on the hall during the pantomime, and the church during a wedding.
@@ -123,6 +125,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 ![Listening in on a story going wrong](docs/listening.jpg)
 
 ![The pub on quiz night](docs/inside.jpg)
+
+![Christmas dinner, with crackers](docs/dinner.jpg)
 
 ![The parish council, with everything it has ever approved on the green](docs/council.jpg)
 
@@ -166,6 +170,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
+| `slumber/dinner.py` | Christmas dinner, and the crackers |
 | `slumber/today.py` | What is worth doing just now |
 | `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |

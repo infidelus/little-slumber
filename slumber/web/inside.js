@@ -70,6 +70,7 @@ class Room {
       this.disc(0, hy, 8.6, old ? "#dcdad4" : f.hair); c.strokeStyle = coat; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 9, -31); c.lineTo(s * 11, -20); } c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5;
       if (sit) { this.box(-13, -30, 26, 22, "#8a6240"); this.box(-13, -8, 4, 8, "#8a6240"); this.box(9, -8, 4, 8, "#8a6240"); }
       if (extra.hat) this.poly(extra.hat, [-6, hy - 6], [0, hy - 24], [6, hy - 6]);
+      if (extra.paper) this.poly(extra.paper, [-8, hy - 4], [-9, hy - 14], [-5, hy - 9], [-2.5, hy - 15], [0, hy - 9], [2.5, hy - 15], [5, hy - 9], [9, hy - 14], [8, hy - 4]);
       c.restore(); this.spots.push([x, y - 26 * k, 17 * k, 30 * k, f.id]); return;
     }
     if (f.coat.length % 3 === 0 && !old) { this.disc(0, hy - 10, 3.8, f.hair); }
@@ -78,6 +79,7 @@ class Room {
     c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 8, -31); if (held) { c.lineTo(s * 11, -23); c.lineTo(s * 6, hand); } else c.lineTo(s * 11, -17); } c.stroke(); c.strokeStyle = coat; c.lineWidth = 3.8; c.stroke(); c.lineWidth = 1.4; c.strokeStyle = INK;
     if (held) { c.save(); c.translate(0, hand); held[1](c, (a, b, w, h, colour) => { c.fillStyle = colour; c.fillRect(a, b, w, h); c.strokeStyle = INK; c.strokeRect(a, b, w, h); }); c.restore(); }
     if (extra.hat) this.poly(extra.hat, [-6, hy - 6], [0, hy - 24], [6, hy - 6]);
+    if (extra.paper) this.poly(extra.paper, [-8, hy - 4], [-9, hy - 14], [-5, hy - 9], [-2.5, hy - 15], [0, hy - 9], [2.5, hy - 15], [5, hy - 9], [9, hy - 14], [8, hy - 4]);
     if (extra.dart) { c.lineWidth = 6; c.beginPath(); c.moveTo(8, -31); c.lineTo(17, -40); c.stroke(); c.strokeStyle = coat; c.lineWidth = 3.8; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, -43); c.lineTo(24, -45); c.stroke(); }
     if (extra.flowers) for (const [a, b, k] of [[-4, -24, "#f3b6c5"], [4, -24, "#fff"], [0, -28, "#e2475f"], [0, -21, "#f4d35e"]]) this.disc(a, b, 3.6, k);
     c.restore(); this.spots.push([x, y - 26 * k, 17 * k, 30 * k, f.id]);
@@ -92,6 +94,15 @@ class Room {
 
 /* What each sort of building has in it. */
 const ROOMS = {
+  /* Christmas dinner, all of it. Crackers that have been pulled are no longer on the table. */
+  feast(r, crackers) {
+    const c = r.c; r.box(26, 196, 320, 26, "#f7f3e6"); r.poly("#fffdf4", [34, 184], [338, 184], [348, 200], [24, 200]); c.fillStyle = "#c4453a"; for (let i = 0; i < 16; i++) { c.beginPath(); c.arc(36 + i * 20, 215, 2.4, 0, 7); c.fill(); }
+    r.disc(186, 193, 25, "#cfd8d6", .2); r.disc(186, 184, 16, "#b8743a", .62); for (const s of [-1, 1]) { r.disc(186 + s * 14, 188, 6, "#c98a4a", .7); r.box(186 + s * 20 - 2, 183, 4, 5, "#f7f3e6"); }
+    r.disc(118, 193, 13, "#cfd8d6", .35); for (const [x, y] of [[111, 189], [118, 190], [125, 189], [114, 185], [122, 185], [118, 181]]) r.disc(x, y, 3.8, "#6f9a4a");
+    r.disc(254, 194, 13, "#cfd8d6", .3); r.disc(254, 186, 9.5, "#4a2f24", .85); r.poly("#fff8e6", [246, 181], [262, 181], [259, 186], [255, 183], [250, 187]); r.disc(254, 176, 2.2, "#c4453a"); if (!calm) { c.globalAlpha = .5; const f = performance.now() / 160; r.poly("#6fb3e0", [246, 178], [250, 168 + Math.sin(f) * 3], [254, 174], [258, 166 + Math.cos(f) * 3], [262, 178]); c.globalAlpha = 1; }
+    for (const x of [78, 292]) { r.box(x - 2.5, 172, 5, 20, "#c4453a"); r.disc(x, 167 + (calm ? 0 : Math.sin(performance.now() / 190 + x) * .8), 3, "#f4d35e", 1.6); }
+    for (let i = 0; i < Math.min(6, crackers); i++) { const x = 48 + i * 54 + (i > 2 ? 8 : 0); r.box(x - 7, 194, 14, 6, HATS[(i * 2) % 5]); r.poly(HATS[(i * 2) % 5], [x - 7, 197], [x - 13, 193], [x - 13, 201]); r.poly(HATS[(i * 2) % 5], [x + 7, 197], [x + 13, 193], [x + 13, 201]); }
+  },
   home(r, n, folk) {
     const c = r.c; r.shell(["#d9c9a3", "#c9d0b8", "#dcb9a0", "#bfcad0", "#d6c3cf"][n % 5], ["#a87c50", "#94694a", "#b58c5e"][n % 3]);
     c.fillStyle = "rgba(255,255,255,.16)"; for (let i = 0; i < 90; i++) { c.beginPath(); c.arc((i % 15) * 26 + (Math.floor(i / 15) % 2) * 13, 12 + Math.floor(i / 15) * 24, n % 2 ? 3 : 1.8, 0, 7); c.fill(); }
@@ -153,6 +164,10 @@ function drawRoom(r) {
     for (let i = 0; i < 40; i++) { const t = calm || !state.speed ? 0 : performance.now() / 40; c.fillStyle = ["#fff", "#f3b6c5", "#f4d35e", "#bcd9e6"][i % 4]; c.fillRect(110 + scatter(i, 21) * 150, 20 + (scatter(i, 22) * 150 + t) % 150, 3, 2); }
     return;
   }
+  if (kind === "home" && p.id in state.dinner && up.length) {
+    const far = up.length > 5 ? Math.ceil(up.length / 2) : up.length, hat = (list, from) => list.forEach((f, i) => { const x = 34 + 304 * (i + .5) / list.length; r.person(f, x, from ? 252 : 206 - Math.max(0, 14 - f.age) * 1.3, true, { paper: HATS[(i + from) % 5], back: from > 0 }); });
+    hat(up.slice(0, far), 0); ROOMS.feast(r, state.dinner[p.id]); hat(up.slice(far), far); return dusk(c, up.length);
+  }
   const staff = ["pub", "shop", "bakery"].includes(kind) ? up.filter(f => f.activity === "at work").slice(0, 3) : [], rest = up.filter(f => !staff.includes(f));
   if (staff.length || ["pub", "shop"].includes(kind)) { const x0 = kind === "pub" ? 100 : kind === "bakery" ? 200 : 66; at(staff, kind === "pub" ? 134 : 145, x0, x0 + 130, false); if (kind === "pub") ROOMS.bar(r); else { if (kind === "bakery") { c.save(); c.translate(148, 0); } ROOMS.counter(r, kind === "bakery" ? "#c9a36a" : undefined); if (kind === "bakery") c.restore(); } }
   const parson = kind === "church" && on && rest.find(f => f.id === state.vicar); if (parson) { rest.splice(rest.indexOf(parson), 1); r.person(parson, 186, 152, false); }
@@ -163,7 +178,12 @@ function drawRoom(r) {
   else if (rest.length <= 5) at(rest, rest.length && kind === "home" && inBed.length ? 240 : 222, 20, 352);
   else { const half = Math.min(9, Math.floor(rest.length / 2)); at(rest.slice(0, half), back, 34, 338); if (meeting) ROOMS.table(r); at(rest.slice(half, half + 10), front, 14, 358); }
   if (kind === "home") { const door = p.door, cat = state.cats.find(([, x, y]) => Math.hypot(x - door[0], y - door[1]) < 2.5); if (cat) r.cat(213, 178, cat[3]); }
-  const dark = darkness(), awake = up.length > 0;
+  dusk(c, up.length);
+}
+
+/* Lamplight, or the dark if everybody has gone to bed. */
+function dusk(c, awake) {
+  const dark = darkness();
   if (dark > .1) { c.globalCompositeOperation = "multiply"; c.fillStyle = awake ? `rgba(255,214,150,${dark * .35})` : `rgba(38,48,98,${dark * .72})`; c.fillRect(0, 0, ROOM.w, ROOM.h); c.globalCompositeOperation = "source-over"; }
 }
 
@@ -188,5 +208,13 @@ function lookInside(p) {
     }
     requestAnimationFrame(paint);
   })(began);
-  return [pic, note, list];
+  const joke = el("div", { "aria-live": "polite" }), snap = el("button", { className: "action", onclick: async () => {
+    snap.disabled = true; const got = await post("cracker", { place: p.id }).catch(() => null); snap.disabled = false; if (!got) return;
+    if (!got.ok) return joke.replaceChildren(el("p", {}, got.said));
+    if (p.id in state.dinner) state.dinner[p.id] = got.left; sound.snap();
+    const answer = el("button", { className: "link", onclick: () => answer.replaceWith(el("span", {}, el("b", {}, got.answer), " ", got.said)) }, "Go on, then");
+    joke.replaceChildren(el("p", { className: "gap" }, `${got.how} Bang! ${got.first} gets the big end, and with it ${got.prize}.`), el("p", {}, got.ask, " ", answer));
+  } }, "Pull a cracker"), party = el("div", {}, snap, joke), serve = () => { const left = state.dinner[p.id]; snap.hidden = !left; if (left) snap.textContent = `Pull a cracker (${left} left)`; };
+  serve(); const timer = setInterval(() => { if (!pic.isConnected && performance.now() - began > 2000) return clearInterval(timer); serve(); }, 300);
+  return [pic, note, party, list];
 }

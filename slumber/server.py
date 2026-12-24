@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import allotments, almanac, annual, cats, chatter, christmas, council, fishing, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, today as today_list, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, council, dinner, fishing, ghosts, gossip, meddling, mystery, quiz, resident, sport, stranger, theatre, today as today_list, visiting, wildlife, words
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -219,7 +219,7 @@ def state(keeper, query):
     return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed,
-                people=people, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
+                people=people, dinner={home: dinner.crackers_left(v, home) for home in dinner.serving(v)}, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),
                 wild=[[w["id"], w["kind"], w["x"], w["y"]] for w in v.wild],
                 chats=[c for c in v.chats if v.minute - c[0] < 6], lines=lines, events=events,
                 match=next((e["opponent"] for e in v.events if e["key"] == "sport" and "opponent" in e
@@ -361,6 +361,15 @@ def angle(keeper, body):
     """Cast, or pull."""
     try:
         return dict(ok=True, **(fishing.cast(keeper.village, body["bait"]) if body["do"] == "cast" else fishing.pull(keeper.village)))
+    except ValueError as problem:
+        said = str(problem)
+        return dict(ok=False, said=said[0].upper() + said[1:] + ".")
+
+
+def cracker(keeper, body):
+    """Two people, one bang."""
+    try:
+        return dict(ok=True, **dinner.pull(keeper.village, str(body["place"])))
     except ValueError as problem:
         said = str(problem)
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")
@@ -634,7 +643,7 @@ def go_back(keeper, body):
 GET = {"/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

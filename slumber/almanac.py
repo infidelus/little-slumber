@@ -136,7 +136,8 @@ def events_on(day):
     if weekday == 3 and md != (12, 29):
         add("choir", "choir practice", "church", 19, 20.5, 0.3)
     if weekday == 4 and md != (12, 29):
-        add("dartsnight", "darts night", "pub", 20, 22, 0.35)
+        if md != (12, 25):
+            add("dartsnight", "darts night", "pub", 20, 22, 0.35)
     if weekday == 5 and not any(e["grand"] for e in found):
         sport = "cricket" if 5 <= day.month <= 9 else "football"
         add("sport", f"the Saturday {sport}", "green", 14, 16, 0.4)

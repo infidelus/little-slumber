@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, fishing, christmas, ghosts, gossip, resident, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
 
@@ -941,6 +941,47 @@ class Cats(unittest.TestCase):
         cat["meals"] = {next(p.home for p in v.living()): 3}
         v.run(DAY)
         self.assertIn(cat["home"], {p.home for p in v.living()})
+
+
+class ChristmasDinner(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(5, date(2026, 12, 25))
+        self.v.run(13 * 60 + 25 - self.v.minute % DAY)
+
+    def test_nobody_eats_alone(self):
+        tables = dinner.current(self.v)["tables"]
+        seated = sorted(sum(tables.values(), []))
+        self.assertEqual(seated, sorted(p.id for p in self.v.living()))
+        for home, who in tables.items():
+            self.assertGreater(len(who), 1)
+            self.assertLessEqual(len(who), max(dinner.SEATS, sum(p.home == home for p in self.v.living())))
+            self.assertEqual(len(dinner.at_table(self.v, home)), len(who), "somebody is late")
+
+    def test_crackers_run_out(self):
+        heard = []
+        for home in dinner.serving(self.v):
+            while dinner.crackers_left(self.v, home):
+                got = dinner.pull(self.v, home)
+                self.assertNotIn("{", got["said"])
+                heard.append(got["ask"])
+            with self.assertRaises(ValueError):
+                dinner.pull(self.v, home)
+        self.assertEqual(len(heard), len(set(heard)))
+        for wrong in ("pub", "", "nowhere"):
+            with self.assertRaises(ValueError):
+                dinner.pull(self.v, wrong)
+
+    def test_it_survives_being_saved_and_then_ends(self):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(dinner.serving(v), dinner.serving(self.v))
+        v.run(90)
+        self.assertEqual(dinner.serving(v), [])
+        self.assertFalse([p for p in v.living() if p.activity == "at Christmas dinner"])
+        self.assertTrue(v.presents is None or v.presents["opened"])
+
+    def test_every_other_day_is_left_alone(self):
+        v = Village(5, date(2026, 6, 1), warm_up=2)
+        self.assertIsNone(v.dinner)
 
 
 class Weddings(unittest.TestCase):

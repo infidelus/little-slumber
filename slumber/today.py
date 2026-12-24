@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import almanac, allotments, christmas, council, ghosts, mystery, stranger, theatre
+from . import almanac, allotments, christmas, council, dinner, ghosts, mystery, stranger, theatre
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -30,6 +30,9 @@ def suggestions(village):
     elif theatre.may_cast(village):
         days = (almanac.date(today.year, *theatre.SHOW_DAY) - today).days
         add(66, f"The pantomime is {'tomorrow' if days == 1 else f'in {days} days'}, and it is not too late to change who plays the cow.", "See the cast", "panto")
+
+    if dinner.serving(village):
+        add(98, "Everybody has sat down to Christmas dinner, and there are crackers.", "Look in at the window", "dinner")
 
     # Things to be solved.
     case, visit = mystery.open_case(village), stranger.current(village)

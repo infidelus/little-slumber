@@ -83,6 +83,8 @@ class Soundscape {
   }
 
   /* A float going under. */
+  /* A cracker, which is mostly disappointment. */
+  snap() { if (this.on && this.audio) { this.tone(1900, 0, .05, .2, 300); this.tone(700, .02, .08, .16, 120); } }
   plop() { if (this.on && this.audio) { this.tone(420, 0, .12, .12, 130); this.tone(260, .09, .16, .08, 90); } }
 
   /* Called several times a second with the latest news from the village. */

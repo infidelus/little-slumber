@@ -663,3 +663,66 @@ RIVERBED = {
 }
 TOO_SOON = ["Too soon. That was only a nibble. The bait has gone, and so has the fish.", "You pulled up a clean hook and a small amount of weed.", "Not yet! It was only reading the label."]
 TOO_LATE = ["Too late. It has eaten the bait and gone. It was the size of {size}.", "It got away. You are nearly sure that it was the size of {size}.", "By the time you pulled, it had finished and wiped its mouth. It was as big as {size}, at least."]
+
+
+# ---------------------------------------------------------------------------
+# Christmas dinner
+# ---------------------------------------------------------------------------
+DINNERS = [
+    "Christmas dinner at {home} went very well until {cook} lit the pudding. The curtains were due for a change.",
+    "{cook} of {home} put the sprouts on in November, to be on the safe side. They were still not popular.",
+    "The turkey at {home} turned out not to fit in the oven. {cook} has asked everybody to stop bringing it up.",
+    "{cook} forgot the bread sauce until everybody had finished. It was served on its own, and people were very kind about it.",
+    "Somebody at {home} had the sixpence in the pudding, and is being watched. {cook} would like it back.",
+    "{cook} made a nut roast at {home}. It has been described as brave.",
+    "At {home}, {cook} dropped the roast potatoes, picked them up again, and told nobody except the Gazette.",
+    "Everybody at {home} said they could not eat another thing. {cook} then brought out the cheese, and they could.",
+]
+
+# The question, and the answer. They are supposed to be like this.
+CRACKERS = [
+    ("What do you get if you cross a snowman with a vampire?", "Frostbite."),
+    ("Why did the scarecrow win a prize?", "He was outstanding in his field."),
+    ("What do you call a duck at Christmas?", "A Christmas quacker."),
+    ("What sort of music do elves like?", "Wrap."),
+    ("Why did the vicar take a ladder to church?", "It was high mass."),
+    ("What did one snowman say to the other?", "Can you smell carrots?"),
+    ("Why don't leeks tell secrets?", "They can't help it. It's in the name."),
+    ("What do you call a sheep with no legs?", "A cloud."),
+    ("What is brown and sticky?", "A stick."),
+    ("Why was the turkey in the band?", "It was the only one with drumsticks."),
+    ("What did the river say to the bridge?", "Nothing. It just waved."),
+    ("How does Good King Wenceslas like his pizza?", "Deep pan, crisp and even."),
+    ("Why did the baker give it up?", "There was no dough in it."),
+    ("What do you call an old snowman?", "Water."),
+    ("Why did the clock get sent out of school?", "It would not stop tocking."),
+    ("What do you get if you cross a bell with a skunk?", "Jingle smells."),
+    ("Who hides in the bakery at Christmas?", "A mince spy."),
+    ("Why are cows so well informed?", "They read the moos-paper."),
+    ("What falls at the North Pole and never gets hurt?", "Snow."),
+    ("Why did the hen go to the parish council?", "To put forward an egg-enda."),
+    ("What do you call a man with a spade in his head?", "Doug."),
+    ("What do you call a man without one?", "Douglas."),
+    ("What did the big candle say to the little candle?", "I'm going out tonight."),
+    ("Why did the fisherman send back his jumper?", "There was a catch in it."),
+    ("What is the best thing to put in a Christmas pudding?", "Your teeth."),
+    ("Why can't a bicycle stand up by itself?", "It's two tyred."),
+    ("What is orange and sounds like a parrot?", "A carrot."),
+    ("Why did the ghost go to the pub?", "For the spirits."),
+    ("What do you call a fish with no eyes?", "A fsh."),
+    ("What do you call a cat that has eaten a duck?", "A duck-filled fatty puss."),
+]
+CRACKER_PRIZES = [
+    "a very small screwdriver", "a plastic comb", "nail clippers that do not", "a fish that tells your fortune",
+    "a tape measure one foot long", "a puzzle made of two bent nails", "a whistle, which has been put somewhere safe",
+    "a moustache", "a spinning top", "a set of tiny playing cards, without the four of clubs", "a key ring shaped like a duck",
+    "nothing at all, and a feeling of having been cheated", "a magnifying glass that makes things smaller",
+]
+GROANS = {
+    "grumpy": ["\u201cNo,\u201d says {name}.", "{name} says it was in last year's as well.", "{name} asks to be excused."],
+    "kind": ["{name} laughs, which is generous.", "\u201cOh, that is a good one,\u201d says {name}, who does not believe it."],
+    "shy": ["{name} smiles at the sprouts.", "{name} gets it quietly, a minute later."],
+    "chatty": ["{name} knows another one just like it, and is not to be stopped.", "{name} explains it to everybody."],
+    "small": ["{name} laughs until there is gravy.", "{name} wants it read out again. And again.", "{name} will be telling it until March."],
+    "": ["There is a groan. {name} started it.", "{name} asks for the potatoes.", "{name} says the hat is slipping.", "\u201cWho writes these?\u201d says {name}."],
+}
