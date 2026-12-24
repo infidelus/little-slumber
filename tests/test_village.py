@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, cats, chatter, council, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
+from slumber import allotments, almanac, annual, cats, chatter, council, dinner, eggs, fete, fishing, christmas, ghosts, gossip, letters, resident, skating, snowman, meddling, mystery, mine, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1203,6 +1203,46 @@ class EasterEggs(unittest.TestCase):
         self.assertGreaterEqual(len(words.EGG_NOTES), eggs.MANY)
 
 
+class PancakeDay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2027, 2, 9), warm_up=2)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def news(self, v):
+        v.run(3 * 60)
+        return [l["text"] for l in v.chronicle if "Pancake Race" in l["text"]][-1]
+
+    def test_without_you(self):
+        v = self.copy()
+        race = pancakes.page(v)
+        self.assertEqual(len(race["runners"]), pancakes.RUNNERS)
+        self.assertTrue(self.news(v).startswith(min(race["runners"], key=lambda r: r["time"])["name"]))
+        self.assertEqual(pancakes.page(v)["record"]["time"], race["order"][0]["time"])
+        v.run(DAY)
+        self.assertFalse(pancakes.page(v)["on"])
+
+    def test_with_you(self):
+        v = self.copy()
+        for seconds in (0, 11, 9999, None, "20", True, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                pancakes.run(v, seconds)
+        self.assertEqual(pancakes.run(v, 90)["place"], 5)
+        self.assertEqual(pancakes.run(v, 15.04)["place"], 0)
+        self.assertEqual(pancakes.run(v, 60)["best"], 15.0)
+        self.assertTrue(self.news(v).startswith("A visitor won the Pancake Race in 15.0 seconds"))
+        with self.assertRaises(ValueError):
+            pancakes.run(v, 20)
+
+    def test_words(self):
+        self.assertEqual(set(words.PANCAKE_PACE), set(words.TRAITS))
+        self.assertEqual(set(words.PANCAKE_TALK), set(words.TRAITS))
+        self.assertEqual(len(words.PANCAKE_PLACES), pancakes.RUNNERS + 1)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -1557,7 +1597,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

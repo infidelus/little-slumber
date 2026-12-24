@@ -969,3 +969,19 @@ EGG_NOTES = [
     "Painted by {first}, who asks for it to be sent back afterwards.", "{first} painted this. There is a thumb print, which is also {first}\u2019s.",
     "Painted by {first}. On the bottom, very small, it says \u2018help\u2019.", "By {first}, after a famous painting, though not very closely after.",
 ]
+
+
+# ---------------------------------------------------------------------------
+# The Pancake Race
+# ---------------------------------------------------------------------------
+PANCAKE_PACE = {    # seconds, compared with everybody else
+    "daring": -1.6, "early": -0.8, "proud": -0.6, "nosy": 0.2, "honest": 0, "kind": 1.0, "chatty": 1.2, "tidy": 0.8, "shy": -0.4, "grumpy": 0.9, "dreamy": 2.2, "nightowl": 1.8,
+}
+PANCAKE_TALK = {
+    "daring": "I'm going to toss it over the church.", "early": "I've been round four times already. It's my third pancake.", "proud": "I have my own pan. It was my grandmother's. She never lost.",
+    "nosy": "What have you put in yours?", "honest": "I bought mine, and I'll say so if asked.", "kind": "If anybody drops theirs, they can have mine.",
+    "chatty": "I told them I'd run if I could keep talking, and they said nobody had ever managed to stop me.", "tidy": "I shall be wearing gloves.", "shy": "I run quite fast, to get it over with.",
+    "grumpy": "It's a waste of lemon.", "dreamy": "Look, that cloud is a pancake.", "nightowl": "Is it always this bright?",
+}
+PANCAKE_PLACES = ["First! Against people who have been training since Christmas.", "Second. The winner is being very nice about it, which is worse.", "Third, and there is a ribbon for that, though it is brown.",
+                  "Fourth. A respectable place, and nobody will ever mention it.", "Fifth. You did overtake a dog.", "Last, but the pancake was generally admired."]

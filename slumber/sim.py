@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, cats, chatter, christmas, council, dinner, eggs, fete, gazette, ghosts, gossip, letters, meddling, mine, mystery, resident, snowman, sport, stranger, theatre, visiting, wildlife, words
+from . import allotments, almanac, annual, cats, chatter, christmas, council, dinner, eggs, fete, gazette, ghosts, gossip, letters, meddling, mine, mystery, pancakes, resident, snowman, sport, stranger, theatre, visiting, wildlife, words
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -62,6 +62,7 @@ class Village:
         self.plots = None          # the allotments, and what is growing on them (see allotments.py)
         self.angling, self.line = None, None    # the fishing record book, and your line, if it is in the water (see fishing.py)
         self.post = None           # your letters, and the answers (see letters.py)
+        self.pancakes = None                    # the last Pancake Race, and the record (see pancakes.py)
         self.eggs = None                        # this Easter's eggs, and who has found them (see eggs.py)
         self.fete = None                        # the stalls at the last Village Fete (see fete.py)
         self.rink = None                        # skating on the pond, and the best there has been (see skating.py)
@@ -654,10 +655,13 @@ class Village:
                 self.tell(f"Hardly anybody came to {event['name']}. The biscuits were not wasted.", "event", 5)
             return
         star, other = rng.sample(adults, 2)
+        race = ""
+        if event["key"] == "pancake":
+            race, star, other = pancakes.result(self)
         lines = {
             "newyear": "{n} people walked off the mince pies. {a} led the way, confidently, into a bog.",
             "wassail": "{n} people sang to the apple trees. {a} insists the trees joined in.",
-            "pancake": "{a} won the Pancake Race by a nose, and by a pancake. {b} has asked for a recount.",
+            "pancake": "{race}",
             "eggs": "{eggs}",
             "mayday": "{n} people danced round the maypole. {a} had to be unwound from it.",
             "midsummer": "{n} people stayed up for the longest day. {a} fell asleep before the sandwiches.",
@@ -673,9 +677,9 @@ class Village:
             "wedding": "{n} people threw confetti. {a} caught the bouquet. {b} caught a cold.",
         }
         if event["key"] in lines:
-            text = lines[event["key"]].format(a=star.name, b=other.name, n=len(there), eggs=eggs.result(self) if event["key"] == "eggs" else "",
+            text = lines[event["key"]].format(a=star and star.name, b=other and other.name, race=race, n=len(there), eggs=eggs.result(self) if event["key"] == "eggs" else "",
                                               x=rng.randint(0, 6), y=rng.randint(0, 6))
-            self.tell(text, "event", 8, [star])
+            self.tell(text, "event", 8, [star] if star else [])
         else:
             loser = other.name
             result = {"quiz": f"{star.name} won the pub quiz. {loser} maintains that the capital of Australia is Sydney.",
@@ -683,7 +687,7 @@ class Village:
             self.scores[event["key"]] = [self.minute, result]
         contest = dict(quiz="at the pub quiz", dartsnight="on darts night", fete="at the fete",
                        pancake="in the Pancake Race")
-        if event["key"] in contest and not self.related(star, other):
+        if event["key"] in contest and star and other and not self.related(star, other):
             if "proud" in other.traits or "grumpy" in other.traits:
                 self.recall(other, star, -12, f"{star.first} beat {other.first} {contest[event['key']]}")
             elif rng.random() < 0.3:
@@ -984,12 +988,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, thawed=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, thawed=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

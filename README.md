@@ -119,11 +119,13 @@ and everything below can be reached from there. Or just watch.
 
 ### Follow the year
 
-There is a pancake race, a maypole, a fete, a bonfire and more, all on their proper dates. A few
+There is a maypole, a harvest supper, a bonfire and more, all on their proper dates. A few
 are worth looking out for:
 
 - **Every Saturday** the village plays one of its neighbours at football or cricket, with whoever
   turns up. If too few do, there is always the labrador.
+- **On Pancake Day** there is a race across the green, and a spare frying pan. The higher you toss it, the
+  faster you go, provided that you catch it.
 - **On Easter Sunday** twelve painted eggs are hidden about the map, each with a clue. The children start
   at two o'clock, so be quick. Any that nobody finds are there for a week.
 - **On the second Saturday in July** it is the Village Fete. Guess the weight of the cake, throw things
@@ -195,6 +197,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/pancakes.py` | The Pancake Race |
 | `slumber/eggs.py` | The Easter egg hunt |
 | `slumber/fete.py` | The stalls at the Village Fete |
 | `slumber/skating.py` | Skating, and how the judges tell a star from a potato |
