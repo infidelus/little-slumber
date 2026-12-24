@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1868,6 +1868,68 @@ class TheJarInThePorch(unittest.TestCase):
                 self.assertNotIn("{", slip)
 
 
+class TheAlbum(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(2, date(2026, 12, 23), warm_up=1)
+        cls.v.run(4 * DAY + 12 * 60)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_occasions(self):
+        page = album.page(self.v)
+        self.assertEqual(page, album.page(self.copy()))
+        titles = [p["title"] for p in page["photos"]]
+        for title in ("Carols on the green", "Christmas morning", "The Boxing Day football, both sides"):
+            self.assertIn(title, titles)
+        for photo in page["photos"]:
+            self.assertLessEqual(len(photo["who"]), album.MOST)
+            self.assertNotIn(photo["by"]["id"], [p["id"] for p in photo["who"]])
+            self.assertIn(photo["victim"], [p["id"] for p in photo["who"]])
+
+    def test_a_new_baby(self):
+        v = self.copy()
+        before = len(v.album["photos"])
+        home = next(p.home for p in v.living() if p.partner)
+        baby = next(p for p in v.living() if p.home == home)
+        v.run(10)
+        v.tell("There is a baby.", "birth", 10, [baby])
+        v.run(20)
+        self.assertEqual(len(v.album["photos"]), before + 1)
+        self.assertIn("one day old", v.album["photos"][-1]["title"])
+
+    def test_taking_your_own(self):
+        v = self.copy()
+        place = album.page(v)["places"][0][0]
+        for wrong in ("the moon", None, 3, ["pub"]):
+            with self.assertRaises(ValueError):
+                album.take(v, wrong)
+        empty = next(k for k in v.map.places if k not in [p.place for p in v.living()])
+        with self.assertRaises(ValueError):
+            album.take(v, empty)
+        got = album.take(v, place)
+        page = album.page(v)
+        self.assertEqual((page["photos"][-1]["n"], page["photos"][-1]["mine"], page["may"]), (got["n"], True, False))
+        with self.assertRaises(ValueError):
+            album.take(v, place)
+        for wrong in (None, "1", True, 999):
+            with self.assertRaises(ValueError):
+                album.remove(v, wrong)
+        album.remove(v, got["n"])
+        self.assertNotIn(got["n"], [p["n"] for p in album.page(v)["photos"]])
+
+    def test_the_oldest_falls_out(self):
+        v = self.copy()
+        for _ in range(album.PAGES + 5):
+            album._keep(v, "Another", "green", v.living()[:5])
+        self.assertEqual(len(v.album["photos"]), album.PAGES)
+        Village.from_dict(json.loads(v.dumps()))
+
+    def test_words(self):
+        self.assertEqual(set(words.ALBUM_WRONG), set(words.ALBUM_NOTES))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2222,7 +2284,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

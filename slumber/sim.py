@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import allotments, almanac, annual, cats, chatter, christmas, council, diaries, jigsaw, dinner, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, theatre, visiting, wildlife, words, wassail
+from . import album, allotments, almanac, annual, cats, chatter, christmas, council, diaries, jigsaw, dinner, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, theatre, visiting, wildlife, words, wassail
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -67,6 +67,7 @@ class Village:
         self.counter = None                     # who is waiting to be served in the shop (see counter.py)
         self.marsh = None                       # the way across the marsh, and what it has cost (see marsh.py)
         self.hopes = None                       # the slips in the jar in the church porch (see hopes.py)
+        self.album = None                       # the photographs (see album.py)
         self.bells = None                       # how the ringing has gone (see bells.py)
         self.museum = None                      # what is in the cabinet in the hall (see museum.py)
         self.jigsaw = None                      # the one on the corner table in the pub (see jigsaw.py)
@@ -296,6 +297,7 @@ class Village:
             museum.watch(self)
             wassail.watch(self)
             hopes.watch(self)
+            album.watch(self)
             visiting.watch(self)
             allotments.watch(self)
             if now % 60 == 0:
@@ -654,6 +656,7 @@ class Village:
                 self.recall(person, w, 8, f"{w.first} was there when {person.first} {what}")
 
     def _event_ends(self, event):
+        album.occasion(self, event)
         if event["key"] == "council":
             return council.meet(self, [p for p in self.living() if p.place == event["place"]])
         if event["key"] == "panto" or not event["grand"] and event["key"] not in ("sport", "quiz", "dartsnight"):
@@ -1009,12 +1012,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes", "album"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, thawed=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, album=lambda: None, thawed=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

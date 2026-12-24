@@ -1416,3 +1416,19 @@ HAND = {      # how each sort of person writes a slip
 }
 HOPE_YES = ["{a} went pink, and asked who told you, and then looked at the floor and said yes.", "{a} said 'I don't know what you mean', in a way that meant that you had it right.", "{a} looked round to see who was listening, and nodded."]
 HOPE_NO = ["{a} has no idea what you are talking about, and would now like to.", "It was not {a}, who has told you what they would have written, at length.", "{a} says no, and that it's a very good jar, though.", "Not {a}. You have been asked whether you are feeling quite well."]
+
+
+# ---------------------------------------------------------------------------
+# The photograph album
+# ---------------------------------------------------------------------------
+ALBUM_TITLES = {
+    "newyear": "The New Year's Day walk", "wassail": "Singing to the apple trees", "pancake": "The Pancake Race, afterwards", "eggs": "The egg hunt", "mayday": "May Day", "midsummer": "Midsummer, before the sandwiches", "fete": "The Village Fete",
+    "harvest": "The Harvest Supper", "veg": "The vegetable show, and some of the vegetables' owners", "halloween": "Hallowe'en", "bonfire": "Bonfire Night, from a safe distance", "carols": "Carols on the green", "midnight": "After the Christmas Eve service", "christmas": "Christmas morning",
+    "boxing": "The Boxing Day football, both sides", "panto": "The pantomime, cast and survivors", "nye": "New Year's Eve, just before", "wedding": "The wedding of {a} and {b}",
+}
+ALBUM_WRONG = ["thumb", "blink", "blur", "crooked", "dog", "heads", "bird"]
+ALBUM_NOTES = {
+    "thumb": "The thumb is the photographer's.", "blink": "{a} blinked. {a} always blinks.", "blur": "{a} was asked to stand still.", "crooked": "It was the photographer who was crooked. The ground is quite flat.", "dog": "Nobody knows whose dog that is.",
+    "heads": "It is a very good likeness of everybody's coats.", "bird": "The bird was not invited, and has the best expression.",
+}
+ALBUM_CHEESE = ["Everybody has said 'Cheese', except for one, who said 'Is it on?'", "You got them all in. Two of them were not even looking at each other.", "There was a click, and then everybody asked to see it, and then nobody liked it.", "It has come out very well. You can nearly tell who they are."]

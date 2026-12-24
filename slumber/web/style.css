@@ -422,3 +422,4 @@ div.option.wrong { text-decoration: line-through; }
 .slip .row { margin-top: 8px; }
 .slip .action { text-align: left; }
 .bench ~ p.answer { margin-top: 10px; }
+.print ~ .row { margin: 10px 0; align-items: center; }
