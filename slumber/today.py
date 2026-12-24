@@ -5,7 +5,7 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire
+from . import allotments, almanac, christmas, council, dinner, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -54,6 +54,9 @@ def suggestions(village):
 
     if football.is_open(village) and not football.current(village)["shootout"]:
         add(97, "The Top End is playing the Bottom End on the green. It is going to be penalties, and nobody can get up.", "Take them", "football")
+
+    if maypole.is_open(village) and not maypole.current(village)["goes"]:
+        add(97, "It is May Day, and there are eight ribbons. Nobody can agree who is to hold which.", "Sort them out", "maypole")
 
     guy = bonfire.current(village)
     if guy and guy["lit"] is None and bonfire.on_the_map(village):

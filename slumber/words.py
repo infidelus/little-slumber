@@ -1458,3 +1458,11 @@ FIREWORK_DUD = ["It went \u2018fzzt\u2019. Everybody was told to stand back, and
 FIREWORK_VERDICT = ["Most people preferred the soup to the fireworks.", "The fireworks were agreed to have been fireworks.", "The fireworks were very good, and somebody\u2019s neck hurts from looking up.", "Nobody has ever seen fireworks like it. They were heard in Much Fretting, where they were cross."]
 FIREWORK_BOX = ["The fireworks all went off at once, in the box, and it was over in nine seconds.", "The fireworks were let off in the order that they came out of the box, by somebody who had lost their glasses.", "There was one rocket. It is thought to be in the vicarage gutter."]
 FIREWORK_ADVICE = ["Start small. You want somewhere to go.", "Never let off a quiet one after a loud one. It is like whispering after a brass band.", "Nobody goes \u2018ooh\u2019 at the same one twice.", "Keep your biggest until last. That goes for most things."]
+
+
+# ---------------------------------------------------------------------------
+# May Day
+# ---------------------------------------------------------------------------
+RIBBONS = {"red": "#c4453a", "white": "#f7f2e4", "yellow": "#efc23c", "blue": "#4a7db0", "green": "#5f9452", "pink": "#e79ab4"}
+MAYPOLE_VERDICT = ["It is a pattern, in the way that spilt peas are a pattern. The pole will be undone, and everybody will say no more about it.", "Some of it is right. It is hard to say which, from here.", "That is very close. Two of them will have to change places, or three.", "It is exactly right. Nobody is to touch it. Nobody is even to lean on it."]
+MAYPOLE_LEFT = ["Nobody had told them which ribbon to hold, and the pole now looks like a parcel.", "The plait came out differently on each side.", "They have been asked to leave it as it is, since nobody can get it off."]

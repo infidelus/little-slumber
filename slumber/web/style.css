@@ -431,3 +431,8 @@ div.option.wrong { text-decoration: line-through; }
 .stock .action { text-align: left; margin: 0; }
 .stock .small { font-size: .84em; font-weight: normal; opacity: .85; }
 .guy ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.ribbons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 10px 0; }
+.ribbons button { height: 54px; padding: 0; text-align: center; border: 2px solid #0005; border-radius: 4px 4px 12px 12px; cursor: pointer; }
+.ribbons button span { display: inline-block; width: 24px; text-align: center; line-height: 24px; border-radius: 50%; background: #fffc; color: #2b2622; font-size: 18px; }
+.ribbons button[aria-pressed=true] { transform: translateY(-7px); border-color: #fff; }
+.ribbons button:disabled { cursor: default; }

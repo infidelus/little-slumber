@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
+from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, council, counter, diaries, dinner, eggs, fete, fishing, football, christmas, ghosts, gossip, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stranger, theatre, today, visiting, wassail, wildlife, words
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -2019,6 +2019,70 @@ class BonfireNight(unittest.TestCase):
         self.assertEqual(set(words.GUY_FATES), set(words.GUY_ENDS))
 
 
+class MayDay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2027, 5, 1), warm_up=1)
+        cls.v.run(9 * 60 + 30 - cls.v.minute % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_a_plait(self):
+        ribbons = list("abcdefgh")
+        grid = maypole.plait(ribbons)
+        self.assertEqual({x for row in grid for x in row}, set(ribbons))
+        for r in range(7):
+            for c in range(8):
+                way = 1 if (r + c) % 2 == 0 else -1                 # clockwise ribbons move one along with every row, and the rest move back
+                self.assertEqual(grid[r][c], grid[r + 1][(c + way) % 8])
+        self.assertEqual(maypole.alike(grid, maypole.plait(ribbons[2:] + ribbons[:2])), 100)      # it is only the pole turned round
+        self.assertLess(maypole.alike(grid, maypole.plait(ribbons[::-1])), 100)
+
+    def test_every_year_is_a_puzzle(self):
+        for seed in range(25):
+            v = self.copy()
+            v.seed, v.maypole = seed, None
+            pole = maypole.current(v)
+            self.assertEqual(sorted(pole["card"]), sorted(pole["box"]))
+            self.assertEqual(len(pole["box"]), 8)
+            self.assertLess(maypole.alike(maypole.plait(pole["card"]), maypole.plait(pole["box"])), 80)
+
+    def test_dancing(self):
+        v = self.copy()
+        page = maypole.page(v)
+        self.assertEqual((page["open"], page["left"], len(page["dancers"])), (True, 3, 8))
+        self.assertNotIn(v.maypole["card"], page.values())
+        self.assertEqual(page, maypole.page(self.copy()))
+        for wrong in (None, "red", [], ["red"] * 8, [1] * 8, page["box"][:7], [["red"]] * 8):
+            with self.assertRaises(ValueError):
+                maypole.dance(v, wrong)
+        self.assertLess(maypole.dance(v, page["box"])["alike"], 100)
+        self.assertEqual(maypole.dance(v, v.maypole["card"])["alike"], 100)
+        with self.assertRaises(ValueError):
+            maypole.dance(v, page["box"])                           # nobody is to touch it
+        v.run(5 * 60)
+        line = next(l["text"] for l in v.chronicle[::-1] if "round the maypole" in l["text"])
+        self.assertIn("just as it did in", line)
+        with self.assertRaises(ValueError):
+            maypole.dance(v, page["box"])
+        v.run(DAY)
+        self.assertEqual(maypole.page(v), dict(on=False, past=[dict(year=2027, best=100)]))
+
+    def test_only_three_goes(self):
+        v = self.copy()
+        for _ in range(maypole.GOES):
+            maypole.dance(v, maypole.page(v)["box"])
+        with self.assertRaises(ValueError):
+            maypole.dance(v, v.maypole["card"])
+
+    def test_nobody_in_charge(self):
+        v = self.copy()
+        v.run(5 * 60)
+        line = next(l["text"] for l in v.chronicle[::-1] if "round the maypole" in l["text"])
+        self.assertTrue(any(line.endswith(end) for end in words.MAYPOLE_LEFT))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -2373,7 +2437,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/today", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

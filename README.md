@@ -99,6 +99,8 @@ and everything below can be reached from there. Or just watch.
 - **Look in the jar in the church porch.** People leave slips in it about things they would like and would
   never ask for. Work out whose they are, and see to it quietly. If somebody wants a different hat, they
   will wear it.
+- **Sort out the maypole.** On the first of May, decide who holds which ribbon. That is the only thing that
+  settles what the plait looks like, and somebody has an old photograph of how it should be.
 - **Dress the guy.** From 29 October he sits outside the shop. People pay to see a neighbour made out of straw,
   but only once. The pennies buy fireworks, and on Bonfire Night you light them, in whatever order you chose.
 - **Turn over the photograph album.** Somebody lines everybody up at every wedding, fete and christening, and
@@ -134,6 +136,7 @@ and everything below can be reached from there. Or just watch.
 | --- | --- |
 | ![The museum, where nothing is quite what it says on the card](docs/museum.jpg) | ![A jigsaw of the village, in the village pub](docs/jigsaw.jpg) |
 | ![Minding the shop, where nobody will say what they want](docs/shop.jpg) | ![Singing to the apple trees on Twelfth Night](docs/wassail.jpg) |
+| ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![A wedding, in the photograph album](docs/album.jpg) | ![Hopes that nobody has signed, in the church porch](docs/hopes.jpg) |
 
@@ -233,6 +236,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/counter.py` | Minding the shop |
 | `slumber/marsh.py` | The way across the marsh |
 | `slumber/hopes.py` | The jar in the church porch |
+| `slumber/maypole.py` | May Day, and the plait on the maypole |
 | `slumber/bonfire.py` | Bonfire Night: the guy and the fireworks |
 | `slumber/album.py` | The photograph album |
 | `slumber/museum.py` | The museum, and its curator |
