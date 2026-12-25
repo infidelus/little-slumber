@@ -122,6 +122,8 @@ def events_on(day):
         add("harvest", "the Harvest Supper", "hall", 18.5, 21.5, 0.85, True)
     if day in vegetable_shows(day.year):
         add("veg", show_name(day), "hall", 14, 16, 0.75, True)
+    if day.month == 6 and weekday == 3 and 8 <= day.day <= 14:
+        add("sportsday", "school sports day", "green", 13.5, 15.25, 0.45)
     if is_baking_day(day):
         add("bakeoff", "the bake-off", "hall", 14, 16, 0.75, True)
     if md == (10, 31):

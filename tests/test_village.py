@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4230,6 +4230,71 @@ class TheFlood(unittest.TestCase):
         self.assertEqual((flood.level(self.v), flood.page(self.v)["on"]), (0, False))
 
 
+class SportsDay(unittest.TestCase):
+    """Three races, a tape, and somebody with a thumb on an egg."""
+
+    def setUp(self):
+        self.v = Village(8, date(2027, 6, 10), warm_up=0)
+        self.v.run(14 * 60 - self.v.minute % DAY)
+        self.races = sportsday.current(self.v)["races"]
+
+    def test_it_is_one_school_day_a_year(self):
+        for year in range(2025, 2040):
+            days = [d for d in (date(year, 5, 25) + timedelta(days=n) for n in range(40)) if any(e["key"] == "sportsday" for e in almanac.events_on(d))]
+            self.assertEqual([(d.month, d.weekday()) for d in days], [(6, 3)])
+            self.assertTrue(self.v._school_is_open(days[0]))
+
+    def test_everybody_who_is_running_is_there(self):
+        for race in self.races:
+            self.assertEqual(len(set(race["order"])), 5)
+            for i in race["order"]:
+                self.assertEqual(self.v.people[i].place, "green")
+
+    def test_the_races_make_sense_in_any_village(self):
+        for seed in range(12):
+            v = Village(seed, date(2027, 6, 10), warm_up=0)
+            v.run(14 * 60 - v.minute % DAY)
+            for race in sportsday.current(v)["races"]:
+                times = sorted(r["time"] for r in race["runners"])
+                self.assertEqual([r["id"] for r in sorted(race["runners"], key=lambda r: r["time"])], race["order"])
+                self.assertTrue(all(b - a > 0.1 for a, b in zip(times, times[1:])))
+                self.assertIn(race["cheat"], race["order"] + [""])
+            self.assertFalse({r["id"] for r in sportsday.current(v)["races"][2]["runners"]} & {r["id"] for r in sportsday.current(v)["races"][0]["runners"]})
+
+    def test_one_of_the_crowd_can_be_trusted(self):
+        for n, race in enumerate(self.races):
+            fair = sportsday.page(self.v)["races"][n]["crowd"][0]
+            for i in race["order"][:2]:
+                self.assertIn(self.v.people[i].first, fair["text"])
+            self.assertEqual("somebody" in fair["text"], bool(race["cheat"]))
+
+    def test_marks(self):
+        for n, race in enumerate(self.races):
+            wrong = next(i for i in race["order"] if i != race["cheat"])
+            sportsday.call(self.v, n, race["order"][0], race["cheat"] if n else wrong)
+        self.assertEqual([r["called"]["marks"] for r in self.races], [1, 2, 2])
+        self.v = Village.from_dict(json.loads(json.dumps(self.v.to_dict())))
+        self.v.run(2 * 60)
+        past = sportsday.page(self.v)["past"][0]
+        self.assertEqual((past["marks"], past["called"]), (5, 3))
+        self.assertNotIn(self.races[2]["cheat"], [past["table"][2]["id"]])
+
+    def test_things_that_nobody_could_have_seen(self):
+        a, cheat = self.races[0]["order"][0], self.races[0]["cheat"]
+        for n, first, who in ((1, a, cheat), (-1, a, cheat), (True, a, cheat), (0, "nobody", cheat), (0, None, cheat), (0, a, "p999"), (0, a, None), (0, [a], cheat)):
+            with self.assertRaises(ValueError):
+                sportsday.call(self.v, n, first, who)
+        sportsday.call(self.v, 0, a, cheat)
+        with self.assertRaises(ValueError):
+            sportsday.call(self.v, 0, a, cheat)
+
+    def test_it_goes_on_without_you(self):
+        self.v.run(2 * 60)
+        self.assertEqual(sportsday.page(self.v)["past"][0]["called"], 0)
+        with self.assertRaises(ValueError):
+            sportsday.call(self.v, 0, self.races[0]["order"][0], "")
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4584,7 +4649,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
