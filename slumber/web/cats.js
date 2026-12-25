@@ -8,11 +8,13 @@ function catPortrait(cat) {
   c.scale(2, 2); c.fillStyle = "#b9c9b2"; c.fillRect(0, 0, w, h); c.fillStyle = "#a5533f"; c.beginPath(); c.ellipse(w / 2, h - 18, 120, 15, 0, 0, 7); c.fill();
   c.lineWidth = 2; c.strokeStyle = line; c.lineJoin = c.lineCap = "round"; c.fillStyle = cat.colour;
   const x = w / 2, floor = h - 18, shape = (draw) => { c.beginPath(); draw(); c.fill(); c.stroke(); };
-  c.save(); c.lineWidth = 15; c.beginPath(); c.moveTo(x + fat * .7, floor - 8); c.quadraticCurveTo(x + fat + 42, floor - 2, x + fat + 24, floor - 44); c.stroke(); c.strokeStyle = cat.colour; c.lineWidth = 11; c.stroke(); c.restore();
+  const m = cat.marks, white = pale ? "#ffffff" : "#f4efe2";
+  c.save(); c.lineWidth = 15; c.beginPath(); c.moveTo(x + fat * .7, floor - 8); if (m.tail === "bent") { c.lineTo(x + fat + 26, floor - 10); c.lineTo(x + fat + 18, floor - 34); c.lineTo(x + fat + 38, floor - 52); } else c.quadraticCurveTo(x + fat + 42, floor - 2, x + fat + 24, floor - 44); c.stroke(); c.strokeStyle = cat.colour; c.lineWidth = 11; c.stroke(); c.restore();
   shape(() => c.ellipse(x, floor - 52, fat, 54, 0, 0, 7));
-  shape(() => { c.moveTo(x - 27, 66); c.lineTo(x - 25, 30); c.lineTo(x - 5, 48); }); shape(() => { c.moveTo(x + 27, 66); c.lineTo(x + 25, 30); c.lineTo(x + 5, 48); });
+  shape(() => { c.moveTo(x - 27, 66); c.lineTo(x - 25, 30); c.lineTo(x - 5, 48); }); shape(() => { c.moveTo(x + 27, 66); c.lineTo(x + 25.7, 44); if (m.ears === "torn") { c.lineTo(x + 17, 43); c.lineTo(x + 24, 36); } c.lineTo(x + 25, 30); c.lineTo(x + 5, 48); });
   shape(() => c.ellipse(x, 71, 32, 27, 0, 0, 7));
-  for (const s of [-1, 1]) shape(() => c.ellipse(x + s * 13, floor - 3, 11, 6, 0, 0, 7));
+  if (m.feet === "white") c.fillStyle = white; for (const s of [-1, 1]) shape(() => c.ellipse(x + s * 13, floor - 3, 11, 6, 0, 0, 7));
+  if (m.collar === "bell") { c.save(); c.strokeStyle = "#b8412f"; c.lineWidth = 5; c.beginPath(); c.arc(x, 74, 29, .75, Math.PI - .75); c.stroke(); c.restore(); c.fillStyle = "#e0b43c"; shape(() => c.arc(x, 105, 5.5, 0, 7)); }
   // Contented cats have their eyes shut.
   for (const s of [-1, 1]) {
     if (cat.dinners > 3) { c.beginPath(); c.arc(x + s * 13, 66, 6, .2, Math.PI - .2); c.stroke(); }
@@ -32,7 +34,7 @@ async function drawCats(number) {
     cats.map((c, i) => el("div", { className: "weighin" }, el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name), el("b", {}, `${c.dinners} dinner${c.dinners === 1 ? "" : "s"} since yesterday`))));
   const others = cat.homes.slice(1);
   fill(el("button", { className: "link", onclick: () => drawCats().catch(() => {}) }, "All the cats"), el("h2", { className: "gap" }, cat.name), catPortrait(cat),
-    el("p", {}, `Officially of ${cat.homes[0].place}. ${cat.build}`),
+    el("p", {}, `Officially of ${cat.homes[0].place}. ${cat.build} ${cat.text}`),
     others.length ? [el("h3", {}, "Also answers to"), others.map(o => el("div", { className: "weighin" }, el("span", {}, `\u201c${o.name}\u201d`, el("i", {}, `at ${o.place}`)), el("b", {}, `${o.meals} dinners`))),
       el("p", { className: "quiet gap" }, cat.known ? "This has all come out. It has made no difference." : others.length === 1 ? "Neither household knows about the other. Nobody has asked the cat." : "None of them know about the rest. Nobody has asked the cat.")]
       : el("p", { className: "quiet" }, "Nobody else has claimed it yet, but it is working on that."),

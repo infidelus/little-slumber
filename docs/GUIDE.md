@@ -147,6 +147,9 @@ There are [pictures](PICTURES.md) as well.
   say who won, and who had a thumb on the egg.
 - **Look closely at the scarecrows.** In the second week of August there are seven of them round the village. Six of them look like
   somebody you know. The crows won’t go near the seventh. You can make one of your own as well.
+- **Find out what the Beast is.** One night around the end of September, somebody on their way home sees something in the dark, and
+  it gets bigger every time that anybody sees it. It is really one of the five cats. Everybody gets the size wrong, and one other
+  thing right. When you know which cat it is, you can tell them, or not.
 - **Win the bake-off.** On the Monday before the second Saturday in October, somebody finds an old recipe with a stain on
   it. You have four practice cakes to work out what it said. Each one comes out looking like whatever is wrong with it, and
   two people can taste it, but everybody only notices one sort of thing.

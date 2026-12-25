@@ -737,3 +737,12 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .slate small { display: block; font-size: 15px; }
 .slate b { font: 34px/1.1 Fell, Georgia, serif; }
 .slate div + div { border-left: 1px solid #f1ede066; }
+
+/* The Beast: the five suspects */
+.prowlers { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; margin: 10px 0; }
+#content .prowler { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 8px; font: inherit; color: #33241a; background: #b9c9b2; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+#content .prowler canvas { width: 110px; height: 82px; }
+#content .prowler b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 17px; line-height: 1.15; text-align: center; }
+#content .prowler:hover:not(:disabled), #content .prowler:focus-visible { border-color: var(--brass); }
+#content .prowler:disabled { cursor: default; }
+#content .prowler.ruled { opacity: .55; }

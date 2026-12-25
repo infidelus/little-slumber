@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -92,6 +92,13 @@ def everything(village):
     driver = asking.waiting(village)
     if driver:
         add(54, f"There is a van at the side of the road with {driver['thing']} in it, and the driver is looking at a map upside down.", "Tell them the way", "asking")
+
+    seen = beast.current(village)
+    if seen and not seen["solved"]:
+        times = len(seen["seen"])
+        add(82, "Somebody has seen something in the dark. It was bigger than a cat." if times == 1 else f"The Beast has been seen {'twice' if times == 2 else f'{times} times'} now, and it is getting bigger.", "Hear what they saw", "beast")
+    elif seen and not seen.get("quiet"):
+        add(82, "You know what the Beast is, and nobody else does.", "Decide what to say", "beast")
 
     if walling.is_open(village):
         add(46, "There is a gap in the wall at Far Field, and the sheep have noticed.", "Mend it", "walling")

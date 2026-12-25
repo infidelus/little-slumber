@@ -6,7 +6,7 @@ somebody is in, it may be fed, and a household that has fed a cat often enough
 gives it a name and starts to think of it as theirs. Sooner or later two of the
 households compare notes.
 """
-from . import words
+from . import beast, words
 
 DAY = 1440
 OURS_NOW = 6                   # this many meals, and they have given it a name
@@ -104,13 +104,13 @@ def _found_out(village, cat, people):
 
 def board(village):
     """For the browser: every cat, and everybody it has taken in."""
-    found = []
+    found, marks = [], beast.marks(village)
     for number, cat in enumerate(village.cats):
         tidy(cat)
         homes = [dict(place=village.place_name(place), name=name, meals=cat["meals"].get(place, 0), official=place == cat["home"])
                  for place, name in [(cat["home"], cat["name"]), *sorted(cat["aliases"].items(), key=lambda a: -cat["meals"].get(a[0], 0))]]
         recent = [r for r in cat["round"] if village.minute - r[0] < DAY]
-        found.append(dict(number=number, name=cat["name"], colour=cat["colour"], homes=homes, known=cat["known"], dinners=len(recent),
+        found.append(dict(number=number, name=cat["name"], colour=cat["colour"], marks=marks[number], text=beast.describe(marks[number]), homes=homes, known=cat["known"], dinners=len(recent),
                           build=words.CAT_BUILDS[min(len(recent), len(words.CAT_BUILDS) - 1)],
                           round=[dict(at=village.clock(t), day="today" if t // DAY == village.minute // DAY else "yesterday", dish=dish, place=village.place_name(place),
                                       by=dict(id=who, name=village.people[who].name)) for t, place, who, dish in recent[::-1]]))

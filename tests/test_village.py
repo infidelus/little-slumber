@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5089,6 +5089,109 @@ class TheDartboard(unittest.TestCase):
         self.assertEqual(darts.page(v)["game"]["n"], 0)
 
 
+class TheBeast(unittest.TestCase):
+    """What was seen in the dark, and what was really there."""
+
+    def village(self, days=6, seed=5):
+        v = Village(seed, date(2026, 9, 20), warm_up=0)
+        while not beast.current(v):
+            v.run(10)
+        v.run(days * DAY)
+        return v
+
+    def test_there_really_was_a_cat(self):
+        v = Village(3, date(2026, 9, 20), warm_up=0)
+        seen = 0
+        for _ in range(24 * 144):
+            v.run(10)
+            now = beast.current(v)
+            if now and len(now["seen"]) > seen:
+                seen = len(now["seen"])
+                last, cat = now["seen"][-1], v.cats[now["cat"]]
+                self.assertTrue(v.is_dark())
+                self.assertEqual(last["t"], v.minute)
+                # It may have moved on by a few steps since then, in the same minute.
+                self.assertLessEqual(abs(last["at"][0] - cat["x"]) + abs(last["at"][1] - cat["y"]), 4)
+                who = v.people[last["who"]]
+                self.assertLessEqual(abs(who.x - cat["x"]) + abs(who.y - cat["y"]), 13)
+                self.assertEqual(last["mark"], beast.marks(v)[now["cat"]][last["part"]])
+        self.assertGreaterEqual(seen, 4)
+        self.assertIsNone(beast.current(v))
+        self.assertEqual([p["year"] for p in v.beast["past"]], [2026])
+
+    def test_no_two_cats_are_marked_the_same(self):
+        for seed in range(20):
+            v = Village(seed, date(2026, 6, 1), warm_up=0)
+            found = beast.marks(v)
+            self.assertEqual(len({tuple(m.values()) for m in found}), len(v.cats))
+            self.assertEqual(found, beast.marks(v))
+
+    def test_it_can_be_worked_out(self):
+        v = self.village()
+        shown = beast.page(v)
+        self.assertIsNone(shown["cat"])
+        fits = [n for n, c in enumerate(shown["cats"]) if all(c["marks"][s["part"]] == s["mark"] for s in shown["seen"])]
+        self.assertEqual(fits, [v.beast["now"]["cat"]])
+        self.assertGreater(shown["seen"][-1]["tall"], shown["seen"][0]["tall"])
+
+    def test_every_mark_can_be_described(self):
+        for answers in beast.MARKS.values():
+            for mark in answers:
+                self.assertEqual(len(beast.SAID[mark]), 3)
+                self.assertIn(mark, beast.PLAIN)
+
+    def test_one_cat_a_day(self):
+        v = self.village()
+        real = v.beast["now"]["cat"]
+        wrong = [n for n in range(5) if n != real]
+        for bad in (True, "0", 5, -1, None, 1.0):
+            self.assertRaises(ValueError, beast.accuse, v, bad)
+        self.assertIn("isn’t", beast.accuse(v, wrong[0]))
+        self.assertRaises(ValueError, beast.accuse, v, real)
+        self.assertRaises(ValueError, beast.decide, v, True)
+        v.run(DAY)
+        self.assertRaises(ValueError, beast.accuse, v, wrong[0])
+        self.assertIn(v.cats[real]["name"], beast.accuse(v, real))
+        self.assertRaises(ValueError, beast.accuse, v, real)
+        self.assertEqual(beast.page(v)["cat"], real)
+
+    def test_telling_and_not_telling(self):
+        for tell, how in ((True, "told"), (False, "quiet")):
+            v = self.village()
+            name = v.cats[v.beast["now"]["cat"]]["name"]
+            beast.accuse(v, v.beast["now"]["cat"])
+            self.assertRaises(ValueError, beast.decide, v, "yes")
+            beast.decide(v, tell)
+            if tell:
+                self.assertIsNone(beast.current(v))
+                self.assertIn(name, v.chronicle[-1]["text"])
+            else:
+                self.assertRaises(ValueError, beast.decide, v, False)
+                v.run(8 * DAY)
+                self.assertFalse([l for l in v.chronicle if l["kind"] == "beast" and "turns out" in l["text"]])
+            self.assertEqual(v.beast["past"][-1]["how"], how)
+            self.assertEqual(Village.from_dict(json.loads(v.dumps())).beast, v.beast)
+
+    def test_the_watch(self):
+        said = []
+        for seed in (3, 5, 8, 21):
+            v = self.village(5, seed)
+            said += [l["text"] for l in v.chronicle if l["kind"] == "beast" and "Beast Watch" in l["text"] or "sat out" in l["text"]]
+            self.assertIn(v.beast["now"]["watch"]["place"], beast.WHERE)
+        self.assertEqual(len(said), 4)
+
+    def test_only_once_a_year_and_only_in_the_autumn(self):
+        v = Village(5, date(2026, 6, 1), warm_up=0)
+        v.run(3 * DAY)
+        self.assertIsNone(v.beast)
+        self.assertFalse(beast.page(v)["on"])
+        self.assertIsNone(beast.on_the_map(v))
+        v = self.village(11)
+        v.run(20 * DAY)
+        self.assertEqual(len(v.beast["past"]), 1)
+        self.assertIsNone(beast.current(v))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5457,7 +5560,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

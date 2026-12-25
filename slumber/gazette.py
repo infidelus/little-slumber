@@ -35,6 +35,7 @@ HEADLINES = {
     "nature": ["NATURE STIRS", "SEEN IN THE HEDGEROW"],
     "sport": ["FROM THE GREEN", "FULL TIME", "OUR SPORTS CORRESPONDENT WRITES"],
     "tea": ["TEA IS TAKEN", "TABLE FOR TWO"],
+    "beast": ["WHAT IS IT?", "THE BEAST: HOW BIG NOW?", "LOCK UP YOUR SARDINES", "'IT LOOKED AT ME'"],
     "pie": ["MYSTERY PIE", "WHO BAKED IT?"],
 }
 SKY_WORDS = dict(clear="bright", cloud="grey", drizzle="drizzle", rain="rain", storm="storms", fog="fog",
