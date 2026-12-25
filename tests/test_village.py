@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4404,6 +4404,96 @@ class TheJumbleSale(unittest.TestCase):
             jumble.serve(v, [])
 
 
+class TheBounds(unittest.TestCase):
+    """The edge of the parish, which is only written down in the fields."""
+
+    def morning(self, seed=5):
+        v = Village(seed, date(2027, 5, 6), warm_up=0)
+        v.run(10 * 60 + 5 - v.minute % DAY)
+        return v, bounds.current(v)
+
+    def test_it_is_on_ascension_day(self):
+        for year in range(2025, 2040):
+            days = [d for d in (date(year, 4, 1) + timedelta(days=n) for n in range(90)) if any(e["key"] == "bounds" for e in almanac.events_on(d))]
+            self.assertEqual([(d - almanac.easter(year)).days for d in days], [39])
+            self.assertEqual(days[0].weekday(), 3)
+
+    def test_there_is_always_exactly_one_answer(self):
+        for seed in range(60):
+            made = bounds.make(random.Random(seed))
+            ours = set(made["ours"])
+            self.assertTrue(bounds.whole(ours))
+            self.assertIn(made["church"], ours)
+            self.assertNotIn(made["cow"], ours)
+            self.assertEqual(bounds.answers(made["known"], {made["church"]: 1, made["cow"]: 0}), [ours])
+            for i, known in enumerate(made["known"]):
+                if known is not None:
+                    self.assertEqual(bounds.sides(ours, i), known)
+
+    def test_what_counts_as_a_parish(self):
+        self.assertFalse(bounds.whole(set()))
+        self.assertTrue(bounds.whole({0}))
+        self.assertTrue(bounds.whole(set(range(36))))
+        self.assertFalse(bounds.whole({0, 35}))
+        self.assertFalse(bounds.whole({0, 7}))                                  # only touching at a corner
+        self.assertFalse(bounds.whole({7, 8, 9, 13, 15, 19, 20, 21}))           # a hole in the middle
+
+    def test_the_answer_is_a_secret_until_you_have_it(self):
+        v, now = self.morning()
+        self.assertIsNone(bounds.page(v)["ours"])
+        bounds.walk(v, now["ours"])
+        self.assertEqual(bounds.page(v)["ours"], now["ours"])
+
+    def test_walking_the_wrong_way(self):
+        v, now = self.morning()
+        for wrong in ([], [now["cow"]], list(range(36)), [i for i in now["ours"] if i != now["church"]], [now["church"]], [36], [-1], [True], [0, 0], None, "0", [[0]], [0.0]):
+            with self.assertRaises(ValueError):
+                bounds.walk(v, wrong)
+        with self.assertRaises(ValueError):
+            bounds.ditch(v, "keep")
+        self.assertFalse(now["done"])
+
+    def test_old_people_are_always_right(self):
+        v, now = self.morning()
+        mine = {now["church"]}
+        for n in range(bounds.HELP):
+            bounds.ask(v, sorted(mine))
+            told = now["told"][-1]
+            self.assertEqual(told["ours"], told["field"] in now["ours"])
+            self.assertNotEqual(told["field"] in mine, told["ours"])
+            mine ^= {told["field"]}
+            self.assertTrue(all(1900 < int(year) < 2027 for year in re.findall(r"[0-9]{4}", told["text"])))
+        with self.assertRaises(ValueError):
+            bounds.ask(v, sorted(mine))
+        v, now = self.morning()
+        with self.assertRaises(ValueError):
+            bounds.ask(v, now["ours"])
+
+    def test_the_ditch(self):
+        for answer in bounds.DITCH:
+            v, now = self.morning()
+            bounds.walk(v, now["ours"])
+            for bad in ("", "sell", None, ["keep"]):
+                with self.assertRaises(ValueError):
+                    bounds.ditch(v, bad)
+            bounds.ditch(v, answer)
+            with self.assertRaises(ValueError):
+                bounds.ditch(v, answer)
+            v = Village.from_dict(json.loads(json.dumps(v.to_dict())))
+            v.run(3 * 60)
+            line = next(l["text"] for l in v.chronicle if l["text"].startswith("The bounds of the parish"))
+            self.assertIn("ditch", line)
+            self.assertNotRegex(line, "[{}]")
+            self.assertTrue(bounds.page(v)["past"][0]["done"])
+
+    def test_it_goes_on_without_you(self):
+        v, now = self.morning()
+        v.run(60)
+        self.assertTrue(all(v.people[i].place == "field" for i in now["walkers"]))
+        v.run(3 * 60)
+        self.assertFalse(bounds.page(v)["past"][0]["done"])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4758,7 +4848,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

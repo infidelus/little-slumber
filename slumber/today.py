@@ -7,7 +7,7 @@ off the list. Looking at the list changes nothing.
 """
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -124,6 +124,8 @@ def suggestions(village):
 
     if pig.current(village):
         add(98, f"{pig.name(village)} the pig has got out, and {'somebody has to get her home' if pig.current(village)['found'] else 'there are footprints'}.", "Get a bucket" if pig.current(village)["found"] else "Follow them", "pig")
+    if bounds.is_open(village) and not bounds.current(village)["done"]:
+        add(95, "They are beating the bounds this morning, and nobody can remember where the bounds are.", "Pick up a stick", "bounds")
     if jumble.is_open(village) and jumble.current(village)["turn"] < len(jumble.current(village)["queue"]):
         add(95, "The jumble sale is on, and nobody is minding the stall.", "Go behind the table", "jumble")
     if sportsday.is_open(village) and not all(race["called"] for race in sportsday.current(village)["races"]):

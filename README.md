@@ -127,6 +127,8 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Beat the bounds.** On the morning of Ascension Day, everybody walks round the edge of the parish and hits it with sticks. Work
+  out where the edge is from what the fields remember. There is only ever one answer, except about the ditch.
 - **Mind the stall at the jumble sale.** On the last Saturday in April, nearly everything on the table was once a present from
   somebody in the room. Get it out of sight before they reach you, and think twice about the vase.
 - **Hold the tape at sports day.** On the second Thursday afternoon in June there are three races on the green, and you have to
@@ -195,6 +197,7 @@ Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![Thirty-six fields, and a yellow line round some of them](docs/fields.jpg) | ![A line of people with sticks, walking round the parish](docs/sticks.jpg) |
 | ![A table of jumble, with two things pushed underneath it](docs/jumble.jpg) | ![Somebody in a very good coat, and a vase](docs/vase.jpg) |
 | ![Five people with eggs, and one of them with a thumb on it](docs/eggs.jpg) | ![Five people in sacks, all of them playing fair for once](docs/sacks.jpg) |
 | ![A lane, some sandbags, and water that has been stopped](docs/sandbags.jpg) | ![A very wide river, with a gnome in it](docs/flood.jpg) |
@@ -327,6 +330,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/bounds.py` | Beating the bounds, and eleven feet of ditch |
 | `slumber/jumble.py` | The jumble sale, and whose present it was |
 | `slumber/sportsday.py` | School sports day, and who was cheating |
 | `slumber/flood.py` | The day the river comes up, and exactly how many sandbags it takes |

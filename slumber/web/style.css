@@ -674,3 +674,11 @@ canvas.sky.held { cursor: grabbing; }
 
 /* The jumble sale */
 .smudge { display: inline-block; width: 46px; height: 11px; border-radius: 50% 40% 55% 45%; background: radial-gradient(ellipse at 45% 50%, #7d8f9e 30%, #7d8f9e66 75%, transparent); vertical-align: middle; }
+
+/* Beating the bounds: the fields are buttons, laid over the picture of them */
+.parish { position: relative; margin: 12px 0; line-height: 0; }
+.parish .bench { margin: 0; }
+.acres { position: absolute; inset: 3.2%; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); }
+.acres:empty { display: none; }
+.acre { padding: 0; min-width: 0; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.acre:hover { background: #fff3; }

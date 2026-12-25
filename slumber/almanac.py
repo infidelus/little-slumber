@@ -124,6 +124,8 @@ def events_on(day):
         add("veg", show_name(day), "hall", 14, 16, 0.75, True)
     if day.month == 6 and weekday == 3 and 8 <= day.day <= 14:
         add("sportsday", "school sports day", "green", 13.5, 15.25, 0.45)
+    if day == east + timedelta(days=39):
+        add("bounds", "beating the bounds", "field", 10, 12.5, 0.4, True)
     if day.month == 4 and weekday == 5 and day.day >= 24:
         add("jumble", "the jumble sale", "hall", 14, 16, 0.55, True)
     if is_baking_day(day):
