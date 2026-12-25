@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import raft, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -206,6 +206,14 @@ def everything(village):
     chart = treasure.current(village)
     if chart:
         add(58, f"{'You have a treasure map, and nobody has found the treasure yet' if chart['mended'] else 'There was a treasure map behind a picture in the museum. It is in five pieces'}.", "Look at the map", "treasure")
+    rafts = raft.current(village)
+    if raft.is_open(village):
+        last = rafts["day"] == village.minute // DAY
+        if last or not rafts["mine"]:
+            add(90 if last and not rafts["mine"] else 63, f"The raft race is {'this afternoon' if last else 'on Saturday'}, and {'yours is ready' if rafts['mine'] else 'there is a barn door, and a heap of things that might float'}.", "Have another look at it" if rafts["mine"] else "Build a raft", "raft")
+    elif rafts and rafts["result"] and village.minute // DAY == rafts["day"]:
+        add(88 if not rafts["told"] else 57, "The rafts are on the river, or in it." if not rafts["told"] else "The raft race is over, and most of the rafts have been found.", "Watch the race", "raft")
+
     if bakeoff.is_open(village):
         cake = bakeoff.current(village)
         last = cake["day"] == village.minute // DAY

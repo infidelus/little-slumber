@@ -145,6 +145,9 @@ There are [pictures](PICTURES.md) as well.
   right people. Then the judge comes round, and you can run on ahead.
 - **Hold the tape at sports day.** On the second Thursday afternoon in June there are three races on the green, and you have to
   say who won, and who had a thumb on the egg.
+- **Build a raft.** In the last week of July there is a barn door, with eight places underneath it, and a heap of things that might
+  float. Whether they do is worked out properly, so think about what lets the water in, and who is heavier. The race is on the
+  Saturday afternoon, and there are three other rafts.
 - **Look closely at the scarecrows.** In the second week of August there are seven of them round the village. Six of them look like
   somebody you know. The crows won’t go near the seventh. You can make one of your own as well.
 - **Find out what the Beast is.** One night around the end of September, somebody on their way home sees something in the dark, and

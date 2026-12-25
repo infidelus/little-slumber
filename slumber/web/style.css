@@ -746,3 +746,17 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 #content .prowler:hover:not(:disabled), #content .prowler:focus-visible { border-color: var(--brass); }
 #content .prowler:disabled { cursor: default; }
 #content .prowler.ruled { opacity: .55; }
+
+/* The raft race: the raft stays put while you go through the heap */
+.slipway { position: sticky; top: -22px; padding-top: 8px; z-index: 2; background: var(--enamel); padding-bottom: 4px; }
+.slipway canvas { touch-action: pan-y; cursor: grab; }
+.slipway p { margin: 6px 0; min-height: 2.6em; }
+.raftname { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 14px 0; }
+#content .raftname select { font: inherit; padding: 6px 8px; color: #33241a; background: #f7efd9; border: 0; border-radius: 4px; }
+.junkheap { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+#content .junk { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 10px; font: inherit; font-size: 15px; line-height: 1.25; text-align: left; color: #33241a; background: #e6d9b0; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+#content .junk b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 17px; line-height: 1.1; }
+#content .junk i { margin-top: auto; font-size: 14px; color: #6d3b1f; }
+#content .junk.used { background: #b9c9b2; }
+#content .junk[aria-pressed=true] { border-color: var(--brass); }
+#content .junk:not(.used):hover { background: #fffaf0; }

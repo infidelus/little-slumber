@@ -87,6 +87,11 @@ def is_drawing_day(day):
     return day.weekday() == 0 and day.day > 7 and day.month != 8 and not (day.month == 12 and day.day > 20) and (day.month, day.day) not in ((10, 31), (6, 21))
 
 
+def is_raft_day(day):
+    """The last Saturday in July."""
+    return day.month == 7 and day.weekday() == 5 and day.day >= 25
+
+
 def is_baking_day(day):
     """The second Saturday in October."""
     return day.month == 10 and day.weekday() == 5 and 8 <= day.day <= 14
@@ -128,6 +133,8 @@ def events_on(day):
         add("bounds", "beating the bounds", "field", 10, 12.5, 0.4, True)
     if day.month == 4 and weekday == 5 and day.day >= 24:
         add("jumble", "the jumble sale", "hall", 14, 16, 0.55, True)
+    if is_raft_day(day):
+        add("rafts", "the raft race", "bridge", 14, 15.5, 0.75, True)
     if is_baking_day(day):
         add("bakeoff", "the bake-off", "hall", 14, 16, 0.75, True)
     if md == (10, 31):

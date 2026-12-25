@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5192,6 +5192,108 @@ class TheBeast(unittest.TestCase):
         self.assertIsNone(beast.current(v))
 
 
+class TheRaftRace(unittest.TestCase):
+    """Whether it floats, and whether it gets there."""
+
+    def village(self, seed=5):
+        v = Village(seed, date(2027, 7, 27), warm_up=0)
+        v.run(DAY)
+        self.assertTrue(raft.is_open(v))
+        return v
+
+    def something(self, v):
+        """A raft that will get there, from what is in the heap."""
+        now, dice = raft.current(v), random.Random(1)
+        two = now["hands"][:2]
+        for _ in range(50):
+            layout, seats = raft._throw_together(dice, now["pile"], [(0, *h[1:]) for h in two], 14)
+            if raft.sail(layout, [(seats[i], *two[i][1:]) for i in (0, 1)])["time"]:
+                return [list(one) for one in layout], [[two[i][0], seats[i]] for i in (0, 1)]
+        self.fail("nothing in the heap floats")
+
+    def test_the_water_holds_up_what_it_weighs(self):
+        eight = [("bottles", at) for at in range(8)]                    # not that you could have eight of them
+        crew = [(1, 60), (6, 60)]
+        depth, lean = raft.settle(eight, crew)
+        self.assertAlmostEqual(lean, 0, places=2)
+        self.assertAlmostEqual(depth, (raft.DECK + 8 + 120) / (8 * 27), places=2)
+        barrels = [("barrel", at) for at in range(8)]
+        self.assertGreater(raft.settle(barrels, [(6, 60), (4, 60)])[1], .02)    # both at one end
+        self.assertLess(raft.settle(barrels, [(1, 60), (3, 60)])[1], -.02)
+        self.assertIsNone(raft.settle(eight, [(6, 60), (7, 60)]))               # and that turns over
+        self.assertIsNone(raft.settle(eight[:4], crew))
+
+    def test_some_things_let_the_water_in(self):
+        crew = [(1, 60), (6, 60)]
+        for kind, sinks in (("chest", True), ("barrel", False), ("bale", True)):
+            made = [(kind, at) for at in range(8)]
+            before, after = raft.settle(made, crew, 0), raft.settle(made, crew, 30)
+            self.assertEqual(after is None or after[0] > before[0] + .01, sinks, kind)
+
+    def test_somebody_falls_off(self):
+        went = raft.sail([("pool", 0), ("pool", 3)], [(0, 80, 1.0), (7, 85, 1.0)])
+        self.assertTrue(went["fell"])
+        self.assertEqual(went, raft.sail([("pool", 0), ("pool", 3)], [(0, 80, 1.0), (7, 85, 1.0)]))
+
+    def test_the_heap_can_always_be_done(self):
+        for seed in range(8):
+            v = self.village(seed)
+            now = raft.current(v)
+            self.assertEqual(len(set(now["pile"])), 8)
+            everybody = [c[0] for r in now["rafts"] for c in r["crew"]] + [h[0] for h in now["hands"]]
+            self.assertEqual(len(set(everybody)), 10)
+            self.something(v)
+
+    def test_what_is_not_a_raft(self):
+        v = self.village()
+        layout, crew = self.something(v)
+        a, b = crew
+        for bad_layout, bad_crew in ((None, crew), ("x", crew), ([["piano", 0]], crew), ([[layout[0][0], True]], crew), ([[layout[0][0], 9]], crew), ([[layout[0][0], -1]], crew), (layout + [layout[0]], crew),
+                                     ([[k, 0] for k in raft.current(v)["pile"][:2]], crew), (layout, [a]), (layout, [a, a]), (layout, [a, [b[0], a[1]]]), (layout, [a, [b[0], 8]]), (layout, [a, ["nobody", 3]]), (layout, [a, [b[0], 2.0]]), ({}, {})):
+            self.assertRaises(ValueError, raft.try_out, v, bad_layout, bad_crew)
+        before = v.dumps()
+        got = raft.try_out(v, layout, crew)
+        self.assertEqual(before, v.dumps())
+        self.assertLessEqual(len(got["log"]), 31)
+        for name in (True, "0", 99, None):
+            self.assertRaises(ValueError, raft.enter, v, layout, crew, name)
+        self.assertIn("goes straight to the bottom", raft.try_out(v, [], crew)["said"])
+        said = set()
+        for kind in raft.JUNK:                       # nothing under one end, and everybody on it
+            raft.current(v)["pile"] = list(raft.JUNK)
+            said.add(raft.try_out(v, [["bath", 0], ["barrel", 2], [kind if kind not in ("bath", "barrel") else "tube", 3]], [[a[0], 7], [b[0], 6]])["said"][:13])
+        self.assertIn("It turns over", said)
+
+    def test_the_day(self):
+        v = self.village()
+        layout, crew = self.something(v)
+        raft.enter(v, layout, crew, raft.current(v)["names"][1])
+        self.assertIsNone(raft.on_the_map(v))
+        while not raft.current(v)["result"]:
+            v.run(10)
+        self.assertEqual(v.today(), date(2027, 7, 31))
+        self.assertEqual(len(raft.on_the_map(v)), 4)
+        self.assertRaises(ValueError, raft.enter, v, layout, crew, raft.current(v)["names"][1])
+        shown = raft.page(v)
+        self.assertEqual(sorted(shown["race"]["order"]), [0, 1, 2, 3])
+        self.assertIsNotNone(shown["race"]["rafts"][3]["time"])
+        self.assertEqual(json.loads(json.dumps(shown)), json.loads(json.dumps(raft.page(Village.from_dict(json.loads(v.dumps()))))))
+        v.run(100)
+        self.assertEqual(len([l for l in v.chronicle if "raft race" in l["text"] and l["kind"] == "event"]), 1)
+        self.assertIsNone(raft.on_the_map(v))
+        self.assertEqual([p["year"] for p in v.raft["past"]], [2027])
+        self.assertIn(v.raft["past"][0]["mine"], (1, 2, 3, 4))
+        v.run(4 * DAY)
+        self.assertIsNone(raft.current(v))
+        self.assertFalse(raft.page(v)["on"])
+
+    def test_it_is_not_the_cricket(self):
+        for year in range(2026, 2036):
+            days = [date(year, 7, n) for n in range(1, 32) if almanac.is_raft_day(date(year, 7, n))]
+            self.assertEqual(days, [raft.race_day(year)])
+            self.assertNotIn("sport", [e["key"] for e in almanac.events_on(days[0])])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5560,7 +5662,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
