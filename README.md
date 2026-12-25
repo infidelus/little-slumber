@@ -127,6 +127,8 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Win the Best Kept Village.** For nine days in June there is rubbish to find on the map, and there are jobs to give to the
+  right people. Then the judge comes round, and you can run on ahead.
 - **Get two people married.** There is a table to arrange, a cake to design and a speech to put together out of things
   that really happened. If nobody is engaged, choose "A wedding, with three days to get ready" when you found a new village.
 - **Play cribbage in the pub.** Once round the board, against anybody who is in. It is all added up for you, so you need not
@@ -177,6 +179,7 @@ Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![The judge, in June, and a certain amount of rubbish](docs/judge.jpg) | ![The village sign, before anybody has seen to it](docs/bestkept.jpg) |
 | ![A cake with four tiers, and a fruit cake at the bottom](docs/cake.jpg) | ![The wedding breakfast](docs/breakfast.jpg) |
 | ![Cribbage, with some advice over your shoulder](docs/crib.jpg) | ![Fifteen two, fifteen four](docs/pegging.jpg) |
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
@@ -301,6 +304,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/bestkept.py` | The Best Kept Village competition, and the judge |
 | `slumber/breakfast.py` | The wedding breakfast: seats, cake, speech, and getting people to ask one another |
 | `slumber/crib.py` | Cribbage, and what a hand is worth |
 | `slumber/drawing.py` | The drawing class, and who drew which |

@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, breakfast, callers, concert, crib, drawing, horoscope, programmes, server
+from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3627,6 +3627,112 @@ class TheWeddingBreakfast(unittest.TestCase):
                 nothing()
 
 
+class TheBestKeptVillage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2027, 5, 31), warm_up=3)
+        cls.v.run(8 * 60)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def until(self, v, day, hour):
+        v.run((day - v.today()).days * DAY + int(hour * 60) - v.minute % DAY)
+
+    def test_the_calendar(self):
+        for year in range(2024, 2060):
+            day = bestkept.judging(year)
+            self.assertEqual((day.weekday(), day.month, 8 <= day.day <= 14), (2, 6, True))
+
+    def test_it_has_begun(self):
+        show = bestkept.current(self.v)
+        self.assertEqual((show["day"] - self.v.minute // DAY, len(show["mess"]), len(show["jobs"])), (9, bestkept.FIRST, len(bestkept.JOBS)))
+        self.assertTrue(set(m["what"] for m in show["mess"]) <= set(bestkept.MESS))
+        self.assertGreaterEqual(sum(m["what"] == show["bother"] for m in show["mess"]), 2)
+        for m in show["mess"]:
+            if m["what"] != "trolley":
+                self.assertIn(self.v.map.get(int(m["x"]), int(m["y"])), (".", "g", "#", ",", "="))
+        asked = [i for j in show["jobs"] for i in j["asked"]]
+        self.assertEqual(len(asked), len(set(asked)))
+        before = self.v.dumps()
+        page = bestkept.page(self.v)
+        self.assertEqual(sum(n for _, n in page["near"]), page["left"])
+        self.assertEqual(self.v.dumps(), before)
+        self.assertTrue(any(s["page"] == "bestkept" for s in today.suggestions(self.v)))
+
+    def test_words(self):
+        self.assertEqual(set(bestkept.BOTHERS), set(bestkept.LITTER))
+        for _, hobbies, good, bad, how in bestkept.JOBS.values():
+            self.assertTrue(set(hobbies) <= set(words.HOBBIES) and set(good + bad) <= set(words.TRAITS) and not set(good) & set(bad))
+            self.assertEqual((len(how), ["{a}" in line for line in how]), (4, [True] * 3 + [False]))
+        drawn = (Path(__file__).parent.parent / "slumber/web/bestkept.js").read_text(encoding="utf-8")
+        for kind in bestkept.MESS:
+            self.assertIn(f"  {kind}(c)", drawn)
+
+    def test_a_tidy_village_wins(self):
+        v = self.copy()
+        show, day = bestkept.current(v), bestkept.judging(2027)
+        for job in show["jobs"]:
+            bestkept.ask(v, job["key"], min(job["asked"], key=lambda i: bestkept.quality(v.people[i], job["key"])))
+        self.until(v, day, 9.5)
+        self.assertTrue(show["raided"])
+        self.assertIn("gnome", [m["what"] for m in show["mess"]])
+        for n, m in enumerate(show["mess"]):
+            if not m["gone"]:
+                said = bestkept.tidy(v, n)
+        self.assertEqual(said["left"], 0)
+        self.until(v, day, 11)
+        self.assertTrue(bestkept.judge_about(v))
+        x, y, _, _, trail = bestkept.on_the_map(v)["judge"]
+        self.assertEqual(trail[-1], [x, y])
+        self.assertTrue(all(v.map.get(*at) in "#=,.g^aT" for at in trail))
+        self.assertTrue(all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(trail, trail[1:])))
+        self.until(v, day, 18)
+        past = bestkept.page(v)["past"][0]
+        self.assertEqual((past["tidiness"], past["seen"], past["place"], bestkept.page(v)["plaque"]), (40, [], 1, "2027"))
+        self.assertGreaterEqual(past["score"], 85)
+        self.assertNotIn("{", json.dumps(past, ensure_ascii=False).replace("{\"", ""))
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(DAY)
+        self.assertIsNone(bestkept.current(v))
+        self.assertEqual(bestkept.on_the_map(v)["plaque"], "2027")
+
+    def test_the_judge_only_sees_what_is_there(self):
+        v = self.copy()
+        show, day = bestkept.current(v), bestkept.judging(2027)
+        self.until(v, day, 11.5)
+        seen = [n for n, m in enumerate(show["mess"]) if m["seen"]]
+        self.assertTrue(0 < len(seen) < len(show["mess"]))
+        for n, m in enumerate(show["mess"]):
+            if not m["gone"]:
+                self.assertEqual("already written" in bestkept.tidy(v, n)["note"], m["seen"])
+        with self.assertRaises(ValueError):
+            bestkept.ask(v, "bench", show["jobs"][0]["asked"][0])
+        self.until(v, day, 18)
+        self.assertEqual(seen, [n for n, m in enumerate(show["mess"]) if m["seen"]])
+        self.assertEqual(sum(n for _, n in bestkept.page(v)["past"][0]["seen"]), len(seen))
+
+    def test_things_that_are_not_allowed(self):
+        v = self.copy()
+        for n in (None, -1, 99, "0", True, [0]):
+            with self.assertRaises(ValueError):
+                bestkept.tidy(v, n)
+        bestkept.tidy(v, 0)
+        with self.assertRaises(ValueError):
+            bestkept.tidy(v, 0)
+        jobs = bestkept.current(v)["jobs"]
+        for key, who in (("bench", "nobody"), ("bench", jobs[1]["asked"][0]), ("roof", jobs[0]["asked"][0]), ("bench", [1]), (None, None)):
+            with self.assertRaises(ValueError):
+                bestkept.ask(v, key, who)
+        bestkept.ask(v, "bench", jobs[0]["asked"][0])
+        bestkept.ask(v, "bench", "")
+        self.assertEqual(jobs[0]["who"], "")
+        winter = Village(3, date(2027, 1, 12), warm_up=1)
+        self.assertFalse(bestkept.page(winter)["on"])
+        with self.assertRaises(ValueError):
+            bestkept.tidy(winter, 0)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3981,7 +4087,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

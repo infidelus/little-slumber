@@ -7,7 +7,7 @@ off the list. Looking at the list changes nothing.
 """
 from datetime import date
 
-from . import allotments, almanac, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -122,6 +122,13 @@ def suggestions(village):
     if concert.is_on(village) and not (village.concert and village.concert["day"] == village.minute // DAY):
         add(94, "The band is playing on the green, and the conductor has gone for an ice cream. The baton is on a chair.", "Pick it up", "concert")
 
+    show = bestkept.current(village)
+    if show and show["score"] is None:
+        untidy, undone, days = len(bestkept._left(show)), sum(not job["who"] for job in show["jobs"]), show["day"] - village.minute // DAY
+        if bestkept.judge_about(village):
+            add(99, f"The judge is walking round the village, and there {'is one thing' if untidy == 1 else f'are {untidy} things'} still lying about." if untidy else "The judge is walking round the village, and can’t find anything to complain about.", "Run on ahead" if untidy else "Go and watch", "bestkept")
+        elif (untidy or undone) and (days or now < bestkept.STARTS):
+            add(88 if days < 2 else 62, f"The Best Kept Village judge comes {['today', 'tomorrow'][days] if days < 2 else f'in {words.NUMBERS[days]} days'}, and the place is {'a disgrace' if untidy > 6 else 'nearly ready'}.", "Get it ready", "bestkept")
     party = breakfast.current(village)
     if party and not breakfast.begun(village):
         first, second = (village.people[i].first for i in party["pair"])

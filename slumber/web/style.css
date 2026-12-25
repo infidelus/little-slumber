@@ -612,3 +612,13 @@ canvas.sky.held { cursor: grabbing; }
 .spoken:disabled { opacity: 1; cursor: default; }
 .wascake canvas { display: block; width: 190px; margin: 0 auto 8px; }
 @media (max-width: 340px) { #sign { padding-inline: 11px; } #sign p { font-size: 15px; letter-spacing: -.01em; } }
+
+/* The Best Kept Village */
+.offers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.offers .spoken { margin: 0; padding: 7px 9px; font-size: 15px; line-height: 1.3; }
+.offers .spoken b { font-size: 1em; }
+.offers .spoken[aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--enamel-deep); }
+.offers .spoken[aria-pressed=true] b { color: var(--enamel-deep); }
+.marks { max-width: 300px; margin: 8px 0; }
+.marks div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--enamel-light); }
+.marks .ours { color: var(--brass); }
