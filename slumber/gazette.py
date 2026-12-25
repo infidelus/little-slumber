@@ -1,7 +1,7 @@
 """
 The Gazette: a weekly newspaper, written by the village about itself.
 """
-from . import almanac, gossip, sport, stranger, wildlife, words
+from . import almanac, desk, gossip, sport, stranger, wildlife, words
 
 DAY = 1440
 
@@ -52,7 +52,12 @@ def make_issue(village):
     lead = news[0] if news else dict(text="Nothing happened this week. Residents are advised to remain calm.",
                                      kind="village", t=village.minute)
     used_heads, articles, kinds = set(), [], {}
-    for line in [lead] + news[1:]:
+    chosen, photo = desk.front_page(village)                    # somebody else may have been at the desk
+    for line, head in chosen:
+        kinds[line["kind"]] = kinds.get(line["kind"], 0) + 1
+        used_heads.add(head)
+        articles.append(dict(head=head, text=line["text"], when=f"{village.date_of(line['t']):%A}", quote=_quote(village, line)))
+    for line in [l for l in [lead] + news[1:] if l not in [c for c, _ in chosen]]:
         if kinds.get(line["kind"], 0) >= 2 or len(articles) >= 7:
             continue
         kinds[line["kind"]] = kinds.get(line["kind"], 0) + 1
@@ -124,6 +129,7 @@ def make_issue(village):
                 f"The Gazette accepts no responsibility.",
         stranger=_opinion_poll(village),
         nature=wildlife.notes(village, since),
+        photo=photo, sales=desk.on_sale(village, chosen) if chosen else None,
         thought=[rng.choice(words.THOUGHTS), vicar])
 
 

@@ -9,6 +9,7 @@ const NOTICES = [
     ["treasure", "The treasure map", "It was behind a picture in the museum. You will need a spade.", () => drawTreasure()],
     ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
     ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
+    ["desk", "The editor’s desk", "From Thursday until Saturday, somebody has to choose the front page.", () => drawDesk()],
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["dominoes", "Dominoes in the pub", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],
     ["crib", "Cribbage in the pub", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],

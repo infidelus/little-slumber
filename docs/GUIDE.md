@@ -37,6 +37,9 @@ There are [pictures](PICTURES.md) as well.
   your own village. If you get stuck, somebody will look over your shoulder and tell you.
 - **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to see it as a
   proper newspaper page, which will print on one sheet of A4.
+- **Edit the Gazette.** From Thursday until Saturday morning the editor has a lie-down, and you
+  can choose the front page: three stories, their headlines and the photograph. Then see
+  whether you can sell more copies than the office cat.
 
 ## Join in, on any day
 

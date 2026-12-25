@@ -27,6 +27,7 @@ const CAPTIONS = ["photographed this week. Nothing was happening at the time.", 
 
 function choosePicture(p) {
   // If the front page mentions a place, picture it. Otherwise take each in turn.
+  if (p.photo && world.places[p.photo]) return p.photo;            // somebody chose one
   const said = (p.articles[0] || { text: "" }).text.toLowerCase(), usual = ["church", "pub", "green", "bridge", "shop", "school", "pond", "bakery", "hall", "allotments"].filter(k => world.places[k]);
   if (said.includes("pub")) return "pub";
   return usual.find(k => said.includes(world.places[k].name.toLowerCase())) || usual[p.number % usual.length];

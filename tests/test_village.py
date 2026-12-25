@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -2325,7 +2325,7 @@ class Dominoes(unittest.TestCase):
         person = self.seat(v, "honest", "tidy")
         self.addCleanup(setattr, today, "ENOUGH", enough)
         today.ENOUGH = 99
-        said = lambda: [s["text"] for s in today.suggestions(v) if s["page"] == "dominoes"]
+        said = lambda: [s["text"] for _, s in today.everything(v) if s["page"] == "dominoes"]
         self.assertIn("would like a game", said()[0])
         dominoes.start(v, person.id)
         self.assertIn(f"nought to {person.first}" if not any(dominoes.current(v)["score"]) else person.first, said()[0])
@@ -2616,7 +2616,7 @@ class TheWireless(unittest.TestCase):
         with self.assertRaises(ValueError):
             wireless.sit_down(v)
         self.until(v, lambda: wireless.expected(v))
-        self.assertEqual([s["page"] for s in today.suggestions(v) if "bench" in s["text"]], ["wireless"])
+        self.assertEqual([s["page"] for _, s in today.everything(v) if "bench" in s["text"]], ["wireless"])
         one, shelf = wireless.sender(v), len(v.museum["shelf"])
         friends = {p.id: p.relations.get(one.id, 0) for p in v.living()}
         got = wireless.sit_down(v)
@@ -2698,7 +2698,7 @@ class TheWireless(unittest.TestCase):
 
     def test_worth_doing(self):
         v = self.copy()
-        said = lambda: [s["text"] for s in today.suggestions(v) if s["page"] == "wireless"]
+        said = lambda: [s["text"] for _, s in today.everything(v) if s["page"] == "wireless"]
         keep, today.ENOUGH = today.ENOUGH, 99
         try:
             self.until(v, lambda: v.minute % DAY == 12 * 60)
@@ -2771,9 +2771,9 @@ class TheNightSky(unittest.TestCase):
         first = stars.stargazer(v)
         self.assertIn(first.id, [p.id for p in stars.out_there(v)])
         self.assertEqual(server.why(type("K", (), dict(village=v)), {"id": [first.id]})["rule"], "stars")
-        self.assertEqual([s["page"] for s in today.suggestions(v) if "lying" in s["text"]], ["stars"])
+        self.assertEqual([s["page"] for _, s in today.everything(v) if "lying" in s["text"]], ["stars"])
         stars.look(v)
-        self.assertFalse(any("lying" in s["text"] for s in today.suggestions(v)))
+        self.assertFalse(any("lying" in s["text"] for _, s in today.everything(v)))
         v.run(3 * 60)
         self.assertEqual(stars.out_there(v), [])
         for sky in ("rain", "fog", "cloud"):
@@ -2949,7 +2949,7 @@ class TheTelescope(unittest.TestCase):
             self.assertGreater(most, 8)
             page = stars.page(v)
             self.assertTrue(page["eclipse"]["now"]["clear"])
-            self.assertTrue(any(s["page"] == "stars" and "eclipse" in s["text"] for s in today.suggestions(v)))
+            self.assertTrue(any(s["page"] == "stars" and "eclipse" in s["text"] for _, s in today.everything(v)))
             v.run(50)
             self.assertTrue(any(seen in c["text"] and "tomorrow" not in c["text"] for c in v.chronicle), day)
             self.assertFalse(any(p.activity in eclipses.LOOKING.values() for p in v.living()))
@@ -3058,7 +3058,7 @@ class TheSupper(unittest.TestCase):
     def test_what_is_worth_doing(self):
         v = self.copy()
         v.run(2 * DAY)
-        self.assertTrue(any(s["page"] == "supper" for s in today.suggestions(v)))
+        self.assertTrue(any(s["page"] == "supper" for _, s in today.everything(v)))
         keeper = type("K", (), dict(village=v))
         got = server.seat_somebody(keeper, dict(do="sit", who="nobody", seat=1))
         self.assertEqual((got["ok"], got["said"]), (False, "They are not coming."))
@@ -3213,7 +3213,7 @@ class TheDoorstep(unittest.TestCase):
         for right in (0, 1, 2, 8):
             v = self.copy()
             for n, c in enumerate(v.callers["list"]):
-                self.assertTrue(any(s["page"] == "callers" for s in today.suggestions(v)))
+                self.assertTrue(any(s["page"] == "callers" for _, s in today.everything(v)))
                 callers.guess(v, n, c["who"] if n < right else next(i for i in c["names"] if i != c["who"]))
                 v = Village.from_dict(json.loads(v.dumps()))
             page = callers.page(v)
@@ -3281,12 +3281,12 @@ class TheConcert(unittest.TestCase):
 
     def test_a_go_with_the_baton(self):
         v = self.copy()
-        self.assertTrue(any(s["page"] == "concert" for s in today.suggestions(v)))
+        self.assertTrue(any(s["page"] == "concert" for _, s in today.everything(v)))
         band.choose(v, band.TUNES["Ode to Joy"], 2, "The Late Bus")
         tunes = concert.programme(v)
         self.assertEqual((tunes[0]["name"], tunes[0]["own"], len({t["tune"] for t in tunes})), ("The Late Bus", True, 4))
         self.assertEqual(concert.conduct(v, 0, [500] * 17)["beats"], 120)
-        self.assertFalse(any(s["page"] == "concert" for s in today.suggestions(v)))
+        self.assertFalse(any(s["page"] == "concert" for _, s in today.everything(v)))
         v = Village.from_dict(json.loads(v.dumps()))
         v.run(70)
         self.assertTrue(any("picked up the baton for \u201cThe Late Bus\u201d" in c["text"] for c in v.chronicle))
@@ -3347,7 +3347,7 @@ class TheDrawingClass(unittest.TestCase):
 
     def test_who_drew_which(self):
         v = self.copy(60)
-        self.assertTrue(any(s["page"] == "drawing" for s in today.suggestions(v)))
+        self.assertTrue(any(s["page"] == "drawing" for _, s in today.everything(v)))
         page, right = drawing.page(v), [p["who"] for p in v.drawing["pictures"]]
         self.assertEqual((page["stage"], [p["who"] for p in page["pictures"]]), ("wall", [None] * 5))
         nearly = [right[1], right[0]] + right[2:]
@@ -3497,7 +3497,7 @@ class Cribbage(unittest.TestCase):
         crib.throw(v, turn, mine[:2])
         with self.assertRaises(ValueError):
             crib.play(v, game["turn"], game["theirs"][0] if game["theirs"] else 99)
-        self.assertTrue(any(s["page"] == "crib" for s in today.suggestions(v)))
+        self.assertTrue(any(s["page"] == "crib" for _, s in today.everything(v)))
         crib.stop(v)
         self.assertIsNone(crib.page(v)["game"])
         for who in ("nobody", None, ["p1"]):
@@ -3529,7 +3529,7 @@ class TheWeddingBreakfast(unittest.TestCase):
         self.assertTrue(all(w["who"] not in plan["pair"] for w in plan["wishes"]))
         self.assertTrue(supper._answers(plan["guests"], plan["wishes"], 1, dict(zip(plan["pair"], breakfast.SEATED))), "it can't be done")
         self.assertEqual(len(set(plan["likes"] + plan["hates"][1:])), 3)
-        self.assertTrue(any("getting married" in s["text"] for s in today.suggestions(self.v)))
+        self.assertTrue(any("getting married" in s["text"] for _, s in today.everything(self.v)))
         before = self.v.dumps()
         breakfast.page(self.v), breakfast.in_brief(self.v)
         self.assertEqual(self.v.dumps(), before)
@@ -3555,7 +3555,7 @@ class TheWeddingBreakfast(unittest.TestCase):
                 breakfast.bake(v, dict(tiers=["fruit"] + plan["likes"] + ["sponge"], icing="pink", trim="bees", topper="ducks"))
                 breakfast.write(v, [2, 0, 1])
                 self.assertTrue(breakfast.finished(breakfast.current(v)))
-                self.assertFalse(any("getting married" in s["text"] for s in today.suggestions(v)))
+                self.assertFalse(any("getting married" in s["text"] for _, s in today.everything(v)))
             v.run(3 * DAY + 16 * 60 + 30 - v.minute % DAY)
             self.assertTrue(breakfast.begun(v))
             inside = {p.id for p in v.living() if p.place == "hall"}
@@ -3658,7 +3658,7 @@ class TheBestKeptVillage(unittest.TestCase):
         page = bestkept.page(self.v)
         self.assertEqual(sum(n for _, n in page["near"]), page["left"])
         self.assertEqual(self.v.dumps(), before)
-        self.assertTrue(any(s["page"] == "bestkept" for s in today.suggestions(self.v)))
+        self.assertTrue(any(s["page"] == "bestkept" for _, s in today.everything(self.v)))
 
     def test_words(self):
         self.assertEqual(set(bestkept.BOTHERS), set(bestkept.LITTER))
@@ -3915,7 +3915,7 @@ class ThePrizePig(unittest.TestCase):
         before = v.dumps()
         page = pig.page(v)
         self.assertEqual((page["found"], page["field"], len(page["clues"])), (False, None, 3))
-        self.assertTrue([s for s in today.suggestions(v) if s["page"] == "pig"])
+        self.assertTrue([s for _, s in today.everything(v) if s["page"] == "pig"])
         self.assertEqual(v.dumps(), before)
         right = pig.current(v)["spot"]
         wrong = next(s for s in pig.SPOTS if s != right)
@@ -4829,6 +4829,79 @@ class TheGapInTheWall(unittest.TestCase):
             walling.build(v, self.solution(v))
 
 
+class TheEditorsDesk(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        v = Village(3, date(2026, 9, 7))
+        while v.today().weekday() != 3 or v.minute % DAY < 10 * 60:
+            v.run(60)
+        cls.saved = v.dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def picks(self, places=(0, 1, 2), head="Goose at large"):
+        return [[desk._week(self.v)[i]["id"], f"{head} {i}"] for i in places]
+
+    def test_when_it_is_open(self):
+        v = self.v
+        self.assertTrue(desk.is_open(v))
+        self.assertIn("desk", [t["page"] for _, t in today.everything(v)])
+        before = v.dumps()
+        page = desk.page(v)
+        self.assertEqual(before, v.dumps())
+        self.assertTrue(3 <= len(page["stories"]) <= desk.MOST)
+        for story in page["stories"]:
+            self.assertTrue(story["heads"] and all(0 < len(h) <= desk.LONGEST for h in story["heads"]))
+        v.run(2 * DAY)
+        self.assertEqual(v.today().weekday(), 5)
+        self.assertFalse(desk.is_open(v))
+        self.assertNotIn("stories", desk.page(v))
+        self.assertIsNone(v.papers[-1]["sales"])             # nobody sat at the desk
+        with self.assertRaises(ValueError):
+            desk.send(v, [], "green")
+
+    def test_it_is_what_comes_out(self):
+        v = self.v
+        chosen = [l["text"] for l in (desk._week(v)[i] for i in (2, 0, 1))]
+        desk.send(v, self.picks((0, 1, 2)), "green")
+        desk.send(v, self.picks((2, 0, 1), "  the   goose "), "pond")       # and a change of mind
+        self.assertTrue(desk.page(v)["sent"])
+        self.assertNotIn("desk", [t["page"] for _, t in today.everything(v)])
+        self.v = v = Village.from_dict(json.loads(v.dumps()))
+        v.run(2 * DAY)
+        paper = v.papers[-1]
+        self.assertEqual([a["text"] for a in paper["articles"][:3]], chosen)
+        self.assertEqual([a["head"] for a in paper["articles"][:3]], ["THE GOOSE 2", "THE GOOSE 0", "THE GOOSE 1"])
+        self.assertEqual(len({a["text"] for a in paper["articles"]}), len(paper["articles"]))
+        self.assertEqual(paper["photo"], "pond")
+        sales, page = paper["sales"], desk.page(v)
+        self.assertTrue(0 <= sales["cat"] <= sales["most"] and 0 <= sales["sold"] <= sales["most"])
+        self.assertEqual((page["issues"], page["best"], page["beaten"]), (1, sales["sold"], int(sales["sold"] > sales["cat"])))
+        self.assertTrue(sales["said"])
+        v.run(7 * DAY)
+        self.assertIsNone(v.papers[-1]["sales"])             # the next one is not theirs
+
+    def test_people_buy_three_if_they_are_in_it(self):
+        v = self.v
+        reader = desk._readers(v)[0]
+        line = dict(id=0, t=v.minute, kind="tea", text="Tea.", weight=4, who=[reader.id])
+        sold = dict(zip([p.id for p in desk._readers(v)], desk.sales(v, [line], 1)([0])))
+        self.assertEqual(sold[reader.id], desk.OWN_COPIES)
+
+    def test_a_front_page_that_makes_no_sense(self):
+        v, good = self.v, self.picks()
+        first = good[0][0]
+        for bad in (None, {}, "front", [], good[:2], good + [good[0]], [good[0], good[0], good[1]], good[:2] + [None], good[:2] + [[first + 0.5, "A"]], good[:2] + [[True, "A"]], good[:2] + [[-1, "A"]], good[:2] + [["1", "A"]],
+                    good[:2] + [[good[2][0], ""]], good[:2] + [[good[2][0], "   "]], good[:2] + [[good[2][0], 7]], good[:2] + [[good[2][0], "A\nB"]], good[:2] + [[good[2][0], "A" * (desk.LONGEST + 1)]]):
+            with self.assertRaises(ValueError, msg=bad):
+                desk.send(v, bad, "green")
+        for bad in (None, 3, [], "moon", "__class__"):
+            with self.assertRaises(ValueError, msg=bad):
+                desk.send(v, good, bad)
+        self.assertIsNone(v.desk)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5075,6 +5148,20 @@ class WorthDoing(unittest.TestCase):
             v.run(DAY // 4)
         self.assertLessEqual({"churchyard", "council", "allotments", "presents", "panto"}, seen)
 
+    def test_something_different_tomorrow(self):
+        v, lately = Village(5, date(2026, 6, 10), warm_up=2), []
+        web = Path(server.__file__).parent / "web"
+        opens = next(line for line in (web / "app.js").read_text(encoding="utf-8").split("\n") if line.startswith("  const pages = {"))
+        board = (web / "board.js").read_text(encoding="utf-8")
+        for _, _, page in today.ANY_DAY:
+            self.assertTrue(re.search(rf"[ ,]{page}: ", opens) or f'["{page}", ' in board, page)        # each of them has to lead somewhere
+        for _ in range(8):
+            found = self.pages(v)
+            self.assertEqual(len(set(found)), len(found))
+            lately.append(found[-1])
+            v.run(DAY)
+        self.assertGreaterEqual(len(set(lately)), 6)
+
     def test_looking_changes_nothing(self):
         v = Village(5, date(2026, 12, 20), warm_up=2)
         before = v.dumps()
@@ -5183,7 +5270,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

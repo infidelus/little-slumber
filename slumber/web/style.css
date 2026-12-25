@@ -707,3 +707,20 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .stone { padding: 5px; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; line-height: 0; }
 .stone:hover { background: var(--enamel-light); }
 .stone[aria-pressed=true] { border-color: var(--brass); }
+
+/* The editor's desk: the front page so far, and the cuttings that did not make it. */
+.proof { background: var(--newsprint); color: var(--ink); padding: 14px 16px 16px; margin: 14px 0; box-shadow: 0 3px 14px #0006; }
+.proof header { font-family: Fell, Georgia, serif; font-size: 25px; line-height: 1.1; text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+#content .proof textarea { display: block; width: 100%; box-sizing: border-box; min-height: 0; margin: 0; border: 0; border-bottom: 1px dashed #8a867c; border-radius: 0; background: none; color: var(--ink); font: 700 17px/1.2 Alegreya, Georgia, serif; padding: 6px 0; text-transform: uppercase; resize: none; overflow: hidden; }
+#content .proof .splash textarea { font: 24px/1.1 Fell, Georgia, serif; }
+.proof canvas { display: block; width: 100%; height: auto; margin: 8px 0; }
+.proof section { border-bottom: 1px solid #a9a59c; padding: 4px 0 6px; }
+.proof section p { margin: 6px 0; font-size: 16px; line-height: 1.35; }
+.proof .link { color: var(--ink); text-decoration-color: #999; }
+.proof .link:hover { color: #8a3b22; }
+.proof .blank { border: 1px dashed #8a867c; color: #6a665e; text-align: center; padding: 14px 0; margin: 10px 0 0; }
+.cutting { border-bottom: 1px solid var(--enamel-light); padding: 9px 0; }
+.cutting small { color: var(--quiet); font-size: 14.5px; }
+.cutting p { margin: 2px 0; }
+.cutting .link:disabled { opacity: .4; cursor: default; }
+.newsprint .sales { font-style: italic; text-align: center; }

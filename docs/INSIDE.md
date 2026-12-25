@@ -35,6 +35,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
 | `slumber/remarks.py` | What people say about the small things that happen to them |
 | `slumber/asking.py` | Three lost drivers a day, and what happens if you tell them the way |
+| `slumber/desk.py` | The front page of the Gazette, who buys it, and what the cat would have done |
 | `slumber/walling.py` | The dry-stone wall at Far Field, and whether it is still there in the morning |
 | `slumber/yearahead.py` | What only happens once a year, and when it is next |
 | `slumber/straw.py` | Scarecrow week, and who they are meant to be |

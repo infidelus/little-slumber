@@ -4,17 +4,60 @@ What is worth doing in the village at this very moment.
 There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
+
+Some things go on for weeks, so they have days off. One place is kept for something that
+can be done on any day at all, and it is a different one tomorrow.
 """
+import random
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
+PRESSING = 80                  # anything that matters as much as this is said every time
+PATIENT = ("treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+ANY_DAY = [                    # what it says, what the button says, and the page
+    ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
+    ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
+    ("There is a jar in the church porch, with people's wishes in it.", "Read a few", "hopes"), ("Two people are talking, and there is a tree that you could be looking at.", "Listen in", "listening"),
+    ("About one person in three here keeps a diary, and they don't hide them very well.", "Be ashamed of yourself", "diaries"), ("The museum is open. It is a cabinet.", "Go round it", "museum"),
+    ("Every cat in the village has more than one name.", "Find out where they go", "cats"), ("Somebody here can see the future, although only as far as Sunday.", "Read your stars", "horoscope"),
+    ("There is a photograph album, and there is a thumb in most of it.", "Turn the pages", "album"), ("There are seventeen sorts of creature about, and one of them does not exist.", "Open the notebook", "notebook"),
+    ("The churchyard is full of people with something to say.", "Read the headstones", "churchyard"), ("There is a crossword in the Gazette, and some of it is about the neighbours.", "Find a pencil", "crossword"),
+    ("You could have a cottage here, and a hat.", "Move in", "you"),
+]
 
 
 def suggestions(village):
-    """The most pressing first: a sentence, what the button says, and the page that it opens."""
+    """Up to four of them, with the most pressing first."""
+    day, found = village.minute // DAY, everything(village)
+    pressing = [thing for matters, thing in found if matters >= PRESSING][:ENOUGH]
+    if len(pressing) == ENOUGH:
+        return pressing
+
+    def weight(one):
+        """Something that will wait has every other day off, more or less."""
+        matters, thing = one
+        resting = thing["page"] in PATIENT and random.Random(f"rest {village.seed} {day} {thing['page']}").random() < 0.5
+        return matters / 2 if resting else matters
+
+    others = [thing for _, thing in sorted(((matters, thing) for matters, thing in found if matters < PRESSING), key=weight, reverse=True)]
+    chosen = pressing + others[:ENOUGH - 1 - len(pressing)]
+    text, see, page = _any_day(village, day, [thing["page"] for thing in chosen])
+    return chosen + [dict(text=text, see=see, page=page)]
+
+
+def _any_day(village, day, already):
+    """Today's from the list. All of them have a turn before any of them comes round again."""
+    choices = [one for one in ANY_DAY if not (one[2] == "you" and village.you)]
+    random.Random(f"any day {village.seed} {day // len(choices)}").shuffle(choices)
+    choices = choices[day % len(choices):] + choices[:day % len(choices)]
+    return next(one for one in choices if one[2] not in already)
+
+
+def everything(village):
+    """All that there is to be done, as (how much it matters, what to say about it), with the most pressing first."""
     found, now, today = [], village.minute % DAY, village.today()
 
     def add(matters, text, see, page):
@@ -52,6 +95,9 @@ def suggestions(village):
 
     if walling.is_open(village):
         add(46, "There is a gap in the wall at Far Field, and the sheep have noticed.", "Mend it", "walling")
+
+    if desk.is_open(village) and not desk.page(village)["sent"]:
+        add(83, "The editor of the Gazette has gone to lie down, and there is a front page to fill by Saturday.", "Sit in the big chair", "desk")
 
     # The post.
     new = letters.unread(village)
@@ -233,4 +279,4 @@ def suggestions(village):
     else:
         add(20, "The river is quiet, and there is room on the bridge.", "Go fishing", "fishing")
     found.sort(key=lambda f: -f[0])
-    return [thing for _, thing in found[:ENOUGH]]
+    return found
