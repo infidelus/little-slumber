@@ -5,6 +5,7 @@ const NOTICES = [
   ["Things to do", [
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
     ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
+    ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
     ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["dominoes", "Dominoes in the pub", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],

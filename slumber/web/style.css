@@ -582,3 +582,18 @@ canvas.sky.held { cursor: grabbing; }
 .concert { touch-action: manipulation; cursor: pointer; }
 .asked [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
 .wide { width: 100%; text-align: center; padding: 16px; margin: 10px 0; font-size: 20px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+/* The drawing class */
+.pictures { display: flex; flex-wrap: wrap; gap: 18px 14px; margin: 12px 0 18px; }
+.pictures figure { width: 150px; margin: 0; }
+.pictures figcaption { margin-top: 6px; font-size: 15px; line-height: 1.25; }
+.pictures select { font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 4px; width: 100%; margin-top: 6px; }
+.pinned { display: block; width: 150px; box-shadow: 2px 3px 6px rgba(0,0,0,.4); }
+.pictures figure:nth-child(odd) .pinned { transform: rotate(-1deg); } .pictures figure:nth-child(even) .pinned { transform: rotate(.8deg); }
+.byline { margin-top: 5px; color: var(--brass); } .byline.wrong { color: inherit; }
+.posing { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.pad { touch-action: none; cursor: crosshair; display: block; width: 100%; max-width: 372px; height: auto; }
+.crayons { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.crayons button { width: 31px; height: 38px; padding: 0; background: var(--crayon); border: 2px solid #f7efd9; border-radius: 9px 9px 3px 3px; cursor: pointer; }
+.crayons button[aria-pressed=true] { outline: 3px solid var(--brass); outline-offset: 2px; transform: translateY(-4px); }
+.pad ~ .row { margin-top: 10px; } .pad ~ .answer { margin-top: 14px; }

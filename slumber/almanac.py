@@ -82,6 +82,11 @@ def show_name(day):
     return "the Winter Vegetable Show" if day.month < 6 else "the Giant Vegetable Show"
 
 
+def is_drawing_day(day):
+    """Mondays, unless somebody else wants the hall. The teacher goes to Cornwall for August, and has Christmas off."""
+    return day.weekday() == 0 and day.day > 7 and day.month != 8 and not (day.month == 12 and day.day > 20) and (day.month, day.day) not in ((10, 31), (6, 21))
+
+
 # ---------------------------------------------------------------------------
 # What's on. Each event: key, name, place, start and end (in hours), how keen
 # people are (0 to 1), and whether it is grand enough for the newspaper.
@@ -134,6 +139,8 @@ def events_on(day):
             add("concert", "the band on the green", "green", 15, 16.5, 0.35)
     if weekday == 0 and day.day <= 7 and not found:
         add("council", "the parish council", "hall", 19, 20.5, 0.3)
+    if is_drawing_day(day):
+        add("drawing", "the drawing class", "hall", 19, 20.5, 0)
     if weekday == 1 and md != (12, 29):
         add("quiz", "the pub quiz", "pub", 19.5, 21.5, 0.35)
     if weekday == 2:

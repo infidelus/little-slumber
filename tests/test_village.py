@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, callers, concert, horoscope, programmes, server
+from slumber import band, callers, concert, drawing, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3309,6 +3309,90 @@ class TheConcert(unittest.TestCase):
         self.assertTrue(concert.result(v)[0])
 
 
+class TheDrawingClass(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2027, 6, 14), warm_up=2)
+        cls.v.run((19 * 60 + 40 - cls.v.minute) % DAY)
+
+    def copy(self, later=0):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        v.run(later)
+        return v
+
+    def test_the_hall_is_free(self):
+        day = date(2026, 1, 1)
+        while day.year < 2030:
+            evening = [e for e in almanac.events_on(day) if e["place"] == "hall" and e["end"] > 18 * 60]
+            self.assertLessEqual(len(evening), 1, day)
+            if any(e["key"] == "drawing" for e in evening):
+                self.assertFalse(any(e["grand"] and e["end"] > 18 * 60 for e in almanac.events_on(day)), day)
+            day += timedelta(days=1)
+
+    def test_everybody_draws_like_themselves(self):
+        self.assertEqual((set(drawing.PICTURES), set(drawing.SITTERS)), (set(words.TRAITS), set(words.TRAITS)))
+        for seed in range(1, 6):
+            v = Village(seed, date(2027, 6, 14), warm_up=1)
+            five = [v.people[p["who"]] for p in v.drawing["pictures"]]
+            self.assertEqual(len({p.id for p in five}), drawing.ARTISTS)
+            for p in v.drawing["pictures"]:
+                self.assertEqual([q.id for q in five if p["way"] in q.traits], [p["who"]])
+
+    def test_they_all_go(self):
+        self.assertTrue(all(self.v.people[i].place == "hall" for i in drawing.going(self.v)))
+        page = drawing.page(self.v)
+        self.assertEqual((page["stage"], page["pictures"], page["artists"]), ("drawing", [], []))
+        self.assertNotIn("way", page["sitter"])
+
+    def test_who_drew_which(self):
+        v = self.copy(60)
+        self.assertTrue(any(s["page"] == "drawing" for s in today.suggestions(v)))
+        page, right = drawing.page(v), [p["who"] for p in v.drawing["pictures"]]
+        self.assertEqual((page["stage"], [p["who"] for p in page["pictures"]]), ("wall", [None] * 5))
+        nearly = [right[1], right[0]] + right[2:]
+        drawing.name_them(v, nearly)
+        self.assertEqual([bool(p["who"]) for p in drawing.page(v)["pictures"]], [False, False, True, True, True])
+        with self.assertRaises(ValueError):
+            drawing.name_them(v, right[::-1])
+        drawing.name_them(v, right)
+        self.assertEqual((drawing.page(v)["stage"], drawing.page(v)["right"]), ("done", 5))
+        with self.assertRaises(ValueError):
+            drawing.name_them(v, right)
+        v = self.copy(60)
+        for bad in (None, [], right[:4], [right[0]] * 5, right[:4] + ["nobody"], right[:4] + [None]):
+            with self.assertRaises(ValueError):
+                drawing.name_them(v, bad)
+
+    def test_yours(self):
+        v = self.copy()
+        for coat, lines, remark in (("red", [[0, 0, [10, 10]]], "brief"), ("red", [[1, 0, [10, 10, 60, 60] * 10]], "corner"), ("blue", [[1, 0, [10, 10, 290, 350] * 5]], "coat"), ("red", [[1, 0, [10, 10, 290, 350] * 5]], "good"),
+                                    ("red", [[1, 0, [10, 10, 290, 350] * 50]], "full"), ("red", [[n, 1, [10, 10, 290, 350]] for n in range(10)], "every")):
+            self.assertEqual(drawing._look_at(drawing._checked(lines), coat), remark)
+        for n in range(9):
+            drawing.pin_up(v, [[0, 0, [n, 10, 200, 300]]])
+        self.assertEqual((len(v.gallery), v.gallery[0]["lines"][0][2][0]), (1, 8))
+        self.assertEqual(sum("There is a new picture of" in c["text"] for c in v.chronicle), 1)
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.gallery = [dict(v.gallery[0], day=n) for n in range(100, 106)]
+        drawing.pin_up(v, [[0, 0, [5, 10, 200, 300]]])
+        self.assertEqual([g["day"] for g in v.gallery], [101, 102, 103, 104, 105, v.drawing["day"]])
+        drawing.take_down(v, 103)
+        self.assertEqual(len(drawing.page(v)["gallery"]), 5)
+        for bad in (103, None, "101"):
+            with self.assertRaises(ValueError):
+                drawing.take_down(v, bad)
+
+    def test_things_that_are_not_drawings(self):
+        for bad in (None, [], "x", [[0, 0]], [[0, 0, []]], [[0, 0, [1]]], [[0, 0, [1, 2, 3]]], [[10, 0, [1, 2]]], [[True, 0, [1, 2]]], [[0, 3, [1, 2]]], [[0, 0, [301, 2]]], [[0, 0, [1, 361]]], [[0, 0, [-1, 2]]],
+                    [[0, 0, [1.5, 2]]], [[0, 0, [1, 2]]] * 401, [[0, 0, [1, 2] * 6001]]):
+            with self.assertRaises(ValueError):
+                drawing._checked(bad)
+        early = Village(3, date(2027, 6, 14), warm_up=1)
+        early.drawing = None
+        with self.assertRaises(ValueError):
+            drawing.pin_up(early, [[0, 0, [1, 2]]])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3663,7 +3747,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

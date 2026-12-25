@@ -156,6 +156,7 @@ function drawRoom(r) {
   const kind = ROOMS[p.kind] ? p.kind : "home"; ROOMS[kind](r, p.style || 0, folk);
   const on = state.events.find(e => e.on && e.place === p.name), what = on ? on.key : "", party = ["nye", "halloween"].includes(what);
   const at = (list, y, from, to, seat, extra) => list.forEach((f, i) => r.person(f, from + (to - from) * (i + .5) / list.length, y, seat === undefined ? what === "harvest" || SITTING.test(f.activity) : seat, extra || (party && f.activity.startsWith("at the") ? { hat: what === "halloween" ? "#33203c" : HATS[i % 5] } : {})));
+  if (kind === "hall") hungInTheHall(r);
   if (OCCASIONS[what]) OCCASIONS[what](r);
   if (kind === "church" && state.month === 12) r.tree(340, 172);
   if ((what === "panto" || what === "rehearsal") && playbill()) {
@@ -178,6 +179,8 @@ function drawRoom(r) {
   }
   const staff = ["pub", "shop", "bakery"].includes(kind) ? up.filter(f => f.activity === "at work").slice(0, 3) : [], rest = up.filter(f => !staff.includes(f));
   if (staff.length || ["pub", "shop"].includes(kind)) { const x0 = kind === "pub" ? 100 : kind === "bakery" ? 200 : 66; at(staff, kind === "pub" ? 134 : 145, x0, x0 + 130, false); if (kind === "pub") ROOMS.bar(r); else { if (kind === "bakery") { c.save(); c.translate(148, 0); } ROOMS.counter(r, kind === "bakery" ? "#c9a36a" : undefined); if (kind === "bakery") c.restore(); } }
+  // The drawing class, with somebody sitting still on the stage, and everybody else behind an easel.
+  const still = what === "drawing" && rest.find(f => f.id === state.drawing.sitter); if (still) { rest.splice(rest.indexOf(still), 1); r.box(172, 92, 28, 30, "#94694a"); r.person(still, 186, 118, true); at(rest, 236, 24, 348, false, { back: true }); rest.forEach((f, i) => { const x = 24 + 324 * (i + .5) / rest.length + 20; r.poly("#a9713f", [x, 172], [x + 3, 172], [x + 9, 226], [x + 6, 226]); r.poly("#a9713f", [x, 172], [x - 3, 172], [x - 9, 226], [x - 6, 226]); r.box(x - 11, 176, 22, 27, "#fffaf0"); }); return dusk(c, up.length); }
   const parson = kind === "church" && on && rest.find(f => f.id === state.vicar); if (parson) { rest.splice(rest.indexOf(parson), 1); r.person(parson, 186, 152, false); }
   const throwing = kind === "pub" && rest.find(f => /darts|double top/.test(f.activity)); if (throwing) { rest.splice(rest.indexOf(throwing), 1); r.person(throwing, 236, 172, false, { dart: true, ...(party ? { hat: HATS[0] } : {}) }); c.lineWidth = 1.4; c.beginPath(); for (const [a, b] of [[252, 50], [263, 60]]) { c.moveTo(a, b); c.lineTo(a - 7, b + 3); } c.stroke(); c.lineWidth = 1.6; }
   // Whoever is playing you at dominoes, with your chair on the other side of the table.

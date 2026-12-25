@@ -127,6 +127,9 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Go to the drawing class.** On most Mondays somebody sits for a portrait in the village hall, and five people draw them,
+  each in their own way. Work out whose is whose, and have a go yourself. Yours is hung in the hall, where you can see it
+  through the window.
 - **Conduct the band.** On Sunday afternoons in summer it plays on the green, and starts with your tune if you have written
   one. Pick up the baton, and it goes at exactly the speed that you do, all the way through, whatever happens.
 - **Answer the door on Hallowe'en.** Eight people will knock, dressed as something else. A bit of coat is showing, and none
@@ -174,6 +177,7 @@ Or just watch.
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
 | ![The noticeboard](docs/noticeboard.jpg) | ![The News page, with a few things worth doing](docs/newspage.jpg) |
+| ![Five portraits of the same person](docs/portraits.jpg) | ![Your own easel](docs/easel.jpg) |
 | ![The band on the green, on a Sunday in July](docs/green.jpg) | ![Holding the baton](docs/baton.jpg) |
 | ![Somebody at the door, on Hallowe'en](docs/doorstep.jpg) | ![All eight costumes](docs/costumes.jpg) |
 | ![The village band, and a tune that you may know](docs/band.jpg) | ![Who is in the band, and how they play](docs/bandlist.jpg) |
@@ -291,6 +295,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/drawing.py` | The drawing class, and who drew which |
 | `slumber/concert.py` | The band on the green, and whether you kept time |
 | `slumber/callers.py` | Who is under the sheet on Hallowe'en |
 | `slumber/band.py` | The village band, and how each of them plays |
