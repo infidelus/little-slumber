@@ -96,7 +96,7 @@ To check that everything still works after a change:
 python3 -m unittest
 ```
 
-GitHub also runs these tests on Linux, Windows and a Mac whenever something changes.
+GitHub also runs these tests on Linux and Windows whenever something changes.
 
 ## Getting a newer version
 
