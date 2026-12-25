@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import horoscope, programmes, server
+from slumber import band, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3130,6 +3130,57 @@ class YourStars(unittest.TestCase):
         self.assertEqual([n for n, w in at.items() if w["backwards"]], ["Mercury", "Mars", "Jupiter"])
 
 
+class TheBand(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 6, 8), warm_up=3)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_who_is_in_it(self):
+        v = self.copy()
+        who = band.players(v)
+        self.assertEqual((len(set(who)), None in who), (5, False))
+        self.assertEqual(who, band.players(v))
+        band.keep(v, band.TUNES["Ode to Joy"], 1)
+        v.people[who[2]].alive = False
+        after = band.players(v)
+        self.assertNotIn(who[2], after)
+        self.assertEqual([a == b for a, b in zip(who, after)], [True, True, False, True, True])      # the rest keep their instruments
+        self.assertEqual(set(band.WAYS), set(words.TRAITS))
+
+    def test_the_tunes(self):
+        for name, tune in band.TUNES.items():
+            self.assertEqual(band._checked(tune, 0), (tune, 0), name)
+
+    def test_the_village_tune_is_on_the_wireless(self):
+        from slumber import wireless
+        v = self.copy()
+        lane = 19 * 60 + 5 - v.minute % DAY
+        before = wireless.broadcast(v, "local", v.minute + lane)["lines"]
+        self.assertIsNone(band.air(v))
+        band.choose(v, band.TUNES["Twinkle, Twinkle"], 1, "  Pudding   {March}  ")
+        v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(band.air(v), dict(tune="Pudding {March}", abc="C2C2G2G2A2A2G4F2F2E2E2D2D2C4", beat=.22))
+        self.assertEqual(wireless.broadcast(v, "local", v.minute + lane)["lines"][2:], before)
+        self.assertIn(band.air(v), wireless.broadcast(v, "light", v.minute - v.minute % DAY + 12 * 60)["lines"])
+        news = [c for c in v.chronicle if "Pudding {March}" in c["text"]]
+        band.choose(v, band.TUNES["London Bridge"], 2, "Another")
+        self.assertEqual((len(news), any("Another" in c["text"] for c in v.chronicle)), (1, False))
+
+    def test_things_that_it_will_not_play(self):
+        v, good = self.copy(), band.TUNES["Ode to Joy"]
+        for tune, pace, name in ((good + ".", 1, "A"), (good[:-1], 1, "A"), ("H" * 32, 1, "A"), (None, 1, "A"), (list(good), 1, "A"), (good, 3, "A"), (good, True, "A"), (good, -1, "A"),
+                                 (good, 1, ""), (good, 1, None), (good, 1, "A" * 31), (good, 1, "A\u202eB"), ("." * 32, 1, "A")):
+            with self.assertRaises(ValueError):
+                band.choose(v, tune, pace, name)
+        self.assertIsNone(v.band)
+        keeper = type("K", (), dict(village=v))
+        self.assertFalse(server.strike_up_the_band(keeper, dict(do="keep", tune="", pace=1))["ok"])
+        self.assertEqual(server.strike_up_the_band(keeper, dict(do="keep", tune="." * 32, pace=2))["pace"], 2)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3484,7 +3535,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

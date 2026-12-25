@@ -12,7 +12,7 @@ dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import almanac, chatter, council, diaries, ghosts, gossip, museum, programmes as on, sport, stars, words
+from . import almanac, band, chatter, council, diaries, ghosts, gossip, museum, programmes as on, sport, stars, words
 
 DAY = 1440
 PIPS = {"tune": "The Pips"}
@@ -272,7 +272,10 @@ def _slot(now):
 def _local(village, minute):
     begins, key, title, ends = _slot(minute % DAY)
     start = minute - minute % DAY + begins
-    return dict(start=start, until=start - begins + ends, title=title, lines=SHOWS[key](village, start, _dice(village, "local", start)))
+    lines, tune = SHOWS[key](village, start, _dice(village, "local", start)), band.air(village)
+    if key == "lane" and tune:
+        lines = [on.LANE_TUNE.format(tune=tune["tune"]), tune] + lines           # every serial needs a signature tune
+    return dict(start=start, until=start - begins + ends, title=title, lines=lines)
 
 
 # ---------------------------------------------------------------------------
@@ -287,6 +290,9 @@ def _light(village, minute):
     dice, day = _dice(village, "light", start), _date_at(village, start)
     tunes = dice.sample([*on.LIGHT_AFTER], 3)
     lines = [dice.choice(on.LIGHT_START).format(band=dice.choice(on.LIGHT_BANDS).format(over=neighbour(village)), until=village.clock(start + 60))]
+    ours = band.air(village)
+    if ours:
+        lines += [on.BAND_FIRST, ours, on.BAND_AFTER.format(tune=ours["tune"])]
     asked = (village.wireless or {}).get("request")
     if asked and asked["at"] == start and asked["who"] in village.people:
         lines += [on.REQUEST_READ.format(name=village.people[asked["who"]].name, message=on.REQUESTS[asked["say"]]), {"tune": asked["tune"]}, on.LIGHT_AFTER[asked["tune"]]]

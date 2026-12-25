@@ -207,6 +207,11 @@ LIGHT_BIRTHDAY = "Many happy returns to {name}, who is {age} today and did not w
 LIGHT_FEUD = "This one is for {a}, from {b}. The message is, \u2018You know what you did.\u2019"
 LIGHT_COURTING = "This one is for {a}, from {b}, who has written \u2018You know why.\u2019 I expect that everybody does."
 LIGHT_SECRET = "This one is for {name}, from somebody who would rather not say, but who has always liked the {coat} coat."
+# The village tune, once there is one.
+LANE_TUNE = "(The signature tune, which is “{tune}”.)"
+BAND_FIRST = "And we begin with your own village band. They sent it in on a spoon. We think that they meant a spool."
+BAND_AFTER = "That was “{tune}”. We have had a letter about it already."
+
 LIGHT_NIGHT = ["(Somebody has left the lid of the piano up. A cat is walking along it.)", {"tune": "A Cat"}, "(It has found the low notes.)", {"tune": "A Cat"}]
 
 # ---------------------------------------------------------------------------

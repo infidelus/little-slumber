@@ -74,7 +74,7 @@ def _where(village, p):
     name = village.place_name(p.place)
     if name.split()[-1].lower() in p.activity.lower():                        # nobody leans on the bridge at the bridge
         return p.activity
-    return f"{p.activity} {dict(green='on', field='in', wood='in').get(p.place, 'at')} {name}"
+    return f"{p.activity} {dict(green='on', field='in', wood='in', churchyard='in').get(p.place, 'at')} {name}"
 
 
 # -- looking into the future ------------------------------------------------------

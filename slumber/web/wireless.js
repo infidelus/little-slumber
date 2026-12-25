@@ -140,7 +140,8 @@ async function drawWireless() {
     if (!play.began) {
       Object.assign(play, { began: true, said: 0, got: "", spoilt: 0, spent: 0 }); if (!now || !now.isConnected) { now = el("p", { "aria-hidden": "true" }); box.append(now); } now.className = `now ${kind}`; now.textContent = "";
       if (kind === "noise") { W.twitch = t; const effect = NOISES.find(([like]) => like.test(text)); if (effect && W.ear) effect[1](W.ear); }
-      if (tune) { play.long = W.ear ? airLength(tune) * 1000 : tune === "The Pips" ? 2400 : 5200; if (W.ear) W.ear.play(tune); }
+      const record = item.abc ? "The village band" : tune; if (item.abc) AIRS[record] = { beat: item.beat, abc: item.abc };
+      if (tune) { play.long = W.ear ? airLength(record) * 1000 : tune === "The Pips" ? 2400 : 5200; if (W.ear) W.ear.play(record); }
       else if (W.aloud && voice() && kind !== "noise" && q > .8) { const u = new SpeechSynthesisUtterance(text.replace(/[\u201c\u201d]/g, "")); u.voice = voice(); u.volume = W.volume / 10; speaking = t + 5000 + text.length * 150; u.onend = u.onerror = () => { speaking = 0; }; speechSynthesis.speak(u); }
     }
     play.spent += dt; const upTo = tune || calm ? text.length : Math.min(text.length, Math.floor(play.spent / 30));

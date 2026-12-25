@@ -555,3 +555,10 @@ canvas.sky.held { cursor: grabbing; }
 .signmark { width: 24px; height: 24px; }
 .cametrue { color: #8fc48a; }
 .didnot { color: #f09a83; }
+
+/* The village band */
+.staff { cursor: pointer; touch-action: pan-y; margin-top: 10px; }
+.staff:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.staff ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.staff ~ .row { margin-top: 10px; }
+.naming input { flex: 1 1 150px; min-width: 0; }
