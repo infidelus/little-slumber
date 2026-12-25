@@ -130,6 +130,8 @@ def events_on(day):
         add("nye", "the New Year's Eve party", "pub", 20.5, 23.9, 0.8, True)
     if weekday == 6 and md != (12, 25):
         add("service", "the Sunday service", "church", 10, 11, 0.45)
+        if day.month in (6, 7, 8):
+            add("concert", "the band on the green", "green", 15, 16.5, 0.35)
     if weekday == 0 and day.day <= 7 and not found:
         add("council", "the parish council", "hall", 19, 20.5, 0.3)
     if weekday == 1 and md != (12, 29):

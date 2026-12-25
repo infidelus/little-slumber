@@ -58,7 +58,7 @@ setInterval(() => { if (!chosen) beenTo(tab); }, 1000);
 function goBack() { if (fromTheBoard) drawBoard(true); else openTab("news"); }
 
 /* Things that will not last, while there are any of them. */
-const passing = () => [state.callers && ["Hallowe'en, at your front door", () => drawCallers()], state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()],
+const passing = () => [state.callers && ["Hallowe'en, at your front door", () => drawCallers()], state.concert && [state.concert.on ? "The band is on the green" : "The band on the green", () => drawConcert()], state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()],
   state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()], state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]].filter(Boolean);
 
 let boardWas = 0;                  // how far down it you were

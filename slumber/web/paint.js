@@ -82,6 +82,7 @@ class Painter {
       upright.push([g.y - 1, () => this.tent(gx - 62, gy + 6, 44, "#c4453a")], [g.y + .3, () => this.tent(gx + 48, gy + 18, 32, "#3d6690")], [g.y + 2, () => this.tent(gx + 8, gy + 48, 26, "#4d7a45")]);
       upright.push([g.y + 3.4, () => this.bunting(gx - 74, gy - 12, gx + 86, gy - 4)]);
     }
+    if (has("concert")) upright.push([28.2, () => this.bandstand(...standSpot())]);
     if (has("mayday")) upright.push([g.y + 1.5, () => this.maypole(gx - 12, gy + 34)]);
     if (has("sport") || has("boxing")) upright.push([g.y - 1, () => state.month >= 5 && state.month <= 9 ? this.wickets(gx + dry, gy + 30) : this.goals(gx + dry, gy + 28)]);
     if (has("halloween")) for (const p of Object.values(this.world.places)) if (p.kind === "home" || p.kind === "hall") upright.push([p.y + p.h, () => this.pumpkin((p.door[0] + 1.1) * CELL, p.y * CELL + p.h * CELL + 4)]);
@@ -428,6 +429,11 @@ class Painter {
     const c = this.c, n = Math.round(Math.hypot(u - x, v - y) / 9), sag = 12, at = (t) => [x + (u - x) * t, y + (v - y) * t + Math.sin(t * Math.PI) * sag];
     c.strokeStyle = INK; c.lineWidth = .9; c.beginPath(); for (let i = 0; i <= 20; i++) c.lineTo(...at(i / 20)); c.stroke();
     for (let i = 0; i < n; i++) { const [a, b] = at((i + .2) / n), [d, e] = at((i + .8) / n); c.fillStyle = ["#c4453a", "#e0ae4d", "#3d6690", "#f6f0e2", "#4d7a45"][i % 5]; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo((a + d) / 2, (b + e) / 2 + 7); c.fill(); }
+  }
+  bandstand(x, y) {
+    const c = this.c; this.shadow(x + 3, y + 7, 52, 5); this.box(x - 46, y - 4, 92, 11, "#a9713f"); c.fillStyle = "#c98f58"; c.fillRect(x - 45, y - 9, 90, 8); c.strokeStyle = INK; c.lineWidth = 1; c.strokeRect(x - 45, y - 9, 90, 8);
+    c.fillStyle = "rgba(223,234,240,.55)"; c.fillRect(x - 41, y - 38, 82, 30); for (const s of [-42, -15, 13, 40]) { c.fillStyle = "#f1e8d2"; c.fillRect(x + s - 1, y - 40, 3, 34); c.strokeRect(x + s - 1, y - 40, 3, 34); }
+    c.fillStyle = "#3f7a63"; c.beginPath(); c.moveTo(x - 51, y - 38); c.quadraticCurveTo(x - 20, y - 44, x - 10, y - 57); c.lineTo(x + 10, y - 57); c.quadraticCurveTo(x + 20, y - 44, x + 51, y - 38); c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 17; i++) { c.fillStyle = i % 2 ? "#f1e8d2" : "#b8412f"; c.beginPath(); c.arc(x - 48 + i * 6, y - 38, 3, 0, Math.PI); c.fill(); }
   }
   maypole(x, y) {
     const c = this.c; this.shadow(x + 3, y, 6, 2.5); c.strokeStyle = "#f6f0e2"; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 58); c.stroke();

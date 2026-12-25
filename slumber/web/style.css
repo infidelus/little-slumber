@@ -577,3 +577,8 @@ canvas.sky.held { cursor: grabbing; }
 .toboard b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 21px; line-height: 1.1; }
 .toboard span { font-size: 15px; }
 .toboard:hover { background: #fffaf0; }
+
+/* The band, on the green */
+.concert { touch-action: manipulation; cursor: pointer; }
+.asked [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.wide { width: 100%; text-align: center; padding: 16px; margin: 10px 0; font-size: 20px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }

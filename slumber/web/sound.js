@@ -105,6 +105,7 @@ class Soundscape {
       if (calling && calling !== this.calling) { this.peal(calling.includes("wedding") ? 5 : 2); this.singing = Math.max(this.singing, now + 6); }
     }
     this.lastMinute = minute; this.calling = calling;
+    concertUpdate(state, now);
     if (state.speed === 0) return;
     const singing = state.events.find(e => e.on && ["carols", "midnight", "christmas"].includes(e.key));
     if (!singing) this.sung = []; else if (now > this.singing && state.speed <= 12) this.carol(singing.left / state.speed + 1);

@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, callers, horoscope, programmes, server
+from slumber import band, callers, concert, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3250,6 +3250,65 @@ class TheNoticeboard(unittest.TestCase):
                 self.assertRegex(known, rf"\b{key}:", key)
 
 
+class TheConcert(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(4, date(2027, 7, 4), warm_up=2)
+        cls.v.run((15 * 60 + 30 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_only_on_summer_sundays(self):
+        day = date(2027, 1, 1)
+        while day.year == 2027:
+            self.assertEqual(any(e["key"] == "concert" for e in almanac.events_on(day)), concert.is_day(day), day)
+            day += timedelta(days=1)
+
+    def test_everybody_is_in_their_place(self):
+        for seed in (1, 2, 3, 4):
+            v = self.v if seed == 4 else Village(seed, date(2027, 7, 4), warm_up=1)
+            v.run((15 * 60 + 30 - v.minute) % DAY)
+            self.assertTrue(concert.is_on(v))
+            self.assertEqual([(v.people[i].x, v.people[i].y) for i in concert.going(v)], concert.stage(v))
+            self.assertGreater(concert.page(v)["there"], 2)
+
+    def test_judging(self):
+        for how, gaps in (("steady", [400] * 17), ("faster", [600 - 20 * n for n in range(17)]), ("slower", [300 + 20 * n for n in range(17)]), ("stopped", [400] * 9 + [5000] + [400] * 7), ("nearly", [400, 450] * 8 + [400]), ("wobbly", [300, 500] * 8 + [300])):
+            self.assertEqual(concert.judge(gaps), how)
+        self.assertEqual(set(concert.VERDICTS), set(concert.REPORTS))
+
+    def test_a_go_with_the_baton(self):
+        v = self.copy()
+        self.assertTrue(any(s["page"] == "concert" for s in today.suggestions(v)))
+        band.choose(v, band.TUNES["Ode to Joy"], 2, "The Late Bus")
+        tunes = concert.programme(v)
+        self.assertEqual((tunes[0]["name"], tunes[0]["own"], len({t["tune"] for t in tunes})), ("The Late Bus", True, 4))
+        self.assertEqual(concert.conduct(v, 0, [500] * 17)["beats"], 120)
+        self.assertFalse(any(s["page"] == "concert" for s in today.suggestions(v)))
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(70)
+        self.assertTrue(any("picked up the baton for \u201cThe Late Bus\u201d" in c["text"] for c in v.chronicle))
+        with self.assertRaises(ValueError):
+            concert.conduct(v, 0, [500] * 17)
+
+    def test_things_that_the_band_cannot_follow(self):
+        v = self.copy()
+        for n, gaps in ((9, [500] * 17), (True, [500] * 17), ("0", [500] * 17), (-1, [500] * 17), (0, [500] * 16), (0, [500] * 16 + ["500"]), (0, [500] * 16 + [500.5]), (0, [500] * 16 + [0]), (0, [500] * 16 + [10 ** 9]), (0, None)):
+            with self.assertRaises(ValueError):
+                concert.conduct(v, n, gaps)
+        self.assertIsNone(v.concert)
+
+    def test_every_report_can_be_read(self):
+        v = self.copy()
+        for text in concert.WET + concert.DRY:
+            self.assertNotIn("{", text.format(n="six", a="A", b="B", p="P", tune="T"))
+        for how, lines in concert.VERDICTS.items():
+            for text in lines:
+                self.assertNotIn("{", text.format(p="P"), how)
+        self.assertTrue(concert.result(v)[0])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3604,7 +3663,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
