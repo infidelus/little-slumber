@@ -145,6 +145,7 @@ const OCCASIONS = {
   harvest(r) { const c = r.c; r.flags(26, ["#d9a13a", "#a5533f", "#4d7a45"]); r.box(94, 106, 184, 18, "#f1ead6"); for (let i = 0; i < 6; i++) { const x = 110 + i * 30; if (i % 3 === 0) r.disc(x, 97, 11, "#c98a4a", .75); else if (i % 3 === 1) r.disc(x, 97, 11, "#d9792b", .8); else { r.box(x - 6, 90, 12, 16, "#8fb0b8"); r.disc(x, 87, 6, "#e0ae4d"); } } },
   nye(r) { r.flags(16, HATS); const c = r.c; for (let i = 0; i < 9; i++) { const x = 20 + i * 42, y = 30 + scatter(i, 5) * 16; c.strokeStyle = INK; c.lineWidth = .8; c.beginPath(); c.moveTo(x, y + 9); c.lineTo(x - 2, y + 28); c.stroke(); c.lineWidth = 1.6; r.disc(x, y, 8, HATS[i % 5], 1.15); } },
   bakeoff(r) { r.flags(26, HATS); r.box(70, 108, 232, 16, "#f1ead6"); Object.keys(BATTER).forEach((name, i) => drawBake(r.c, 98 + i * 44, 107, .22, { name, flavour: Object.keys(BITS)[i] })); },
+  jumble(r) { r.flags(26, HATS); r.box(70, 106, 232, 18, "#f1ead6"); ["teapot", "scarf", "hat", "kite", "lid", "book", "vase"].forEach((name, i) => { r.c.save(); r.c.translate(88 + i * 33, 105); r.c.scale(.55, .55); r.c.strokeStyle = INK; r.c.lineWidth = 1.6; EXHIBITS[name](r.c); r.c.restore(); }); },
   candles(r) { const c = r.c; for (const [x, y] of [[60, 190], [186, 108], [310, 190]]) { r.box(x - 3, y - 16, 6, 16, "#fbf3dc"); c.fillStyle = "#f3a23c"; c.beginPath(); c.ellipse(x, y - 21, 2.6, 5, 0, 0, 7); c.fill(); } },
   wedding(r) { r.flags(14, ["#fff", "#f3b6c5"]); },
   breakfast(r) { r.flags(26, ["#fff", "#f3b6c5", "#f6e39a"]); },

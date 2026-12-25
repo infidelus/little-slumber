@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4295,6 +4295,115 @@ class SportsDay(unittest.TestCase):
             sportsday.call(self.v, 0, self.races[0]["order"][0], "")
 
 
+class TheJumbleSale(unittest.TestCase):
+    """A table, a tin, and everything that anybody was ever given."""
+
+    def sale(self, seed=5):
+        v = Village(seed, date(2027, 4, 24), warm_up=0)
+        v.run(14 * 60 + 5 - v.minute % DAY)
+        return v, jumble.current(v)
+
+    def through(self, v, now, careful=True, sell=False):
+        while now["turn"] < len(now["queue"]):
+            if now["asking"] == "vase":
+                jumble.vase(v, sell)
+                continue
+            who = now["queue"][now["turn"]]
+            jumble.serve(v, [t["id"] for t in now["things"] if careful and t["giver"] == who["who"] and not t["gone"]])
+            if now["asking"] not in (None, "vase"):
+                jumble.price(v, who["most"])
+
+    def test_it_is_the_last_saturday_in_april(self):
+        for year in range(2025, 2040):
+            days = [d for d in (date(year, 4, 1) + timedelta(days=n) for n in range(40)) if any(e["key"] == "jumble" for e in almanac.events_on(d))]
+            self.assertEqual([(d.month, d.weekday()) for d in days], [(4, 5)])
+            self.assertEqual((days[0] + timedelta(days=7)).month, 5)
+
+    def test_every_present_can_be_worked_out(self):
+        for seed in range(10):
+            v, now = self.sale(seed)
+            coming = [q["who"] for q in now["queue"] if q["who"]]
+            self.assertEqual(len({v.people[i].hobby for i in coming}), len(coming))
+            for t in now["things"]:
+                if t["giver"]:
+                    self.assertIn(t["giver"], coming)
+                    self.assertNotEqual(t["giver"], t["owner"])
+                    self.assertIn(t["name"], [name for name, _ in jumble.GIVEN[v.people[t["giver"]].hobby]])
+            for i in coming:
+                self.assertLessEqual(sum(t["giver"] == i for t in now["things"]), jumble.UNDER)
+
+    def test_the_browser_is_not_told_who_gave_what(self):
+        v, now = self.sale()
+        for t in jumble.page(v)["things"]:
+            self.assertEqual(set(t), {"id", "name", "drawing", "label", "gone"})
+
+    def test_a_careful_afternoon_hurts_nobody(self):
+        for seed in range(6):
+            v, now = self.sale(seed)
+            self.through(v, now)
+            self.assertEqual(now["hurt"], [])
+            self.assertEqual(now["raised"], sum(q["most"] for q in now["queue"] if q["who"]))
+
+    def test_a_careless_one_does(self):
+        v, now = self.sale()
+        self.through(v, now, careful=False)
+        self.assertTrue(now["hurt"])
+        for i in now["hurt"]:
+            self.assertTrue([t for t in now["things"] if t["giver"] == i and t["gone"] == "seen"])
+
+    def test_asking_too_much(self):
+        v, now = self.sale(11)
+        while now["queue"][now["turn"]]["most"] == 250 or now["asking"] == "vase":
+            if now["asking"] == "vase":
+                jumble.vase(v, True)
+                continue
+            jumble.serve(v, [t["id"] for t in now["things"] if t["giver"] == now["queue"][now["turn"]]["who"] and not t["gone"]])
+            jumble.price(v, 250)
+        turn, raised = now["turn"], now["raised"]
+        jumble.serve(v, [t["id"] for t in now["things"] if t["giver"] == now["queue"][turn]["who"] and not t["gone"]])
+        jumble.price(v, 250)
+        self.assertEqual((now["turn"], now["raised"]), (turn + 1, raised))
+
+    def test_the_vase(self):
+        for fortune in (True, False):
+            for sell in (True, False):
+                v, now = self.sale()
+                now["fortune"] = fortune
+                about = jumble.page(v)
+                self.assertNotIn("fortune", about)
+                self.through(v, now, sell=sell)
+                v = Village.from_dict(json.loads(json.dumps(v.to_dict())))
+                v.run(2 * 60)
+                past = jumble.page(v)["past"][0]
+                self.assertEqual((past["vase"], past["fortune"]), ("sold" if sell else "kept", fortune))
+                line = next(l["text"] for l in v.chronicle if l["text"].startswith("The jumble sale raised"))
+                self.assertEqual("museum" in line, fortune and not sell)
+                self.assertEqual("shop window" in line, fortune and sell)
+
+    def test_things_that_are_not_done_at_a_jumble_sale(self):
+        v, now = self.sale()
+        for bad in (None, "1", [99], [True], [0, 0], [0, 1, 2], [[0]], {}):
+            with self.assertRaises(ValueError):
+                jumble.serve(v, bad)
+        for wrong in (lambda: jumble.price(v, 100), lambda: jumble.vase(v, True)):
+            with self.assertRaises(ValueError):
+                wrong()
+        self.assertEqual(now["turn"], 0)
+        jumble.serve(v, [t["id"] for t in now["things"] if t["giver"] == now["queue"][0]["who"]])
+        for bad in (None, 0, -100, 86000, "100", True, 100.0):
+            with self.assertRaises(ValueError):
+                jumble.price(v, bad)
+        with self.assertRaises(ValueError):
+            jumble.serve(v, [])
+
+    def test_it_goes_on_without_you(self):
+        v, now = self.sale()
+        v.run(2 * 60)
+        self.assertFalse(jumble.page(v)["past"][0]["minded"])
+        with self.assertRaises(ValueError):
+            jumble.serve(v, [])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4649,7 +4758,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

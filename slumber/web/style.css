@@ -671,3 +671,6 @@ canvas.sky.held { cursor: grabbing; }
 
 /* Said, but not shown: for anybody who is listening to the page rather than looking at it. */
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The jumble sale */
+.smudge { display: inline-block; width: 46px; height: 11px; border-radius: 50% 40% 55% 45%; background: radial-gradient(ellipse at 45% 50%, #7d8f9e 30%, #7d8f9e66 75%, transparent); vertical-align: middle; }
