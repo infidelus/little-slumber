@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5793,6 +5793,83 @@ class TheKite(unittest.TestCase):
         self.assertEqual(len(re.search(r"MAKES = \[(.*?)\]", art)[1].split(",")), kite.SHAPES)
 
 
+class TheHallRoof(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        v = Village(4, date(2027, 4, 14), warm_up=2)
+        v.run((11 * 60 - v.minute) % DAY)
+        cls.saved = v.dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+        self.v.weather.update(am="rain", pm="rain")
+
+    def test_the_tunes(self):
+        for name, line in leaks.TUNES.values():
+            self.assertEqual(len(line), leaks.BEATS, name)
+            self.assertIn(len(set(line) - {"."}), (4, 5, 6), name)
+            self.assertLess(max(int(n) for n in line if n != "."), len(leaks.POTS))
+        art = (Path(server.__file__).parent / "web" / "leaks.js").read_text(encoding="utf-8")
+        self.assertEqual(len(re.search(r"PLINK = \[(.*?)\]", art)[1].split(",")), len(leaks.POTS))
+        self.assertEqual(len(re.search(r"rim: \[(.*?)\]", art)[1].split(",")), len(leaks.POTS))
+
+    def test_only_when_it_rains(self):
+        v = self.v
+        for sky, wet in (("rain", True), ("storm", True), ("drizzle", True), ("clear", False), ("snow", False), ("fog", False)):
+            v.weather.update(am=sky, pm=sky)
+            before = v.dumps()
+            self.assertEqual((leaks.page(v)["why"] == "", "leaks" in [t["page"] for _, t in today.everything(v)], "leaks" not in yearahead.shut(v)), (wet, wet, wet), sky)
+            self.assertEqual(v.dumps(), before)
+            if not wet:
+                self.assertRaises(ValueError, leaks.put, v, 1, 0)
+                self.assertRaises(ValueError, leaks.ask, v)
+        v.weather.update(am="rain", pm="rain")
+        v.minute += 12 * 60
+        self.assertFalse(leaks.is_open(v))
+
+    def test_getting_it_right(self):
+        v, page = self.v, leaks.page(self.v)
+        right = [page["line"][beats[0]] for beats in page["drips"]]
+        self.assertEqual(sorted(b for beats in page["drips"] for b in beats), [n for n, p in enumerate(page["line"]) if p >= 0])
+        for pot, at in ((8, 0), (-2, 0), (True, 0), ("1", 0), (1, len(right)), (1, -1), (1, None)):
+            self.assertRaises(ValueError, leaks.put, v, pot, at)
+        self.assertIsNone(v.roof)
+        self.assertNotIn("{", leaks.ask(v))
+        leaks.put(v, right[0], 1)
+        self.assertIn(leaks.POTS[right[0]], leaks.ask(v))
+        leaks.put(v, 0, 0)
+        leaks.put(v, 0, 1)
+        self.assertEqual(leaks.page(v)["under"][:2], [right[0], 0])
+        leaks.put(v, -1, 1)
+        self.assertEqual(leaks.page(v)["under"][1], -1)
+        for at, pot in enumerate(right):
+            self.assertFalse(leaks.page(v)["done"])
+            said = leaks.put(v, pot, at)
+        self.assertIn(page["tune"], said)
+        self.assertEqual((leaks.page(v)["done"], leaks.page(v)["heard"]), (True, [page["tune"]]))
+        self.assertIn(page["tune"], v.chronicle[-1]["text"])
+        self.assertRaises(ValueError, leaks.put, v, -1, 0)
+        self.assertRaises(ValueError, leaks.ask, v)
+        self.assertNotIn("leaks", [t["page"] for _, t in today.everything(v)])
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).roof, v.roof)
+
+    def test_a_different_one_every_time(self):
+        def soak(v, days):
+            heard = []
+            for _ in range(days):
+                page = leaks.page(v)
+                heard.append(page["tune"])
+                for at, beats in enumerate(page["drips"]):
+                    leaks.put(v, page["line"][beats[0]], at)
+                v.minute += DAY
+            return heard
+        plain, carols = {t for k, (t, _) in leaks.TUNES.items() if k not in leaks.CAROLS}, {leaks.TUNES[k][0] for k in leaks.CAROLS}
+        self.assertEqual(set(soak(self.v, len(plain))), plain)
+        self.assertEqual(len(soak(self.v, 3)), 3)
+        self.v.minute += ((date(2027, 12, 4) - self.v.today()).days) * DAY
+        self.assertEqual(set(soak(self.v, len(carols))), carols)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -6161,7 +6238,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -804,3 +804,14 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 #content .dye { width: 34px; height: 34px; padding: 0; border: 2px solid var(--enamel-light); border-radius: 50%; cursor: pointer; }
 #content .dye[aria-pressed=true] { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
 #content .kitemaker .action[aria-pressed=true] { outline: 2px solid var(--brass); }
+
+/* The hall roof */
+.drips { position: relative; height: 40px; margin: 6px 0 10px; }
+#content .drips .action { position: absolute; top: 0; min-width: 44px; padding: 6px 4px; text-align: center; transform: translateX(-50%); }
+.shelfful { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+#content .potful { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 6px 2px 8px; background: #efe5c8; border: 2px solid transparent; border-radius: 6px; color: #33241a; font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
+#content .potful[aria-pressed=true] { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
+#content .potful:disabled { cursor: default; opacity: .75; }
+.potful canvas { width: 64px; height: 42px; max-width: 100%; }
+.potful i { font-size: 12.5px; color: #6b5a44; }
+.shelfful[hidden] { display: none; }
