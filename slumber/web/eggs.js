@@ -35,7 +35,7 @@ async function pickUpEgg([n]) {
 async function drawEggs() {
   const d = await get("eggs"), entering = tab !== "eggs"; tab = "eggs"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The Easter egg hunt");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The Easter egg hunt");
   if (!d.on) return fill(back, title, el("p", {}, d.soon ? "The eggs are being hidden now. Please look the other way until seven." : "There are no eggs about. They are hidden early on Easter Sunday."));
   const mine = d.eggs.filter(e => e.found === "you").length, all = d.eggs.length;
   fill(back, title, el("p", {}, "Twelve eggs were hidden about the village", d.by ? [" by ", link(d.by), ", who has left a clue to each."] : ".", " Look for them on the map, and click on any that you see. Zooming in helps."),

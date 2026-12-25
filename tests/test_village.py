@@ -3233,6 +3233,23 @@ class TheDoorstep(unittest.TestCase):
         self.assertFalse(callers.page(Village(3, date(2027, 6, 1), warm_up=1))["here"])
 
 
+class TheNoticeboard(unittest.TestCase):
+    """The board is all in the browser, so this only checks that nothing has been left off it, or pinned up twice."""
+
+    def test_every_notice_goes_somewhere(self):
+        web = Path(__file__).parent.parent / "slumber" / "web"
+        board, app = (web / "board.js").read_text(encoding="utf-8"), (web / "app.js").read_text(encoding="utf-8")
+        cards = re.findall(r'^    \["(\w+)", "[^"]+", "[^"]+", \(\) => (\w+)\(\)\],$', board, re.M)
+        self.assertGreaterEqual(len(cards), 30)
+        self.assertEqual(len(cards), len({key for key, _ in cards}))
+        known = next(line for line in app.splitlines() if "const others = {" in line) + app.split("const others = {", 1)[1].split("};", 1)[0]
+        everything = "".join(f.read_text(encoding="utf-8") for f in web.glob("*.js"))
+        for key, draws in cards:
+            self.assertRegex(everything, rf"function {draws}\(")
+            if key != "map":
+                self.assertRegex(known, rf"\b{key}:", key)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)

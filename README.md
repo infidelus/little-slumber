@@ -43,7 +43,8 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 ## What to do there
 
 Not sure where to start? The *News* page begins with a few things worth doing at that moment,
-and everything below can be reached from there. Or just watch.
+and has a noticeboard with everything else on it, which remembers what you haven't tried yet.
+Or just watch.
 
 ### Look about
 
@@ -170,6 +171,7 @@ and everything below can be reached from there. Or just watch.
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
+| ![The noticeboard](docs/noticeboard.jpg) | ![The News page, with a few things worth doing](docs/newspage.jpg) |
 | ![Somebody at the door, on Hallowe'en](docs/doorstep.jpg) | ![All eight costumes](docs/costumes.jpg) |
 | ![The village band, and a tune that you may know](docs/band.jpg) | ![Who is in the band, and how they play](docs/bandlist.jpg) |
 | ![Your stars, with the planets where they really are](docs/horoscope.jpg) | ![What the stars said, and what happened](docs/cametrue.jpg) |
@@ -285,6 +287,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/stars.py` | Who is lying on the green, and what they have shown you |
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
+| `slumber/web/board.js` | The noticeboard, and what you haven't tried |
 | `slumber/callers.py` | Who is under the sheet on Hallowe'en |
 | `slumber/band.py` | The village band, and how each of them plays |
 | `slumber/horoscope.py` | Your Stars, which are right, unless you interfere |

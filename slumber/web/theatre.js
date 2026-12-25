@@ -98,7 +98,7 @@ async function drawPanto(p) {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const stage = el("canvas", { width: STAGE.w * 2, height: STAGE.h * 2, className: "stage", role: "img", "aria-label": `The stage, with the cast of ${p.play}` }), c = stage.getContext("2d"); c.scale(2, 2);
   const look = { open: 1, speaker: "", night: false, loud: false }, below = el("div");
-  fill(el("button", { className: "link", onclick: () => { if (performance_) performance_.stop = true; performance_ = null; openTab("news"); } }, "Back"), el("h2", { className: "gap" }, p.play),
+  fill(el("button", { className: "link", onclick: () => { if (performance_) performance_.stop = true; performance_ = null; goBack(); } }, "Back"), el("h2", { className: "gap" }, p.play),
     el("p", { className: "quiet" }, p.done ? `The village pantomime, ${p.year}.` : p.playing ? "It has started! There is a seat at the end of the third row." : "The village pantomime. In the hall on 29 December, at half past six. Bring a cushion."), stage, below);
   const me = { stop: false }; performance_ = me;
   const paint = (time) => { if (me.stop || !stage.isConnected) return; look.open += ((look.want ?? 1) - look.open) * .06; drawStage(c, p, look, time); if (!calm || me.dirty !== look.speaker) me.dirty = look.speaker; requestAnimationFrame(paint); };

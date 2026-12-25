@@ -284,7 +284,7 @@ async function drawWireless() {
     asking.replaceChildren(el("summary", {}, el("div", { className: "say" }, "Ask for a record")), ...form, a.coming || a.done ? "" : says);
   };
 
-  label(); fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The wireless"), pic, el("div", { className: "tuning" }, power, el("label", {}, "Tuning", tuner), volume, aloud), box, after, live, found, paper, listings, asking); fillIn(); envelope();
+  label(); fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The wireless"), pic, el("div", { className: "tuning" }, power, el("label", {}, "Tuning", tuner), volume, aloud), box, after, live, found, paper, listings, asking); fillIn(); envelope();
   (function turn(t) {
     if (!pic.isConnected) { if (t - began > 1000) { if (W.ear) { W.ear.stop(); W.ear = null; } if (window.speechSynthesis) speechSynthesis.cancel(); for (const p of [...W.plays.values(), W.tape]) if (p && !p.over) p.began = false; W.tape = null; return; } return requestAnimationFrame(turn); }
     const dt = Math.max(0, Math.min(100, t - last)); last = t; paint(t, step(dt, t)); requestAnimationFrame(turn);

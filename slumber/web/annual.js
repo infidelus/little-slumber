@@ -7,7 +7,7 @@ async function drawAnnual(year) {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const cap = (t) => t[0].toUpperCase() + t.slice(1), person = (p) => names.has(p.id) ? link(p) : p.name, days = (n) => `${n} day${n === 1 ? "" : "s"}`;
   const others = [shelf.now, ...shelf.old].filter(o => o !== r);
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, sofar ? `${r.year} so far` : `Review of the Year ${r.year}`),
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, sofar ? `${r.year} so far` : `Review of the Year ${r.year}`),
     el("p", { className: "quiet" }, r.days ? `${world.names.village}, from ${r.since} to ${r.until}. Every figure has been counted, by somebody who was not asked to.` : "The year has only just started. Give it a chance."),
     el("div", { className: "figures" }, r.figures.map(f => el("div", {}, el("b", {}, f.n), el("span", {}, f.what)))),
     r.tale ? [el("h3", {}, "Tallest story"), el("p", {}, `People were saying that ${r.tale.told}.`), el("p", { className: "quiet" }, `What happened was that ${r.tale.truth}.`)] : null,

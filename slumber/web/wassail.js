@@ -7,7 +7,7 @@ const WASSAIL = { beat: .3, tune: "d G2 G A2 A B2 G d3  B C2 B A2 G A3 A2  d G2 
 async function drawWassail() {
   const d = await get("wassail"), entering = tab !== "wassail"; if (!entering && content.querySelector(".orchard[data-busy]")) return; tab = "wassail"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The Twelfth Night wassail");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The Twelfth Night wassail");
   const history = d.past.length ? [el("h3", { className: "gap" }, "Former years"), d.past.map(p => el("div", { className: "line" }, `${p.year}: ${p.baskets} baskets${p.you ? ", with your verses" : ""}.`))] : null;
   if (!d.on) return fill(back, title, el("p", {}, d.waiting ? "The trees have been sung to, and are thinking about it. The apples will be counted on the twenty-first of October." : "On the fifth of January everybody goes up to the allotments with lanterns and saucepans, and sings to the apple trees."), d.trees.map(t => el("div", { className: "line" }, el("b", {}, t.name), el("br"), t.lines[0], el("br"), t.lines[1])), history);
   if (d.trees[orchardTree].sung && !d.trees.every(t => t.sung)) orchardTree = d.trees.findIndex(t => !t.sung);

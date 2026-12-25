@@ -14,7 +14,7 @@ async function drawHopes(last = null) {
       s.found ? [el("p", {}, "This is ", link(s.who), "'s."), el("button", { className: "action", onclick: (e) => { e.target.disabled = true; send(s.n, { do: "grant" }).catch(() => {}); } }, s.favour)] : s.asked ? el("p", { className: "small" }, "You have asked one person about this today, and that is enough. Try again tomorrow.") : el("div", { className: "row" }, pick, ask));
   };
   const gone = last && !d.slips.some(s => s.n === last.n);
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The jar in the porch"), pic,
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The jar in the porch"), pic,
     el("p", { className: "gap" }, "People leave slips in here about things that they would like, and would never ask for. Nobody signs them. If you can work out whose it is, you might be able to do something about it."),
     gone ? el("p", { className: "answer", role: "status" }, last.said) : null, d.slips.length ? d.slips.map(slip) : el("p", { className: "answer" }, "The jar is empty today. Somebody will be along in the morning, when they think that nobody is looking."),
     d.granted.length ? [el("h3", { className: "gap" }, "Seen to, quietly"), el("p", { className: "quiet" }, d.many === 1 ? "One so far. Nobody knows that it was you." : `${d.many} so far. Nobody knows that it was you.`), d.granted.map(g => el("div", { className: "line" }, link(g), el("br"), el("i", {}, g.text), el("br"), g.after))] : null);

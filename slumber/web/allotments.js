@@ -40,7 +40,7 @@ async function drawAllotments(said, bad) {
   const name = el("input", { type: "text", maxLength: 20, placeholder: "Gerald", value: d.named, "aria-label": `A name for your ${d.veg}` });
   const rows = d.rows.map(r => el("div", { className: "weighin" + (r.yours ? " mine" : "") }, el("span", {}, r.yours ? r.name : el("button", { className: "link", onclick: () => showPerson(r.who) }, r.name), r.pests ? el("i", {}, d.pest) : null), el("b", {}, r.weight)));
   const results = d.results.map((r, i) => el("div", { className: "weighin" + (r.yours ? " mine" : "") + (r.out ? " out" : "") }, el("span", {}, r.name, el("i", {}, r.say)), el("b", {}, r.weight)));
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The allotments"),
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The allotments"),
     said ? el("p", { className: "answer" + (bad ? " bad" : "") }, said) : null,
     d.done ? [el("p", {}, d.story || `This season's ${d.many} have been weighed and eaten.`), el("p", { className: "quiet" }, `Everybody is digging over. The next sowing is on ${d.next}.`), results.length ? [el("h3", {}, "The results"), results] : null]
       : [el("p", {}, `Everybody is growing one very large ${d.veg}. They are weighed at ${d.show} on ${d.when}, ${d.days === 0 ? "which is today" : d.days === 1 ? "which is tomorrow" : `in ${d.days} days`}.`),

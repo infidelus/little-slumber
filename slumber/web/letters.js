@@ -47,7 +47,7 @@ async function drawLetters(said) {
   const check = () => { about.hidden = letterDraft.topic !== "neighbour"; const no = d.people.find(p => p.id === letterDraft.to).no; send.disabled = !!no; reason.textContent = said ? said : no ? no[0].toUpperCase() + no.slice(1) + "." : `The answer should come on ${d.next}, with the post.`; };
   const form = el("div", { className: "writing" }, el("label", {}, "Write to", pick(d.people, "to", "Who to write to", () => { said = ""; check(); })), el("label", {}, "And", pick(d.topics, "topic", "What to say", () => { said = ""; check(); })), about, el("div", { className: "row" }, send), reason); check();
   const open = async (l) => { if (!l.read) { await post("letters", { do: "read", id: l.id }).catch(() => {}); state.post = Math.max(0, state.post - 1); } opened = opened === l.id ? 0 : l.id; await drawLetters(said); };
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The post"),
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The post"),
     el("p", { className: "quiet" }, "Write to anybody you like. They will write back by the next post", d.postie ? [", which is brought by ", link(d.postie)] : "", ". There is none on a Sunday."), form,
     d.letters.length ? el("h3", {}, "Your letters") : null,
     d.letters.map(l => !l.answer ? el("div", { className: "line" }, el("time", {}, `Posted ${l.sent}`), "To ", link(l.to), ". No answer yet.") : l.id === opened ? sheet(l, open)

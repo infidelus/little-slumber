@@ -24,7 +24,7 @@ const FIGURES = {
 async function drawSkating() {
   const d = await get("skating"), entering = tab !== "skating"; tab = "skating"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), book = el("div");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), book = el("div");
   const pages = (d) => book.replaceChildren(...(d.best.length ? [el("h3", { className: "gap" }, "The best this village has seen"), ...d.best.map(b => el("div", { className: "line" }, el("time", {}, plainDate(b.on)), link(b), `: ${b.figure}, ${b.total.toFixed(1)}`))] : [])); pages(d);
   if (!d.frozen) return fill(back, el("h2", { className: "gap" }, "Skating on the pond"), el("p", {}, "The pond is not frozen. There would be nothing to stop you."), book);
   const rink = el("canvas", { width: 744, height: 472, className: "bench rink", role: "img", "aria-label": "The frozen pond, to draw on" }), c = rink.getContext("2d");

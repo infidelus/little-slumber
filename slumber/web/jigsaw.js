@@ -36,7 +36,7 @@ const jigHome = (n, d) => [JIG.x + n % d.across * JIG.bit, JIG.y + Math.floor(n 
 async function drawJigsaw(said = "") {
   const d = await get("jigsaw"), entering = tab !== "jigsaw"; if (!entering && jigLoose.held !== undefined && jigLoose.held !== null) return; tab = "jigsaw"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The jigsaw in the pub");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The jigsaw in the pub");
   if (!d.on) return fill(back, title, el("p", {}, "Somebody is looking for the box."));
   const sheet = jigsawPicture(d.scene, d), key = `${world.names.village} ${d.number}`; if (jigLoose.key !== key) jigLoose = { key, at: new Map(), held: null };
   const trayTop = JIG.y + d.down * JIG.bit + 16;

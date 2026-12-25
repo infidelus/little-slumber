@@ -67,7 +67,7 @@ function coconutShy(d, says) {
 async function drawFete(said = {}) {
   const d = await get("fete"), entering = tab !== "fete"; tab = "fete"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The Village Fete"), cap = (t) => t[0].toUpperCase() + t.slice(1);
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The Village Fete"), cap = (t) => t[0].toUpperCase() + t.slice(1);
   if (!d.on) return fill(back, title, el("p", {}, "The fete is on the second Saturday in July, on the green. It has never once been moved for rain."));
   if (d.early) return fill(back, title, el("p", {}, "The tents are up. It opens at noon."), el("p", { className: "quiet" }, "There will be a cake to guess the weight of, a coconut shy, and a dog show. You have been put down as the judge. Nobody asked you."));
   const answer = (text) => el("p", { className: "answer", role: "status", hidden: !text }, text || ""), send = async (body, where) => { const r = await post("fete", body).catch(() => ({ said: "The band was playing. Try again." })); drawFete({ [where]: r.said }).catch(() => {}); };

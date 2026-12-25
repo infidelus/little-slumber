@@ -7,7 +7,7 @@ let myEnd = "";
 async function drawFootball() {
   const d = await get("football"), entering = tab !== "football"; if (!entering && content.querySelector(".pitch[data-busy]")) return; tab = "football"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), END = { top: "the Top End", bottom: "the Bottom End" };
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), END = { top: "the Top End", bottom: "the Bottom End" };
   const history = () => d.past.length ? [el("h3", { className: "gap" }, "Former years"), el("p", {}, `The Top End has won ${d.tally.top}, and the Bottom End ${d.tally.bottom}.`), d.past.map(p => el("div", { className: "line" }, `${p.year}: ${p.score[0]}-${p.score[1]}${p.pens ? ", and penalties" : ""}. ${p.winner ? `Won by ${END[p.winner]}` : "Nobody won, though both say so"}.`))] : null;
   if (!d.on || !d.open && !d.shootout) return fill(back, el("h2", { className: "gap" }, "The Boxing Day football"), el("p", {}, d.over ? "It is all over for this year. The result is in the news, and will be argued about until Easter." : d.on ? "There is a kick-about on the green from nine in the morning." : "The Top End plays the Bottom End on Boxing Day, on the green, as they always have. Nobody knows why."), history());
   if (!myEnd || d.home) myEnd = d.home || "top"; if (d.shootout) myEnd = d.shootout.end;

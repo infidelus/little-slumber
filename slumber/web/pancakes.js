@@ -26,7 +26,7 @@ function releaseRun(r, now) {
 async function drawPancakes() {
   const d = await get("pancakes"), entering = tab !== "pancakes"; tab = "pancakes"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The Pancake Race"), record = d.record ? el("p", { className: "quiet" }, `The record is ${d.record.time.toFixed(1)} seconds, by ${d.record.name} in ${d.record.year}.`) : null;
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The Pancake Race"), record = d.record ? el("p", { className: "quiet" }, `The record is ${d.record.time.toFixed(1)} seconds, by ${d.record.name} in ${d.record.year}.`) : null;
   if (!d.on) return fill(back, title, el("p", {}, "It is run on Shrove Tuesday, across the green, and never on an empty stomach."), record);
   const table = (list) => list.map((o, i) => el("div", { className: "line" }, `${i + 1}. `, o.id === "you" ? el("b", {}, "You") : link(o), `, ${o.time.toFixed(1)} seconds`));
   if (d.over) return fill(back, title, el("p", {}, "It is over. The green is being hosed down."), table(d.order), record);

@@ -4,7 +4,7 @@
 async function drawListening(want = {}) {
   const r = await get("listen?" + new URLSearchParams(want)), c = r.chat; tab = "listening"; chosen = null; followed = null; content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "Listening in");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "Listening in");
   if (!c) return fill(back, title, el("p", {}, "Nobody is talking just now. You can hear a clock, and somebody not saying what they think."), el("button", { className: "action plain", onclick: () => drawListening().catch(() => {}) }, "Try again"));
   const people = { [c.a.id]: c.a, [c.b.id]: c.b };
   // Each line arrives after a pause, as it would if you were behind the hedge.

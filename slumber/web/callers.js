@@ -21,7 +21,7 @@ function disguise(c, costume, coat, now) {
 async function drawCallers(said = "") {
   const entering = tab !== "callers"; const d = await get("callers"); tab = "callers"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "Somebody at the door");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "Somebody at the door");
   if (!d.here) return fill(back, title, el("p", {}, d.tonight ? "Nobody has knocked yet." : "There is nobody there. They come on Hallowe'en, from four o'clock until midnight."), d.last === null || d.last === undefined ? null : el("p", {}, `In ${d.year}, you guessed ${d.last} of the eight.`));
   const { w: W, h: H, floor } = DOORSTEP, pic = el("canvas", { width: W * 2, height: H * 2, className: "bench doorstep", role: "img" }), c = pic.getContext("2d"), began = performance.now(), at = d.callers.at(-1), over = at.done; let now = at, shown = over ? began - 9e3 : 0, showing = over ? at : null;
   const size = (p) => (p.child < 16 ? .5 + p.child * .025 : { short: .9, middling: 1, tall: 1.11 }[p.height]) * 1.18, says = el("div", { className: "answer", role: "status" }), names = el("div", { className: "row" });

@@ -19,7 +19,7 @@ function maypoleSpot() { const g = world.places.green; return [g.x * CELL - 12, 
 async function drawMaypole(said = "") {
   const d = await get("maypole"), entering = tab !== "maypole"; if (!entering && content.querySelector(".maypole[data-busy]")) return; tab = "maypole"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The maypole");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The maypole");
   const history = d.past.length ? [el("h3", { className: "gap" }, "Former years"), d.past.map(p => el("div", { className: "line" }, `${p.year}: ${p.best === null ? "nobody was in charge of the ribbons" : p.best === 100 ? "exactly right" : `${p.best} squares in every hundred were right`}.`))] : null;
   if (!d.on) return fill(back, title, el("p", {}, "On the first of May there is dancing on the green, with ribbons. It is not as easy as it looks, and it does not look easy."), history);
   const key = `${world.names.village} ${state.date}`, latest = d.goes[d.goes.length - 1]; if (ribbonsHeld.key !== key) ribbonsHeld = { key, order: latest ? [...latest.ribbons] : [...d.box], first: null };

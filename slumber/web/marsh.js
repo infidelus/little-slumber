@@ -6,7 +6,7 @@ let marshMarks = { day: "", at: new Set() }, marking = false;
 async function drawMarsh(said = "") {
   const d = await get("marsh"), entering = tab !== "marsh"; tab = "marsh"; chosen = null; if (entering) { content.scrollTop = 0; marking = false; }
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, d.newyear ? "The New Year's Day walk" : "Across the marsh"), plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, d.newyear ? "The New Year's Day walk" : "Across the marsh"), plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
   const record = d.walks || d.boots ? el("p", { className: "quiet gap" }, `So far you have led ${plural(d.walks, "walk")}, ${d.dry || "none"} of them without a wet foot. The marsh has had ${plural(d.boots, "wellington")}.`) : null;
   if (!d.on) return fill(back, title, el("p", { className: "answer" }, `${d.why[0].toUpperCase()}${d.why.slice(1)}.`), el("p", {}, "There is a short way to the pub, across the marsh, and it is different every day. It wants somebody sensible to go in front."), record);
   if (marshMarks.day !== state.date + world.names.village) marshMarks = { day: state.date + world.names.village, at: new Set() };

@@ -17,7 +17,7 @@ async function drawVisits(said, bad) {
   const who = el("select", { "aria-label": "Who should go" }, v.travellers.map(p => el("option", { value: p.id }, `${p.name}, ${p.title}`)));
   const paste = el("textarea", { rows: 4, placeholder: "Paste a code here: [slumber:...]", "aria-label": "A code from a friend" });
   const letter = (t) => el("details", { open: said && said.includes("letter") && t === v.sent.find(x => x.letter.length) }, el("summary", {}, el("div", { className: "say" }, `${t.name}, back from ${t.to}`), el("div", { className: "quiet" }, "Read the letter")), el("div", { className: "letter" }, t.letter.map(p => el("p", {}, p)), el("p", {}, `Yours, ${t.name.split(" ")[0]}`)));
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "Other people's villages"),
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Other people's villages"),
     said ? el("p", { className: "answer" }, said) : el("p", { className: "quiet" }, "If you know somebody else with a village, your people can go and stay in it. They travel as a code, which you send in a message. After five days there, your friend gets another code to send back."),
     v.sent.filter(t => t.away).map(t => el("section", { className: "trip" }, el("h3", {}, `${t.name} is away`), el("p", {}, "Send this to your friend. They paste it into the same page in their own village."), codeBox(t.code),
       el("p", { className: "quiet" }, `Left on ${t.since}. When a code comes back, paste it below. `, el("button", { className: "link", onclick: () => travel({ home: t.key }) }, "Call them home without one")))),

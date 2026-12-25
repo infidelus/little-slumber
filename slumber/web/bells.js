@@ -53,7 +53,7 @@ async function drawBells() {
   pull.disabled = !!d.why; listen.disabled = !!d.why;
   pull.onpointerdown = (e) => { e.preventDefault(); pull.focus({ preventScroll: true }); strike(); }; pull.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) strike(); } };
   listen.onclick = () => { if (run) { stop(); says.textContent = "Stand!"; } else begin(true); };
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The bell tower"), pic, el("div", { className: "row" }, pull, listen), says, after,
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The bell tower"), pic, el("div", { className: "row" }, pull, listen), says, after,
     el("div", { className: "row" }, choose(Object.entries(PIECES).map(([key, p]) => [key, p.name]), "piece", "What to ring"), choose([1, 2, 3, 4, 5, 6].map(n => [n, n === 1 ? "Bell 1, the lightest" : n === 6 ? "Bell 6, the heaviest" : `Bell ${n}`]), "bell", "Which bell to ring")), about,
     sound.on ? null : el("p", {}, "It is rather quiet in here. ", el("b", {}, "Turn sound on"), ", under the map, to hear the bells."),
     el("h3", { className: "gap" }, "On the other ropes"), d.band.map(p => el("div", { className: "line" }, link(p), p.keen ? ", who does this for pleasure" : ", who was only passing")),

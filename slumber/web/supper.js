@@ -28,7 +28,7 @@ async function drawSupper(said = "") {
     before.replaceChildren(...(d.past.length ? [el("h3", {}, "How the last ones went"), ...d.past.map(p => el("details", {}, el("summary", {}, `${p.name}, ${p.day}: ${p.kept === p.of ? "everybody was happy" : `${p.kept} wishes out of ${p.of}`}`), p.planned ? null : el("p", {}, "There was no plan. They sat in alphabetical order."), p.notes.length ? p.notes.map(n => el("p", {}, n)) : el("p", {}, "There is nothing to report. It was lovely.")))] : []));
     if (on) { const same = content.querySelector(`[data-at="${on}"]`); if (same) same.focus(); }
   }
-  tell(said); show(); fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The seating plan"), top, d.guests.length ? [table, waiting, says, tools, el("h3", {}, "What they said"), wants] : null, before);
+  tell(said); show(); fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The seating plan"), top, d.guests.length ? [table, waiting, says, tools, el("h3", {}, "What they said"), wants] : null, before);
   // The village goes on while you are thinking, and in the end they come in and sit down.
   const began = JSON.stringify([d.day, d.begun, d.ahead]); const watch = setInterval(async () => { if (!table.isConnected && !before.isConnected) return clearInterval(watch); if (picked !== null) return; const now = await get("supper").catch(() => null); if (now && table.isConnected && tab === "supper" && JSON.stringify([now.day, now.begun, now.ahead]) !== began) { clearInterval(watch); drawSupper().catch(() => {}); } }, 2500);
 }

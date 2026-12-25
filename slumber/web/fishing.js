@@ -96,6 +96,6 @@ async function drawFishing() {
       return el("div", { className: "catch" }, pic, el("div", {}, el("b", {}, p.name === "?" ? "Nobody knows" : p.name), p.caught ? `, ${p.caught} caught, best ${p.best}` : "", el("div", { className: "quiet" }, p.caught ? "" : p.hint + " ", p.record ? ["Record: ", p.record.weight, ", ", p.record.who ? link({ id: p.record.who, name: p.record.name }) : "you", `, ${p.record.year}.`] : ""))); }),
     ...(d.found.length ? [el("h3", {}, "Also in the river"), el("p", {}, d.found.join(", ") + ".", d.left ? " There is more down there." : " That is the lot, until somebody drops something else.")] : [])); };
   pages(d); rest();
-  fill(el("button", { className: "link", onclick: () => { angler = null; openTab("news"); } }, "Back"), el("h2", { className: "gap" }, "Fishing from the bridge"), water, says, row, book);
+  fill(el("button", { className: "link", onclick: () => { angler = null; goBack(); } }, "Back"), el("h2", { className: "gap" }, "Fishing from the bridge"), water, says, row, book);
   riverbank(water);
 }

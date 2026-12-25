@@ -48,7 +48,7 @@ async function drawCouncil(said) {
     middle = [answer, el("h3", {}, "There is nothing to discuss"), d.options.length ? [el("p", {}, "So you may put down a motion yourself. If you don't, somebody else will, about ten days before the meeting."),
       el("div", { className: "word" }, what, row), el("button", { className: "action", onclick: () => send({ do: "propose", key: what.value, subject: row.hidden ? "" : whom.value }) }, "Put it down")] : el("p", {}, "Everything is either built or being built.")];
   }
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The parish council"), el("p", {}, `It next meets on ${d.meets}, ${when}, at seven in the village hall.`), middle,
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish council"), el("p", {}, `It next meets on ${d.meets}, ${when}, at seven in the village hall.`), middle,
     d.works.length ? [el("h3", {}, "Under way"), d.works.map(w => el("p", {}, `${cap(w.text)}: to be ${w.remove ? "taken away" : "finished"} in ${w.days} day${w.days === 1 ? "" : "s"}, weather permitting.`))] : null,
     d.built.length ? [el("h3", {}, "What it has done so far"), d.built.map(b => el("div", { className: "line" }, el("time", {}, b.on), `${cap(b.text)}, proposed by ${b.by}`))] : null,
     d.minutes.length ? [el("h3", {}, "Minutes"), d.minutes.map(n => el("div", { className: "line" }, el("time", {}, n.on), `Motion, from ${n.by}: ${n.text}. ${n.verdict}.`, n.remarks.map(r => [" ", link({ id: r.who, name: r.name }), ` said, \u201c${r.text}\u201d`]), ` ${n.other}`))] : null);

@@ -51,7 +51,7 @@ let museumLook = null;                    // whichever card you are reading
 async function drawMuseum(said = "") {
   const d = await get("museum"), entering = tab !== "museum"; tab = "museum"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const back = el("button", { className: "link", onclick: () => openTab("news") }, "Back"), title = el("h2", { className: "gap" }, "The village museum");
+  const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The village museum");
   if (!d.curator) return fill(back, title, el("p", {}, "It is shut. Somebody has the key."));
   const things = d.shelf, now = things.find(e => e.id === museumLook) || things[things.length - 1]; museumLook = now.id;
   const rows = Math.ceil(d.spaces / GLASS.across), tall = GLASS.top + rows * GLASS.row + 12, pic = el("canvas", { width: GLASS.w * 2, height: tall * 2, className: "bench museum", role: "img", "aria-label": `A glass cabinet with ${things.length} things in it, listed below` }), c = pic.getContext("2d"), wide = (GLASS.w - 24) / GLASS.across;

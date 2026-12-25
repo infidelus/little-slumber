@@ -27,7 +27,7 @@ async function drawCats(number) {
   const cats = await get("cats"), cat = cats[number], cap = (t) => t[0].toUpperCase() + t.slice(1); tab = "cats"; chosen = null; content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const choose = cats.map((c, i) => i === number ? null : el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name));
-  if (!cat) return fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The cats"),
+  if (!cat) return fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The cats"),
     el("p", {}, "There are five cats in the village. If you add up everybody who owns one, there are rather more."),
     cats.map((c, i) => el("div", { className: "weighin" }, el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name), el("b", {}, `${c.dinners} dinner${c.dinners === 1 ? "" : "s"} since yesterday`))));
   const others = cat.homes.slice(1);

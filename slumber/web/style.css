@@ -562,3 +562,18 @@ canvas.sky.held { cursor: grabbing; }
 .staff ~ .row [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
 .staff ~ .row { margin-top: 10px; }
 .naming input { flex: 1 1 150px; min-width: 0; }
+
+/* The noticeboard */
+.cork { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; padding: 16px 12px; margin: 6px 0 20px; border: 5px solid #7a5230; border-radius: 6px; background: radial-gradient(#a3713f 1px, transparent 1.6px) 0 0 / 9px 9px, radial-gradient(#d9ae78 1px, transparent 1.6px) 4px 5px / 11px 11px, #c4935b; }
+.notice { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 17px 9px 9px; font: inherit; font-size: 15px; line-height: 1.25; text-align: left; color: #33241a; background: #f7efd9; border: 0; border-radius: 2px; box-shadow: 1px 2px 4px rgba(40,20,5,.45); cursor: pointer; }
+.notice::before { content: ""; position: absolute; top: 5px; left: 50%; width: 9px; height: 9px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #4d7a45; box-shadow: 1px 2px 2px rgba(40,20,5,.5); }
+.notice.fresh::before { background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #b8412f; }
+.notice b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 18px; line-height: 1.1; }
+.notice i { margin-top: auto; padding-top: 3px; font-size: 14px; color: #9c3322; }
+.notice.soon { background: #f6d98b; }
+.notice:hover, .notice:focus-visible { background: #fffaf0; }
+.lean0 { transform: rotate(-.8deg); } .lean1 { transform: rotate(.7deg); } .lean2 { transform: rotate(-.3deg); } .lean3 { transform: rotate(1deg); } .lean4 { transform: rotate(-1.1deg); }
+.toboard { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 8px 0 14px; padding: 11px 14px; font: inherit; text-align: left; color: #33241a; background: #f7efd9; border: 4px solid #a3713f; border-radius: 6px; cursor: pointer; }
+.toboard b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 21px; line-height: 1.1; }
+.toboard span { font-size: 15px; }
+.toboard:hover { background: #fffaf0; }
