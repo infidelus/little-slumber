@@ -127,6 +127,8 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Play cribbage in the pub.** Once round the board, against anybody who is in. It is all added up for you, so you need not
+  know how, and there is always somebody to ask.
 - **Go to the drawing class.** On most Mondays somebody sits for a portrait in the village hall, and five people draw them,
   each in their own way. Work out whose is whose, and have a go yourself. Yours is hung in the hall, where you can see it
   through the window.
@@ -173,6 +175,7 @@ Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![Cribbage, with some advice over your shoulder](docs/crib.jpg) | ![Fifteen two, fifteen four](docs/pegging.jpg) |
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
@@ -295,6 +298,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/crib.py` | Cribbage, and what a hand is worth |
 | `slumber/drawing.py` | The drawing class, and who drew which |
 | `slumber/concert.py` | The band on the green, and whether you kept time |
 | `slumber/callers.py` | Who is under the sheet on Hallowe'en |

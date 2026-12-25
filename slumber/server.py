@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import album, allotments, almanac, annual, band, bells, bonfire, callers, cats, chatter, christmas, concert, council, counter, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, visiting, wildlife, wireless, words, wassail
+from . import album, allotments, almanac, annual, band, bells, bonfire, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, visiting, wildlife, wireless, words, wassail
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -653,6 +653,20 @@ def domino_move(keeper, body):
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")
 
 
+def crib_table(keeper, query):
+    return crib.page(keeper.village)
+
+
+def crib_move(keeper, body):
+    v, do, turn = keeper.village, body.get("do"), body.get("turn")
+    try:
+        return dict(ok=True, **{"start": lambda: crib.start(v, body["with"]), "throw": lambda: crib.throw(v, turn, body["cards"]), "play": lambda: crib.play(v, turn, body["card"]), "next": lambda: crib.deal_again(v, turn),
+                                "advise": lambda: crib.advise(v, turn), "stop": lambda: crib.stop(v)}[do]())
+    except ValueError as problem:
+        said = str(problem)
+        return dict(ok=False, said=said[0].upper() + said[1:] + ".")
+
+
 def drawing_class(keeper, query):
     return drawing.page(keeper.village)
 
@@ -1072,10 +1086,10 @@ def go_back(keeper, body):
     return dict(seed=keeper.village.seed)
 
 
-GET = {"/api/drawing": drawing_class, "/api/concert": bandstand, "/api/callers": doorstep, "/api/band": band_page, "/api/horoscope": horoscope_page, "/api/supper": supper_page, "/api/stars": sky_page, "/api/chart": star_chart, "/api/wireless": wireless_page, "/api/dominoes": domino_table, "/api/crossword": crossword_page, "/api/maypole": maypole_page, "/api/bonfire": bonfire_page, "/api/album": photographs, "/api/hopes": porch, "/api/marsh": marsh_page, "/api/counter": shop_counter, "/api/wassail": orchard_page, "/api/football": match_page, "/api/bells": tower, "/api/museum": museum_cabinet, "/api/jigsaw": jigsaw_table, "/api/diaries": diary_shelf, "/api/pancakes": race_page, "/api/eggs": egg_page, "/api/fete": fete_page, "/api/skating": rink_page, "/api/snowman": snow_page, "/api/letters": letter_box, "/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
+GET = {"/api/crib": crib_table, "/api/drawing": drawing_class, "/api/concert": bandstand, "/api/callers": doorstep, "/api/band": band_page, "/api/horoscope": horoscope_page, "/api/supper": supper_page, "/api/stars": sky_page, "/api/chart": star_chart, "/api/wireless": wireless_page, "/api/dominoes": domino_table, "/api/crossword": crossword_page, "/api/maypole": maypole_page, "/api/bonfire": bonfire_page, "/api/album": photographs, "/api/hopes": porch, "/api/marsh": marsh_page, "/api/counter": shop_counter, "/api/wassail": orchard_page, "/api/football": match_page, "/api/bells": tower, "/api/museum": museum_cabinet, "/api/jigsaw": jigsaw_table, "/api/diaries": diary_shelf, "/api/pancakes": race_page, "/api/eggs": egg_page, "/api/fete": fete_page, "/api/skating": rink_page, "/api/snowman": snow_page, "/api/letters": letter_box, "/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
        "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
-POST = {"/api/drawing": with_a_crayon, "/api/concert": baton, "/api/callers": open_the_door, "/api/band": strike_up_the_band, "/api/horoscope": have_them_done, "/api/supper": seat_somebody, "/api/stars": point_at, "/api/wireless": turn_the_dial, "/api/dominoes": domino_move, "/api/crossword": crossword_move, "/api/maypole": strike_up, "/api/bonfire": bonfire_move, "/api/album": camera, "/api/hopes": see_to_it, "/api/marsh": walk_the_marsh, "/api/counter": hand_over, "/api/wassail": sing_to_tree, "/api/football": penalties, "/api/bells": ring, "/api/museum": museum_visitor, "/api/jigsaw": jigsaw_move, "/api/diaries": read_diary, "/api/pancakes": run_with_pan, "/api/eggs": pick_up_egg, "/api/fete": have_a_go, "/api/skating": take_to_the_ice, "/api/snowman": dress_up, "/api/letters": correspond, "/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
+POST = {"/api/crib": crib_move, "/api/drawing": with_a_crayon, "/api/concert": baton, "/api/callers": open_the_door, "/api/band": strike_up_the_band, "/api/horoscope": have_them_done, "/api/supper": seat_somebody, "/api/stars": point_at, "/api/wireless": turn_the_dial, "/api/dominoes": domino_move, "/api/crossword": crossword_move, "/api/maypole": strike_up, "/api/bonfire": bonfire_move, "/api/album": camera, "/api/hopes": see_to_it, "/api/marsh": walk_the_marsh, "/api/counter": hand_over, "/api/wassail": sing_to_tree, "/api/football": penalties, "/api/bells": ring, "/api/museum": museum_visitor, "/api/jigsaw": jigsaw_move, "/api/diaries": read_diary, "/api/pancakes": run_with_pan, "/api/eggs": pick_up_egg, "/api/fete": have_a_go, "/api/skating": take_to_the_ice, "/api/snowman": dress_up, "/api/letters": correspond, "/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 
 
 class Handler(BaseHTTPRequestHandler):

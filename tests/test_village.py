@@ -5,6 +5,7 @@ Checks that the village behaves itself. Run them with:
 """
 import contextlib
 import io
+import itertools
 import json
 import math
 import os
@@ -23,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, callers, concert, drawing, horoscope, programmes, server
+from slumber import band, callers, concert, crib, drawing, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3393,6 +3394,117 @@ class TheDrawingClass(unittest.TestCase):
             drawing.pin_up(early, [[0, 0, [1, 2]]])
 
 
+class Cribbage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2027, 3, 4), warm_up=2)
+        cls.v.run((19 * 60 + 45 - cls.v.minute) % DAY)
+
+    def sit(self, *traits, hobby="fishing", seed=5):
+        v = Village.from_dict(json.loads(self.v.dumps()))
+        v.seed = seed
+        person = next(p for p in v.living() if v.is_adult(p))
+        person.place, person.activity, person.traits, person.hobby = "pub", "having a quiet half", list(traits) or ["tidy", "shy"], hobby
+        crib.start(v, person.id)
+        return v, person
+
+    def cards(self, text):
+        return [("A23456789TJQK".index(c[0])) + 13 * "cdhs".index(c[1]) for c in text.split()]
+
+    def go(self, v):
+        game = crib.current(v)
+        if game["stage"] == "shown":
+            return crib.deal_again(v, game["turn"])
+        got = crib.advise(v, game["turn"])["cards"]
+        return crib.throw(v, game["turn"], got) if game["stage"] == "throw" else crib.play(v, game["turn"], got[0])
+
+    def test_hands_that_everybody_knows(self):
+        for hand, up, n in (("5c 5d 5h Js", "5s", 29), ("5c 5d 5h 5s", "Jc", 28), ("7c 8d 8h 9s", "6c", 16), ("4c 5d 6h 6s", "5s", 24), ("2c 4c 6c 8c", "Td", 4), ("2c 4c 6c 8c", "Tc", 5), ("Ac 2d 3h 4s", "5c", 7), ("Kc Qd 9h 2s", "7c", 0), ("Jc 2d 6h 8s", "Kc", 1)):
+            four, (starter,) = self.cards(hand), self.cards(up)
+            self.assertEqual(crib.points(crib.count_hand(four, starter)), n, hand)
+        self.assertEqual(crib.points(crib.count_hand(self.cards("2c 4c 6c 8c"), 48, crib=True)), 0)
+
+    def test_the_counting_another_way(self):
+        """Counted again, the slow way, by somebody who has never met the first person."""
+        dice, seen = random.Random(1), set()
+        for _ in range(3000):
+            five = dice.sample(range(52), 5)
+            four, up = five[:4], five[4]
+            groups = [g for n in range(2, 6) for g in itertools.combinations(five, n)]
+            n = sum(2 for g in groups if sum(min(c % 13 + 1, 10) for c in g) == 15) + sum(2 for g in groups if len(g) == 2 and g[0] % 13 == g[1] % 13)
+            runs = [g for g in groups if len(g) > 2 and max(c % 13 for c in g) - min(c % 13 for c in g) == len(g) - 1 and len({c % 13 for c in g}) == len(g)]
+            n += sum(len(g) for g in runs if len(g) == max(map(len, runs)))
+            n += (4 + (up // 13 == four[0] // 13)) * (len({c // 13 for c in four}) == 1) + any(c % 13 == 10 and c // 13 == up // 13 for c in four)
+            self.assertEqual(crib.points(crib.count_hand(four, up)), n, five)
+            seen.add(n)
+        self.assertFalse(seen & {19, 25, 26, 27})
+
+    def test_pegging(self):
+        for pile, n in (("7c 8c", 2), ("4c 6c 5d", 5), ("Kc Kd Ah", 0), ("Kc Kd", 2), ("3c 3d 3h", 6), ("3c 3d 3h 3s", 12), ("Kc Qd Ah Ts", 2), ("2c 3d 5h 4s", 4), ("2c 2d 3h 4s", 3), ("2c 3d 3h 4s", 0)):
+            self.assertEqual(crib.points(crib.pegged(self.cards(pile))), n, pile)
+
+    def test_numbers(self):
+        self.assertEqual([crib.number(n) for n in (0, 1, 12, 13, 19, 20, 21, 31, 40, 61)], ["nothing", "one", "twelve", "thirteen", "nineteen", "twenty", "twenty-one", "thirty-one", "forty", "sixty-one"])
+        self.assertEqual((set(crib.QUIPS), len(crib.RANKS), len(crib.SUITS)), (set(words.TRAITS), 13, 4))
+
+    def test_whole_games(self):
+        won = []
+        for n, (traits, hobby) in enumerate(((("chatty", "kind"), "darts"), (("grumpy", "tidy"), "cribbage"), (("dreamy", "daring"), "poetry"), (("shy", "proud"), "baking"), (("honest", "early"), "fishing"), (("nosy", "nightowl"), "cribbage"))):
+            v, person = self.sit(*traits, hobby=hobby, seed=100 + n)
+            dice, news = v.rng.getstate(), len(v.chronicle)
+            for _ in range(300):
+                game = crib.current(v)
+                if game["done"]:
+                    break
+                laid = [c for c, _ in game["laid"]]
+                everything = game["yours"] + game["theirs"] + game["crib"] + laid
+                self.assertEqual((len(everything), len(set(everything))), (12, 12))
+                if game["stage"] == "play":
+                    self.assertTrue(any(c["ok"] for c in crib.page(v)["game"]["yours"]))
+                for step in self.go(v)["steps"]:
+                    self.assertLessEqual(step["count"], 31)
+                    self.assertLessEqual(max(step["score"]), crib.TARGET)
+                    self.assertNotIn("{", step["said"])
+                v = Village.from_dict(json.loads(v.dumps()))
+            self.assertEqual((game["done"], max(game["score"]), len(v.chronicle)), (True, crib.TARGET, news + 1))
+            self.assertEqual(v.rng.getstate(), dice)
+            self.assertEqual(v.crib["slate"], {person.id: [1, 0] if game["won"] == "you" else [0, 1]})
+            won.append(game["won"])
+            with self.assertRaises(ValueError):
+                crib.deal_again(v, game["turn"])
+
+    def test_you_cannot_see_theirs(self):
+        v, _ = self.sit()
+        for _ in range(12):
+            game = crib.current(v)
+            if game["done"] or game["stage"] == "shown":
+                break
+            page = json.dumps(crib.page(v)["game"])
+            self.assertEqual(crib.page(v)["game"]["theirs"], len(game["theirs"]))
+            self.assertFalse({"kept", "spare", "laid"} & set(json.loads(page)))
+            self.go(v)
+
+    def test_things_that_are_not_allowed(self):
+        v, person = self.sit()
+        game = crib.current(v)
+        mine, turn = game["yours"], game["turn"]
+        for two in (None, [], mine[:1], mine[:3], [mine[0], mine[0]], [mine[0], game["theirs"][0]], [mine[0], "3"], [True, False]):
+            with self.assertRaises(ValueError):
+                crib.throw(v, turn, two)
+        for bad in (lambda: crib.play(v, turn, mine[0]), lambda: crib.throw(v, turn + 1, mine[:2]), lambda: crib.throw(v, None, mine[:2]), lambda: crib.start(v, person.id), lambda: crib.deal_again(v, turn)):
+            with self.assertRaises(ValueError):
+                bad()
+        crib.throw(v, turn, mine[:2])
+        with self.assertRaises(ValueError):
+            crib.play(v, game["turn"], game["theirs"][0] if game["theirs"] else 99)
+        self.assertTrue(any(s["page"] == "crib" for s in today.suggestions(v)))
+        crib.stop(v)
+        self.assertIsNone(crib.page(v)["game"])
+        for who in ("nobody", None, ["p1"]):
+            with self.assertRaises(ValueError):
+                crib.start(v, who)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3747,7 +3859,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

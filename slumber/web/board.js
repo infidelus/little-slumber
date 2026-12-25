@@ -9,6 +9,7 @@ const NOTICES = [
     ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["dominoes", "Dominoes in the pub", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],
+    ["crib", "Cribbage in the pub", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
     ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
     ["allotments", "The allotments", "Grow something enormous, and have it weighed.", () => drawAllotments()],

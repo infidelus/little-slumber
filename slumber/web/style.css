@@ -597,3 +597,10 @@ canvas.sky.held { cursor: grabbing; }
 .crayons button { width: 31px; height: 38px; padding: 0; background: var(--crayon); border: 2px solid #f7efd9; border-radius: 9px 9px 3px 3px; cursor: pointer; }
 .crayons button[aria-pressed=true] { outline: 3px solid var(--brass); outline-offset: 2px; transform: translateY(-4px); }
 .pad ~ .row { margin-top: 10px; } .pad ~ .answer { margin-top: 14px; }
+
+/* Cribbage */
+.hand.cards { grid-template-columns: repeat(6, 1fr); align-items: start; min-height: 80px; }
+.hand.cards canvas { max-width: 58px; }
+.hand.cards button.tip { outline: 3px solid var(--brass); outline-offset: 1px; border-radius: 7px; }
+.scores { text-align: center; margin: 6px 0; }
+@media (max-width: 900px) { .bench.cribbage { max-height: 40vh; } }
