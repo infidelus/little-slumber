@@ -43,7 +43,9 @@ REMARKS = {
     "every": "“You’ve used every crayon in the box,” says the teacher. “Somebody had to.”", "full": "“There is no paper left,” says the teacher. “I mean that as a compliment.”", "good": "“I’d know that coat anywhere,” says the teacher. “That’s {first}, that is.”",
 }
 AFTERWARDS = ["Five people drew {s} at the drawing class. {s_first} has asked which of them it was that did the nose.", "{s} sat still for an hour and a half at the drawing class, and has pins and needles, and five portraits.",
-              "The drawing class drew {s}. The teacher has lost the list of who did which, and nobody is owning up.", "{s} was drawn five times at the drawing class. {s_first} says that they can’t all be right."]
+              "The drawing class drew {s}. The teacher has lost the list of who did which, and nobody is owning up.", "{s} was drawn five times at the drawing class. {s_first} says that they can’t all be right.",
+              "The drawing class drew {s}. {one} {s_first} has asked whether anybody would like it.", "{s} sat for the drawing class, and is looking at one of the five. {one}", "Five portraits of {s} have gone up in the hall. People are being polite about four of them. {one}",
+              "{s} was asked to look natural for an hour and a half at the drawing class, and it shows in all five pictures.", "The drawing class drew {s}, and one of them has caught the ears. {one}", "{s} sat for the drawing class. “Who did this one?” said {s_first}. {one}"]
 
 
 def next_day(day):
@@ -133,7 +135,8 @@ def result(village):
             elif picture["way"] in ("honest", "grumpy"):
                 village.recall(sitter, artist, -5, f"{artist.first} drew {sitter.first}, and left nothing out")
     text = random.Random(f"drawing {village.seed} {book['day']} after").choice(AFTERWARDS)
-    return text.format(s=book["sitter"]["name"], s_first=book["sitter"]["first"]), [sitter] if sitter else []
+    one = PICTURES[random.Random(f"drawing {village.seed} {book['day']} one").choice(book["pictures"])["way"]]
+    return text.format(one=one, s=book["sitter"]["name"], s_first=book["sitter"]["first"]), [sitter] if sitter else []
 
 
 def name_them(village, names):

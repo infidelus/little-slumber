@@ -1286,7 +1286,11 @@ FOOTBALL_NOTES = [
 GAZETTE_CAME = ["The {village} Gazette arrived, still warm.", "The {village} Gazette came through the door, and so did some of the hedge.", "The {village} Gazette is out. Everybody has turned to the back page first.", "The {village} Gazette arrived. Those who are in it have bought two.",
                 "The {village} Gazette arrived, slightly chewed.", "The {village} Gazette is here, and denies everything it said last week."]
 FIRM_FRIENDS = ["{a} and {b} have become firm friends.", "{a} and {b} have become firm friends, and are finishing each other's biscuits.", "{a} and {b} are now firm friends. Neither of them can remember how it started.", "{a} and {b} have become such good friends that they have stopped being polite.",
-                "{a} and {b} are thick as thieves these days, and nothing has been stolen yet."]
+                "{a} and {b} are thick as thieves these days, and nothing has been stolen yet.", "{a} and {b} have a joke that nobody else understands. They are firm friends now, and rather tiresome.",
+                "{a} has lent {b} a book, and doesn't expect to see it again. They are firm friends.", "{a} and {b} went for a short walk, and came back four hours later as firm friends.", "{a} and {b} now sit next to each other without being asked to.",
+                "{a} and {b} have found out that they dislike all the same people, and are firm friends.", "{a} has a mug at {b}'s house now. There is no going back from that.", "{a} and {b} waved to each other from opposite ends of the high street, for some time. They are firm friends."]
+TWITCHING = ["{a} saw {it}, and told everybody twice.", "{a} saw {it}, and stood still for so long that somebody asked if anything was wrong.", "{a} saw {it}. By the evening it had been a good deal closer.", "{a} saw {it}, and whispered about it, at the top of their voice.",
+             "{a} saw {it}, and had left the binoculars at home.", "{a} saw {it}, and wrote it on a hand, and then washed up.", "{a} saw {it}. It saw {first} first.", "{a} saw {it}, and would like everybody to stop asking whether it was a duck."]
 
 
 # ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@ Each creature has its months, its hours and its favourite ground. Villagers who
 happen to be nearby may notice one, and the first swallow of the year is news.
 You can keep a notebook of your own by clicking on anything you spot.
 """
+from . import words
 from .almanac import sun_times
 
 ALL_YEAR = range(1, 13)
@@ -174,7 +175,7 @@ def _be_noticed(village):
             elif len(months) < 12 and w["kind"] != "geese" and today.month - months[0] in (0, 1) and (not before or before[0] != today.year):
                 village.tell(f"{p.name} saw the first {name.split(' ', 1)[1]} of the year.", "nature", 4, [p])
             elif w["kind"] in ("kingfisher", "deer", "owl", "geese") and (not before or village.minute - before[1] > 40 * 1440):
-                village.tell(f"{p.name} saw {name}, and told everybody twice.", "nature", 4, [p])
+                village.tell(words.TWITCHING[village.minute // 10 % len(words.TWITCHING)].format(a=p.name, first=p.first, it=name), "nature", 4, [p])
             break
     del village.nature[:-200]
 

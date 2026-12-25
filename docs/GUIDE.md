@@ -46,6 +46,9 @@ There are [pictures](PICTURES.md) as well.
   hunt, which is how English bells have been rung for four hundred years. Or just listen.
 - **Mind the shop.** Six people come in every day, and none of them will say what they want. ("There's a
   bear who keeps it under his hat.") You have two tries at each.
+- **Tell somebody the way.** Three times a day a driver gets lost, and pulls in at the side of the road. Give them a short
+  list of turnings, and they will do exactly what you said. Every garden path counts, left and right are theirs and not
+  yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Lead a walk across the marsh.** It is the short way to the pub, and it is different every day. The
   ground tells you how many bogs it is next to. Each mistake costs somebody a wellington.
 - **Look in the jar in the church porch.** People leave slips in it about things they would like and would

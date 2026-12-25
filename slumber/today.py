@@ -7,7 +7,7 @@ off the list. Looking at the list changes nothing.
 """
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -45,6 +45,10 @@ def suggestions(village):
         add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "stranger")
     elif visit and not visit.get("guess"):
         add(58, "There is a stranger at the pub, and you have not said who you think it is.", "See what has been noticed", "stranger")
+
+    driver = asking.waiting(village)
+    if driver:
+        add(54, f"There is a van at the side of the road with {driver['thing']} in it, and the driver is looking at a map upside down.", "Tell them the way", "asking")
 
     # The post.
     new = letters.unread(village)

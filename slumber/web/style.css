@@ -696,3 +696,6 @@ canvas.sky.held { cursor: grabbing; }
 .dated { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .dated .quiet { white-space: nowrap; }
 #welcome .line + h3 { margin: 20px 0 2px; font-size: 21px; color: var(--brass); }
+.plan { cursor: help; }
+.spoken-way { margin: 10px 0; padding-left: 22px; font-size: 18px; }
+.spoken-way .nothing { list-style: none; margin-left: -22px; }

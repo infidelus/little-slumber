@@ -2,6 +2,7 @@
 
 | | |
 | --- | --- |
+| ![Telling a rocking horse the way to the village hall](asking.jpg) | ![A map to keep](map.jpg) |
 | ![The pub on quiz night](inside.jpg) | ![Listening in on a story going wrong](listening.jpg) |
 | ![A page of the Gazette, opened out](gazette.jpg) | ![The Village Fete in July, with one villager's page open](fete.jpg) |
 | ![The museum, where nothing is quite what it says on the card](museum.jpg) | ![A jigsaw of the village, in the village pub](jigsaw.jpg) |
@@ -38,4 +39,4 @@
 | ![Hallowe'en in Nether Snoring, with three ghosts about](halloween.jpg) | ![Christmas dinner, with crackers](dinner.jpg) |
 | ![A snowman, in a borrowed hat](snowman.jpg) | ![The pantomime, with somebody else at each end of the cow](panto.jpg) |
 | ![A star, on the frozen pond](skating.jpg) | ![Carols on a wet evening, with the Gazette open](evening.jpg) |
-| ![A map to keep](map.jpg) | ![A postcard from Upper Nodding, in the snow](postcard.jpg) |
+| ![A postcard from Upper Nodding, in the snow](postcard.jpg) | |

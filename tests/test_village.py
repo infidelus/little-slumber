@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4646,6 +4646,94 @@ class WhatPeopleSay(unittest.TestCase):
             self.assertTrue(any(l["text"].startswith(text) for l in lines) or len(v.chronicle) >= 60)
 
 
+class AskingTheWay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2026, 11, 18), warm_up=1)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_everybody_can_be_got_there(self):
+        for seed in range(1, 9):
+            v = Village(seed, date(2026, 9, 1), warm_up=0)
+            net = asking.lanes(v)
+            self.assertEqual(set(net.places), {k for k, p in v.map.places.items() if p["kind"] in asking.KINDS})
+            for day in range(12):
+                three = asking.drivers(v, day)
+                self.assertEqual((len(three), len({d["target"] for d in three}), three[0]["quirk"], three[0]["hole"]), (3, 3, "none", None))
+                for d in three:
+                    self.assertTrue(2 <= len(d["way"]) <= 3)
+                    self.assertTrue(all(1 <= n <= asking.FURTHEST for n, _ in d["way"]))
+                    went = asking.drive(net, d["start"], d["way"], d["quirk"], d["target"], d["hole"])
+                    self.assertEqual((went["what"], went["where"]), ("there", d["target"]))
+                    squares = went["path"]
+                    for a, b in zip(squares, squares[1:]):
+                        self.assertEqual(abs(a[0] - b[0]) + abs(a[1] - b[1]), 1)
+                    self.assertTrue(all(v.map.get(*s) in ("#", "=", ",") for s in squares))
+                    self.assertNotIn([*net.squares(*d["hole"], 1)[-1]] if d["hole"] else None, squares)
+
+    def test_left_is_the_drivers_left(self):
+        self.assertEqual([asking._side(road, way, "left") for road in ("high", "west") for way in (1, -1)], [-1, 1, 1, -1])
+        program = [(2, "left"), (1, "right")]
+        self.assertEqual(asking._as_heard(program, "none"), program)
+        self.assertEqual(asking._as_heard(program, "mirror"), [(2, "right"), (1, "left")])
+        self.assertEqual(asking._as_heard(program, "late"), [(3, "left"), (2, "right")])
+        self.assertEqual(asking._as_heard(program, "backwards"), [(1, "right"), (2, "left")])
+        for quirk in asking.QUIRKS:
+            self.assertEqual(asking._as_heard(asking._as_said([(3, "left"), (2, "right")], quirk), quirk), [(3, "left"), (2, "right")])
+
+    def test_a_good_day(self):
+        v = self.copy()
+        before = v.dumps()
+        self.assertEqual(asking.page(v), asking.page(self.copy()))
+        self.assertTrue(asking.on_the_map(v) and today.suggestions(v))
+        self.assertEqual(v.dumps(), before)
+        self.assertNotIn("way", asking.page(v)["driver"])
+        for d in asking.drivers(v):
+            self.assertEqual(asking.page(v)["driver"]["memory"], len(d["way"]))
+            self.assertEqual(asking.tell(v, [list(step) for step in d["way"]])["went"]["what"], "there")
+        page = asking.page(v)
+        self.assertEqual((page["found"], page["first"], page["lost"], page["ended"], "driver" in page), (3, 3, 0, [1, 1, 1], False))
+        self.assertIn("all three of them got there first time", v.chronicle[-1]["text"])
+        self.assertIsNone(asking.on_the_map(v))
+        with self.assertRaises(ValueError):
+            asking.tell(v, [[1, "left"]])
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(DAY)
+        page = asking.page(v)
+        self.assertEqual((page["n"], page["found"], page["driver"]["memory"]), (0, 3, 2))
+
+    def test_a_bad_day(self):
+        v = self.copy()
+        for n in range(asking.DRIVERS):
+            d, net = asking.drivers(v)[n], asking.lanes(v)
+            wrong = next([[a, b]] for a in range(1, 9) for b in ("left", "right") if asking.drive(net, d["start"], [(a, b)], d["quirk"], d["target"], d["hole"])["what"] != "there")
+            for go in range(asking.GOES):
+                self.assertEqual(asking.page(v)["goes"], asking.GOES - go)
+                self.assertNotEqual(asking.tell(v, wrong)["went"]["what"], "there")
+        self.assertEqual((asking.page(v)["found"], asking.page(v)["lost"]), (0, 3))
+        self.assertIn("formed a club", v.chronicle[-1]["text"])
+
+    def test_every_ending_can_be_said(self):
+        d = dict(asking.drivers(self.v)[0])
+        ends = [(what, where) for what in ("there", "wrong") for where in asking.lanes(self.v).places] + [("hole", "")] + [("end", road + way) for road in ("high", "west", "east", "back") for way in "+-"]
+        for what, where in ends:
+            for squares in range(6):
+                self.assertNotRegex(asking._ending(self.v, d, dict(what=what, where=where, path=[0] * squares)), "[{}]")
+
+    def test_nonsense(self):
+        v = self.copy()
+        for bad in (None, [], {}, "left", [["1", "left"]], [[True, "left"]], [[1.0, "left"]], [[0, "left"]], [[9, "left"]], [[1, "up"]], [[1, None]], [[1]], [1], [[1, "left"]] * 4):
+            with self.assertRaises(ValueError):
+                asking.tell(v, bad)
+        v.run(8 * 60)
+        self.assertNotIn("driver", asking.page(v))
+        with self.assertRaises(ValueError):
+            asking.tell(v, [[1, "left"]])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5000,7 +5088,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
