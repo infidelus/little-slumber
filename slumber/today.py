@@ -5,7 +5,9 @@ There is a good deal going on, and not all of it can wait. This picks out the
 few things that matter most just now. Once you have done something, it drops
 off the list. Looking at the list changes nothing.
 """
-from . import allotments, almanac, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from datetime import date
+
+from . import allotments, almanac, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -120,6 +122,14 @@ def suggestions(village):
     if concert.is_on(village) and not (village.concert and village.concert["day"] == village.minute // DAY):
         add(94, "The band is playing on the green, and the conductor has gone for an ice cream. The baton is on a chair.", "Pick it up", "concert")
 
+    party = breakfast.current(village)
+    if party and not breakfast.begun(village):
+        first, second = (village.people[i].first for i in party["pair"])
+        days = (date.fromisoformat(party["day"]) - village.today()).days
+        left = [what for what, done in (("the seats", None not in party["seats"][:len(party["guests"])]), ("the cake", party["cake"]), ("the speech", party["speech"])) if not done]
+        if left:
+            when = ["today", "tomorrow"][days] if days < 2 else f"in {words.NUMBERS[days]} days" if days <= 12 else "soon"
+            add(90 if days <= 3 else 58, f"{first} and {second} are getting married {when}, and nobody has seen to {left[0] if len(left) == 1 else ', '.join(left[:-1]) + ' or ' + left[-1]}.", "See to it", "breakfast")
     cards = crib.current(village)
     if cards and not cards["done"]:
         add(54, f"Your game of cribbage is still on the table in the pub, and {village.people[cards['who']].first} has not looked at your cards. Probably.", "Sit down again", "crib")

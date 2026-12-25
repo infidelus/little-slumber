@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, callers, concert, crib, drawing, horoscope, programmes, server
+from slumber import band, breakfast, callers, concert, crib, drawing, horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3505,6 +3505,128 @@ class Cribbage(unittest.TestCase):
                 crib.start(v, who)
 
 
+class TheWeddingBreakfast(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, date(2027, 6, 16), warm_up=5)
+        cls.v.run(9 * 60)
+        cls.promised = breakfast.promise(cls.v)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def seat_everybody(self, v):
+        plan = breakfast.current(v)
+        for who in plan["guests"]:
+            if who not in plan["seats"]:
+                breakfast.sit(v, who, plan["seats"].index(None))
+
+    def test_a_wedding_was_promised(self):
+        self.assertTrue(self.promised)
+        plan, page = breakfast.current(self.v), breakfast.page(self.v)["plan"]
+        self.assertEqual((date.fromisoformat(plan["day"]).weekday(), page["ahead"]), (5, 3))
+        self.assertEqual((len(set(plan["guests"])), plan["guests"][:2], [plan["seats"][n] for n in breakfast.SEATED]), (10, plan["pair"], plan["pair"]))
+        self.assertTrue(all(w["who"] not in plan["pair"] for w in plan["wishes"]))
+        self.assertTrue(supper._answers(plan["guests"], plan["wishes"], 1, dict(zip(plan["pair"], breakfast.SEATED))), "it can't be done")
+        self.assertEqual(len(set(plan["likes"] + plan["hates"][1:])), 3)
+        self.assertTrue(any("getting married" in s["text"] for s in today.suggestions(self.v)))
+        before = self.v.dumps()
+        breakfast.page(self.v), breakfast.in_brief(self.v)
+        self.assertEqual(self.v.dumps(), before)
+
+    def test_the_lines(self):
+        self.assertEqual((set(breakfast.ABOUT_TRAIT), set(breakfast.ABOUT_HOBBY)), (set(words.TRAITS), set(words.HOBBIES)))
+        self.assertEqual(set(breakfast.LAUGHS + breakfast.WEEPS + breakfast.STERN), set(words.TRAITS))
+        plan = breakfast.current(self.v)
+        self.assertGreaterEqual(len(plan["lines"]), 5)
+        for text, kind, _ in plan["lines"]:
+            self.assertIn(kind, ("sweet", "funny", "risky", "dull"))
+            self.assertTrue(text[0] == "\u201c" and text[-2:] in (".\u201d", "?\u201d") and "{" not in text, text)
+        marks = [breakfast.perform(self.v, dict(plan, speech=list(some)))[1] for some in itertools.permutations(range(len(plan["lines"])), 3)]
+        self.assertGreater(max(marks) - min(marks), .3)
+        self.assertGreater(min(marks), -.001)
+
+    def test_a_whole_wedding(self):
+        for planned in (True, False):
+            v = self.copy()
+            plan = breakfast.current(v)
+            if planned:
+                self.seat_everybody(v)
+                breakfast.bake(v, dict(tiers=["fruit"] + plan["likes"] + ["sponge"], icing="pink", trim="bees", topper="ducks"))
+                breakfast.write(v, [2, 0, 1])
+                self.assertTrue(breakfast.finished(breakfast.current(v)))
+                self.assertFalse(any("getting married" in s["text"] for s in today.suggestions(v)))
+            v.run(3 * DAY + 16 * 60 + 30 - v.minute % DAY)
+            self.assertTrue(breakfast.begun(v))
+            inside = {p.id for p in v.living() if p.place == "hall"}
+            self.assertGreaterEqual(len(inside & set(plan["guests"])), 8)
+            self.assertTrue(set(plan["pair"]) <= inside)
+            for late in (lambda: breakfast.clear(v), lambda: breakfast.bake(v, breakfast.PLAIN), lambda: breakfast.write(v, []), lambda: breakfast.sit(v, plan["guests"][4], 0)):
+                with self.assertRaises(ValueError):
+                    late()
+            v = Village.from_dict(json.loads(v.dumps()))
+            v.run(120)
+            past = breakfast.page(v)["past"]
+            self.assertEqual((len(past), past[0]["planned"], past[0]["fell"], len(past[0]["heard"])), (1, planned, False, 3 if planned else 0))
+            self.assertIsNone(breakfast.page(v)["plan"])
+            told = [line["text"] for line in v.chronicle if line["text"].startswith("The wedding breakfast for")]
+            self.assertEqual(len(told), 1)
+            self.assertNotIn("{", told[0] + json.dumps([past[0]["about"], past[0]["notes"]]))
+            self.assertNotIn("evening", " ".join(past[0]["notes"]))
+            a, b = (v.people[i] for i in plan["pair"])
+            self.assertEqual((a.partner, b.partner), (b.id, a.id))
+
+    def test_cakes_that_fall_down(self):
+        self.assertTrue(breakfast.falls(dict(tiers=["lemon", "fruit", "fruit", "fruit"])))
+        self.assertFalse(breakfast.falls(dict(tiers=["fruit", "lemon", "lemon", "lemon"])))
+        self.assertFalse(breakfast.falls(dict(tiers=["lemon"] * 3)))
+        plan = breakfast.current(self.v)
+        good = breakfast.taste(self.v, dict(plan, cake=dict(breakfast.PLAIN, tiers=plan["likes"])))[1]
+        self.assertGreater(good, breakfast.taste(self.v, dict(plan, cake=dict(breakfast.PLAIN)))[1])
+
+    def test_things_that_are_not_allowed(self):
+        v = self.copy()
+        plan, cake = breakfast.current(v), dict(breakfast.PLAIN)
+        guest = plan["guests"][5]
+        for bad in (None, [], {}, dict(cake, tiers=[]), dict(cake, tiers=["fruit"] * 5), dict(cake, tiers=["brick"]), dict(cake, tiers=[["fruit"]]), dict(cake, tiers="fruit"), dict(cake, icing="mud"), dict(cake, topper=None), dict(cake, candles=3)):
+            with self.assertRaises(ValueError):
+                breakfast.bake(v, bad)
+        for bad in (None, "012", [0, 0], [99], [-1], [True], ["0"], [0, 1, 2, 3, 4]):
+            with self.assertRaises(ValueError):
+                breakfast.write(v, bad)
+        for who, where in ((plan["pair"][0], 0), (guest, 2), (guest, 10), (guest, True), (guest, "1"), ("nobody", 1)):
+            with self.assertRaises(ValueError):
+                breakfast.sit(v, who, where)
+        breakfast.sit(v, guest, 0)
+        breakfast.sit(v, guest, 9)
+        self.assertEqual((plan["seats"][0], plan["seats"][9]), (None, guest))
+        breakfast.clear(v)
+        self.assertEqual([s for s in plan["seats"] if s], plan["pair"])
+
+    def test_somebody_cannot_come(self):
+        v = self.copy()
+        plan = breakfast.current(v)
+        breakfast.bake(v, dict(breakfast.PLAIN, icing="blue"))
+        v.people[plan["guests"][6]].alive = False
+        breakfast.watch(v)
+        again = breakfast.current(v)
+        self.assertNotIn(plan["guests"][6], again["guests"])
+        self.assertEqual((again["cake"]["icing"], again["pair"]), ("blue", plan["pair"]))
+        v.people[plan["pair"][1]].alive = False
+        self.assertIsNone(breakfast.current(v))
+        breakfast.watch(v)
+        self.assertIsNone(breakfast.page(v)["plan"])
+
+    def test_a_cake_for_the_window(self):
+        v = Village(3, date(2027, 1, 12), warm_up=1)
+        self.assertIsNone(breakfast.page(v)["plan"])
+        breakfast.bake(v, dict(breakfast.PLAIN, topper="cat"))
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).breakfast["window"]["topper"], "cat")
+        for nothing in (lambda: breakfast.write(v, []), lambda: breakfast.clear(v)):
+            with self.assertRaises(ValueError):
+                nothing()
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3859,7 +3981,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -146,7 +146,7 @@ dialog .action { margin-top: 20px; }
 
 @media (max-width: 900px) {
   body { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
-  #sign { left: 10px; top: 10px; padding: 10px 14px; max-width: 250px; }
+  #sign { left: 10px; top: 10px; padding: 10px 14px; max-width: calc(100vw - 20px); }
   #sign h1 { font-size: 24px; }
   #today { display: none; }
   #controls { left: 10px; bottom: 10px; gap: 6px; }
@@ -604,3 +604,11 @@ canvas.sky.held { cursor: grabbing; }
 .hand.cards button.tip { outline: 3px solid var(--brass); outline-offset: 1px; border-radius: 7px; }
 .scores { text-align: center; margin: 6px 0; }
 @media (max-width: 900px) { .bench.cribbage { max-height: 40vh; } }
+
+/* The wedding breakfast */
+.spoken { display: flex; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; margin: 5px 0; color: var(--letter); background: var(--enamel-deep); border: 2px solid var(--enamel-light); border-radius: 7px; font: inherit; }
+.spoken b { flex: 0 0 1.1em; color: var(--brass); font-size: 1.15em; }
+.spoken.in { border-color: var(--brass); }
+.spoken:disabled { opacity: 1; cursor: default; }
+.wascake canvas { display: block; width: 190px; margin: 0 auto 8px; }
+@media (max-width: 340px) { #sign { padding-inline: 11px; } #sign p { font-size: 15px; letter-spacing: -.01em; } }

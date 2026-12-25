@@ -98,10 +98,11 @@ def kept(wish, at):
     }[wish["kind"]]()
 
 
-def _answers(guests, wishes, most):
-    """How many ways there are to please everybody, up to a point. Whoever is fussiest sits down first."""
+def _answers(guests, wishes, most, fixed=None):
+    """How many ways there are to please everybody, up to a point. Whoever is fussiest sits down first, after anybody who has no choice."""
+    fixed = fixed or {}
     fuss = {g: sum(g == w["who"] or g in w["others"] for w in wishes) for g in guests}
-    order = sorted(guests, key=lambda g: -fuss[g])
+    order = sorted(guests, key=lambda g: (g not in fixed, -fuss[g]))
     turn = {g: n for n, g in enumerate(order)}
     ready = [[w for w in wishes if max(turn[g] for g in [w["who"]] + w["others"]) == n] for n in range(len(order))]
     at, found, steps = {}, 0, 0
@@ -112,7 +113,7 @@ def _answers(guests, wishes, most):
             found += 1
             return
         for seat in range(SEATS):
-            if seat in at.values():
+            if seat in at.values() or fixed.get(order[n], seat) != seat:
                 continue
             steps += 1
             if found >= most or steps > STEPS:
@@ -130,8 +131,8 @@ def _why(village, a, b):
     return next((m[3] for m in reversed(a.memories) if m[1] == b.id and m[2] < 0 and len(m[3]) < 100 and not m[3].endswith((".", "?", "!"))), "")
 
 
-def _ask(village, guests, dice):
-    """Seat everybody nicely, and then ask each of them what they would have liked."""
+def _ask(village, guests, dice, fixed=None, extra=MOST_WISHES - SEATS):
+    """Seat everybody nicely, and then ask each of them what they would have liked. Anybody in `fixed` has a chair already."""
     people = [village.people[g] for g in guests]
 
     def cheer(order):
@@ -141,7 +142,14 @@ def _ask(village, guests, dice):
                 if beside(i, j) or facing(i, j):
                     total += max(-40, min(40, a.relations.get(b.id, 0)))
         return total
-    order = max((dice.sample(people, SEATS) for _ in range(80)), key=cheer)
+
+    def seated():
+        order = dice.sample(people, SEATS)
+        for who, seat in (fixed or {}).items():
+            was = next(i for i, p in enumerate(order) if p.id == who)
+            order[was], order[seat] = order[seat], order[was]
+        return order
+    order = max((seated() for _ in range(80)), key=cheer)
     at = {p.id: i for i, p in enumerate(order)}
     wishes, used = [], {}
 
@@ -175,9 +183,10 @@ def _ask(village, guests, dice):
                 kind, others, _ = dice.choices(left, [c[2] / (1 + used.get(c[0], 0)) for c in left])[0]
                 used[kind] = used.get(kind, 0) + 1
                 wishes.append(dict(who=p.id, kind=kind, others=others))
-    for p in dice.sample(people, SEATS):
+    asked = [p for p in people if p.id not in (fixed or {})]
+    for p in dice.sample(asked, len(asked)):
         add(p, 1)
-    for p in dice.sample(people, MOST_WISHES - SEATS):
+    for p in dice.sample(asked, extra):
         add(p, 1)
     return wishes
 
