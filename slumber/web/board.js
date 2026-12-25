@@ -6,13 +6,7 @@ const NOTICES = [
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
     ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
     ["breakfast", "The wedding breakfast", "Seats, a cake and a speech. If nobody is getting married, just the cake.", () => drawBreakfast()],
-    ["scarecrows", "Scarecrow week", "Seven scarecrows. None of them is meant to be anybody, and they all are.", () => drawScarecrows()],
-    ["bounds", "Beating the bounds", "Once a year, everybody walks round the edge of the parish and hits it with sticks.", () => drawBounds()],
-    ["jumble", "The jumble sale", "Nearly everything on the stall was once a present from somebody in the room.", () => drawJumble()],
-    ["sportsday", "School sports day", "Somebody has to hold the tape, and say who won.", () => drawSportsDay()],
-    ["flood", "When the river comes up", "Three lanes, and only just enough sandbags.", () => drawFlood()],
     ["treasure", "The treasure map", "It was behind a picture in the museum. You will need a spade.", () => drawTreasure()],
-    ["bakeoff", "The bake-off", "Once a year, with a recipe that somebody has spilt something on.", () => drawBakeoff()],
     ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
     ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
@@ -50,16 +44,37 @@ const NOTICES = [
     ["annual", "The year", "What happened, month by month, with prizes.", () => drawAnnual()],
   ]],
 ];
+/* What only happens once a year. The dates come from yearahead.py, and so does the order. */
+const ANNUALS = [
+  ["wassail", "The Twelfth Night wassail", "Sing to three apple trees. One of them prefers to be threatened.", () => drawWassail()],
+  ["pancakes", "The Pancake Race", "There is a spare frying pan.", () => drawPancakes()],
+  ["eggs", "The Easter egg hunt", "Twelve eggs, twelve clues, and some very quick children.", () => drawEggs()],
+  ["maypole", "The maypole", "Decide who holds which ribbon, and see what comes of it.", () => drawMaypole()],
+  ["bestkept", "The Best Kept Village", "Nine days to get ready, and then somebody comes with a clipboard.", () => drawBestKept()],
+  ["fete", "The Village Fete", "Coconuts, a cake to guess the weight of, and a dog show.", () => drawFete()],
+  ["callers", "Hallowe'en, at your front door", "Eight people, dressed as something else, who can't keep quiet.", () => drawCallers()],
+  ["bonfire", "The guy, and the fireworks", "Make him look like somebody. You light the fireworks yourself.", () => drawBonfire()],
+  ["powercut", "The night the lights go out", "Candles, a story, and a man on the telephone who needs some help.", () => drawPowercut()],
+  ["football", "The Boxing Day football", "Everybody is too full to take the penalties, so you do.", () => drawFootball()],
+  ["panto", "The pantomime", "The village has cast it badly. You may put that right.", () => drawPanto()],
+  ["scarecrows", "Scarecrow week", "Seven scarecrows. None of them is meant to be anybody, and they all are.", () => drawScarecrows()],
+  ["bounds", "Beating the bounds", "Everybody walks round the edge of the parish and hits it with sticks.", () => drawBounds()],
+  ["jumble", "The jumble sale", "Nearly everything on the stall was once a present from somebody in the room.", () => drawJumble()],
+  ["sportsday", "School sports day", "Somebody has to hold the tape, and say who won.", () => drawSportsDay()],
+  ["flood", "When the river comes up", "Three lanes, and only just enough sandbags.", () => drawFlood()],
+  ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
+];
 const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4) }; } catch { return { tried: new Set(), lately: [] }; } })();
 let fromTheBoard = false;          // which way Back goes
 
 const everyNotice = () => NOTICES.flatMap(([, list]) => list), notTried = () => everyNotice().filter(([key]) => !noticed.tried.has(key));
+const anyNotice = (key) => [...everyNotice(), ...ANNUALS].find(n => n[0] === key);
 /* The name on the card, for the few that change. */
 const noticeName = ([key, name]) => key === "you" && state.you ? "Your life here" : key === "letters" && state.post ? `The post (${state.post} new)` : key === "churchyard" && state.haunted ? "The churchyard is restless" : name;
 
 /* Called whenever a page is open. Nothing leaves your own browser. */
 function beenTo(key) {
-  if (!everyNotice().some(n => n[0] === key) || noticed.lately[0] === key && noticed.tried.has(key)) return;
+  if (!anyNotice(key) || noticed.lately[0] === key && noticed.tried.has(key)) return;
   noticed.tried.add(key); noticed.lately = [key, ...noticed.lately.filter(k => k !== key)].slice(0, 4);
   try { localStorage.setItem("noticeboard", JSON.stringify({ tried: [...noticed.tried], lately: noticed.lately })); } catch { /* it will have to rely on its memory */ }
 }
@@ -73,14 +88,16 @@ const passing = () => [state.straw.length && ["Scarecrow week", () => drawScarec
   state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()], state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]].filter(Boolean);
 
 let boardWas = 0;                  // how far down it you were
-function drawBoard(back = false) {
+async function drawBoard(back = false) {
+  const { coming } = await get("yearahead").catch(() => ({ coming: [] }));
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
   const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, about), fresh ? el("i", {}, "Not tried yet") : null); };
   const now = passing();
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken. What only happens once a year is at the bottom, with a date on it." : left ? `Everything that there is to do in the village. What only happens once a year is at the bottom. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
     now.length ? [el("h3", {}, "Only for now"), el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))] : null,
-    NOTICES.map(([title, list]) => [el("h3", {}, title), el("div", { className: "cork" }, list.map(card))]));
+    NOTICES.map(([title, list]) => [el("h3", {}, title), el("div", { className: "cork" }, list.map(card))]),
+    coming.length ? [el("h3", {}, "Once a year"), el("p", { className: "quiet" }, "The next one is first. If you can't wait, ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on whichever day you like. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))] : null);
   content.scrollTop = back === true ? boardWas : 0;
 }

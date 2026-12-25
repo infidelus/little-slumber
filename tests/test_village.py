@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4589,6 +4589,35 @@ class ScarecrowWeek(unittest.TestCase):
         self.assertEqual(len(straw.page(v)["past"]), 1)
 
 
+class TheYearAhead(unittest.TestCase):
+    """The cards on the noticeboard for whatever only happens once a year."""
+
+    def test_everything_is_coming_round_again(self):
+        v = Village(3, date(2026, 11, 18), warm_up=0)
+        coming = yearahead.coming(v)
+        self.assertEqual({c["key"] for c in coming}, set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows"})
+        self.assertEqual([c["away"] for c in coming], sorted(c["away"] for c in coming))
+        dates = {c["key"]: c["date"] for c in coming}
+        self.assertEqual(dates["football"], "Saturday 26 December")
+        self.assertEqual(dates["scarecrows"], "Monday 9 August")
+        self.assertEqual(dates["flood"], "One day in November")
+
+    def test_today_and_tomorrow(self):
+        for day, minute, said in ((date(2026, 12, 28), 600, "Tomorrow"), (date(2026, 12, 29), 600, "Today"), (date(2026, 12, 29), 22 * 60, "29 December 2027")):
+            v = Village(3, day, warm_up=0)
+            v.run(minute - v.minute % DAY)
+            self.assertEqual(next(c["date"] for c in yearahead.coming(v) if c["key"] == "panto"), said)
+        v = Village(3, date(2027, 8, 11), warm_up=0)
+        self.assertEqual(yearahead.coming(v)[0]["date"], "This week")
+
+    def test_every_card_is_on_the_board_and_every_page_exists(self):
+        with open(os.path.join(os.path.dirname(server.__file__), "web", "board.js"), encoding="utf-8") as file:
+            board = file.read()
+        annual = board[board.index("const ANNUALS"):board.index("const noticed")]
+        for card in yearahead.coming(Village(3, date(2026, 11, 18), warm_up=0)):
+            self.assertIn(f'["{card["key"]}", ', annual)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4943,7 +4972,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

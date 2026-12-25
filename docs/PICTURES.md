@@ -1,0 +1,41 @@
+# Pictures of the village
+
+| | |
+| --- | --- |
+| ![The pub on quiz night](inside.jpg) | ![Listening in on a story going wrong](listening.jpg) |
+| ![A page of the Gazette, opened out](gazette.jpg) | ![The Village Fete in July, with one villager's page open](fete.jpg) |
+| ![The museum, where nothing is quite what it says on the card](museum.jpg) | ![A jigsaw of the village, in the village pub](jigsaw.jpg) |
+| ![Minding the shop, where nobody will say what they want](shop.jpg) | ![Singing to the apple trees on Twelfth Night](wassail.jpg) |
+| ![Plaiting the maypole, with an old photograph to go by](maypole.jpg) | ![Across the marsh, less one wellington](marsh.jpg) |
+| ![The Vicar's Surprise, on Bonfire Night](fireworks.jpg) | ![Penny for the guy](guy.jpg) |
+| ![Fives and threes, with an audience](dominoes.jpg) | ![The empty chair is yours](chair.jpg) |
+| ![A scarecrow holding an envelope, with a crow on its arm](scarecrow.jpg) | ![A scarecrow with a bell, and four crows keeping well away from it](crows.jpg) |
+| ![Thirty-six fields, and a yellow line round some of them](fields.jpg) | ![A line of people with sticks, walking round the parish](sticks.jpg) |
+| ![A table of jumble, with two things pushed underneath it](jumble.jpg) | ![Somebody in a very good coat, and a vase](vase.jpg) |
+| ![Five people with eggs, and one of them with a thumb on it](eggs.jpg) | ![Five people in sacks, all of them playing fair for once](sacks.jpg) |
+| ![A lane, some sandbags, and water that has been stopped](sandbags.jpg) | ![A very wide river, with a gnome in it](flood.jpg) |
+| ![Five strips of an old map, in the wrong order](torn.jpg) | ![A dotted line across the village, and a spade](spade.jpg) |
+| ![A cracked and sticky honey cake, and a wasp](baked.jpg) | ![An old recipe with stains on it](recipe.jpg) |
+| ![Footprints, and a pig under the trees](pig.jpg) | ![A field, a gate, and a pig who is not looking at it](field.jpg) |
+| ![The pub by candlelight, with the shadow of a trombone on the wall](candle.jpg) | ![The plan of the wires, half mended](wires.jpg) |
+| ![The judge, in June, and a certain amount of rubbish](judge.jpg) | ![The village sign, before anybody has seen to it](bestkept.jpg) |
+| ![A cake with four tiers, and a fruit cake at the bottom](cake.jpg) | ![The wedding breakfast](breakfast.jpg) |
+| ![Cribbage, with some advice over your shoulder](crib.jpg) | ![Fifteen two, fifteen four](pegging.jpg) |
+| ![The Pond Forecast, and a warm cat](wireless.jpg) | ![There is something on the wireless after dark](envelope.jpg) |
+| ![The Caretaker, over the rooftops in January](stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](milkyway.jpg) |
+| ![The Moon, through the telescope](telescope.jpg) | ![An eclipse, through a colander](colander.jpg) |
+| ![The noticeboard](noticeboard.jpg) | ![The News page, with a few things worth doing](newspage.jpg) |
+| ![Five portraits of the same person](portraits.jpg) | ![Your own easel](easel.jpg) |
+| ![The band on the green, on a Sunday in July](green.jpg) | ![Holding the baton](baton.jpg) |
+| ![Somebody at the door, on Hallowe'en](doorstep.jpg) | ![All eight costumes](costumes.jpg) |
+| ![The village band, and a tune that you may know](band.jpg) | ![Who is in the band, and how they play](bandlist.jpg) |
+| ![Your stars, with the planets where they really are](horoscope.jpg) | ![What the stars said, and what happened](cametrue.jpg) |
+| ![The seating plan, with two people still to please](supper.jpg) | ![The Gazette crossword, begun](crossword.jpg) |
+| ![The Moon in the shadow of the Earth, in December 2029](eclipse.jpg) | ![The spare rope in the bell tower](bells.jpg) |
+| ![A wedding, in the photograph album](album.jpg) | ![Hopes that nobody has signed, in the church porch](hopes.jpg) |
+| ![A letter, with paw prints](letter.jpg) | ![The parish council, with everything it has ever approved on the green](council.jpg) |
+| ![Eleven weeks to go on the allotments](allotments.jpg) | ![Judging the dogs at the fete](dogs.jpg) |
+| ![Hallowe'en in Nether Snoring, with three ghosts about](halloween.jpg) | ![Christmas dinner, with crackers](dinner.jpg) |
+| ![A snowman, in a borrowed hat](snowman.jpg) | ![The pantomime, with somebody else at each end of the cow](panto.jpg) |
+| ![A star, on the frozen pond](skating.jpg) | ![Carols on a wet evening, with the Gazette open](evening.jpg) |
+| ![A map to keep](map.jpg) | ![A postcard from Upper Nodding, in the snow](postcard.jpg) |

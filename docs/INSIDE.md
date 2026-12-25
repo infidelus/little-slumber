@@ -1,0 +1,85 @@
+# What is in each file
+
+It is all plain Python and plain JavaScript, with nothing to install and nothing hidden.
+
+| File | What is in it |
+| --- | --- |
+| `village.py` | The program you run |
+| `slumber/words.py` | All the names and phrases |
+| `slumber/people.py` | What a villager is, the jobs, and who gets on with whom |
+| `slumber/sim.py` | The clock, and what everybody decides to do next |
+| `slumber/gossip.py` | How stories spread and go wrong |
+| `slumber/mystery.py` | Thefts, clues, alibis and lies |
+| `slumber/christmas.py` | Secret Santa |
+| `slumber/resident.py` | Moving in yourself |
+| `slumber/theatre.py` | The pantomime: the cast, the rehearsals and the night itself |
+| `slumber/plays.py` | The scripts, and everything that can go wrong with them |
+| `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
+| `slumber/letters.py` | The post |
+| `slumber/bells.py` | Who is on the other ropes in the bell tower |
+| `slumber/counter.py` | Minding the shop |
+| `slumber/marsh.py` | The way across the marsh |
+| `slumber/hopes.py` | The jar in the church porch |
+| `slumber/maypole.py` | May Day, and the plait on the maypole |
+| `slumber/bonfire.py` | Bonfire Night: the guy and the fireworks |
+| `slumber/album.py` | The photograph album |
+| `slumber/museum.py` | The museum, and its curator |
+| `slumber/dominoes.py` | Dominoes in the pub, and how everybody plays |
+| `slumber/wireless.py` | The wireless: what is on, and when |
+| `slumber/programmes.py` | Everything that is said on the wireless |
+| `slumber/heavens.py` | Where the Sun, the Moon, the planets and the stars are, on any night |
+| `slumber/constellations.py` | The beer mats, and what everybody says about them |
+| `slumber/stars.py` | Who is lying on the green, and what they have shown you |
+| `slumber/telescope.py` | What there is to see through the telescope |
+| `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
+| `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/yearahead.py` | What only happens once a year, and when it is next |
+| `slumber/straw.py` | Scarecrow week, and who they are meant to be |
+| `slumber/bounds.py` | Beating the bounds, and eleven feet of ditch |
+| `slumber/jumble.py` | The jumble sale, and whose present it was |
+| `slumber/sportsday.py` | School sports day, and who was cheating |
+| `slumber/flood.py` | The day the river comes up, and exactly how many sandbags it takes |
+| `slumber/treasure.py` | The torn map, the paces, and what is buried |
+| `slumber/bakeoff.py` | The bake-off, a stained recipe, and what people say about cake |
+| `slumber/pig.py` | The prize pig, her footprints, and three fields |
+| `slumber/powercut.py` | The night the lights went out: the wires, and the story |
+| `slumber/bestkept.py` | The Best Kept Village competition, and the judge |
+| `slumber/breakfast.py` | The wedding breakfast: seats, cake, speech, and getting people to ask one another |
+| `slumber/crib.py` | Cribbage, and what a hand is worth |
+| `slumber/drawing.py` | The drawing class, and who drew which |
+| `slumber/concert.py` | The band on the green, and whether you kept time |
+| `slumber/callers.py` | Who is under the sheet on Hallowe'en |
+| `slumber/band.py` | The village band, and how each of them plays |
+| `slumber/horoscope.py` | Your Stars, which are right, unless you interfere |
+| `slumber/supper.py` | The supper in the hall, and who will not sit next to whom |
+| `slumber/jigsaw.py` | The jigsaw in the pub |
+| `slumber/diaries.py` | What people write down last thing at night |
+| `slumber/football.py` | The Boxing Day football match |
+| `slumber/wassail.py` | Singing to the apple trees on Twelfth Night |
+| `slumber/pancakes.py` | The Pancake Race |
+| `slumber/eggs.py` | The Easter egg hunt |
+| `slumber/fete.py` | The stalls at the Village Fete |
+| `slumber/skating.py` | Skating, and how the judges tell a star from a potato |
+| `slumber/snowman.py` | The snowman, from first snow to puddle |
+| `slumber/dinner.py` | Christmas dinner, and the crackers |
+| `slumber/today.py` | What is worth doing just now |
+| `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |
+| `slumber/cats.py` | The cats, and how many dinners each is getting |
+| `slumber/annual.py` | The Review of the Year, and who wins what |
+| `slumber/chatter.py` | What people say to each other, when anybody is listening |
+| `slumber/visiting.py` | Visits between villages |
+| `slumber/allotments.py` | Giant vegetables, and who has been at them with a fork |
+| `my_village.py` | Your own additions |
+| `slumber/mine.py` | Reads them, and explains any mistakes |
+| `slumber/quiz.py` | The quiz |
+| `slumber/ghosts.py` | The churchyard and Hallowe'en |
+| `slumber/stranger.py` | Strangers at the pub, and theories about them |
+| `slumber/wildlife.py` | Creatures, and when they appear |
+| `slumber/sport.py` | Football, cricket and the league |
+| `slumber/meddling.py` | What you can do to interfere |
+| `slumber/crossword.py` | The Gazette crossword |
+| `slumber/gazette.py` | The newspaper |
+| `slumber/almanac.py` | Seasons, weather, sunrise and village events |
+| `slumber/mapmaker.py` | The map, and how people find their way |
+| `slumber/server.py` | The link between Python and your browser |
+| `slumber/web/` | The drawing, the sounds and the page |

@@ -94,7 +94,7 @@ const UNHEARD = ["You kept quiet. The infants covered for you.", "You mouthed it
 
 async function drawPanto(p) {
   if (performance_) { performance_.stop = true; performance_ = null; }
-  p = p || await get("panto"); if (!p) return; tab = "panto"; chosen = null; content.scrollTop = 0;
+  p = p || await get("panto"); if (!p) { tab = "panto"; chosen = null; content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news"); return fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The pantomime"), el("p", { className: "gap" }, "It is in the village hall on the twenty-ninth of December. Oh no, it isn’t. It is, though.")); } tab = "panto"; chosen = null; content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const stage = el("canvas", { width: STAGE.w * 2, height: STAGE.h * 2, className: "stage", role: "img", "aria-label": `The stage, with the cast of ${p.play}` }), c = stage.getContext("2d"); c.scale(2, 2);
   const look = { open: 1, speaker: "", night: false, loud: false }, below = el("div");

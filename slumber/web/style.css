@@ -691,3 +691,8 @@ canvas.sky.held { cursor: grabbing; }
 .stuffing { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
 .stuffing .choice { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .stuffing select { width: 100%; font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
+
+/* The list of days on which to found a village */
+.dated { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.dated .quiet { white-space: nowrap; }
+#welcome .line + h3 { margin: 20px 0 2px; font-size: 21px; color: var(--brass); }
