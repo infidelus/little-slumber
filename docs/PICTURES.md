@@ -41,3 +41,4 @@
 | ![A star, on the frozen pond](skating.jpg) | ![Carols on a wet evening, with the Gazette open](evening.jpg) |
 | ![A postcard from Upper Nodding, in the snow](postcard.jpg) | ![One on two, and two on one, at Far Field](walling.jpg) |
 | ![Choosing the front page of the Gazette](desk.jpg) | ![Four in, three to go, and a dog](sheepdog.jpg) |
+| ![Two darts in, and one to throw](darts.jpg) | |

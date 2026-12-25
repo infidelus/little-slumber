@@ -726,3 +726,11 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .newsprint .sales { font-style: italic; text-align: center; }
 
 .trial { cursor: crosshair; touch-action: pan-y; }
+
+/* The dartboard, and the slate beside it. */
+.oche { cursor: none; touch-action: none; }
+.oche[role="img"] { cursor: default; }
+.slate { display: grid; grid-template-columns: 1fr 1fr; background: #2b2f30; color: #f1ede0; border: 5px solid #7a5230; border-radius: 4px; margin: 10px 0; text-align: center; padding: 6px 0; }
+.slate small { display: block; font-size: 15px; }
+.slate b { font: 34px/1.1 Fell, Georgia, serif; }
+.slate div + div { border-left: 1px solid #f1ede066; }

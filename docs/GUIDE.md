@@ -67,6 +67,8 @@ There are [pictures](PICTURES.md) as well.
 - **Visit the museum.** It is one glass cabinet at the back of the hall. The exhibits come from things
   that really happened, and the labels give the best version going round. You may point out the
   mistakes, if you must.
+- **Play darts in the pub.** Down from 301, against anybody who is in there. Your hand wanders, so wait for the right moment.
+  One half of bitter steadies it. The second one doesn't.
 - **Play dominoes in the pub.** Fives and threes, and the first to thirty-one, against anybody who is in there.
   How they play depends on who they are: one eases off when winning, one can see your dominoes in the window, and
   one or two will peg more than they should if you aren't counting.

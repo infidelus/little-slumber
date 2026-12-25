@@ -1227,7 +1227,11 @@ MUSEUM_OBJECTS = {   # what is left over from each sort of incident
     "recipe": ("envelope", "A recipe, on the back of an envelope"), "fox": ("sandwich", "Part of a sandwich"),
 }
 MUSEUM_NEWS = ["The museum has a new exhibit: {name}. {curator} would like it known that the cabinet is dusted on Fridays.", "{curator} has found room in the museum for {name}. Something had to be moved a little to the left.",
-               "New at the museum: {name}. Entry is free, and so far nobody has asked for more than that.", "{curator} has put {name} in the museum, with a card. People have been in to see if the card mentions them."]
+               "New at the museum: {name}. Entry is free, and so far nobody has asked for more than that.", "{curator} has put {name} in the museum, with a card. People have been in to see if the card mentions them.",
+               "{name} is now in the museum. {curator} has moved the lamp, so that you can see it, or in some cases so that you can’t.", "The museum has been given {name}. Nobody has said by whom, and {curator} has not asked.",
+               "{curator} is showing people {name}, at the museum, whether or not they came in for that.", "There is something new in the museum cabinet: {name}. The old card has been turned over and used again."]
+GUILT = ["The mystery went unsolved for a week, and guilt did the rest.", "Nobody had worked it out, and in the end that was what hurt.", "After a week of being looked at by a cat, somebody had had enough.",
+         "The constable had closed the notebook, and somebody opened it again.", "It came out over a cup of tea, as most things do.", "A week went by. There was a cough at the back of the shop."]
 MUSEUM_CORRECTED = ["{first} wrote out a new card, sighing at every word.", "{first} said that it was a much better story before, and put it right.", "{first} asked how you could possibly know that, and then changed it.",
                     "{first} has corrected the card, in smaller writing."]
 MUSEUM_COMMENTS = {

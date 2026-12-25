@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4971,6 +4971,104 @@ class TheSheepdog(unittest.TestCase):
             sheep.finish(v, 7, 50)
 
 
+class TheDartboard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        v = Village(3, date(2026, 9, 8), warm_up=2)
+        while not dominoes.here(v) or darts._stolen(v) or v.minute % DAY < 19 * 60:
+            v.run(10)
+        cls.saved = v.dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def test_what_a_dart_is_worth(self):
+        self.assertEqual(sorted(darts.ROUND), list(range(1, 21)))
+        for (x, y), found in {(0, 0): (50, "the bull"), (0, -14): (25, "25"), (0, -103): (60, "treble 20"), (0, -165): (40, "double top"), (0, -135): (20, "20"), (135, 0): (6, "6"), (0, 135): (3, "3"), (-135, 0): (11, "11"),
+                              (0, -172): (0, "nothing"), (30, -130): (1, "1"), (-30, -130): (5, "5")}.items():
+            self.assertEqual(darts.score(x, y), found, (x, y))
+        for number in darts.ROUND:
+            self.assertEqual(darts.score(*darts.spot(number, 165))[0], number * 2)
+
+    def play(self, v, wide, seed):
+        """A whole game, by somebody who knows what to aim for."""
+        dice, somebody = random.Random(seed), next(p for p in v.living() if v.is_adult(p) and p.hobby != "darts" and not {"dreamy", "daring", "tidy"} & set(p.traits))
+        darts.start(v)
+        while True:
+            game = darts.page(v)["game"]
+            if game["done"]:
+                return game
+            x, y = darts._aim(somebody, game["left"][0] - sum(d[3] for d in game["hand"]))
+            said = darts.throw(v, game["n"], round(dice.gauss(x, wide)), round(dice.gauss(y, wide)))["said"]
+            self.assertRegex(said, r"^[A-Z0-9\u201c][^{}]*[.!?\u201d]$")
+            self.assertTrue(all(0 <= n <= darts.START for n in darts.page(v)["game"]["left"]))
+
+    def test_whole_games(self):
+        v, won = self.v, []
+        for seed in range(24):
+            game = self.play(v, 8 if seed % 2 else 45, seed)
+            won.append(game["won"])
+            if game["won"]:
+                self.assertEqual(game["left"][0 if game["won"] == "you" else 1], 0)
+        page = darts.page(v)
+        self.assertIn("you", won)
+        self.assertIn("them", won)
+        self.assertEqual((page["won"], page["lost"]), (won.count("you"), won.count("them")))
+        self.assertTrue(page["best"] >= 6)
+        self.assertLessEqual(len([l for l in v.chronicle if "at darts, " in l["text"] or "darts to beat" in l["text"]]), 1)
+
+    def test_going_bust(self):
+        v = self.v
+        darts.start(v)
+        v.darts["game"]["left"][0] = 10
+        said = darts.throw(v, 0, 0, -135)
+        game = darts.page(v)["game"]
+        self.assertEqual((game["left"][0], game["bust"][0], game["hand"], len(game["last"])), (10, True, [], 1))
+        self.assertIn("10", said["yours"])
+        self.assertTrue(game["theirs"])
+
+    def test_it_keeps(self):
+        v = self.v
+        before = v.dumps()
+        self.assertTrue(darts.page(v)["there"])
+        self.assertEqual(before, v.dumps())
+        darts.start(v)
+        darts.throw(v, 0, 0, -135)
+        self.assertEqual(darts.half(v)["said"], darts.HALVES[0])
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(DAY)
+        game = darts.page(v)["game"]
+        self.assertEqual((game["hand"][0][3], game["n"], game["halves"]), (20, 1, 1))
+        for _ in range(4):
+            darts.half(v)
+        with self.assertRaises(ValueError):
+            darts.half(v)
+        with self.assertRaises(ValueError):
+            darts.start(v)
+        darts.stop(v)
+        self.assertIsNone(darts.page(v)["game"])
+
+    def test_no_dartboard(self):
+        v = self.v
+        darts.start(v)
+        v.cases.append(dict(status="open", item="the pub's dartboard"))
+        self.assertTrue(darts._stolen(v))
+        with self.assertRaises(ValueError):
+            darts.throw(v, 0, 0, 0)
+
+    def test_what_does_not_count(self):
+        v = self.v
+        with self.assertRaises(ValueError):
+            darts.throw(v, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            darts.start(v, "nobody")
+        darts.start(v)
+        for bad in ((1, 0, 0), (None, 0, 0), (False, 0, 0), (0, 0.5, 0), (0, "0", 0), (0, None, 0), (0, True, 0), (0, 10 ** 6, 0), (0, [0], 0)):
+            with self.assertRaises(ValueError, msg=bad):
+                darts.throw(v, *bad)
+        self.assertEqual(darts.page(v)["game"]["n"], 0)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5339,7 +5437,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

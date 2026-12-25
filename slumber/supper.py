@@ -47,6 +47,7 @@ VERDICTS = [
     (0, "It was over by nine. Nobody had pudding."),
 ]
 NO_PLAN = "Nobody had finished the seating plan, so everybody sat in alphabetical order."
+NO_PLANS = [NO_PLAN, "There was no seating plan, so everybody sat in alphabetical order, like a register.", "Nobody had said who was sitting where. They did it in alphabetical order, which took longer than the soup."]
 BROKEN = {
     "beside": "{a} looked down the table at {b} all evening.", "between": "{a} was not between {b} and {c}, and has now said why.", "facing": "{a} had to lean out to see {b} at all, and got a sleeve in the gravy.",
     "apart": "{a} and {b} passed each other the salt without a word.", "because": "{a} and {b} have now had it out, during the soup.", "far": "{b} hummed. {a} put down their fork.",
@@ -313,7 +314,7 @@ def result(village):
     share = sum(happy) / len(happy)
     plan["past"] = (plan["past"] + [dict(name=name, day=plan["day"], kept=sum(happy), of=len(happy), planned=planned, notes=notes)])[-MOST_PAST:]
     said = next(text for least, text in VERDICTS if share >= least)
-    return " ".join(([] if planned else [NO_PLAN]) + [said] + ([dice.choice(notes)] if notes and share < 1 else []))
+    return " ".join(([] if planned else [NO_PLANS[village.today().month % len(NO_PLANS)]]) + [said] + ([dice.choice(notes)] if notes and share < 1 else []))
 
 
 def finished(village):
