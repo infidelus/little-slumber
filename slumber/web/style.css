@@ -724,3 +724,5 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .cutting p { margin: 2px 0; }
 .cutting .link:disabled { opacity: .4; cursor: default; }
 .newsprint .sales { font-style: italic; text-align: center; }
+
+.trial { cursor: crosshair; touch-action: pan-y; }

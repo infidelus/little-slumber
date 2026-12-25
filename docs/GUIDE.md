@@ -52,6 +52,8 @@ There are [pictures](PICTURES.md) as well.
 - **Tell somebody the way.** Three times a day a driver gets lost, and pulls in at the side of the road. Give them a short
   list of turnings, and they will do exactly what you said. Every garden path counts, left and right are theirs and not
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
+- **Fetch the sheep in.** Seven sheep, a pen and a dog, who goes wherever you point. The sheep don't like
+  the dog, and they don't like the pen either. You have two minutes, and as many goes as you want.
 - **Mend the wall at Far Field.** There is a gap in it every day, and a heap of stones. All of them did fit once. The rule is
   one on two, and two on one: if the joints line up there will be a crack, and too many of those will bring it down in the
   night. What stays up stays on the map.

@@ -11,12 +11,12 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
-PATIENT = ("treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -95,6 +95,9 @@ def everything(village):
 
     if walling.is_open(village):
         add(46, "There is a gap in the wall at Far Field, and the sheep have noticed.", "Mend it", "walling")
+
+    if sheep.is_open(village) and not sheep.page(village)["goes"]:
+        add(47, f"The sheep are all over Far Field, and there is a dog called {sheep.dog(village)} who only needs telling.", "Whistle", "sheep")
 
     if desk.is_open(village) and not desk.page(village)["sent"]:
         add(83, "The editor of the Gazette has gone to lie down, and there is a front page to fill by Saturday.", "Sit in the big chair", "desk")

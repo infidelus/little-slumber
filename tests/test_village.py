@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4902,6 +4902,75 @@ class TheEditorsDesk(unittest.TestCase):
         self.assertIsNone(v.desk)
 
 
+class TheSheepdog(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = Village(4, date(2026, 6, 3), warm_up=2).dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+        self.v.run((11 * 60 - self.v.minute) % DAY)
+
+    def test_the_field(self):
+        v = self.v
+        before = v.dumps()
+        self.assertEqual(len(set(sheep.flock(v))), sheep.FLOCK)
+        names, fields = sheep.flock(v), []
+        for _ in range(12):
+            f = sheep.field(v)
+            fields.append(f)
+            self.assertEqual(f, sheep.field(v))
+            self.assertEqual((len(f["flock"]), len(f["trees"])), (sheep.FLOCK, 3))
+            for x, y in f["flock"]:
+                self.assertTrue(all((x - a) ** 2 + (y - b) ** 2 > r * r for a, b, r in f["trees"]))
+            v.minute += DAY
+        v.minute -= 12 * DAY
+        self.assertGreater(len({f["pen"] for f in fields}), 4)
+        self.assertEqual(names, sheep.flock(v))
+        page = sheep.page(v)
+        self.assertEqual(page["why"], "")
+        self.assertEqual(before, v.dumps())
+        script = (Path(server.__file__).parent / "web" / "sheepdog.js").read_text(encoding="utf-8")
+        self.assertIn(f"wide: {sheep.WIDE}, high: {sheep.HIGH}", script)          # they have to agree about the size of the field
+
+    def test_how_you_got_on(self):
+        v = self.v
+        self.assertIn("sheep", [t["page"] for _, t in today.everything(v)])
+        self.assertEqual(sheep.finish(v, 0, 120)["rosette"], "")
+        self.assertNotIn("sheep", [t["page"] for _, t in today.everything(v)])
+        sheep.finish(v, 5, 120)
+        self.assertEqual(sheep.finish(v, 7, 100)["rosette"], "yellow")
+        self.assertEqual(sheep.page(v)["rosettes"], dict(yellow=1))
+        self.assertTrue(sheep.finish(v, 7, 40)["record"])
+        self.assertFalse(sheep.finish(v, 7, 90)["record"])
+        sheep.finish(v, 2, 120)
+        page = sheep.page(v)
+        self.assertEqual((page["best"], page["seconds"], page["record"], page["goes"], page["days"]), (7, 40, 40, 6, 1))
+        self.assertEqual({k: n for k, n in page["rosettes"].items() if n}, dict(red=1))        # one a day
+        self.assertEqual(len([l for l in v.chronicle if "seconds" in l["text"] and "sheep" in l["text"]]), 1)
+        self.v = v = Village.from_dict(json.loads(v.dumps()))
+        v.run(DAY)
+        page = sheep.page(v)
+        self.assertEqual((page["best"], page["goes"], page["record"]), (0, 0, 40))
+
+    def test_everything_they_say(self):
+        for penned in range(sheep.FLOCK + 1):
+            for _ in range(12):
+                said = sheep.finish(self.v, penned, 60)["said"]
+                self.assertRegex(said, r"^[A-Z][^{}]*[.]$")
+
+    def test_what_does_not_count(self):
+        v = self.v
+        for penned, seconds in ((8, 50), (-1, 50), (7, 0), (7, 121), (7.0, 50), (True, 50), ("7", 50), (None, None), (7, [50])):
+            with self.assertRaises(ValueError, msg=(penned, seconds)):
+                sheep.finish(v, penned, seconds)
+        self.assertIsNone(v.sheep)
+        v.run(12 * 60)
+        self.assertTrue(sheep.page(v)["why"])
+        with self.assertRaises(ValueError):
+            sheep.finish(v, 7, 50)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5270,7 +5339,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

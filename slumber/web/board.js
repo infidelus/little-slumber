@@ -15,6 +15,7 @@ const NOTICES = [
     ["crib", "Cribbage in the pub", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
     ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
     ["asking", "Asking the way", "Three lost drivers a day. They will do exactly what you say.", () => drawAsking()],
+    ["sheep", "The sheepdog", "Seven sheep, one pen and two minutes. One of the sheep has ideas.", () => drawSheepdog()],
     ["walling", "The gap in the wall", "A heap of stones, and no cement. They did all fit once.", () => drawWalling()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
     ["allotments", "The allotments", "Grow something enormous, and have it weighed.", () => drawAllotments()],
