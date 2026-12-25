@@ -15,7 +15,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import almanac
+from . import almanac, resident
 
 DAY = 1440
 OPENS = 9 * 60                          # on the Monday before
@@ -332,6 +332,12 @@ def result(village):
             for one, other in (pair, pair[::-1]):
                 one.mood -= 4
                 village.recall(one, other, -6 if set(one.traits) & {"grumpy", "proud"} else 6, f"{name} went down with {pair[0].first} and {pair[1].first} on it")
+    if now["mine"]:
+        crew, name, sank = _pair(village, now["mine"]), NAMES[now["mine"]["name"]], went[-1]["sank"]
+        won = order[0] == len(rafts) - 1 and went[-1]["time"] is not None
+        for one in crew:
+            what = f"put {crew[0].first} and {crew[1].first} on {name}, and it sank" if sank else f"built {name}, and it won the raft race" if won else f"built {name}, and it floated"
+            resident.noticed(village, one, (-6 if set(one.traits) & {"grumpy", "proud"} else 5) if sank else 11 if won else 5, f"{{me}} {what}")
     worst = next((n for n in order[::-1] if went[n]["fell"]), None)
     if worst is not None:
         name, fell = NAMES[rafts[worst]["name"]], went[worst]["fell"]

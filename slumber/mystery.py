@@ -5,7 +5,7 @@ Nothing here is faked. The culprit really does get up in the night, walk across
 the map and take the thing, and anybody who tells you where they were is reading
 from a genuine record of their movements. Only the culprit lies.
 """
-from . import words
+from . import resident, words
 from .almanac import WET
 
 
@@ -177,12 +177,14 @@ def accuse(village, person):
         case["closed"] = village.minute
         village.solved += 1
         culprit.mood -= 10
+        resident.noticed(village, culprit, -9, f"{{me}} found out who had taken {case['item']}")
         _tidings_reach_the_owner(village, case)
         village.tell(f"You worked it out: {culprit.name} took {case['item']}. {case['motive']} It has been returned.",
                      "mystery", 10, [culprit])
         return True
     case["guesses"] -= 1
     person.mood -= 15
+    resident.noticed(village, person, -14, f"{{me}} accused {person.first} of taking {case['item']}")
     person.remember(village.minute, f"Was accused of taking {case['item']}. The nerve!")
     if case["guesses"] <= 0:
         give_up(village, "You ran out of guesses, and the constable went home for tea.")

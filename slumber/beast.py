@@ -16,6 +16,8 @@ can tell everybody, or not. It uses dice of its own, so that nothing else depend
 import random
 from datetime import date
 
+from . import resident
+
 DAY = 1440
 FIRST, LAST = (9, 24), (10, 6)          # it starts on one of these, or on the first night after that when anybody passes a cat
 LASTS = 10                              # days, and then people have other things to talk about
@@ -239,6 +241,8 @@ def decide(village, tell):
                  f"{len(seen)} {'people' if len(seen) != 1 else 'person'} would like it to be known that it was very dark.", "beast", 9, ([owner] if owner else []) + seen[:1])
     for p in seen:
         p.mood -= 4
+        if set(p.traits) & {"proud", "grumpy"}:
+            resident.noticed(village, p, -6, f"{{me}} told everybody that what {p.first} had seen was a cat")
         if owner and p is not owner:
             if set(p.traits) & {"proud", "grumpy"}:
                 village.recall(p, owner, -7, f"{owner.first}’s cat turned out to be the Beast")

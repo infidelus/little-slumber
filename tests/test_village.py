@@ -5484,6 +5484,79 @@ class TheBigDays(unittest.TestCase):
         self.assertEqual(cards, {one["key"] for one in yearahead.coming(Village(3, date(2027, 3, 1), warm_up=0))})
 
 
+class TheyRememberYou(unittest.TestCase):
+    """If you live here, people have opinions about what you did to them."""
+
+    def live(self, seed, day, warm=1):
+        v = Village(seed, day, warm_up=warm)
+        return v, resident.move_in(v, MovingIn.FORM)
+
+    def about(self, person, me):
+        return [m[3] for m in person.memories if m[1] == me.id]
+
+    def test_nobody_likes_being_accused(self):
+        for lives_here in (True, False):
+            v = Village(5, date(2027, 6, 14), warm_up=6)
+            me = resident.move_in(v, MovingIn.FORM) if lives_here else None
+            while not mystery.open_case(v):
+                v.run(DAY)
+            case = mystery.open_case(v)
+            person = next(p for p in v.living() if v.is_adult(p) and p.id != case["culprit"] and not p.you and not p.guest)
+            before = person.relations.get(me.id, 0) if me else 0
+            count = len(person.memories)
+            self.assertIs(mystery.accuse(v, person), False)
+            if me:
+                self.assertEqual(self.about(person, me)[-1:], [f"the time {me.first} accused {person.first} of taking {case['item']}"])
+                self.assertLess(person.relations[me.id], before)
+            else:
+                self.assertEqual(len(person.memories), count)
+
+    def test_they_have_only_noticed_once(self):
+        v, me = self.live(5, date(2027, 6, 14))
+        other = next(p for p in v.living() if v.is_adult(p) and not p.you)
+        for _ in range(3):
+            resident.noticed(v, other, 5, "{me} held the door for somebody")
+        self.assertEqual(self.about(other, me), [f"the time {me.first} held the door for somebody"])
+        before = len(me.memories)
+        resident.noticed(v, me, 5, "{me} looked in the mirror")
+        self.assertEqual(len(me.memories), before)
+
+    def test_they_bring_it_up_and_only_once(self):
+        v, me = self.live(5, date(2027, 6, 14))
+        other = next(p for p in v.living() if v.is_adult(p) and not p.you)
+        resident.noticed(v, other, 8, "{me} found the other glove")
+        resident.noticed(v, other, -8, "{me} laughed at the hedge")
+        self.assertEqual(resident._brought_up(v, me, other, 1), "")
+        good, bad = resident._brought_up(v, me, other, 2), resident._brought_up(v, me, other, 0)
+        self.assertIn("found the other glove", good)
+        self.assertIn("laughed at the hedge", bad)
+        v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(resident._brought_up(v, resident.you(v), v.people[other.id], 2), "")
+        for line in words.FONDLY + words.DARKLY:
+            self.assertRegex(line.format(first="Olive", what="the time it rained"), r"^[A-Z].*the time it rained.*\.$")
+
+    def test_somebody_who_was_nearly_left_at_the_seaside(self):
+        v, me = self.live(3, date(2027, 8, 30))
+        v.run(12 * 60 - v.minute % DAY)
+        now = seaside.current(v)
+        lost = now["missing"][0]
+        seaside.find(v, lost["at"])
+        if lost["who"] != me.id:
+            self.assertIn("on the beach", self.about(v.people[lost["who"]], me)[-1])
+
+    def test_a_part_in_the_pantomime(self):
+        v, me = self.live(4, date(2027, 12, 20), warm=25)
+        show = v.show
+        slot, old = next((s, v.people[i]) for s, i in show["cast"].items() if i != me.id)
+        new = next(p for p in theatre._could_act(v) if p.id not in show["cast"].values() and not p.you)
+        theatre.recast(v, slot, new)
+        self.assertEqual(self.about(new, me), [])                     # you might still change your mind
+        v.run(10 * DAY)
+        self.assertTrue(show["done"])
+        self.assertTrue(any("the part of" in m for m in self.about(new, me)) or show["cast"][slot] != new.id)
+        self.assertTrue(any("gave away" in m for m in self.about(old, me)) or not old.alive)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)

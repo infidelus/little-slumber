@@ -14,7 +14,7 @@ import random
 import re
 from datetime import date
 
-from . import gossip, words
+from . import gossip, resident, words
 
 DAY = 1440
 SPACES = 12
@@ -123,6 +123,7 @@ def speak_up(village, do, number):
         person = village.people.get(e["who"])
         if person and person.alive:
             person.mood += 8
+            resident.noticed(village, person, 7, f"{{me}} had the label in the museum put right for {person.first}")
             village.tell(f"The label on {_short(e['name'])} in the museum has been put right. {person.name} says that it is about time.", "village", 3, [person])
         return words.MUSEUM_CORRECTED[e["id"] % len(words.MUSEUM_CORRECTED)].format(first=name)
     if do == "keep":

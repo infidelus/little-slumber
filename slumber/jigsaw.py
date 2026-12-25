@@ -10,7 +10,7 @@ The jigsaw uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import words
+from . import resident, words
 
 DAY = 1440
 ACROSS, DOWN = 6, 5
@@ -140,6 +140,7 @@ def play(village, do, n=None, who=None):
             raise ValueError("you will have to ask one of the people who were there")
         if who in puzzle["asked"]:
             raise ValueError(f"{line[who].first} has already turned out {line[who].their} pockets")
+        resident.noticed(village, line[who], -5, f"{{me}} made {line[who].first} turn out {line[who].their} pockets over a piece of jigsaw")
         if who != puzzle["who"]:
             puzzle["asked"].append(who)
             found = words.JIGSAW_POCKETS[int(_dice(village, puzzle["number"], who).random() * len(words.JIGSAW_POCKETS))]

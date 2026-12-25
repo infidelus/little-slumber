@@ -29,6 +29,19 @@ def you(village):
     return village.people[village.you["id"]] if village.you else None
 
 
+def noticed(village, person, amount, what):
+    """
+    Somebody will remember what you have just done to them, for better or worse, if you live here.
+
+    The words are as for Village.recall, with {me} for your first name. Doing the same thing to the same person twice
+    makes no difference: they had noticed.
+    """
+    me = you(village)
+    what = what.format(me=me.first) if me else ""
+    if me and me.alive and person.alive and not any(m[1] == me.id and m[3] == f"the time {what}" for m in person.memories):
+        village.recall(person, me, amount, what)
+
+
 def at_home(village):
     """You, so long as you are not away staying in somebody else's village."""
     person = you(village)
@@ -171,6 +184,7 @@ def _say(village, me, other, how):
     result = 2 if luck > 1 else 1 if luck > -0.6 else 0
     reply = rng.choice(opening["replies"][result])
     text = f"{me.name} {opening['did']} {other.name}. {reply.format(name=other.first)}"
+    text += _brought_up(village, me, other, result)
     if result == 1:
         village.adjust(other, me, 3)
     else:
@@ -184,6 +198,19 @@ def _say(village, me, other, how):
     village.tell(text, "resident", 5, [me, other])
     village._check_bond(me, other)
     return text
+
+
+def _brought_up(village, me, other, result):
+    """If it goes well or badly, they may say what it is about you. They only say so once, and never about small talk."""
+    raised = village.you.setdefault("raised", [])
+    held = [m[3] for m in other.memories if m[1] == me.id and (m[2] > 4 if result == 2 else m[2] < -4) and [other.id, m[3]] not in raised
+            and not m[3].endswith((".", "?", "!")) and not any(f" {o['did']} " in m[3] for o in words.OPENINGS.values())] if result != 1 else []
+    if not held:
+        return ""
+    raised.append([other.id, held[-1]])
+    del raised[:-60]
+    lines = words.FONDLY if result else words.DARKLY
+    return " " + lines[len(raised) % len(lines)].format(first=other.first, what=held[-1])
 
 
 def _hear(village, me, other):

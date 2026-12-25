@@ -15,6 +15,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
+from . import resident
 from .people import JOBS
 
 DAY = 1440
@@ -180,6 +181,7 @@ def ask(village, person):
     if person == now["first"]:
         now["found"] = True
         asked, first = len(now["asked"]), village.people[person]
+        resident.noticed(village, first, -6 if set(first.traits) & {"proud", "grumpy"} else 6, f"{{me}} told everybody that it was {first.first} who had started the tune")
         village.tell(f"It was {first.name} who started the tune. It turns out to be an advertisement for {SONGS[now['song']]['about']}, and it went \u201c{sung(now['song'], now['sung'][person])}\u201d. Nobody else had it quite right.".replace(" Nobody else had it quite right.", "" if any(i != person and apart(now["sung"][person], v) == 0 for i, v in now["sung"].items()) else " Nobody else had it quite right."),
                      "tune", 7, [first])
         return f"You have found out who started it, after asking {asked} {'people' if asked != 1 else 'person'}."

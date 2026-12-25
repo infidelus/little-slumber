@@ -13,7 +13,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import museum, words
+from . import museum, resident, words
 
 DAY = 1440
 CUSTOMERS, UNDER = 7, 2
@@ -133,8 +133,7 @@ def serve(village, under):
         now["hurt"].append(person.id)
         person.mood -= 6
         village.recall(person, owner, -8, f"{owner.first} gave away {mine['name']}, which was a present")
-        if village.you:
-            village.recall(person, village.people[village.you["id"]], -3, f"they were selling {mine['name']}, which I had given to {owner.first}")
+        resident.noticed(village, person, -3, f"{{me}} was selling {mine['name']}, which {person.first} had given to {owner.first}")
         return _next(now, dice.choice(SEEN).format(a=person.first, b=owner.first, what=mine["name"]))
     want = next((i for i in who["likes"] if i in here and i not in under), None)
     if want is None:

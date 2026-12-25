@@ -1587,3 +1587,9 @@ DOMINO_RANKS = [(0, "Nobody here has seen you win."), (1, "You have won once, an
                 (14, "They have stopped asking whether you know the rules."), (20, "When you sit down, other people stand up.")]
 DOMINO_BEST = "There is nobody left to beat. Your name is on a small brass plate over the fireplace, and it is spelt right."
 DOMINO_CHAMPION = "{you} has now beaten everybody in the village who plays dominoes. There is to be a small brass plate at {pub}, and the spelling is being checked."
+
+# What somebody says when you talk to them, about something that you did before.
+FONDLY = ["{first} is still telling people about {what}.", "It turns out that {first} has never forgotten {what}.", "{first} brought up {what}, and went a bit pink.",
+          "{first} says that it goes back to {what}.", "Twice, {first} mentioned {what}."]
+DARKLY = ["{first} has not forgotten {what}.", "It turned out to be about {what}.", "{first} brought up {what}, with the date.",
+          "{first} wanted to go back to {what}.", "Nobody had mentioned {what}, until {first} did."]

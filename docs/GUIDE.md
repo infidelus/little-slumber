@@ -112,7 +112,8 @@ There are [pictures](PICTURES.md) as well.
 - **Read somebody's diary.** About one villager in three keeps one, and writes in it last thing at
   night. What it says about its owner is true, so it is the place to find out what really happened, and who is
   secretly fond of whom. They will notice, though.
-- **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. Go to the
+- **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. People will remember what you do to
+  them: whom you accused, whom you found on the beach, whose part in the pantomime you gave away. They may bring it up. Go to the
   pub, pay compliments, offer opinions, and see what people say about you afterwards. You may
   have a dog.
 - **Meddle.** Once a village day, click on somebody and start a rumour, arrange an awkward tea,

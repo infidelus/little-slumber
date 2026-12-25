@@ -15,7 +15,7 @@ import random
 from collections import deque
 from datetime import date, timedelta
 
-from . import words
+from . import resident, words
 
 DAY = 1440
 WARNED, OVER, GONE = 8 * 60, 15 * 60, 12 * 60          # when the news comes, when the water does, and (the next day) when it has gone
@@ -179,15 +179,14 @@ def _comes_up(village, now):
     now["over"] = True
     dice, today = random.Random(f"wet {village.seed} {now['day']}"), village.today()
     dry, wet, tales = 0, 0, []
-    you = village.people.get(village.you["id"]) if village.you else None
     for one in now["lanes"]:
         for key in one["homes"]:
             here = [p for p in village.living() if p.home == key and not p.you]
             grown = [p for p in here if village.is_adult(p)]
             for p in here:
                 p.mood += 6 if one["held"] else -6
-                if you and one["held"]:
-                    village.recall(p, you, 5, "they kept the river out of our kitchen")
+                if one["held"]:
+                    resident.noticed(village, p, 5, f"{{me}} kept the river out of {p.first}’s kitchen")
             if grown:
                 tales.append((one["held"], dice.choice(grown)))
         if one["held"]:

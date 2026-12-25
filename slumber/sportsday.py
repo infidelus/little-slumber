@@ -13,6 +13,8 @@ dice of its own, so that nothing else depends on it.
 """
 import random
 
+from . import resident
+
 DAY = 1440
 RUNNERS = 5
 KINDS = ("egg", "sack", "grown")
@@ -101,18 +103,16 @@ def call(village, n, first, cheat):
     if type(cheat) is not str or (cheat and cheat not in race["order"]):
         raise ValueError("that person was not even running")
     race["called"] = dict(first=first, cheat=cheat, marks=(first == race["order"][0]) + (cheat == race["cheat"]))
-    you, people = village.people.get(village.you["id"]) if village.you else None, village.people
+    people, name = village.people, NAMES[race["kind"]]
     given, real = _winner([first] + [i for i in race["order"] if i != first], cheat), _winner(race["order"], race["cheat"])
     race["called"]["won"] = given
     people[given].mood += 8
-    if you:
-        name = NAMES[race["kind"]]
-        if cheat and cheat != race["cheat"]:
-            village.recall(people[cheat], you, -10, f"they said that I had cheated in {name}")
-        elif given != real:
-            village.recall(people[real], you, -6, f"they gave {name} to somebody else")
-        else:
-            village.recall(people[real], you, 6, f"they saw me win {name}")
+    if cheat and cheat != race["cheat"]:
+        resident.noticed(village, people[cheat], -10, f"{{me}} said that {people[cheat].first} had cheated in {name}")
+    elif given != real:
+        resident.noticed(village, people[real], -6, f"{{me}} gave {name} to somebody else, when {people[real].first} had won it")
+    else:
+        resident.noticed(village, people[real], 6, f"{{me}} saw {people[real].first} win {name}")
 
 
 def _told(village, race):

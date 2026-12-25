@@ -14,7 +14,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import words
+from . import resident, words
 
 DAY = 1440
 OPENS, JUDGED = 8 * 60, 12 * 60
@@ -162,8 +162,7 @@ def guess(village, n, who):
         now["said"] = f"It is! {maker.name} made it, and has stopped pretending. {_reaction(village, person, dice)}"
     else:
         now["said"] = f"It isn’t {village.people[who].first}, who has gone home to look in the mirror. {maker.name} made it, and it is {person.name}."
-        if village.you:
-            village.recall(village.people[who], village.people[village.you["id"]], -2, "they thought that a scarecrow was me")
+        resident.noticed(village, village.people[who], -2, f"{{me}} thought that a scarecrow was {village.people[who].first}")
 
 
 def speak(village, n):
@@ -197,8 +196,7 @@ def build(village, head, coat, hat, holds, title):
     if score == 3:
         likest.mood += 4
         now["said"] = f"It is on the green, and people are laughing already. It is {likest.name}, to the life. {_reaction(village, likest, dice)}"
-        if village.you:
-            village.recall(likest, village.people[village.you["id"]], 4 if "grumpy" not in likest.traits else -4, "they made a scarecrow that was me all over")
+        resident.noticed(village, likest, 5 if "grumpy" not in likest.traits else -5, f"{{me}} made a scarecrow that was {likest.first} all over")
     elif score == 2:
         now["said"] = f"It is on the green. It looks a bit like {likest.first} from behind, but something isn’t right."
     else:

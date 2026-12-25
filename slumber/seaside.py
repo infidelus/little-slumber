@@ -15,7 +15,7 @@ It uses dice of its own, so nothing else depends on it.
 import random
 from datetime import date, timedelta
 
-from . import words
+from . import resident, words
 
 DAY = 1440
 OFF, HOME = 9 * 60, 18 * 60              # when the coach goes, and when it gets back
@@ -209,6 +209,7 @@ def find(village, at):
         now["tries"] -= 1
         raise ValueError(f"{p.first} is coming, and is just getting the sand off")
     now["found"].append(p.id)
+    resident.noticed(village, p, 8, f"{{me}} found {p.first} on the beach, with the coach about to go")
     left = len(now["missing"]) - len(now["found"])
     if left:
         return f"That’s {p.first}! {left} more to find."

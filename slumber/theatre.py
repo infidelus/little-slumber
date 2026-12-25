@@ -6,7 +6,7 @@ you like until the day. There is a script (see plays.py), but what happens on th
 night depends on who is playing whom: what each of them is like, whether they get
 on, and whether they are there at all.
 """
-from . import plays
+from . import plays, resident
 from .almanac import WET
 from .people import compatibility
 
@@ -74,6 +74,9 @@ def recast(village, slot, person):
     if not may_cast(village) or slot not in SLOTS or person not in _could_act(village):
         raise ValueError("it is too late to change the cast")
     old = show["cast"][slot]
+    # Whoever had a part before you began, and whom you have picked: they will want to know about it afterwards.
+    show.setdefault("before", list(show["cast"].values()))
+    show.setdefault("picked", []).append(person.id)
     for other, who in show["cast"].items():
         if who == person.id:
             show["cast"][other] = old
@@ -212,6 +215,13 @@ def curtain_falls(village, event):
         for b in actors:
             if a is not b and show["marks"] >= 4:
                 village.recall(a, b, 9, f"they were in {show['play']} together and it went right")
+    picked, before = show.get("picked", []), show.get("before", [])
+    for slot, who in show["cast"].items():
+        if who in picked and who not in before:
+            resident.noticed(village, village.people[who], 8, f"{{me}} gave {village.people[who].first} the part of {part_name(show, slot)}")
+    for who in before if picked else []:
+        if who not in show["cast"].values():
+            resident.noticed(village, village.people[who], -7, f"{{me}} gave away {village.people[who].first}\u2019s part in {show['play']}")
     if show["marks"] <= 1 and star:
         for a in actors:
             village.recall(a, star, -5, f"{star.first} was the only good thing in {show['play']}, and said so")

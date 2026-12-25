@@ -16,7 +16,7 @@ import random
 from datetime import date, timedelta
 
 from . import almanac, visiting, words
-from .resident import tidy_name
+from .resident import noticed, tidy_name
 
 DAY = 1440
 YOURS = 7                      # the number of your plot, counting from 0
@@ -324,6 +324,7 @@ def _accuse(village, who):
         _caught(village, None, "was accused to their face at the allotments, went the colour of a beetroot")
         return f"{person.first} went the colour of a beetroot. It was {person.first} all along."
     person.mood -= 8
+    noticed(village, person, -10, f"{{me}} accused {person.first} of interfering with the {now['veg']}s")
     said = f"{person.name} was accused of interfering with other people\u2019s {now['veg']}s, and had been at home all night with a cold."
     _note(village, said)
     village.tell(said, "veg", 4, [person])
