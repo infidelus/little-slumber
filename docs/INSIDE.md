@@ -41,6 +41,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/walling.py` | The dry-stone wall at Far Field, and whether it is still there in the morning |
 | `slumber/yearahead.py` | What only happens once a year, and when it is next |
 | `slumber/web/bigdays.js` | The days worth starting a new village for |
+| `slumber/favours.py` | What the neighbours want, when they come to your door |
 | `slumber/seaside.py` | The outing to the seaside: who goes, and who is lost in the crowd |
 | `slumber/tune.py` | The tune: who caught it from whom, and what they got wrong |
 | `slumber/raft.py` | The raft race: how deep a raft sits, which way it leans, and how far it gets |

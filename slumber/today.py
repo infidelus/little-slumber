@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import favours, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -117,6 +117,15 @@ def everything(village):
 
     if desk.is_open(village) and not desk.page(village)["sent"]:
         add(83, "The editor of the Gazette has gone to lie down, and there is a front page to fill by Saturday.", "Sit in the big chair", "desk")
+
+    # The front door.
+    wanted, knocking = favours.current(village), favours.waiting(village)
+    if knocking and not wanted["yes"]:
+        add(89, f"{knocking} is at your front door, and wants something.", "Open it", "favours")
+    elif knocking:
+        add(89, f"{knocking} would like to know what you know, and has brought a cake.", "Say something", "favours")
+    elif wanted and wanted["kind"] != "secret" and not (wanted["kind"] == "hens" and village.minute // DAY in wanted["days"]):
+        add(81, f"You did say that you would do something for {village.people[wanted['from']].first}.", "Get on with it", "favours")
 
     # The post.
     new = letters.unread(village)

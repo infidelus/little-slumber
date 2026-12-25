@@ -116,6 +116,9 @@ There are [pictures](PICTURES.md) as well.
   them: whom you accused, whom you found on the beach, whose part in the pantomime you gave away. They may bring it up. Go to the
   pub, pay compliments, offer opinions, and see what people say about you afterwards. You may
   have a dog.
+- **Do somebody a favour.** If you live here, people come to your front door. They have had a pie dish for eleven years and
+  can't think whose it is. They would like a note delivered, and not read. They want to tell you a secret, and three other
+  people want to know what it was. You get something for the mantelpiece, whether you want it or not.
 - **Meddle.** Once a village day, click on somebody and start a rumour, arrange an awkward tea,
   or leave a pie on their doorstep.
 - **Sit on the parish council.** It meets on the first Monday of the month and votes on one

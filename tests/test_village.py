@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5557,6 +5557,161 @@ class TheyRememberYou(unittest.TestCase):
         self.assertTrue(any("gave away" in m for m in self.about(old, me)) or not old.alive)
 
 
+class SmallFavours(unittest.TestCase):
+    """People come to your door, and it matters to them what you do about it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.found, seed = {}, 1
+        while len(cls.found) < len(favours.KINDS):
+            v = Village(seed, date(2027, 5, 3), warm_up=1)
+            resident.move_in(v, MovingIn.FORM)
+            while not favours.current(v):
+                v.run(20)
+            cls.found.setdefault(favours.current(v)["kind"], v.dumps())
+            seed += 1
+
+    def asked(self, kind, yes=True):
+        v = Village.from_dict(json.loads(self.found[kind]))
+        now = favours.current(v)
+        if yes:
+            favours.answer(v, True)
+        return v, now, resident.you(v), v.people[now["from"]]
+
+    def about(self, person, me):
+        return [m[3] for m in person.memories if m[1] == me.id]
+
+    def until(self, v, ready, most=3 * DAY):
+        for _ in range(most // 10):
+            if ready():
+                return
+            v.run(10)
+        self.fail("it never happened")
+
+    def test_only_if_you_live_here(self):
+        v = Village(3, date(2027, 5, 3), warm_up=6)
+        self.assertIsNone(v.favours)
+        before = v.dumps()
+        self.assertFalse(favours.page(v)["here"])
+        self.assertEqual(v.dumps(), before)
+        self.assertRaises(ValueError, favours.answer, v, True)
+
+    def test_saying_no(self):
+        for kind in favours.KINDS:
+            v, now, me, asker = self.asked(kind, yes=False)
+            self.assertEqual(favours.waiting(v), asker.first)
+            before = v.dumps()
+            self.assertFalse(favours.page(v)["yes"])
+            today.everything(v)
+            self.assertEqual(v.dumps(), before)
+            for bad in (None, 1, "yes"):
+                self.assertRaises(ValueError, favours.answer, v, bad)
+            for early in (lambda: favours.feed(v), lambda: favours.peek(v), lambda: favours.take(v, asker.id), lambda: favours.reply(v, "tell")):
+                self.assertRaises(ValueError, early)
+            favours.answer(v, False)
+            self.assertIsNone(favours.current(v))
+            self.assertGreater(v.favours["due"], v.minute // DAY)
+            self.assertEqual(v.favours["shelf"], [])
+
+    def test_a_dish_has_only_one_owner(self):
+        for seed in range(12):
+            v = Village(seed, date(2027, 5, 3), warm_up=0)
+            others = [p for p in v.living() if v.is_adult(p)]
+            for n in range(20):
+                owner, crowd, clues = favours._whose(random.Random(n), others)
+                self.assertEqual((len(crowd), len(set(p.id for p in crowd)), len(clues)), (6, 6, 3))
+                for p in crowd:
+                    known = {f"had a {p.coat} coat on", f"was wearing {p.hat}", f"went on for some time about {p.hobby}"} | {favours.SEEMED[t] for t in p.traits}
+                    known.add({"short": "was on the short side", "tall": "had to duck to come in"}.get(p.height, "was neither tall nor short"))
+                    self.assertEqual(set(clues) <= known, p is owner)
+
+    def test_a_dish_goes_home(self):
+        v, now, me, asker = self.asked("dish")
+        self.assertRaises(ValueError, favours.take, v, asker.id)
+        self.assertRaises(ValueError, favours.take, v, ["p1"])
+        owner = v.people[now["to"]]
+
+        def go():
+            if favours.current(v) and not v.you["errand"] and owner.activity != "asleep":
+                favours.take(v, owner.id)
+            return not favours.current(v)
+        self.until(v, go)
+        self.assertEqual(len(v.favours["shelf"]), 1)
+        self.assertTrue(any("found out whose" in m for m in self.about(asker, me)))
+        self.assertTrue(any("brought back" in m for m in self.about(owner, me)))
+        self.assertIn("mantelpiece", favours.page(v)["ended"])
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).favours, v.favours)
+
+    def test_a_dish_that_goes_to_the_wrong_house(self):
+        v, now, me, asker = self.asked("dish")
+        wrong = [v.people[i] for i in now["crowd"] if i != now["to"]]
+        self.assertIn("isn’t mine", favours.hand_over(v, wrong[0]))
+        self.assertRaises(ValueError, favours.take, v, wrong[0].id)
+        favours.hand_over(v, wrong[1])
+        self.assertIsNone(favours.current(v))
+        self.assertEqual(v.favours["shelf"], [])
+        self.assertTrue(any("wrong person" in m for m in self.about(asker, me)))
+
+    def test_you_could_always_read_it(self):
+        for traits, noticed in ((["shy", "dreamy"], False), (["nosy", "shy"], True)):
+            v, now, me, asker = self.asked("note")
+            to = v.people[now["to"]]
+            to.traits = traits
+            self.assertEqual(favours.page(v)["text"], "")
+            favours.peek(v)
+            self.assertIn(favours.page(v)["text"], favours.NOTES)
+            favours.hand_over(v, to)
+            self.assertEqual(len(v.favours["shelf"]), 0 if noticed else 1)
+            self.assertEqual(any("read a note" in m for m in self.about(to, me)), noticed)
+
+    def test_a_secret(self):
+        for answers, kept in ((["nothing", "lie", "nothing"], True), (["nothing", "tell"], False)):
+            v, now, me, asker = self.asked("secret")
+            self.assertRaises(ValueError, favours.reply, v, "nothing")
+            for how in answers:
+                self.until(v, lambda: now["asking"])
+                self.assertEqual(favours.waiting(v), v.people[now["asking"]].first)
+                self.assertRaises(ValueError, favours.reply, v, "perhaps")
+                favours.reply(v, how)
+            self.assertIsNone(favours.current(v))
+            self.assertEqual(len(v.favours["shelf"]), int(kept))
+            self.assertTrue(any(("never told" if kept else " told ") in m for m in self.about(asker, me)))
+
+    def test_the_hens(self):
+        v, now, me, asker = self.asked("hens")
+
+        def go():
+            if favours.current(v) and v.minute // DAY not in now["days"] and me.activity != "seeing to the hens" and 8 <= v.minute % DAY / 60 < 20:
+                favours.feed(v)
+            return not favours.current(v)
+        self.until(v, go)
+        self.assertEqual(len(set(now["days"])), 2)
+        self.assertEqual(len(v.favours["shelf"]), 1)
+        self.assertEqual(self.about(asker, me)[-1], f"the time {me.first} saw to {asker.first}’s hens")
+
+    def test_forgetting_all_about_it(self):
+        for kind in ("dish", "note", "hens"):
+            v, now, me, asker = self.asked(kind)
+            v.run(3 * DAY + 20)
+            self.assertIsNot(favours.current(v), now)
+            self.assertEqual(v.favours["shelf"], [])
+            self.assertTrue(any("forgot" in m or "never delivered" in m for m in self.about(asker, me)) or not asker.alive)
+
+    def test_every_present_can_be_drawn_and_nobody_inherits_them(self):
+        art = (Path(server.__file__).parent / "web" / "favours.js").read_text(encoding="utf-8")
+        for key, name in favours.GIFTS:
+            self.assertRegex(art, rf"\n  {key}\(c")
+        self.assertEqual(len(favours.GIFTS), favours.SPACES)
+        self.assertEqual(set(favours.SEEMED), set(words.TRAITS))
+        v, now, me, asker = self.asked("hens")
+        v.favours["shelf"].append(dict(gift="jar", name="a jar", by="Olive", why="x", date="y"))
+        resident.move_out(v)
+        v.run(30)
+        resident.move_in(v, dict(MovingIn.FORM, first="Olwen"))
+        v.run(20)
+        self.assertEqual(v.favours["shelf"], [])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5925,7 +6080,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

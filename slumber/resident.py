@@ -169,6 +169,9 @@ def watch(village):
     if together or passing:
         village.you["errand"] = None
         me.until = village.minute + 15
+        if errand["how"] == "favour":
+            from . import favours                    # which has to know all about this file already
+            return favours.hand_over(village, other)
         return _say(village, me, other, errand["how"])
     if other.place and other.place not in (me.place, me.going):
         village._send(me, other.place, f"looking for {other.first}", PATIENCE + 60)

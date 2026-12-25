@@ -54,5 +54,6 @@ def shut(village):
     checks = (("stars", not stars.is_dark(village), "After dark"), ("desk", not desk.is_open(village), "Back on Thursday"), ("counter", bool(counter._why_not(village)), "When the shop is open"),
               ("marsh", bool(marsh._why_not(village)), "When it is light"), ("walling", bool(walling._why_not(village)), "When it is light"), ("sheep", not sheep.is_open(village), "When it is light"),
               ("bells", bool(bells._why_not(village)), "Not just now"), ("dominoes", quiet and not going(dominoes.current(village)), "When somebody is in"), ("crib", quiet and not going(crib.current(village)), "When somebody is in"),
+              ("favours", not village.you, "When you live here"),
               ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
     return {page: when for page, is_shut, when in checks if is_shut}
