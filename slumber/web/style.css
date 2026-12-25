@@ -650,3 +650,13 @@ canvas.sky.held { cursor: grabbing; }
 .pigways { justify-content: center; margin: 10px 0; }
 .pigways .action { min-width: 58px; justify-content: center; text-align: center; font-size: 22px; line-height: 1.1; }
 .pigways span { display: inline-block; }
+
+/* The bake-off */
+.recipe { position: relative; }
+.recipe i { display: inline-block; width: 74px; height: 21px; margin: -3px 0; vertical-align: middle; border-radius: 52% 48% 55% 45% / 60% 50%; background: radial-gradient(ellipse at 40% 45%, #8a5a2c 40%, #a87a45 75%, #c09a68); }
+.recipe .smudged { color: #76552f; }
+.recipe p + p { margin-top: 4px; }
+.bowl { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.bowl span { flex: 1; text-align: center; }
+.bowl .action { min-width: 46px; font-size: 20px; line-height: 1.1; }
+.marks.wide { max-width: none; }

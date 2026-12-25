@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3994,6 +3994,94 @@ class ThePrizePig(unittest.TestCase):
             self.assertTrue(pig.on_the_map(keeper.village)["out"])
 
 
+class TheBakeOff(unittest.TestCase):
+    """A recipe with something spilt on it, and six people's idea of what it said."""
+
+    def setUp(self):
+        self.v = Village(3, date(2027, 10, 4), warm_up=1)
+        self.v.run(8 * 60)
+        self.now = bakeoff.current(self.v)
+
+    def ids(self, *palates):
+        return [next(t["who"] for t in self.now["tasters"] if t["palate"] == p) for p in palates]
+
+    def test_it_is_once_a_year_and_never_clashes(self):
+        for year in range(2025, 2045):
+            days = [d for d in (date(year, 1, 1) + timedelta(days=n) for n in range(365)) if almanac.is_baking_day(d)]
+            self.assertEqual(len(days), 1)
+            self.assertEqual([e["key"] for e in almanac.events_on(days[0]) if e["place"] == "hall"], ["bakeoff"])
+
+    def test_the_stain_gives_nothing_away(self):
+        page = bakeoff.page(self.v)
+        self.assertEqual(sorted(c["state"] for c in page["card"]), ["clear", "clear", "gone", "gone", "gone", "smudged"])
+        self.assertNotIn("right", page)
+        for c in page["card"]:
+            if c["state"] == "gone":
+                self.assertFalse(any(ch.isdigit() for ch in c["text"]))
+        self.assertIn(self.now["right"][self.now["maybe"][0]], self.now["maybe"][1])
+
+    def test_the_bowl_never_starts_out_right(self):
+        for seed in range(150):
+            self.v.seed, self.v.baking = seed, None
+            bakeoff._begin(self.v, date(2027, 10, 9))
+            self.assertNotEqual(bakeoff.page(self.v)["start"], bakeoff.current(self.v)["right"])
+            low, high = bakeoff.current(self.v)["maybe"][1]
+            self.assertTrue(1 <= low < high <= 5)
+
+    def test_nobody_tells_a_lie(self):
+        right, dice = self.now["right"], random.Random(1)
+        for _ in range(300):
+            mix = {k: dice.randint(1, 5) for k in bakeoff.KEYS}
+            good = [k for k in bakeoff.KEYS if mix[k] == right[k]]
+            if len(good) == 6:
+                continue
+            count = bakeoff._says(self.now, mix, "count", dice)
+            self.assertTrue(count.lower().startswith(words.NUMBERS[len(good)] + " of" if good else "not one"), count)
+            nice = bakeoff._says(self.now, mix, "right", dice)
+            self.assertTrue(any(bakeoff._thing(self.now, k) in nice for k in good) if good else nice == bakeoff.KIND, nice)
+            self.assertEqual({x["key"] for x in bakeoff.looks(self.now, mix)}, {k for k in mix if abs(mix[k] - right[k]) > 1})
+            for palate in bakeoff.PALATES:
+                self.assertNotRegex(bakeoff._says(self.now, mix, palate, dice), "[{}]|the (eggs|caraway seeds) is |much (eggs|caraway)" if palate in ("wrong", "right") else "[{}]")
+        for palate in bakeoff.PALATES:
+            self.assertEqual(bakeoff._says(self.now, right, palate, dice), bakeoff.PERFECT)
+
+    def test_four_practice_cakes_and_no_more(self):
+        two = self.ids("count", "wrong")
+        for _ in range(bakeoff.PRACTICE):
+            bakeoff.bake(self.v, dict(self.now["right"]), two)
+        with self.assertRaises(ValueError):
+            bakeoff.bake(self.v, dict(self.now["right"]), two)
+        json.dumps(bakeoff.page(self.v))
+
+    def test_nonsense_does_not_go_in_the_oven(self):
+        good, two = dict(self.now["right"]), self.ids("count", "wrong")
+        for mix in (None, [], {}, dict(good, eggs=0), dict(good, eggs=6), dict(good, eggs=True), dict(good, eggs="2"), dict(good, gravel=1)):
+            with self.assertRaises(ValueError):
+                bakeoff.enter(self.v, mix)
+        for who in (None, [], two[:1], [two[0], two[0]], two + two, [two[0], "nobody"], [two[0], [1]]):
+            with self.assertRaises(ValueError):
+                bakeoff.bake(self.v, good, who)
+        self.assertEqual((self.now["tries"], self.now["entry"]), ([], None))
+
+    def test_the_right_cake_wins(self):
+        bakeoff.enter(self.v, dict(self.now["right"]))
+        self.v = Village.from_dict(json.loads(json.dumps(self.v.to_dict())))
+        self.v.run(bakeoff.current(self.v)["day"] * DAY + 14 * 60 + 30 - self.v.minute)
+        self.assertFalse(bakeoff.is_open(self.v))
+        with self.assertRaises(ValueError):
+            bakeoff.enter(self.v, dict(self.now["right"]))
+        self.v.run(DAY)
+        page = bakeoff.page(self.v)
+        self.assertEqual((page["on"], page["past"][0]["place"], page["past"][0]["table"][0]["score"]), (False, 1, 30))
+        self.assertEqual(page["day"], "Saturday 14 October 2028")
+        self.assertTrue(all(c["state"] == "clear" for c in page["past"][0]["card"]))
+
+    def test_it_goes_on_without_you(self):
+        self.v.run(6 * DAY)
+        past = bakeoff.page(self.v)["past"][0]
+        self.assertEqual((past["place"], len(past["table"])), (0, 5))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4348,7 +4436,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

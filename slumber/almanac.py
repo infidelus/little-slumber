@@ -87,6 +87,11 @@ def is_drawing_day(day):
     return day.weekday() == 0 and day.day > 7 and day.month != 8 and not (day.month == 12 and day.day > 20) and (day.month, day.day) not in ((10, 31), (6, 21))
 
 
+def is_baking_day(day):
+    """The second Saturday in October."""
+    return day.month == 10 and day.weekday() == 5 and 8 <= day.day <= 14
+
+
 # ---------------------------------------------------------------------------
 # What's on. Each event: key, name, place, start and end (in hours), how keen
 # people are (0 to 1), and whether it is grand enough for the newspaper.
@@ -117,6 +122,8 @@ def events_on(day):
         add("harvest", "the Harvest Supper", "hall", 18.5, 21.5, 0.85, True)
     if day in vegetable_shows(day.year):
         add("veg", show_name(day), "hall", 14, 16, 0.75, True)
+    if is_baking_day(day):
+        add("bakeoff", "the bake-off", "hall", 14, 16, 0.75, True)
     if md == (10, 31):
         add("halloween", "the Hallowe'en party", "hall", 18, 20, 0.7, True)
     if md == (11, 5):
