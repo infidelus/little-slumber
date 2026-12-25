@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { board: () => drawBoard(true), allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), dominoes: () => drawDominoes(), stars: () => drawStars(), supper: () => drawSupper(), horoscope: () => drawHoroscope(), band: () => drawBand(), callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), wireless: () => drawWireless(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
+  const others = { board: () => drawBoard(true), allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), dominoes: () => drawDominoes(), stars: () => drawStars(), supper: () => drawSupper(), horoscope: () => drawHoroscope(), band: () => drawBand(), callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), walling: () => drawWalling(), wireless: () => drawWireless(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -68,7 +68,7 @@ function drawFleeting() {
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw(), stranger: () => toTheStranger() };
+  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), walling: () => drawWalling(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw(), stranger: () => toTheStranger() };
   suggested = list.map(t => String(pages[t.page])); drawFleeting();
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
@@ -261,13 +261,25 @@ function drawMoveIn(y, back) {
   const text = (name, max) => el("input", { type: "text", name, maxLength: max, required: true, autocomplete: "off" }), age = el("input", { type: "number", name: "age", min: 18, max: 100, value: 45, required: true });
   const traits = y.traits.map(([t, d]) => [t, { early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1)]), one = pick(traits, "one"), two = pick(traits, "two"); two.selectedIndex = 2;
   const row = (label, input) => el("label", {}, label, input), trouble = el("p", { className: "answer", hidden: true });
+  // The boxes have not arrived, but you are standing outside already.
+  const glass = el("canvas", { width: 744, height: 260, className: "bench", role: "img", "aria-label": "You, as you will look" }), c = glass.getContext("2d"), began = performance.now();
+  const any = () => { for (const s of form.querySelectorAll("select")) if (s.name !== "pronoun") s.selectedIndex = Math.floor(Math.random() * s.options.length); if (one.value === two.value) two.selectedIndex = (one.selectedIndex + 1) % two.options.length; age.value = 18 + Math.floor(Math.random() * 70); };
+  requestAnimationFrame(function paint(now) {
+    if (!glass.isConnected && now - began > 1000) return; const f = Object.fromEntries(new FormData(form)), old = pen;
+    c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = "#cfe0e4"; c.fillRect(0, 0, 372, 130); c.fillStyle = "#a9b96a"; c.fillRect(0, 98, 372, 32); c.fillStyle = "#dcc9a0"; c.fillRect(150, 98, 72, 32);
+    c.strokeStyle = INK; c.lineWidth = 1.5; c.fillStyle = "#e9d9b8"; c.fillRect(120, -8, 132, 108); c.strokeRect(120, -8, 132, 108); c.fillStyle = "#3f6a99"; c.fillRect(170, 28, 32, 72); c.strokeRect(170, 28, 32, 72); c.fillStyle = "#e0a93f"; c.beginPath(); c.arc(196, 66, 2, 0, 7); c.fill();
+    for (const x of [132, 216]) { c.fillStyle = "#fbf6e8"; c.fillRect(x, 30, 24, 28); c.strokeRect(x, 30, 24, 28); c.beginPath(); c.moveTo(x + 12, 30); c.lineTo(x + 12, 58); c.moveTo(x, 44); c.lineTo(x + 24, 44); c.stroke(); }
+    for (const [x, y, w, h] of [[250, 84, 34, 28], [284, 92, 26, 20], [256, 64, 24, 20], [66, 88, 38, 24]]) { c.fillStyle = "#c79a62"; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); c.fillStyle = "#e6cf9f"; c.fillRect(x + w / 2 - 3, y + .8, 6, h - 1.6); }
+    c.save(); c.translate(186, 120); c.scale(3, 3); pen = c; try { drawFigure({ coat: f.coat, hat: f.hat, height: f.height, age: Number(f.age) || 45, skin: "#e8bd95", hair: "#5b3a24", seed: .5, id: "other", x: 0, y: 0, moving: false, dog: "" }, now); } finally { pen = old; } c.restore();
+    requestAnimationFrame(paint);
+  });
   const form = el("form", { className: "movein", onsubmit: async (e) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(form)); f.traits = [f.one, f.two];
     const r = f.one === f.two ? { problem: "choose two different things about yourself" } : await post("movein", f).catch(() => ({ problem: "that did not make sense" }));
     if (r.problem) { trouble.hidden = false; trouble.textContent = r.problem[0].toUpperCase() + r.problem.slice(1) + "."; } else { await update(); drawYou("The boxes are in. Somebody across the road is pretending to water a plant.").catch(() => {}); }
   } }, row("First name", text("first", 20)), row("Surname", text("last", 20)), row("Age", age), row("People should say", pick([["they", "They"], ["she", "She"], ["he", "He"]], "pronoun")),
-    row("One thing about you", one), row("And another", two), row("Hobby", pick(y.hobbies, "hobby")), row("Coat", pick(y.coats, "coat")), row("Hat", pick(y.hats, "hat")), row("Height", pick(y.heights, "height")), trouble, el("button", { className: "action", type: "submit" }, "Move in"));
-  fill(back, el("h2", { className: "gap" }, "Move in yourself"), el("p", { className: "quiet" }, "You will live here like anybody else. People will like you or they won't, and either way they will talk about you."), form);
+    row("One thing about you", one), row("And another", two), row("Hobby", pick(y.hobbies, "hobby")), row("Coat", pick(y.coats, "coat")), row("Hat", pick(y.hats, "hat")), row("Height", pick(y.heights, "height")), trouble, el("div", { className: "row" }, el("button", { className: "action", type: "submit" }, "Move in"), el("button", { className: "action plain", type: "button", onclick: any }, "Choose for me")));
+  fill(back, el("h2", { className: "gap" }, "Move in yourself"), el("p", { className: "quiet" }, "You will live here like anybody else. People will like you or they won't, and either way they will talk about you."), glass, form);
 }
 
 /* Six questions about your own village. */
@@ -389,13 +401,13 @@ async function drawBonds() {
 
 function drawGossip(stories) {
   const open = new Set([...content.querySelectorAll("details[open]")].map(d => d.dataset.id));
-  fill(el("h2", {}, "They're saying..."), el("p", { className: "quiet" }, "Open a rumour to trace it back to what really happened."),
+  fill(el("h2", {}, "They're saying..."), el("p", { className: "quiet" }, "Everything here began with something that really happened. Open one to see who changed what. ", el("button", { className: "link", onclick: () => openTab("people") }, "Choose somebody"), ", and you can start one of your own, once a day."),
     stories.map(s => {
       const d = el("details", { "data-id": s.id, open: open.has(String(s.id)) },
         el("summary", {}, el("div", { className: "say" }, s.wildest + "."),
           el("div", { className: "quiet" }, s.versions === 1 ? `${s.invented ? "Entirely your doing" : "True, for now"}. ${s.heard} of ${s.of} have heard.`
-            : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`)),
-        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : s.invented ? `You made this up, ${c.when}` : `What happened, ${c.when}`), c.text + "."))));
+            : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`), el("div", { className: "trace" }, s.versions === 1 ? "What happened" : "How it got like that")),
+        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : s.invented ? `You made this up, ${c.when}` : `What happened, ${c.when}`), withNames({ text: c.text + ".", who: s.who })))));
       return d;
     }));
 }
@@ -566,7 +578,7 @@ function frame(time) {
   if (state.flood.level) highWater(pen, time);
   if (state.frozen) scratches(pen); else ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
-  treasureAbout(pen, time); strawAbout(pen, time); vanAbout(pen, time); pigAbout(pen, time); hiddenEggs(pen); untidiness(pen, time);
+  treasureAbout(pen, time); strawAbout(pen, time); wallAbout(pen); vanAbout(pen, time); pigAbout(pen, time); hiddenEggs(pen); untidiness(pen, time);
   if (state.guy) guyOnMap();
   if (state.concert) bandOnMap(time);
   if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }

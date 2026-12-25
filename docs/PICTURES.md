@@ -39,4 +39,4 @@
 | ![Hallowe'en in Nether Snoring, with three ghosts about](halloween.jpg) | ![Christmas dinner, with crackers](dinner.jpg) |
 | ![A snowman, in a borrowed hat](snowman.jpg) | ![The pantomime, with somebody else at each end of the cow](panto.jpg) |
 | ![A star, on the frozen pond](skating.jpg) | ![Carols on a wet evening, with the Gazette open](evening.jpg) |
-| ![A postcard from Upper Nodding, in the snow](postcard.jpg) | |
+| ![A postcard from Upper Nodding, in the snow](postcard.jpg) | ![One on two, and two on one, at Far Field](walling.jpg) |

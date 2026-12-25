@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4734,6 +4734,101 @@ class AskingTheWay(unittest.TestCase):
             asking.tell(v, [[1, "left"]])
 
 
+class TheGapInTheWall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, date(2026, 11, 18), warm_up=1)
+        cls.v.run((10 * 60 - cls.v.minute) % DAY)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    @staticmethod
+    def solution(v):
+        """The stones go back in the order that they came out, which is known to whoever took them out."""
+        stones, tops, layers = walling._tiling(random.Random(f"wall {v.seed} {v.minute // DAY}")), [0] * walling.WIDE, []
+        heap, used = walling.heap(v), set()
+        for w, h in stones:
+            low = min(tops)
+            x = tops.index(low)
+            which = next(i for i, s in enumerate(heap) if s == [w, h] and i not in used)
+            used.add(which)
+            layers.append([which, x])
+            for i in range(x, x + w):
+                tops[i] += h
+        return layers
+
+    @staticmethod
+    def rough(v):
+        """Whatever fits, as far to the left as it will go."""
+        heap, tops, layers = walling.heap(v), [0] * walling.WIDE, []
+        for i, (w, h) in enumerate(heap):
+            x = next((x for x in range(walling.WIDE - w + 1) if len(set(tops[x:x + w])) == 1 and tops[x] + h <= walling.HIGH), None)
+            if x is not None:
+                layers.append([i, x])
+                tops[x:x + w] = [tops[x] + h] * w
+        return layers
+
+    def test_every_heap_goes_back(self):
+        for day in range(40):
+            v = self.copy()
+            v.minute += day * DAY
+            grid = walling.lay(walling.heap(v), self.solution(v))
+            self.assertEqual((sum(row.count(-1) for row in grid), walling.cracks(grid)), (0, []))
+            self.assertLessEqual(len(walling.heap(v)), walling.MOST)
+
+    def test_a_crack(self):
+        wide, high = walling.WIDE, walling.HIGH
+        self.assertEqual(walling.cracks([[x // 6 for x in range(wide)] for _ in range(high)]), [[6, 0, high]])
+        bonded = [[y * 100 + (x + 2 * (y % 2)) // 4 for x in range(wide)] for y in range(high)]
+        self.assertEqual(walling.cracks(bonded), [])
+        empty = [[-1] * wide for _ in range(high)]
+        self.assertEqual(walling.cracks(empty), [])
+
+    def test_a_good_wall(self):
+        v = self.copy()
+        before = v.dumps()
+        page = walling.page(v)
+        self.assertTrue(walling.is_open(v) and not page["done"] and not page["why"])
+        self.assertEqual(v.dumps(), before)
+        walling.build(v, self.solution(v))
+        page = walling.page(v)
+        self.assertEqual((page["result"]["how"], page["result"]["cracks"], page["result"]["rubble"], page["standing"], page["perfect"]), ("perfect", 0, 0, 1, 1))
+        with self.assertRaises(ValueError):
+            walling.build(v, self.solution(v))
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(DAY)
+        self.assertEqual((walling.on_the_map(v), walling.page(v)["fell"], walling.page(v)["done"]), (1, 0, False))
+        self.assertTrue(any("Far Field" in l["text"] and l["text"] in walling.STOOD for l in v.chronicle))
+
+    def test_a_bad_wall_comes_down(self):
+        v = self.copy()
+        while True:
+            layers = self.rough(v)
+            grid = walling.lay(walling.heap(v), layers)
+            if len(walling.cracks(grid)) > walling.SOUND or sum(row.count(-1) for row in grid) > walling.LOOSE:
+                break
+            v.minute += DAY
+        walling.build(v, layers)
+        self.assertEqual((walling.page(v)["result"]["how"], walling.on_the_map(v)), ("poor", 1))
+        v.run(DAY)
+        self.assertEqual((walling.on_the_map(v), walling.page(v)["fell"], walling.page(v)["built"]), (0, 1, 1))
+        self.assertTrue(any("sheep" in l["text"] and l["kind"] == "village" for l in v.chronicle))
+        v.run(DAY)
+        self.assertEqual(walling.page(v)["fell"], 1)
+
+    def test_nonsense(self):
+        v = self.copy()
+        for bad in (None, [], {}, "wall", [None], [[0]], [["0", 0]], [[True, 0]], [[0, 1.0]], [[-1, 0]], [[99, 0]], [[0, -1]], [[0, walling.WIDE]], [[0, 0], [0, 4]], [[0, 0], [1, 1]], [[0, 0]]):
+            with self.assertRaises(ValueError):
+                walling.build(v, bad)
+        self.assertIsNone(v.walling)
+        v.run(12 * 60)
+        self.assertTrue(walling.page(v)["why"])
+        with self.assertRaises(ValueError):
+            walling.build(v, self.solution(v))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5088,7 +5183,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
