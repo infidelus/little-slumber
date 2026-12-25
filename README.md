@@ -126,6 +126,8 @@ and everything below can be reached from there. Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Answer the door on Hallowe'en.** Eight people will knock, dressed as something else. A bit of coat is showing, and none
+  of them can keep quiet, so you can work out who they are before you hand over a toffee.
 - **Write a tune for the village band.** Click on the music, and five of the villagers will play it, in the way that they do
   everything else. If you like it, make it the village tune, and it will be on the wireless. A tune is only thirty-two
   letters, so you can send it to somebody.
@@ -168,6 +170,7 @@ and everything below can be reached from there. Or just watch.
 | ![The Pond Forecast, and a warm cat](docs/wireless.jpg) | ![There is something on the wireless after dark](docs/envelope.jpg) |
 | ![The Caretaker, over the rooftops in January](docs/stars.jpg) | ![The Milky Way in August, on the best night for shooting stars](docs/milkyway.jpg) |
 | ![The Moon, through the telescope](docs/telescope.jpg) | ![An eclipse, through a colander](docs/colander.jpg) |
+| ![Somebody at the door, on Hallowe'en](docs/doorstep.jpg) | ![All eight costumes](docs/costumes.jpg) |
 | ![The village band, and a tune that you may know](docs/band.jpg) | ![Who is in the band, and how they play](docs/bandlist.jpg) |
 | ![Your stars, with the planets where they really are](docs/horoscope.jpg) | ![What the stars said, and what happened](docs/cametrue.jpg) |
 | ![The seating plan, with two people still to please](docs/supper.jpg) | ![The Gazette crossword, begun](docs/crossword.jpg) |
@@ -282,6 +285,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/stars.py` | Who is lying on the green, and what they have shown you |
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
+| `slumber/callers.py` | Who is under the sheet on Hallowe'en |
 | `slumber/band.py` | The village band, and how each of them plays |
 | `slumber/horoscope.py` | Your Stars, which are right, unless you interfere |
 | `slumber/supper.py` | The supper in the hall, and who will not sit next to whom |
