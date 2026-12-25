@@ -645,3 +645,8 @@ canvas.sky.held { cursor: grabbing; }
 .tile.live .joint { fill: #f3c04f; }
 .tile.live .bulb { fill: #ffe9a3; stroke: #f3c04f; }
 @media (prefers-reduced-motion: reduce) { .tile svg { transition: none; } }
+
+/* The prize pig */
+.pigways { justify-content: center; margin: 10px 0; }
+.pigways .action { min-width: 58px; justify-content: center; text-align: center; font-size: 22px; line-height: 1.1; }
+.pigways span { display: inline-block; }

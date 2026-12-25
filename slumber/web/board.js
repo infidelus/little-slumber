@@ -33,6 +33,7 @@ const NOTICES = [
     ["visits", "Other people's villages", "Twin with a friend's village, and swap visitors.", () => drawVisits()],
   ]],
   ["Things to look up", [
+    ["pig", "The prize pig", "She has a sty of her own, and doesn't always stay in it.", () => drawPigPage()],
     ["album", "The photograph album", "Weddings, babies, and somebody's thumb.", () => drawAlbum()],
     ["map", "A map to keep", "To print, and put on the wall.", () => openWallMap()],
     ["league", "The league", "How the football or the cricket is going, and who to blame.", () => drawLeague()],
@@ -61,7 +62,7 @@ setInterval(() => { if (!chosen) beenTo(tab); }, 1000);
 function goBack() { if (fromTheBoard) drawBoard(true); else openTab("news"); }
 
 /* Things that will not last, while there are any of them. */
-const passing = () => [(state.dark.out || state.dark.story || state.dark.past) && ["The night the lights went out", () => drawPowercut()], (state.tidy.on || state.tidy.plaque) && ["The Best Kept Village", () => drawBestKept()], state.wedding.name && [`The wedding of ${state.wedding.name}`, () => drawBreakfast()], state.callers && ["Hallowe'en, at your front door", () => drawCallers()], state.concert && [state.concert.on ? "The band is on the green" : "The band on the green", () => drawConcert()], state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()],
+const passing = () => [state.pig.out && [`${state.pig.name} the pig has got out`, () => drawPigPage()], (state.dark.out || state.dark.story || state.dark.past) && ["The night the lights went out", () => drawPowercut()], (state.tidy.on || state.tidy.plaque) && ["The Best Kept Village", () => drawBestKept()], state.wedding.name && [`The wedding of ${state.wedding.name}`, () => drawBreakfast()], state.callers && ["Hallowe'en, at your front door", () => drawCallers()], state.concert && [state.concert.on ? "The band is on the green" : "The band on the green", () => drawConcert()], state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()],
   state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()], state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]].filter(Boolean);
 
 let boardWas = 0;                  // how far down it you were

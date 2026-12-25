@@ -7,7 +7,7 @@ off the list. Looking at the list changes nothing.
 """
 from datetime import date
 
-from . import allotments, almanac, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, powercut, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -122,6 +122,8 @@ def suggestions(village):
     if concert.is_on(village) and not (village.concert and village.concert["day"] == village.minute // DAY):
         add(94, "The band is playing on the green, and the conductor has gone for an ice cream. The baton is on a chair.", "Pick it up", "concert")
 
+    if pig.current(village):
+        add(98, f"{pig.name(village)} the pig has got out, and {'somebody has to get her home' if pig.current(village)['found'] else 'there are footprints'}.", "Get a bucket" if pig.current(village)["found"] else "Follow them", "pig")
     if powercut.is_out(village):
         add(100, "All the lights have gone out. There is a story going round at the pub, and a man on the telephone who wants help with some wires.", "Find a candle", "powercut")
     elif powercut.current(village) and powercut.on_the_map(village)["story"]:

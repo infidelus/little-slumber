@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, powercut, programmes, server
+from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3871,6 +3871,129 @@ class ThePowerCut(unittest.TestCase):
             self.assertTrue(powercut.is_out(keeper.village))
 
 
+class ThePrizePig(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(3, pig.first(3, 2027), warm_up=3)
+        cls.v.run(7 * 60 + 1)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_twice_a_year(self):
+        for seed in range(20):
+            spring, autumn = pig.escapes(seed, 2027)
+            self.assertTrue(date(2027, 4, 6) <= spring <= date(2027, 5, 18) and date(2027, 9, 8) <= autumn <= date(2027, 10, 8))
+
+    def test_the_trail(self):
+        for seed in range(1, 9):
+            v = Village(seed, date(2027, 4, 20), warm_up=0)
+            pig._go(v)
+            now, seen = pig.current(v), pig.on_the_map(v)
+            self.assertEqual(tuple(now["trail"][0]), tuple(v.map.places["farm"]["door"]))
+            self.assertTrue(all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(now["trail"], now["trail"][1:])))
+            self.assertTrue(all(v.map.get(*at) in pig.COST for at in now["trail"]))
+            self.assertGreater(len(seen["trail"]), 15)
+            self.assertFalse([1 for x, y, _, _ in seen["trail"] if v.map.get(x, y) in "#="])
+            self.assertEqual(len(pig._hiding_places(v, random.Random(1))), len(pig.SPOTS))
+
+    def test_every_field_can_be_done(self):
+        for seed in range(30):
+            dice = random.Random(seed)
+            for _, low, high in pig.FIELDS:
+                field = pig.make_field(dice, low, high)
+                ways, at, eaten = pig.shortest(field), field["start"], []
+                self.assertTrue(low <= len(ways) == field["best"] <= high)
+                for way in ways:
+                    path, why = pig.run(field, at, eaten, way)
+                    at = path[-1]
+                    eaten = eaten + [at] if why == "cabbage" else eaten
+                self.assertEqual((why, at), ("gate", field["gate"]))
+
+    def test_getting_her_home(self):
+        v = self.copy()
+        before = v.dumps()
+        page = pig.page(v)
+        self.assertEqual((page["found"], page["field"], len(page["clues"])), (False, None, 3))
+        self.assertTrue([s for s in today.suggestions(v) if s["page"] == "pig"])
+        self.assertEqual(v.dumps(), before)
+        right = pig.current(v)["spot"]
+        wrong = next(s for s in pig.SPOTS if s != right)
+        self.assertFalse(pig.look(v, wrong)["found"])
+        self.assertTrue(next(s for s in pig.page(v)["spots"] if s["key"] == wrong)["looked"])
+        with self.assertRaises(ValueError):
+            pig.shoo(v, "left")
+        self.assertTrue(pig.look(v, right)["found"])
+        v = Village.from_dict(json.loads(v.dumps()))
+        for _ in range(60):
+            advice = pig.ask(v)["note"]
+            got = pig.shoo(v, next(w for w in pig.WAYS if f"her {w}”" in advice))
+            if got["home"]:
+                break
+        past = pig.page(v)["past"][0]
+        self.assertEqual((pig.current(v), past["yours"], past["shoos"]), (None, True, past["best"]))
+        v.run(DAY)
+        self.assertEqual(len(pig.page(v)["past"]), 1)
+
+    def test_the_farmer_remembers(self):
+        v = self.copy()
+        now = pig.current(v)
+        pig.look(v, now["spot"])
+        now["field"], now["at"] = 2, now["fields"][2]["start"]
+        you = next(p for p in v.living() if p.job != "farmer" and v.is_adult(p))
+        v.you = dict(id=you.id)
+        for way in pig.shortest(now["fields"][2]):
+            pig.shoo(v, way)
+        farmer = next(p for p in v.living() if p.job == "farmer")
+        self.assertIn("brought the pig home", json.dumps(v.dumps()))
+        self.assertGreater(farmer.relations[you.id], self.v.people[farmer.id].relations.get(you.id, 0))
+
+    def test_she_comes_home_for_tea(self):
+        v = self.copy()
+        v.run(10 * 60)
+        self.assertFalse(pig.on_the_map(v)["out"])
+        self.assertFalse(pig.page(v)["past"][0]["yours"])
+
+    def test_wandering_about_a_field(self):
+        v = self.copy()
+        now = pig.current(v)
+        pig.look(v, now["spot"])
+        dice, field = random.Random(1), now["fields"][0]
+        for _ in range(200):
+            if now["field"]:
+                break
+            pig.shoo(v, dice.choice(list(pig.WAYS)))
+            if not now["field"]:
+                x, y = now["at"]
+                self.assertNotEqual(field["rows"][y][x], "T")
+                if pig.shortest(field, now["at"], now["eaten"]) is None:
+                    self.assertIn("points back", pig.ask(v)["note"])
+                    pig.again(v)
+                    self.assertEqual((now["at"], now["eaten"]), (field["start"], []))
+
+    def test_things_that_are_not_allowed(self):
+        v = self.copy()
+        for spot in (None, "", "moon", 3, ["wood"]):
+            with self.assertRaises(ValueError):
+                pig.look(v, spot)
+        pig.look(v, pig.current(v)["spot"])
+        with self.assertRaises(ValueError):
+            pig.look(v, pig.current(v)["spot"])
+        for way in (None, "sideways", 1, ["left"]):
+            with self.assertRaises(ValueError):
+                pig.shoo(v, way)
+        quiet = Village(3, date(2027, 7, 12), warm_up=1)
+        for wrong in (lambda: pig.look(quiet, "wood"), lambda: pig.shoo(quiet, "left"), lambda: pig.again(quiet), lambda: pig.ask(quiet)):
+            with self.assertRaises(ValueError):
+                wrong()
+
+    def test_founding_a_village_on_the_day(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=3, day=date(2027, 6, 1))
+            server.new_village(keeper, dict(date="2027-04-01", hour=7.1, pig=True))
+            self.assertTrue(pig.on_the_map(keeper.village)["out"])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4225,7 +4348,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
