@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4494,6 +4494,101 @@ class TheBounds(unittest.TestCase):
         self.assertFalse(bounds.page(v)["past"][0]["done"])
 
 
+class ScarecrowWeek(unittest.TestCase):
+    """Six scarecrows, and somebody who is not one."""
+
+    def week(self, seed=5, day=date(2027, 8, 9)):
+        v = Village(seed, day, warm_up=0)
+        v.run(9 * 60 - v.minute % DAY)
+        return v, straw.current(v)
+
+    def test_which_week_it_is(self):
+        for year in range(2025, 2040):
+            days = [d for d in (date(year, 7, 20) + timedelta(days=n) for n in range(50)) if straw.is_week(d)]
+            self.assertEqual([d.weekday() for d in days], [0, 1, 2, 3, 4, 5])
+            self.assertTrue(8 <= days[0].day <= 14 and days[0].month == 8)
+
+    def test_everybody_can_be_recognised(self):
+        for seed in range(10):
+            v, now = self.week(seed)
+            self.assertEqual(sum(not f["like"] for f in now["figures"]), 1)
+            self.assertEqual(len({tuple(f["at"]) for f in now["figures"]}), 7)
+            for f in now["figures"]:
+                self.assertEqual(len(set(f["choices"])), straw.CHOICES)
+                fits = [i for i in f["choices"] if straw._looks(v.people[i]) == (f["coat"], f["hat"], f["holds"])]
+                self.assertEqual(fits, [f["like"]] if f["like"] else [])
+                self.assertNotEqual(f["like"], f["maker"] or None)
+
+    def test_the_crows_know(self):
+        v, now = self.week()
+        for f, shown in zip(now["figures"], straw.page(v)["figures"]):
+            self.assertEqual(shown["roost"], bool(f["like"]))
+            self.assertNotIn("like", shown)
+            self.assertNotIn("maker", shown)
+
+    def test_guessing(self):
+        v, now = self.week()
+        for n, f in enumerate(now["figures"]):
+            straw.guess(v, n, f["choices"][0])
+            self.assertTrue(now["said"])
+            with self.assertRaises(ValueError):
+                straw.guess(v, n, f["choices"][1])
+        right = sum(f["guess"] == f["like"] for f in now["figures"])
+        v = Village.from_dict(json.loads(json.dumps(v.to_dict())))
+        v.run(6 * DAY)
+        self.assertEqual((straw.page(v)["past"][0]["right"], straw.page(v)["past"][0]["found"]), (right, False))
+        self.assertIn("walked home", straw.page(v)["past"][0]["text"])
+
+    def test_saying_good_morning(self):
+        v, now = self.week()
+        stranger = next(n for n, f in enumerate(now["figures"]) if not f["like"])
+        for n in range(7):
+            straw.speak(v, n)
+            self.assertEqual(now["rival"] in now["said"], n == stranger)
+        self.assertEqual(len(straw.on_the_map(v)), 6)
+        with self.assertRaises(ValueError):
+            straw.speak(v, 0)
+        v.run(6 * DAY)
+        self.assertTrue(straw.page(v)["past"][0]["found"])
+
+    def test_a_good_likeness_wins(self):
+        v, now = self.week()
+        p = next(p for p in v.living() if v.is_adult(p) and p.hobby in straw.HOLDING)
+        straw.build(v, "turnip", p.coat, p.hat, p.hobby, straw.TITLES[0])
+        self.assertEqual(now["mine"]["score"], 3)
+        with self.assertRaises(ValueError):
+            straw.build(v, "turnip", p.coat, p.hat, p.hobby, straw.TITLES[0])
+        self.assertEqual(len(straw.on_the_map(v)), 8)
+        v.run(6 * DAY)
+        self.assertTrue(straw.page(v)["past"][0]["won"])
+        self.assertEqual(straw.on_the_map(v), [])
+
+    def test_things_that_you_cannot_do_with_straw(self):
+        v, now = self.week()
+        good = ["turnip", "red", "a flat cap", "fishing", straw.TITLES[0]]
+        for n in range(5):
+            for bad in ("", "a crown", None, ["red"], 3):
+                with self.assertRaises(ValueError):
+                    straw.build(v, *(good[:n] + [bad] + good[n + 1:]))
+        for bad in (-1, 7, True, "0", None):
+            with self.assertRaises(ValueError):
+                straw.guess(v, bad, now["figures"][0]["choices"][0])
+            with self.assertRaises(ValueError):
+                straw.speak(v, bad)
+        for bad in ("", "p999", None, ["p1"]):
+            with self.assertRaises(ValueError):
+                straw.guess(v, 0, bad)
+
+    def test_they_come_once_a_year_and_go_away_again(self):
+        v, now = self.week(day=date(2027, 8, 12))
+        self.assertTrue(now)
+        v.run(2 * DAY + 4 * 60)
+        self.assertIsNone(straw.current(v))
+        v.run(2 * DAY)
+        self.assertIsNone(straw.current(v))
+        self.assertEqual(len(straw.page(v)["past"]), 1)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4848,7 +4943,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
