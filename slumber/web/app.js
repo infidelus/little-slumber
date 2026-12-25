@@ -58,11 +58,18 @@ async function render() {
 function whenabouts(l) { const gone = Math.floor(state.t / 1440) - Math.floor(l.t / 1440); return `${["today", "yesterday"][gone] || l.on}, ${l.at}`; }
 
 /* What is worth doing just now. It is kept between drawings, so that the page does not jump. */
-const todays = el("div", { className: "todays" });
+const todays = el("div", { className: "todays" }), fleeting = el("div");
+let suggested = [];                // the pages in it, so that the same thing is not offered twice
+/* Whatever will not last, unless it is among the suggestions already. */
+function drawFleeting() {
+  const some = passing().filter(([, open]) => !suggested.includes(String(open)));
+  fleeting.replaceChildren(...(some.length ? [el("div", { className: "also" }, el("span", {}, "Only for now"), some.map(([name, open]) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, name)))] : []));
+}
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
+  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw(), stranger: () => toTheStranger() };
+  suggested = list.map(t => String(pages[t.page])); drawFleeting();
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -70,10 +77,10 @@ function drawNews() {
   const lines = news.filter(l => l.kind !== "paper").slice(-80).reverse();
   const also = (label, open) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, label);
   const links = (label, list) => { const some = list.filter(Boolean); return some.length ? el("div", { className: "also" }, el("span", {}, label), some.map(([name, open]) => also(name, open))) : null; };
-  drawToday(); fill(todays,
+  drawToday(); drawFleeting(); fill(todays, fleeting,
     // Whatever will not last comes first, and only while there is any of it. Everything else is on the noticeboard.
-    links("Only for now", passing()), links("Lately", noticed.lately.map(anyNotice).filter(Boolean).map(n => [noticeName(n), n[3]])),
-    el("button", { className: "toboard", onclick: () => drawBoard() }, el("b", {}, "The noticeboard"), el("span", {}, notTried().length === everyNotice().length ? `Everything that there is to do. There are ${notTried().length} things on it.` : notTried().length ? `Everything that there is to do. You haven't tried ${notTried().length} of the ${everyNotice().length} things on it.` : "Everything that there is to do. You have tried all of it.")),
+    links("Lately", noticed.lately.map(anyNotice).filter(Boolean).map(n => [noticeName(n), n[3]])),
+    el("button", { className: "toboard", onclick: () => drawBoard() }, el("b", {}, "The noticeboard"), el("span", {}, notTried().length === everyNotice().length ? `Everything that there is to do: ${notTried().length} things for any day, and ${ANNUALS.length} that come once a year.` : notTried().length ? `Everything that there is to do. You haven't tried ${notTried().length} of the ${everyNotice().length} that are there on any day.` : "Everything that there is to do. You have tried all of it.")),
     state.post || state.haunted ? el("div", { className: "also" }, state.post ? also(`There ${state.post === 1 ? "is a letter" : `are ${state.post} letters`} for you`, () => drawLetters()) : null, state.haunted ? also("The churchyard is restless", () => drawChurchyard()) : null) : null,
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
@@ -431,6 +438,9 @@ function strangerCard(v) {
   return box;
 }
 
+/* The stranger is on the same page as the theft, some way down. */
+async function toTheStranger() { await openTab("case"); const card = $(".stranger"); if (card) card.scrollIntoView({ block: "start" }); }
+
 function drawCase(data, people, visit) {
   const c = data.case;
   const record = el("p", { className: "quiet" }, `Your record: ${data.solved} solved out of ${data.total}.`);
@@ -440,9 +450,9 @@ function drawCase(data, people, visit) {
   if (c.status !== "open") return fill(title, el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
     el("p", { className: "gap" }, "Something else will go missing before long."), strangerCard(visit));
   const adults = people.filter(p => p.adult);
-  fill(visit && visit.here ? strangerCard(visit) : null, title, el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
+  fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
     el("h3", {}, "Clues"), el("ul", { className: "clues" }, c.clues.map(x => el("li", {}, x))),
-    el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} days left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
+    el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} day${c.days_left === 1 ? "" : "s"} left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
     el("h3", {}, "Suspects"),
     adults.map(p => {
       const out = crossed.has(p.id) || c.accused.includes(p.id);
@@ -453,7 +463,7 @@ function drawCase(data, people, visit) {
         out ? null : el("div", { className: "row" },
           statements[c.id + p.id] ? null : el("button", { className: "action plain", onclick: async () => { statements[c.id + p.id] = (await post("ask", { id: p.id })).said; drawCase(data, people, visit); } }, "Question"),
           el("button", { className: "action plain", onclick: () => accuse(p, c) }, "Accuse")));
-    }), record, visit && !visit.here ? strangerCard(visit) : null);
+    }), record, strangerCard(visit));
 }
 
 async function accuse(p, c) {
@@ -882,10 +892,10 @@ async function heartbeat() {
 }
 
 function showIntroduction(v) {
-  const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: () => drawPresents(), churchyard: () => drawChurchyard() }[tab] || (() => openTab(tab)))(); };
+  const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: () => drawPresents(), churchyard: () => drawChurchyard(), stranger: () => toTheStranger() }[tab] || (() => openTab(tab)))(); };
   box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
     ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
-    el("p", { className: "gap quiet" }, "Click on anybody to follow them. Drag and scroll to get about. When you leave, the village carries on: one day for every hour."),
+    el("p", { className: "gap quiet" }, "Click on anybody to follow them, or on a building to look inside. Drag and scroll to get about. The noticeboard, on the News page, has everything that there is to do. When you leave, the village carries on: one day for every hour."),
     el("button", { className: "action", onclick: () => box.close() }, "Have a look round"));
   box.showModal(); box.scrollTop = 0; box.querySelector(".action").focus();
 }

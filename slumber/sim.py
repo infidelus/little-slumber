@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw
+from . import album, allotments, almanac, annual, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, remarks
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -678,7 +678,7 @@ class Village:
                      and q.activity != "asleep"][:4]
         story = gossip.new_story(self, incident, person, witnesses)
         person.mood += incident["mood"]
-        self.tell(gossip.wording(self.people, story["versions"][0]) + ".", "incident", 4, [person])
+        self.tell(gossip.wording(self.people, story["versions"][0]) + "." + remarks.about(self, person, incident, witnesses, story["id"]), "incident", 4, [person])
         self._bystanders(person, incident, witnesses)
         return True
 

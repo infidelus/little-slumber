@@ -42,9 +42,9 @@ def suggestions(village):
         left = case["guesses"]
         add(80, f"Somebody has taken {case['item']}. You have {left} guess{'es' if left != 1 else ''} left.", "Look into it", "case")
     if visit and visit["due"] is not None:
-        add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "case")
+        add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "stranger")
     elif visit and not visit.get("guess"):
-        add(58, "There is a stranger at the pub, and you have not said who you think it is.", "See what has been noticed", "case")
+        add(58, "There is a stranger at the pub, and you have not said who you think it is.", "See what has been noticed", "stranger")
 
     # The post.
     new = letters.unread(village)

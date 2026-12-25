@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4616,6 +4616,34 @@ class TheYearAhead(unittest.TestCase):
         annual = board[board.index("const ANNUALS"):board.index("const noticed")]
         for card in yearahead.coming(Village(3, date(2026, 11, 18), warm_up=0)):
             self.assertIn(f'["{card["key"]}", ', annual)
+
+
+class WhatPeopleSay(unittest.TestCase):
+    """The second half of the line in the news."""
+
+    def test_every_remark_can_be_said(self):
+        lines = remarks.BAD + remarks.GOOD + remarks.SEEN_BAD + remarks.SEEN_GOOD + [line for pair in remarks.OWN.values() for line in pair]
+        self.assertEqual(len(set(lines)), len(lines))
+        for line in lines:
+            said = line.format(a="Mabel", b="Norris")
+            self.assertNotRegex(said, "[{}]")
+            self.assertRegex(said, "[.!?”]$")
+        for line in remarks.BAD + remarks.GOOD + [line for pair in remarks.OWN.values() for line in pair]:
+            self.assertNotIn("{b}", line)
+
+    def test_they_take_turns(self):
+        v = Village(3, date(2026, 11, 18), warm_up=0)
+        for lines in (remarks.BAD, remarks.GOOD, remarks.SEEN_BAD, remarks.SEEN_GOOD):
+            self.assertEqual({remarks._turn(v, "test", lines, n) for n in range(100, 100 + len(lines))}, set(lines))
+
+    def test_the_truth_still_comes_first(self):
+        v = Village(3, date(2026, 11, 18))
+        lines = [l for l in v.chronicle if l["kind"] == "incident"]
+        self.assertTrue(any(l["text"].count(".") > 1 for l in lines))
+        texts = [gossip.wording(v.people, s["versions"][0]) + "." for s in v.stories]
+        for text in texts:
+            text = text[0].upper() + text[1:]
+            self.assertTrue(any(l["text"].startswith(text) for l in lines) or len(v.chronicle) >= 60)
 
 
 class ThePost(unittest.TestCase):

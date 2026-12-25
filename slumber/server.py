@@ -174,7 +174,7 @@ def introduction(village):
     if case:
         going_on.append(dict(text=f"Somebody has taken {case['item']}.", see="Look into it", tab="case"))
     if visit:
-        going_on.append(dict(text="A stranger is staying at the pub, and won't say why.", see="What has been seen", tab="case"))
+        going_on.append(dict(text="A stranger is staying at the pub, and won't say why.", see="What has been seen", tab="stranger"))
     spreading = [s for s in village.stories if gossip.how_wrong(s["versions"][gossip.wildest(s)]) >= 2 and not s.get("invented")]
     if spreading:
         story = max(spreading, key=lambda s: gossip.how_wrong(s["versions"][gossip.wildest(s)]))
