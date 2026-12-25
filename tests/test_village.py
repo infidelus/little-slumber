@@ -5472,6 +5472,18 @@ class TheSeaside(unittest.TestCase):
             self.assertRegex(script, rf"\n    {doing}(\(\) {{|: me)")
 
 
+class TheBigDays(unittest.TestCase):
+    def test_none_of_them_has_been_forgotten(self):
+        """Everything that happens once a year can be gone to straight away, and has a date."""
+        web = Path(server.__file__).parent / "web"
+        board = (web / "board.js").read_text(encoding="utf-8")
+        cards = set(re.findall(r'\n  \["(\w+)", "', board[board.index("const ANNUALS"):board.index("const noticed")]))
+        days = set(re.findall(r', "(\w+)"(?:, "\w+")?\],\n', (web / "bigdays.js").read_text(encoding="utf-8")))
+        self.assertGreater(len(cards), 20)
+        self.assertEqual(cards - days, set())
+        self.assertEqual(cards, {one["key"] for one in yearahead.coming(Village(3, date(2027, 3, 1), warm_up=0))})
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)

@@ -133,6 +133,9 @@ There are [pictures](PICTURES.md) as well.
 
 ## Join in, once a year
 
+If you can't wait for one of these, find its card on the noticeboard. At the bottom of the page there is a button that
+begins another village just in time for it. The one that you have now is put away, and you can go back to it.
+
 - **Sit through a power cut.** On one evening every winter the lights go out. Tell a story round the pub by candlelight, or
   help a man on the telephone to sort out the wires, and watch the windows come back on.
 - **Mind the stall at the jumble sale.** On the last Saturday in April, nearly everything on the table was once a present from

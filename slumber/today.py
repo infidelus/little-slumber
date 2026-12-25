@@ -16,7 +16,8 @@ from . import raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
-PATIENT = ("darts", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
+PATIENT = ("case", "darts", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -37,9 +38,9 @@ def suggestions(village):
         return pressing
 
     def weight(one):
-        """Something that will wait has every other day off, more or less."""
+        """Something that will wait has some days off."""
         matters, thing = one
-        resting = thing["page"] in PATIENT and random.Random(f"rest {village.seed} {day} {thing['page']}").random() < 0.5
+        resting = thing["page"] in PATIENT and random.Random(f"rest {village.seed} {day} {thing['page']}").random() < OFTEN_RESTING.get(thing["page"], .5)
         return matters / 2 if resting else matters
 
     others = [thing for _, thing in sorted(((matters, thing) for matters, thing in found if matters < PRESSING), key=weight, reverse=True)]
@@ -83,7 +84,9 @@ def everything(village):
     case, visit = mystery.open_case(village), stranger.current(village)
     if case:
         left = case["guesses"]
-        add(80, f"Somebody has taken {case['item']}. You have {left} guess{'es' if left != 1 else ''} left.", "Look into it", "case")
+        # It matters most at the beginning and the end of the week, unless you have started on it.
+        old = (village.minute - case["found"]) // DAY
+        add(80 if old < 2 or old >= 5 or case["asked"] or case["accused"] else 61, f"Somebody has taken {case['item']}. You have {left} guess{'es' if left != 1 else ''} left.", "Look into it", "case")
     if visit and visit["due"] is not None:
         add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "stranger")
     elif visit and not visit.get("guess"):

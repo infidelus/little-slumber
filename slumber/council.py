@@ -238,7 +238,7 @@ def _finish(village, work):
     adults = _adults(village)
     cutter = rng.choice(adults) if adults else None
     who = [cutter] if cutter else []
-    village.tell(f"The village now has {name}. {words.PROJECTS[work['key']]['paid']} {cutter.name + ' cut the ribbon, and then, by accident, some bunting.' if cutter else ''}".strip(), "event", 7, who)
+    village.tell(f"The village now has {name}. {words.PROJECTS[work['key']]['paid']} {words.OPENINGS_BY[village.minute // DAY % len(words.OPENINGS_BY)].format(first=cutter.name) if cutter else ''}".strip(), "event", 7, who)
     subject = village.people.get(work["subject"])
     if subject and subject.alive:
         subject.mood += 15
