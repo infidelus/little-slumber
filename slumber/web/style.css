@@ -776,3 +776,12 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .humtree { padding-left: 0; border: 0; }
 .humtree li { padding: 3px 0; }
 .humtree i { color: var(--quiet); }
+
+/* The outing to the seaside */
+.beach { touch-action: pan-y; cursor: crosshair; }
+.beachstrip { display: block; width: 100%; margin: 10px 0; cursor: ew-resize; touch-action: none; }
+.lost { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 10px 0; }
+#content .lostone { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 4px 0 6px; background: var(--enamel-light); border: 1px solid transparent; border-radius: 6px; color: inherit; font: inherit; font-size: clamp(11px, 3vw, 13.5px); letter-spacing: -.2px; line-height: 1.2; cursor: pointer; overflow: hidden; }
+#content .lostone:hover { border-color: var(--brass); }
+.lostone canvas { width: 40px; height: 44px; }
+#content .lostone.got { opacity: .55; text-decoration: line-through; }

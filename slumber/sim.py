@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, remarks, walling, desk
+from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -68,6 +68,7 @@ class Village:
         self.marsh = None                       # the way across the marsh, and what it has cost (see marsh.py)
         self.hopes = None                       # the slips in the jar in the church porch (see hopes.py)
         self.baking = None                      # the bake-off (see bakeoff.py)
+        self.seaside = None                     # the outing on the last Monday in August (see seaside.py)
         self.tune = None                        # what everybody is humming (see tune.py)
         self.raft = None                        # the raft race (see raft.py)
         self.beast = None                       # what was seen in the dark (see beast.py)
@@ -347,6 +348,7 @@ class Village:
             beast.watch(self)
             raft.watch(self)
             tune.watch(self)
+            seaside.watch(self)
             callers.watch(self)
             visiting.watch(self)
             allotments.watch(self)
@@ -418,6 +420,12 @@ class Village:
         if table:
             self._because(p, "event")
             return self._send(p, table, "at Christmas dinner", dinner.DONE - now)
+
+        # Nor is anybody too small for the seaside.
+        trip = seaside.on_the_coach(self, p)
+        if trip:
+            self._because(p, "event")
+            return self._send(p, trip["place"], f"at {trip['name']}", trip["end"] - now)
 
         # 1. The very young stay with their family.
         if age < 4:
@@ -491,7 +499,7 @@ class Village:
         return day.weekday() < 5 and not holiday
 
     def _bank_holiday(self, day, person):
-        return (day.month, day.day) in ((12, 25), (12, 26), (1, 1)) and person.job not in ("vicar", "farmer")
+        return (day.month, day.day) in ((12, 25), (12, 26), (1, 1)) + (((day.month, day.day),) if seaside.is_the_day(day) else ()) and person.job not in ("vicar", "farmer")
 
     def _pleasant(self):
         return self.sky() in ("clear", "cloud", "wind") and self.weather["temp"] > 3
@@ -569,10 +577,10 @@ class Village:
 
     # -- talking ------------------------------------------------------------------
     def _conversations(self):
-        together = {}
+        together, away = {}, seaside.away(self)
         for p in self.people.values():
             if p.alive and p.place and p.activity not in ("asleep", "just stretching the legs"):
-                together.setdefault(p.place, []).append(p)
+                together.setdefault("seaside" if p.id in away else p.place, []).append(p)
         for group in together.values():
             if len(group) < 2:
                 continue
@@ -670,9 +678,9 @@ class Village:
         """Something small happens to somebody, somewhere it could really have happened. Returns whether it did."""
         rng, season, sky = self.rng, self.season(), self.sky()
         recent = [s["versions"][0]["key"] for s in self.stories[-20:]]
-        possible = []
+        possible, away = [], seaside.away(self)
         for p in self.living():
-            if not p.place or p.activity == "asleep" or p.age(self.today()) < 5 or (only and p is not only):
+            if p.id in away or not p.place or p.activity == "asleep" or p.age(self.today()) < 5 or (only and p is not only):
                 continue
             kind = self.map.places[p.place]["kind"]
             for incident in words.INCIDENTS:
@@ -686,7 +694,7 @@ class Village:
         if not possible:
             return False
         _, person, incident = rng.choices(possible, [w for w, _, _ in possible])[0]
-        witnesses = [q for q in self.living() if q.place == person.place and q is not person
+        witnesses = [q for q in self.living() if q.place == person.place and q is not person and q.id not in away
                      and q.activity != "asleep"][:4]
         story = gossip.new_story(self, incident, person, witnesses)
         person.mood += incident["mood"]
@@ -725,6 +733,9 @@ class Village:
         if event["key"] == "beastwatch":
             said = beast.result(self)
             return said and self.tell(said[0], "beast", 7, said[1])
+        if event["key"] == "seaside":
+            said = seaside.result(self)
+            return said and self.tell(said[0], "event", 8, said[1])
         if event["key"] == "rafts":
             said = raft.result(self)
             return said and self.tell(said[0], "event", 8, said[1])
@@ -902,6 +913,8 @@ class Village:
                 going += [i for i in sportsday.begin(self) if i not in going]
             if event["key"] == "bakeoff":
                 going += [i for i in bakeoff.begin(self) if i not in going]
+            if event["key"] == "seaside":
+                going = seaside.begin(self, going)
             if event["key"] == "rafts":
                 going += [i for i in raft.begin(self) if i not in going]
             if event["key"] == "concert":
@@ -1132,12 +1145,12 @@ class Village:
     KEEP = ["seed", "minute", "names", "cats", "weather", "tomorrow", "chronicle", "stories", "cases", "heist",
             "solved", "bonds", "weddings", "papers", "events", "incident_times", "almanac_log", "scores", "counters",
             "annals", "invitations", "last_meddle", "league",
-            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes", "album", "guy", "maypole", "crossword", "dominoes", "wireless", "stars", "supper", "horoscope", "band", "callers", "concert", "drawing", "gallery", "crib", "breakfast", "bestkept", "powercut", "pig", "baking", "treasure", "flood", "races", "stall", "edge", "straw", "asking", "walling", "desk", "sheep", "darts", "beast", "raft", "tune"]
+            "wild", "nature", "seen", "notebook", "visits", "presents", "haunting", "at_rest", "you", "quiz", "trips", "show", "plots", "year", "annuals", "council", "angling", "dinner", "post", "snowman", "thawed", "rink", "fete", "eggs", "pancakes", "diaries", "jigsaw", "museum", "bells", "football", "orchard", "counter", "marsh", "hopes", "album", "guy", "maypole", "crossword", "dominoes", "wireless", "stars", "supper", "horoscope", "band", "callers", "concert", "drawing", "gallery", "crib", "breakfast", "bestkept", "powercut", "pig", "baking", "treasure", "flood", "races", "stall", "edge", "straw", "asking", "walling", "desk", "sheep", "darts", "beast", "raft", "tune", "seaside"]
     # Things added since the first villages were saved, and what to assume for those.
     NEWER = dict(annals=list, invitations=list, last_meddle=lambda: -1,
                  league=lambda: None, wild=list, nature=list, seen=dict, notebook=dict, visits=list, presents=lambda: None,
                  haunting=lambda: None, at_rest=dict, you=lambda: None, quiz=lambda: None,
-                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, album=lambda: None, guy=lambda: None, maypole=lambda: None, crossword=lambda: None, dominoes=lambda: None, stars=lambda: None, supper=lambda: None, horoscope=lambda: None, band=lambda: None, callers=lambda: None, concert=lambda: None, drawing=lambda: None, gallery=list, crib=lambda: None, breakfast=lambda: None, bestkept=lambda: None, powercut=lambda: None, pig=lambda: None, baking=lambda: None, treasure=lambda: None, flood=lambda: None, races=lambda: None, stall=lambda: None, edge=lambda: None, straw=lambda: None, asking=lambda: None, walling=lambda: None, desk=lambda: None, sheep=lambda: None, darts=lambda: None, beast=lambda: None, raft=lambda: None, tune=lambda: None, wireless=lambda: None, thawed=list)
+                 trips=lambda: dict(sent=[], hosted=[], twins=[]), show=lambda: None, plots=lambda: None, year=lambda: None, annuals=list, council=lambda: None, angling=lambda: None, dinner=lambda: None, post=lambda: None, snowman=lambda: None, rink=lambda: None, fete=lambda: None, eggs=lambda: None, pancakes=lambda: None, diaries=dict, jigsaw=lambda: None, museum=lambda: None, bells=lambda: None, football=lambda: None, orchard=lambda: None, counter=lambda: None, marsh=lambda: None, hopes=lambda: None, album=lambda: None, guy=lambda: None, maypole=lambda: None, crossword=lambda: None, dominoes=lambda: None, stars=lambda: None, supper=lambda: None, horoscope=lambda: None, band=lambda: None, callers=lambda: None, concert=lambda: None, drawing=lambda: None, gallery=list, crib=lambda: None, breakfast=lambda: None, bestkept=lambda: None, powercut=lambda: None, pig=lambda: None, baking=lambda: None, treasure=lambda: None, flood=lambda: None, races=lambda: None, stall=lambda: None, edge=lambda: None, straw=lambda: None, asking=lambda: None, walling=lambda: None, desk=lambda: None, sheep=lambda: None, darts=lambda: None, beast=lambda: None, raft=lambda: None, tune=lambda: None, seaside=lambda: None, wireless=lambda: None, thawed=list)
 
     def to_dict(self):
         data = {name: getattr(self, name) for name in self.KEEP}

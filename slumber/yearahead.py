@@ -11,7 +11,7 @@ from datetime import timedelta
 from . import almanac, bells, bestkept, counter, crib, darts, desk, dominoes, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
-DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts",
+DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
         "bakeoff": "bakeoff", "callers": "halloween", "bonfire": "bonfire", "football": "boxing", "panto": "panto"}
 VAGUE = {"tune": ((3, 1), (3, 8), "One morning in March"), "beast": ((9, 24), (10, 6), "One night in the autumn"), "flood": ((11, 8), (11, 30), "One day in November"), "powercut": ((1, 8), (3, 14), "One evening in the winter")}
 

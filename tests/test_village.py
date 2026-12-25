@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5375,6 +5375,103 @@ class TheTune(unittest.TestCase):
             self.assertEqual(v.tune["year"], year)
 
 
+class TheSeaside(unittest.TestCase):
+    """Everybody goes, everybody comes back, and six of them are hard to find."""
+
+    @classmethod
+    def setUpClass(cls):
+        v = Village(4, date(2026, 8, 31), warm_up=0)
+        v.run(12 * 60 - v.minute % DAY)
+        cls.saved = v.dumps()
+
+    def village(self):
+        return Village.from_dict(json.loads(self.saved))
+
+    def test_the_day(self):
+        for year in range(2026, 2036):
+            days = [date(year, 8, n) for n in range(1, 32) if seaside.is_the_day(date(year, 8, n))]
+            self.assertEqual(days, [seaside.the_day(year)])
+            self.assertIn("seaside", [e["key"] for e in almanac.events_on(days[0])])
+
+    def test_who_goes(self):
+        v = self.village()
+        today, out = v.today(), seaside.away(v)
+        self.assertGreater(len(out), 10)
+        for i in out:
+            p = v.people[i]
+            self.assertFalse(p.job == "farmer" or p.guest or p.you)
+            if p.age(today) < 16:                                   # nobody small goes alone
+                self.assertTrue(any(parent in out for parent in p.parents))
+        for p in v.living():                                        # and nobody small is left behind
+            if p.age(today) < 16 and any(parent in out for parent in p.parents):
+                self.assertIn(p.id, out)
+
+    def test_they_are_not_in_the_village(self):
+        v = self.village()
+        out = seaside.away(v)
+        for _ in range(12):
+            v.run(10)
+            for t, a, b in v.chats[-6:]:
+                if v.minute - t < 5:
+                    self.assertEqual(a in out, b in out)
+        self.assertEqual(seaside.on_the_map(v)["away"], sorted(out))
+        v.run(7 * 60)
+        self.assertEqual(seaside.away(v), frozenset())
+        self.assertIsNotNone(seaside.current(v))
+
+    def test_the_beach(self):
+        for seed in range(6):
+            dice = random.Random(seed)
+            hobbies = dice.sample(list(seaside.DOING), 6)
+            missing = [(dice.choice(list(words.COATS)), dice.choice(words.HATS), "tall", 40, n, seaside.DOING[h][0]) for n, h in enumerate(hobbies)]
+            crowd, where = seaside._beach(dice, missing)
+            self.assertGreaterEqual(len(crowd), seaside.SAND + seaside.SEA)
+            for one, at in zip(missing, where):
+                alike = [n for n, c in enumerate(crowd) if (c[2], c[3], c[7]) == (one[0], one[1], one[5])]
+                self.assertEqual(alike, [at])                       # so that it is fair
+                self.assertEqual(crowd[at][6], one[4])
+            for x, y, *_, doing, _ in crowd:
+                self.assertTrue(20 < x < seaside.WIDE - 20 and 180 < y < seaside.HIGH)
+                self.assertEqual(y > seaside.SHORE, doing in seaside.IN_THE_SEA)
+                self.assertFalse(any(abs(x - tx) < w / 2 and ty - h < y < ty for _, tx, ty, w, h in seaside.THINGS))
+
+    def test_finding_them(self):
+        v = self.village()
+        now = seaside.current(v)
+        self.assertEqual(set(seaside.DOING), set(words.HOBBIES))
+        for wrong in (None, True, -1, 9999, "3", 1.0, [], {}):
+            self.assertRaises(ValueError, seaside.find, v, wrong)
+        before = v.dumps()
+        self.assertTrue(all(m["at"] is None for m in seaside.page(v)["missing"]))
+        self.assertEqual(before, v.dumps())
+        stranger_at = next(n for n in range(len(now["crowd"])) if n not in [m["at"] for m in now["missing"]])
+        self.assertIn(seaside.find(v, stranger_at), seaside.STRANGERS)
+        for m in now["missing"]:
+            said = seaside.find(v, m["at"])
+            if m is not now["missing"][-1]:
+                self.assertRaises(ValueError, seaside.find, v, m["at"])
+        self.assertIn("that’s everybody", said)
+        self.assertEqual(now["tries"], 7)
+        self.assertRaises(ValueError, seaside.find, v, 0)
+        v.run(7 * 60)
+        self.assertEqual(sum("with everybody on it" in l["text"] for l in v.chronicle), 1)
+        self.assertEqual((v.seaside["past"][0]["year"], v.seaside["past"][0]["lost"]), (2026, 0))
+        v.run(3 * DAY)
+        self.assertIsNone(seaside.current(v))
+        self.assertRaises(ValueError, seaside.find, v, 0)
+
+    def test_nobody_looked(self):
+        v = self.village()
+        v.run(7 * 60)
+        self.assertEqual(sum("It had to wait for" in l["text"] for l in v.chronicle), 1)
+        self.assertTrue(seaside.page(v)["home"])
+
+    def test_everything_can_be_drawn(self):
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "seaside.js").read_text(encoding="utf-8")
+        for doing in {d for d, _ in seaside.DOING.values()} | set(seaside.IDLE) | {t[0] for t in seaside.THINGS}:
+            self.assertRegex(script, rf"\n    {doing}(\(\) {{|: me)")
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5743,7 +5840,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

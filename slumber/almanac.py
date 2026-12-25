@@ -135,6 +135,8 @@ def events_on(day):
         add("jumble", "the jumble sale", "hall", 14, 16, 0.55, True)
     if is_raft_day(day):
         add("rafts", "the raft race", "bridge", 14, 15.5, 0.75, True)
+    if day.month == 8 and weekday == 0 and day.day >= 25:
+        add("seaside", "the outing to the seaside", "green", 9, 18, 0.7, True)
     if is_baking_day(day):
         add("bakeoff", "the bake-off", "hall", 14, 16, 0.75, True)
     if md == (10, 31):

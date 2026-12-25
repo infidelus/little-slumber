@@ -43,3 +43,4 @@
 | ![Choosing the front page of the Gazette](desk.jpg) | ![Four in, three to go, and a dog](sheepdog.jpg) |
 | ![Two darts in, and one to throw](darts.jpg) | ![The Beast, when it was the size of the mobile library](beast.jpg) |
 | ![Nearly at the bridge, in the raft race](raft.jpg) | ![How the tune got about, once you know who started it](tune.jpg) |
+| ![The beach, with some of the village on it somewhere](seaside.jpg) | |

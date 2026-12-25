@@ -11,7 +11,7 @@ hobbies, what they hold against each other, and the story that was passed on.
 """
 import random
 
-from . import beast, gossip, mystery, theatre, tune, words
+from . import beast, gossip, mystery, seaside, theatre, tune, words
 
 KEPT = 40                      # how many conversations can be listened to
 
@@ -123,6 +123,8 @@ def _small_talk(village, rng, a, b, bond):
         add(3, rng.choice(MYSTERY), i=case["item"])
     if village.plots and not village.plots["done"]:
         add(1.5, rng.choice(SHOW), v=village.plots["veg"])
+    if seaside.talk(village):
+        add(4, rng.choice(seaside.talk(village)))
     if tune.talk(village):
         add(4, rng.choice(tune.talk(village)))
     if beast.talk(village):

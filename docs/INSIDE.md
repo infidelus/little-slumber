@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/desk.py` | The front page of the Gazette, who buys it, and what the cat would have done |
 | `slumber/walling.py` | The dry-stone wall at Far Field, and whether it is still there in the morning |
 | `slumber/yearahead.py` | What only happens once a year, and when it is next |
+| `slumber/seaside.py` | The outing to the seaside: who goes, and who is lost in the crowd |
 | `slumber/tune.py` | The tune: who caught it from whom, and what they got wrong |
 | `slumber/raft.py` | The raft race: how deep a raft sits, which way it leans, and how far it gets |
 | `slumber/beast.py` | The Beast: which cat it is, who passed it in the dark, and how big it has got |

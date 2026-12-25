@@ -150,6 +150,8 @@ There are [pictures](PICTURES.md) as well.
 - **Build a raft.** In the last week of July there is a barn door, with eight places underneath it, and a heap of things that might
   float. Whether they do is worked out properly, so think about what lets the water in, and who is heavier. The race is on the
   Saturday afternoon, and there are three other rafts.
+- **Go to the seaside.** On the last Monday in August a coach takes nearly everybody, and the village is very quiet without them. When
+  it's time to go home, six of them are missing, and you have to find them on a crowded beach.
 - **Look closely at the scarecrows.** In the second week of August there are seven of them round the village. Six of them look like
   somebody you know. The crows won’t go near the seventh. You can make one of your own as well.
 - **Find out what the Beast is.** One night around the end of September, somebody on their way home sees something in the dark, and
