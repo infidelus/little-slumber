@@ -760,3 +760,19 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 #content .junk.used { background: #b9c9b2; }
 #content .junk[aria-pressed=true] { border-color: var(--brass); }
 #content .junk:not(.used):hover { background: #fffaf0; }
+
+/* The tune */
+.hum { display: block; width: 176px; max-width: 100%; height: 44px; }
+.hum[width="744"] { width: 100%; height: auto; }
+.hummer { padding: 12px 0; border-bottom: 1px solid var(--enamel-light); }
+.hummer.held { padding: 12px; border: 1px solid var(--brass); border-radius: 6px; }
+.hummer .top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.hummer .top b { font-weight: 400; }
+.hummer .top i { font-size: 15px; color: var(--quiet); }
+.hummer p { margin: 6px 0; }
+.misheard { font-style: normal; color: #ffa28f; text-decoration: underline; text-underline-offset: 3px; }
+#content .action.small { padding: 6px 11px; font-size: 15px; }
+.humtree, .humtree ul { list-style: none; margin: 0; padding-left: 14px; border-left: 1px solid var(--enamel-light); }
+.humtree { padding-left: 0; border: 0; }
+.humtree li { padding: 3px 0; }
+.humtree i { color: var(--quiet); }

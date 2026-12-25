@@ -32,7 +32,7 @@ PICTURES = ("green", "pond", "bridge", "wood", "field", "allotments", "churchyar
 # What sort of story it is, in a word or two.
 SORTS = dict(romance="love", farewell="funerals", birth="babies", mystery="crime", event="outings", feud="quarrels", friendship="people being nice", departure="people leaving", arrival="people arriving", gossip="gossip",
              incident="mishaps", birthday="birthdays", village="village news", christmas="Christmas", ghost="ghosts", resident="newcomers", quiz="quizzes", postcard="postcards", visitor="visitors", panto="the pantomime", cat="cats",
-             council="the council", fishing="fishing", annual="looking back", veg="vegetables", stranger="the stranger", nature="wildlife", sport="sport", tea="tea", pie="pies", beast="the Beast")
+             council="the council", fishing="fishing", annual="looking back", veg="vegetables", stranger="the stranger", nature="wildlife", sport="sport", tea="tea", pie="pies", beast="the Beast", tune="the tune")
 
 # What people like to read about.
 HOBBIES = {"vegetables": ("veg",), "fishing": ("fishing",), "birdwatching": ("nature",), "bell-ringing": ("event",), "darts": ("sport",), "painting": ("village",), "knitting": ("birth", "tea"),

@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5294,6 +5294,87 @@ class TheRaftRace(unittest.TestCase):
             self.assertNotIn("sport", [e["key"] for e in almanac.events_on(days[0])])
 
 
+class TheTune(unittest.TestCase):
+    """It goes round, it goes wrong, and it can be followed back."""
+
+    @classmethod
+    def setUpClass(cls):
+        v = Village(4, date(2027, 2, 28), warm_up=0)
+        while not tune.current(v):
+            v.run(60)
+        v.run(5 * DAY)
+        cls.saved = v.dumps()
+
+    def village(self):
+        return Village.from_dict(json.loads(self.saved))
+
+    def test_it_only_goes_from_one_person_to_another(self):
+        v = self.village()
+        now = tune.current(v)
+        self.assertGreater(len(now["sung"]), 5)
+        for i, had in now["sung"].items():
+            self.assertTrue(v.is_adult(v.people[i]))
+            if i == now["first"]:
+                self.assertEqual((had["source"], had["words"]), ("", [0] * 5))
+                continue
+            source = now["sung"][had["source"]]
+            self.assertLess(source["t"], had["t"])
+            self.assertLessEqual(tune.apart(source, had), 1)
+            self.assertTrue(all(0 <= n <= tune.HIGHEST for n in had["notes"]) and len(had["notes"]) == tune.NOTES)
+            while had["source"]:
+                had = now["sung"][had["source"]]
+            self.assertIs(had, now["sung"][now["first"]])
+
+    def test_every_word_is_there(self):
+        for song in tune.SONGS:
+            self.assertEqual([len(set(slot)) for slot in song["slots"]], [5] * 5)
+            for place in (3, 4):                    # commas stay in the same place, however it is misheard
+                self.assertEqual(len({w.endswith(",") for w in song["slots"][place]}), 1)
+
+    def test_asking(self):
+        v = self.village()
+        now = tune.current(v)
+        for wrong in (None, 3, "nobody", [], {}, True):
+            self.assertRaises(ValueError, tune.ask, v, wrong)
+        before = v.dumps()
+        shown = tune.page(v)
+        self.assertEqual(before, v.dumps())
+        self.assertIsNone(shown["tree"])
+        self.assertNotIn("source", json.dumps(shown))       # that would be giving it away
+        kinds = {}
+        for i in sorted(now["sung"]):
+            if i != now["first"]:
+                self.assertEqual(tune.ask(v, i), "")
+        for answer in tune.page(v)["answers"]:
+            kinds[answer["kind"]] = kinds.get(answer["kind"], 0) + 1
+            if answer["kind"] == "from":
+                self.assertEqual(answer["source"], now["sung"][answer["who"]]["source"])
+        self.assertEqual(set(kinds), {"from", "forgot"})
+        self.assertIn("You have found out", tune.ask(v, now["first"]))
+        self.assertRaises(ValueError, tune.ask, v, now["first"])
+        self.assertEqual(len(tune.page(v)["tree"]), len(now["sung"]))
+        self.assertEqual(sum("who started the tune" in l["text"] for l in v.chronicle), 1)
+
+    def test_it_wears_off_and_comes_back_next_year(self):
+        v = self.village()
+        many = len(tune.current(v)["sung"])
+        v.run(8 * DAY)
+        self.assertIsNone(tune.current(v))
+        self.assertEqual(tune.on_the_map(v), [])
+        self.assertRaises(ValueError, tune.ask, v, "p1")
+        self.assertEqual([p["year"] for p in v.tune["past"]], [2027])
+        self.assertGreaterEqual(v.tune["past"][0]["many"], many)
+        self.assertEqual(sum("worn off" in l["text"] for l in v.chronicle), 1)
+        v.run(DAY)
+        self.assertIsNone(tune.current(v))
+
+    def test_a_village_that_never_had_one_gets_one(self):
+        for year in (2026, 2028):
+            v = Village(9, date(year, 3, 1), warm_up=0)
+            v.run(9 * DAY)
+            self.assertEqual(v.tune["year"], year)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -5662,7 +5743,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

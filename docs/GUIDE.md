@@ -145,6 +145,8 @@ There are [pictures](PICTURES.md) as well.
   right people. Then the judge comes round, and you can run on ahead.
 - **Hold the tape at sports day.** On the second Thursday afternoon in June there are three races on the green, and you have to
   say who won, and who had a thumb on the egg.
+- **Find out who started the tune.** In March somebody hears an advertisement on the wireless, and before long half the village is
+  humming it. It goes slightly wrong each time that it is passed on, and that is how you can follow it back.
 - **Build a raft.** In the last week of July there is a barn door, with eight places underneath it, and a heap of things that might
   float. Whether they do is worked out properly, so think about what lets the water in, and who is heavier. The race is on the
   Saturday afternoon, and there are three other rafts.

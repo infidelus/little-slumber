@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import raft, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import raft, tune, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -206,6 +206,10 @@ def everything(village):
     chart = treasure.current(village)
     if chart:
         add(58, f"{'You have a treasure map, and nobody has found the treasure yet' if chart['mended'] else 'There was a treasure map behind a picture in the museum. It is in five pieces'}.", "Look at the map", "treasure")
+    humming = tune.current(village)
+    if humming and not humming["found"] and len(humming["sung"]) >= 4:
+        add(78, f"{len(humming['sung'])} people are humming the same tune, and somebody must have started it.", "Find out who", "tune")
+
     rafts = raft.current(village)
     if raft.is_open(village):
         last = rafts["day"] == village.minute // DAY
