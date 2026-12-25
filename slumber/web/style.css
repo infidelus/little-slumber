@@ -545,3 +545,13 @@ canvas.sky.held { cursor: grabbing; }
 .want.chosen { box-shadow: -4px 0 0 var(--brass); padding-left: 8px; }
 .want .kept i { color: #8fc48a; }
 .want .broken i { color: #f09a83; }
+
+/* Your stars */
+.zodiac { aspect-ratio: 1; max-width: 340px; margin: 10px auto; display: block; }
+.sign { margin-top: 20px; }
+.sign h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
+.sign p { margin: 0 0 4px; }
+.whole { white-space: nowrap; }
+.signmark { width: 24px; height: 24px; }
+.cametrue { color: #8fc48a; }
+.didnot { color: #f09a83; }

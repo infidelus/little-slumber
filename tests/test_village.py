@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import programmes, server
+from slumber import horoscope, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3064,6 +3064,72 @@ class TheSupper(unittest.TestCase):
         self.assertTrue(server.seat_somebody(keeper, dict(do="clear"))["ok"])
 
 
+class YourStars(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(6, date(2027, 5, 4), warm_up=6)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def test_they_are_always_right_if_nobody_interferes(self):
+        for minutes in (0, 7):                                       # it must not matter when you ask
+            v = self.copy()
+            v.run(minutes)
+            horoscope.cast(v)
+            fates = v.horoscope["signs"]
+            self.assertGreater(len(fates), 8)
+            self.assertEqual(len({f["sign"] for f in fates}), len(fates))
+            for f in fates:
+                self.assertTrue(v.minute < f["t"] < v.horoscope["until"])
+                self.assertFalse(re.search(r"[{}]|  ", f["text"]), f["text"])
+                self.assertEqual(horoscope.sign(date.fromisoformat(v.people[f["who"]].born)), f["sign"])
+            v.run(3 * DAY)
+            v = Village.from_dict(json.loads(v.dumps()))             # nor whether you go away in the middle
+            v.run(4 * DAY + 10)
+            self.assertEqual((v.horoscope["right"], v.horoscope["wrong"]), (len(fates), 0))
+            self.assertTrue(any("was right about everything" in c["text"] for c in v.chronicle))
+
+    def test_looking_ahead_changes_nothing(self):
+        v = self.copy()
+        horoscope.cast(v)
+        horoscope.page(v)
+        after = json.loads(v.dumps())
+        after["horoscope"] = None
+        self.assertEqual(after, json.loads(self.v.dumps()))
+
+    def test_meddling(self):
+        v = self.copy()
+        horoscope.cast(v)
+        v.rng.random()                                               # this is all it takes
+        v.run(7 * DAY + 10)
+        book = v.horoscope
+        self.assertGreater(book["wrong"], 0)
+        self.assertEqual(book["right"] + book["wrong"], len(book["signs"]))
+        self.assertTrue(all(f["after"].startswith("It came true" if f["true"] else "It did not") for f in book["signs"]))
+        horoscope.cast(v)                                            # and the score is kept
+        self.assertEqual((v.horoscope["wrong"], v.horoscope["weeks"], v.horoscope["by"]), (book["wrong"], 2, book["by"]))
+
+    def test_once_a_week(self):
+        keeper = type("K", (), dict(village=self.copy()))
+        self.assertFalse(horoscope.page(keeper.village)["on"])
+        self.assertTrue(server.have_them_done(keeper, dict(do="cast"))["on"])
+        self.assertFalse(server.have_them_done(keeper, dict(do="cast"))["ok"])
+
+    def test_birthdays(self):
+        for month, day, sign, really in ((1, 1, "Capricorn", "Sagittarius"), (1, 20, "Aquarius", "Capricorn"), (3, 20, "Pisces", "Pisces"), (3, 21, "Aries", "Pisces"),
+                                         (12, 5, "Sagittarius", "Ophiuchus"), (12, 31, "Capricorn", "Sagittarius"), (11, 25, "Sagittarius", "Scorpio")):
+            born = date(1960, month, day)
+            self.assertEqual((horoscope.sign(born), horoscope.really(born)), (sign, really), born)
+
+    def test_the_wheel(self):
+        from slumber import heavens
+        at = {w["name"]: w for w in horoscope.wheel(heavens.days_since_2000(date(2027, 2, 20), 720))}
+        for name, where in (("The Sun", 331.6), ("The Moon", 145.1), ("Mercury", 327.8), ("Venus", 289.6), ("Mars", 150.4), ("Jupiter", 140.8), ("Saturn", 12.2)):
+            self.assertAlmostEqual(at[name]["at"], where, delta=.3)
+        self.assertEqual([n for n, w in at.items() if w["backwards"]], ["Mercury", "Mars", "Jupiter"])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -3418,7 +3484,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

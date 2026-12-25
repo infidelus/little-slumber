@@ -85,6 +85,12 @@ def above(place, days):
 
 
 # -- the Sun and the Moon --------------------------------------------------------
+def along(place, days):
+    """The other way: how far round the path of the Sun an address is, from where the Sun crosses the equator in March."""
+    x, y, z = cos(place[0]) * cos(place[1]), sin(place[0]) * cos(place[1]), sin(place[1])
+    return (atan2(y * cos(TILT) + z * sin(TILT), x) + 3.82e-5 * days) % 360
+
+
 def _sun_along(days):
     gone = 357.528 + .9856003 * days
     return (280.46 + .9856474 * days + 1.915 * sin(gone) + .02 * sin(2 * gone) - 3.82e-5 * days) % 360
