@@ -164,6 +164,7 @@ async function drawWireless() {
 
   /* What to do every sixtieth of a second. */
   const step = (dt, t) => {
+    if (W.on && state.dark.out) { W.on = false; label(); }
     W.warm = Math.max(0, Math.min(1, W.warm + (W.on ? dt / (calm ? 1 : 1900) : -dt / 300)));
     if (W.to !== null) { const gap = W.to - W.at, near = Math.abs(gap) < .06 || calm; W.at = near ? W.to : W.at + gap * Math.min(1, dt / 130); if (near) W.to = null; }
     const s = nearest(), off = Math.abs(s.at - W.at), q = (W.tape ? 1 : quality(off)) * (W.warm > .75 ? 1 : 0); if (Number(tuner.value) !== Math.round(W.at * 2) / 2) tuner.value = W.at;
@@ -228,7 +229,7 @@ async function drawWireless() {
   pic.onpointerup = pic.onpointercancel = () => { if (!drag) return; drag = null; const s = nearest(); if (Math.abs(s.at - W.at) < 2.6) W.to = s.at; };
   const label = () => { power.textContent = W.on ? "Switch it off" : "Switch it on"; };
   const look = (block) => box.scrollIntoView({ block, behavior: calm ? "auto" : "smooth" });
-  power.onclick = () => { W.on = !W.on; W.tape = null; if (W.on) { W.since = performance.now(); look("nearest"); } if (W.ear) W.ear.hush(); label(); };
+  power.onclick = () => { if (!W.on && state.dark.out) { power.textContent = "Nothing happens. It is the power cut"; return; } W.on = !W.on; W.tape = null; if (W.on) { W.since = performance.now(); look("nearest"); } if (W.ear) W.ear.hush(); label(); };
   tuner.oninput = () => turnTo(Number(tuner.value)); loud.oninput = () => { W.volume = Number(loud.value); }; tick.onchange = () => { W.aloud = tick.checked; if (!W.aloud && window.speechSynthesis) speechSynthesis.cancel(); speaking = 0; };
   hush.append("The sound is off, but the words appear all the same. ", el("button", { className: "link", onclick: () => $("#sound").click() }, "Turn the sound on"));
 

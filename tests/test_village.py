@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, programmes, server
+from slumber import band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, powercut, programmes, server
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3733,6 +3733,144 @@ class TheBestKeptVillage(unittest.TestCase):
             bestkept.tidy(winter, 0)
 
 
+class ThePowerCut(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = Village(5, powercut.night(5, 2027), warm_up=3)
+        cls.v.run(19 * 60 + 25)
+
+    def copy(self):
+        return Village.from_dict(json.loads(self.v.dumps()))
+
+    def solve(self, tiles):
+        """Which way round every square ought to go, one square at a time, and back again if it does not fit."""
+        size, at = powercut.SIZE, []
+
+        def fits(n, tile):
+            x, y = n % size, n // size
+            return (bool(tile & 1) == (y > 0 and bool(at[n - size] & 4)) and bool(tile & 8) == (x > 0 and bool(at[n - 1] & 2))
+                    and not (x == size - 1 and tile & 2) and not (y == size - 1 and tile & 4))
+
+        def go(n):
+            if n == size * size:
+                return len(powercut.live(at)) == n
+            for times in range(4):
+                if fits(n, powercut.turned(tiles[n], times)):
+                    at.append(powercut.turned(tiles[n], times))
+                    if go(n + 1):
+                        return True
+                    at.pop()
+            return False
+
+        self.assertTrue(go(0))
+        return at
+
+    def test_the_night(self):
+        nights = set()
+        for seed in range(6):
+            for year in range(2024, 2032):
+                day = powercut.night(seed, year)
+                nights.add((day.month, day.day))
+                self.assertTrue(date(year, 1, 8) <= day < date(year, 3, 15) and day.weekday() < 5)
+                self.assertFalse([e for e in almanac.events_on(day) if e["end"] > 17 * 60])
+        self.assertGreater(len(nights), 20)
+
+    def test_the_wires_can_always_be_mended(self):
+        for seed in range(150):
+            tiles, goes = powercut.lay_the_wires(self.v, random.Random(seed))
+            self.assertEqual(sum(bin(t).count("1") for t in tiles), 2 * (len(tiles) - 1))
+            self.assertLess(len(powercut.live(tiles)), 5)
+            self.solve(tiles)
+            places = [k for keys in goes.values() for k in keys]
+            self.assertEqual(sorted(places), sorted(k for k, p in self.v.map.places.items() if not p["outdoors"]))
+            self.assertTrue(all(goes.values()))
+
+    def test_every_story_can_be_told(self):
+        self.assertEqual(set(powercut.SUITS), set(powercut.MOODS))
+        for words_ in powercut.SUITS.values():
+            self.assertTrue(set(words_) <= set(words.TRAITS) | set(words.HOBBIES))
+        for n, part in enumerate(powercut.PARTS):
+            self.assertEqual(sorted(part), sorted(powercut.MOODS))
+            for mood in part:
+                for line in range(len(part[mood])):
+                    for hero, thing in (("lamplighter", "old dog"), ("admiral", "pig")):
+                        said = powercut._words(dict(hero=hero, thing=thing), n, mood, line)
+                        self.assertTrue(said[0].isupper() or said[0] == "“", said)
+                        self.assertNotIn("{", said)
+        drawn = (Path(__file__).parent.parent / "slumber/web/powercut.js").read_text(encoding="utf-8")
+        for thing, _ in sum(powercut.WHAT.values(), []):
+            self.assertTrue(f"  {thing}(c)" in drawn or f'  "{thing}"(c)' in drawn, thing)
+
+    def test_mending_it_lights_the_village(self):
+        v = self.copy()
+        self.assertTrue(powercut.on_the_map(v)["out"])
+        self.assertEqual(today.suggestions(v)[0]["page"], "powercut")
+        for n, right in enumerate(self.solve(list(powercut.current(v)["tiles"]))):
+            while powercut.is_out(v) and powercut.current(v)["tiles"][n] != right:
+                got = powercut.turn(v, n)
+        self.assertTrue(got["fixed"])
+        self.assertEqual(got["lit"], powercut.page(v)["places"])
+        self.assertFalse(powercut.on_the_map(v)["out"])
+        with self.assertRaises(ValueError):
+            powercut.turn(v, 0)
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(3 * 60)
+        kept = powercut.page(v)["past"][0]
+        self.assertEqual((kept["yours"], kept["fixed"], len(kept["story"])), (True, "7.25pm", 6))
+        self.assertFalse([line for line in v.chronicle if "by themselves" in line["text"]])
+
+    def test_a_story_goes_round(self):
+        v = self.copy()
+        self.assertGreaterEqual(len([p for p in v.living() if p.place == "pub"]), 6)
+        before = v.dumps()
+        for part in range(6):
+            page = powercut.page(v)
+            self.assertEqual((page["part"], len({o["id"] for o in page["offers"]})), (part, 3))
+            self.assertTrue(part == 0 or page["story"][-1]["id"] not in [o["id"] for o in page["offers"]])
+            if part == 0:
+                self.assertEqual(v.dumps(), before)
+            moods = [o["mood"] for o in powercut.current(v)["offers"]]
+            powercut.choose(v, part, moods.index("eerie"))
+        page = powercut.page(v)
+        self.assertEqual((page["done"], page["offers"], page["sort"]), (True, [], "eerie"))
+        self.assertTrue(page["out"])
+        with self.assertRaises(ValueError):
+            powercut.choose(v, 6, 0)
+        v.run(4 * 60)
+        self.assertEqual([s["text"] for s in powercut.page(v)["past"][0]["story"]], [s["text"] for s in page["story"]])
+        self.assertTrue([line for line in v.chronicle if "by themselves at ten" in line["text"]])
+
+    def test_nobody_watching(self):
+        v = self.copy()
+        v.run(DAY)
+        page = powercut.page(v)
+        self.assertEqual((page["on"], len(page["past"]), len(page["past"][0]["story"]), page["past"][0]["yours"]), (False, 1, 6, False))
+        v.run(DAY * 20)
+        self.assertEqual(len(powercut.page(v)["past"]), 1)
+
+    def test_things_that_are_not_allowed(self):
+        v = self.copy()
+        for n in (None, -1, 25, "0", True, 1.0, [1]):
+            with self.assertRaises(ValueError):
+                powercut.turn(v, n)
+        for part, n in ((1, 0), (0, 3), (0, -1), (None, 0), (False, 0), (0, True), ("0", 0), (0, None)):
+            with self.assertRaises(ValueError):
+                powercut.choose(v, part, n)
+        summer = Village(3, date(2027, 7, 12), warm_up=1)
+        self.assertEqual(powercut.page(summer), dict(on=False, past=[]))
+        for wrong in (lambda: powercut.turn(summer, 0), lambda: powercut.choose(summer, 0, 0)):
+            with self.assertRaises(ValueError):
+                wrong()
+
+    def test_founding_a_village_on_the_night(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=3, day=date(2027, 6, 1))
+            server.new_village(keeper, dict(date="2027-02-01", hour=18.75, dark=True))
+            self.assertFalse(powercut.is_out(keeper.village))
+            keeper.village.run(20)
+            self.assertTrue(powercut.is_out(keeper.village))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4087,7 +4225,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

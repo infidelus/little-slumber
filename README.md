@@ -127,6 +127,8 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Sit through a power cut.** On one evening every winter the lights go out. Tell a story round the pub by candlelight, or
+  help a man on the telephone to sort out the wires, and watch the windows come back on.
 - **Win the Best Kept Village.** For nine days in June there is rubbish to find on the map, and there are jobs to give to the
   right people. Then the judge comes round, and you can run on ahead.
 - **Get two people married.** There is a table to arrange, a cake to design and a speech to put together out of things
@@ -179,6 +181,7 @@ Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![The pub by candlelight, with the shadow of a trombone on the wall](docs/candle.jpg) | ![The plan of the wires, half mended](docs/wires.jpg) |
 | ![The judge, in June, and a certain amount of rubbish](docs/judge.jpg) | ![The village sign, before anybody has seen to it](docs/bestkept.jpg) |
 | ![A cake with four tiers, and a fruit cake at the bottom](docs/cake.jpg) | ![The wedding breakfast](docs/breakfast.jpg) |
 | ![Cribbage, with some advice over your shoulder](docs/crib.jpg) | ![Fifteen two, fifteen four](docs/pegging.jpg) |
@@ -304,6 +307,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/powercut.py` | The night the lights went out: the wires, and the story |
 | `slumber/bestkept.py` | The Best Kept Village competition, and the judge |
 | `slumber/breakfast.py` | The wedding breakfast: seats, cake, speech, and getting people to ask one another |
 | `slumber/crib.py` | Cribbage, and what a hand is worth |

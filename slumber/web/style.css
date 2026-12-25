@@ -622,3 +622,26 @@ canvas.sky.held { cursor: grabbing; }
 .marks { max-width: 300px; margin: 8px 0; }
 .marks div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--enamel-light); }
 .marks .ours { color: var(--brass); }
+
+/* The night the lights went out */
+.tale { padding: 14px 18px; margin: 10px 0; color: var(--ink, #33302c); background: #f7edd3; border-radius: 4px; font-family: Fell, Georgia, serif; font-size: 18px; line-height: 1.4; }
+.tale:empty { display: none; }
+.tale:focus { outline: none; }
+.tale p + p { margin-top: 8px; }
+.tale small { font-size: 14px; color: #7a6a52; }
+.tale small .link { color: inherit; }
+.tale .quiet { color: #6b5a42; }
+.spoken.offer b { font-size: 1em; }
+.spoken.offer:hover { border-color: var(--brass); }
+.wires { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; max-width: 372px; margin: 12px 0; padding: 6px; background: var(--enamel-deep); border-radius: 8px; }
+.tile { padding: 0; aspect-ratio: 1; background: #1f3530; border: 0; border-radius: 4px; cursor: pointer; overflow: hidden; }
+.tile:hover { background: #2a4640; }
+.tile svg { display: block; width: 100%; height: 100%; transition: transform .16s ease-out; }
+.tile .wire { stroke: #7e8f89; stroke-width: 7; fill: none; }
+.tile .joint { fill: #7e8f89; }
+.tile .bulb { fill: #33453f; stroke: #7e8f89; stroke-width: 4; }
+.tile .box { fill: #b2432f; stroke: #f1e8d2; stroke-width: 3; }
+.tile.live .wire { stroke: #f3c04f; }
+.tile.live .joint { fill: #f3c04f; }
+.tile.live .bulb { fill: #ffe9a3; stroke: #f3c04f; }
+@media (prefers-reduced-motion: reduce) { .tile svg { transition: none; } }

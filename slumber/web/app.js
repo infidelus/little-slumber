@@ -43,7 +43,7 @@ async function render() {
   if (chosen) return drawPerson();
   if (tab === "news") return drawNews();
   // The pages that are reached from the News, for when somebody presses Back on their way from one of them.
-  const others = { board: () => drawBoard(true), allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), dominoes: () => drawDominoes(), stars: () => drawStars(), supper: () => drawSupper(), horoscope: () => drawHoroscope(), band: () => drawBand(), callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), wireless: () => drawWireless(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
+  const others = { board: () => drawBoard(true), allotments: drawAllotments, annual: drawAnnual, bells: () => drawBells(), football: () => drawFootball(), wassail: () => drawWassail(), counter: () => drawCounter(), marsh: () => drawMarsh(), hopes: () => drawHopes(), album: () => drawAlbum(), bonfire: () => drawBonfire(), maypole: () => drawMaypole(), crossword: () => drawCrossword(), dominoes: () => drawDominoes(), stars: () => drawStars(), supper: () => drawSupper(), horoscope: () => drawHoroscope(), band: () => drawBand(), callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), wireless: () => drawWireless(), bonds: drawBonds, cats: drawCats, churchyard: drawChurchyard, council: drawCouncil, diaries: () => drawDiaries(), eggs: drawEggs, fete: drawFete, fishing: drawFishing, jigsaw: () => drawJigsaw(), league: drawLeague, letters: drawLetters, listening: drawListening, museum: () => drawMuseum(),
     notebook: drawNotebook, pancakes: drawPancakes, panto: drawPanto, place: () => showPlace(lastPlace), presents: drawPresents, quiz: drawQuiz, register: drawRegister, skating: drawSkating, snowman: drawSnowman, visits: drawVisits, you: drawYou };
   if (others[tab]) return others[tab]();
   const data = await get({ people: "people", gossip: "gossip", case: "case", paper: "paper" }[tab]);
@@ -62,7 +62,7 @@ const todays = el("div", { className: "todays" });
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
+  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw() };
   todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : openTab(t.page) }, t.see))));
 }
 
@@ -93,14 +93,14 @@ function withNames(line) {
 
 function newVillage() {
   const box = $("#welcome"), year = state.date.split(" ").pop(), july = new Date(Date.UTC(year, 6, 8)); while (july.getUTCDay() !== 6) july.setUTCDate(july.getUTCDate() + 1); const sunday = new Date(july); sunday.setUTCDate(sunday.getUTCDate() + 1);
-  const found = async (date, hour, wedding) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour, wedding }); location.reload(); } catch { box.close(); } };
+  const found = async (date, hour, extra) => { fill2(el("h2", {}, "Finding a valley...")); try { await post("new", { date, hour, ...(extra ? { [extra]: true } : {}) }); location.reload(); } catch { box.close(); } };
   const fill2 = (...c) => box.replaceChildren(...c.flat());
   const other = el("input", { type: "date", min: "1950-01-01", max: "2150-12-31", "aria-label": "Any other day" });
   const days = [["Today, whatever today is", undefined, undefined], ["Hallowe'en, as it gets dark", `${year}-10-31`, 17.5], ["Penny for the guy", `${year}-10-29`, 9], ["Bonfire Night", `${year}-11-05`, 16], ["Carols on the green", `${year}-12-23`, 17.75], ["Christmas Eve", `${year}-12-24`, 16], ["Christmas Day, as dinner is served", `${year}-12-25`, 12.75], ["Boxing Day, before the football", `${year}-12-26`, 10], ["The night of the pantomime", `${year}-12-29`, 18.25], ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6],
-    ["Twelfth Night, at dusk", `${Number(year) + 1}-01-05`, 16], ["Pancake Day, before the race", new Date(Date.parse(state.easter) - 47 * 864e5).toISOString().slice(0, 10), 10], ["Easter Sunday, before the egg hunt", state.easter, 9], ["May Day morning", `${year}-05-01`, 9], ["A Sunday, with the band on the green", sunday.toISOString().slice(0, 10), 14.5], ["A wedding, with three days to get ready", new Date(Date.parse(july.toISOString().slice(0, 10)) - 24 * 864e5).toISOString().slice(0, 10), 9, true], ["June, with nine days until the judge comes", (() => { const d = new Date(Date.UTC(year, 5, 1)); d.setUTCDate(1 + (10 - d.getUTCDay()) % 7 + 7 - 9); return d.toISOString().slice(0, 10); })(), 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 12]];
+    ["Twelfth Night, at dusk", `${Number(year) + 1}-01-05`, 16], ["A winter evening, just before the lights go out", `${Number(year) + 1}-02-01`, 18.75, "dark"], ["Pancake Day, before the race", new Date(Date.parse(state.easter) - 47 * 864e5).toISOString().slice(0, 10), 10], ["Easter Sunday, before the egg hunt", state.easter, 9], ["May Day morning", `${year}-05-01`, 9], ["A Sunday, with the band on the green", sunday.toISOString().slice(0, 10), 14.5], ["A wedding, with three days to get ready", new Date(Date.parse(july.toISOString().slice(0, 10)) - 24 * 864e5).toISOString().slice(0, 10), 9, "wedding"], ["June, with nine days until the judge comes", (() => { const d = new Date(Date.UTC(year, 5, 1)); d.setUTCDate(1 + (10 - d.getUTCDay()) % 7 + 7 - 9); return d.toISOString().slice(0, 10); })(), 9], ["The day of the Village Fete", july.toISOString().slice(0, 10), 12]];
   fill2(el("h2", {}, "Found a new village"), el("p", {}, `${world.names.village} will be put away safely, and you can go back to it whenever you like, from the bottom of the News page.`),
     el("p", { className: "quiet" }, "When should the new one begin?"),
-    days.map(([label, date, hour, wedding]) => el("div", { className: "line" }, el("button", { className: "link", onclick: () => found(date, hour, wedding) }, label))),
+    days.map(([label, date, hour, extra]) => el("div", { className: "line" }, el("button", { className: "link", onclick: () => found(date, hour, extra) }, label))),
     el("div", { className: "line row" }, other, el("button", { className: "link", onclick: () => other.value && other.reportValidity() && found(other.value) }, "Any other day")),
     el("button", { className: "action plain", onclick: () => box.close() }, "Stay here"));
   box.showModal(); box.scrollTop = 0;
@@ -570,7 +570,7 @@ function frame(time) {
     pen.fillStyle = `rgba(38,48,98,${dark * .76})`; pen.fillRect(0, 0, W, H);
   }
   pen.globalCompositeOperation = "source-over";
-  if (dark > .25) lights(dark);
+  if (dark > .25) { lights(dark); if (state.dark.out) candleLight(dark, time); }
   if (painter.christmas) fairyLights(time, dark);
   // Creatures of the night are drawn by moonlight, on top of the dark.
   pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
@@ -583,10 +583,10 @@ function frame(time) {
 }
 
 function lights(dark) {
-  for (const id of state.lit) for (const [x, y, w, h] of painter.windows[id] || []) { pen.fillStyle = `rgba(255,211,122,${dark})`; pen.fillRect(x + .6, y + .6, w - 1.2, h - 1.2); }
+  for (const id of state.lit) if (!byCandle(id)) for (const [x, y, w, h] of painter.windows[id] || []) { pen.fillStyle = `rgba(255,211,122,${dark})`; pen.fillRect(x + .6, y + .6, w - 1.2, h - 1.2); }
   pen.globalCompositeOperation = "lighter";
-  for (const id of state.lit) { const wins = painter.windows[id]; if (wins) for (const [x, y, w, h] of wins) glow(x + w / 2, y + h / 2 + 4, 24, .2 * dark); }
-  if (state.built.some(b => b[0] === "lamps")) for (const [x, y] of builtSpots("lamps", world.places)) { glow(x, y - 29, 20, .7 * dark); glow(x, y - 4, 58, .34 * dark); }
+  for (const id of state.lit) { const wins = painter.windows[id]; if (wins && !byCandle(id)) for (const [x, y, w, h] of wins) glow(x + w / 2, y + h / 2 + 4, 24, .2 * dark); }
+  if (!state.dark.out && state.built.some(b => b[0] === "lamps")) for (const [x, y] of builtSpots("lamps", world.places)) { glow(x, y - 29, 20, .7 * dark); glow(x, y - 4, 58, .34 * dark); }
   for (const f of figures.values()) if (!f.inside) glow(f.x + 4, f.y - 6, 22, .3 * dark);     // everybody carries a torch
   pen.globalCompositeOperation = "source-over";
 }
