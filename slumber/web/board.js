@@ -2,28 +2,32 @@
 
 /* The word in front is what each page calls itself, which is how the board knows where you have been. */
 const NOTICES = [
-  ["Things to do", [
+  ["Out of doors", [
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
-    ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
-    ["breakfast", "The wedding breakfast", "Seats, a cake and a speech. If nobody is getting married, just the cake.", () => drawBreakfast()],
     ["treasure", "The treasure map", "It was behind a picture in the museum. You will need a spade.", () => drawTreasure()],
-    ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
-    ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
-    ["desk", "The editor’s desk", "From Thursday until Saturday, somebody has to choose the front page.", () => drawDesk()],
-    ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
-    ["darts", "Darts in the pub", "Down from 301. Mind the clock.", () => drawDarts()],
-    ["dominoes", "Dominoes in the pub", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],
-    ["crib", "Cribbage in the pub", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
-    ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
     ["asking", "Asking the way", "Three lost drivers a day. They will do exactly what you say.", () => drawAsking()],
     ["sheep", "The sheepdog", "Seven sheep, one pen and two minutes. One of the sheep has ideas.", () => drawSheepdog()],
     ["walling", "The gap in the wall", "A heap of stones, and no cement. They did all fit once.", () => drawWalling()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
-    ["allotments", "The allotments", "Grow something enormous, and have it weighed.", () => drawAllotments()],
-    ["council", "The parish council", "Lean on people before the vote. It gets built if you win.", () => drawCouncil()],
     ["fishing", "Fish from the bridge", "Wait for the float to go under. Not everything is a fish.", () => drawFishing()],
+    ["allotments", "The allotments", "Grow something enormous, and have it weighed.", () => drawAllotments()],
+  ]],
+  ["In the pub", [
+    ["darts", "Darts", "Down from 301. Mind the clock.", () => drawDarts()],
+    ["dominoes", "Dominoes", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],
+    ["crib", "Cribbage", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
+    ["jigsaw", "The jigsaw", "It is the village, in bits. Other people have been at it.", () => drawJigsaw()],
+  ]],
+  ["Indoors", [
+    ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
+    ["desk", "The editor’s desk", "From Thursday until Saturday, somebody has to choose the front page.", () => drawDesk()],
+    ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
     ["bells", "The bell tower", "There is a spare rope, and it has your name on it.", () => drawBells()],
-    ["jigsaw", "The jigsaw in the pub", "It is the village, in bits. Other people have been at it.", () => drawJigsaw()],
+    ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
+    ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
+    ["breakfast", "The wedding breakfast", "Seats, a cake and a speech. If nobody is getting married, just the cake.", () => drawBreakfast()],
+    ["council", "The parish council", "Lean on people before the vote. It gets built if you win.", () => drawCouncil()],
+    ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["quiz", "The quiz", "Every question is about the people who live here.", () => drawQuiz()],
     ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
   ]],
@@ -49,6 +53,8 @@ const NOTICES = [
     ["annual", "The year", "What happened, month by month, with prizes.", () => drawAnnual()],
   ]],
 ];
+/* Easy to pick up, and finished in a few minutes. */
+const FIRST = ["counter", "sheep", "asking", "darts", "jigsaw", "museum", "marsh", "quiz", "bells", "stars"];
 /* What only happens once a year. The dates come from yearahead.py, and so does the order. */
 const ANNUALS = [
   ["wassail", "The Twelfth Night wassail", "Sing to three apple trees. One of them prefers to be threatened.", () => drawWassail()],
@@ -94,15 +100,23 @@ const passing = () => [state.asking && ["Somebody is lost", () => drawAsking()],
 
 let boardWas = 0;                  // how far down it you were
 async function drawBoard(back = false) {
-  const { coming } = await get("yearahead").catch(() => ({ coming: [] }));
+  const { coming, shut } = await get("yearahead").catch(() => ({ coming: [], shut: {} }));
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
-  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, about), fresh ? el("i", {}, "Not tried yet") : null); };
-  const now = passing();
-  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken. What only happens once a year is at the bottom, with a date on it." : left ? `Everything that there is to do in the village. What only happens once a year is at the bottom. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
-    now.length ? [el("h3", {}, "Only for now"), el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))] : null,
-    NOTICES.map(([title, list]) => [el("h3", {}, title), el("div", { className: "cork" }, list.map(card))]),
-    coming.length ? [el("h3", {}, "Once a year"), el("p", { className: "quiet" }, "The next one is first. If you can't wait, ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on whichever day you like. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))] : null);
+  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, about), shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null); };
+  const now = passing(), some = left < everyNotice().length, open = everyNotice().filter(([key]) => !shut[key]), sections = [];
+  // Something that can be done this minute, and that you haven't done before if there is any of that left.
+  const surprise = () => { const fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
+  const starters = everyNotice().length - left < 4 ? FIRST.filter(key => !shut[key] && !noticed.tried.has(key)).slice(0, 4).map(anyNotice) : [];
+  const section = (title, ...rest) => { const head = el("h3", { tabIndex: -1 }, title); sections.push([title, head]); return [head, ...rest]; };
+  const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
+  fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
+    el("button", { className: "action gap", onclick: surprise }, "Choose for me"), jump,
+    starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
+    now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
+    NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
+    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can't wait, ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on whichever day you like. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))) : null);
+  jump.append(...sections.filter(([title]) => !/^Good|^Only/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }

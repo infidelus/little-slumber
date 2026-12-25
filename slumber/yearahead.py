@@ -3,10 +3,12 @@ What only happens once a year, and when it comes round next.
 
 The noticeboard has a card for each of these, with a date on it, in the order that they
 are coming. Two of them keep their dates to themselves: the river, and the electricity.
+
+It also says which of the other cards would be a wasted journey just now, and when to come back.
 """
 from datetime import timedelta
 
-from . import almanac, bestkept, straw
+from . import almanac, bells, bestkept, counter, crib, darts, desk, dominoes, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete",
@@ -41,3 +43,16 @@ def coming(village):
             if page not in found and ((day.month, day.day) == first or n == 0 and first <= (day.month, day.day) <= last):
                 found[page] = (n, text)
     return [dict(key=page, date=text, away=n) for page, (n, text) in sorted(found.items(), key=lambda item: (item[1][0], item[0]))]
+
+
+def shut(village):
+    """The cards that can't be done at this very moment, and when they can."""
+    def going(game):
+        return bool(game and not game["done"])
+
+    quiet = bool(dominoes._why_not(village))
+    checks = (("stars", not stars.is_dark(village), "After dark"), ("desk", not desk.is_open(village), "Back on Thursday"), ("counter", bool(counter._why_not(village)), "When the shop is open"),
+              ("marsh", bool(marsh._why_not(village)), "When it is light"), ("walling", bool(walling._why_not(village)), "When it is light"), ("sheep", not sheep.is_open(village), "When it is light"),
+              ("bells", bool(bells._why_not(village)), "Not just now"), ("dominoes", quiet and not going(dominoes.current(village)), "When somebody is in"), ("crib", quiet and not going(crib.current(village)), "When somebody is in"),
+              ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
+    return {page: when for page, is_shut, when in checks if is_shut}

@@ -748,7 +748,7 @@ def tidy_up(keeper, body):
 
 
 def year_ahead(keeper, query):
-    return dict(coming=yearahead.coming(keeper.village))
+    return dict(coming=yearahead.coming(keeper.village), shut=yearahead.shut(keeper.village))
 
 
 def scarecrows(keeper, query):

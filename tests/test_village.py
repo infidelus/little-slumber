@@ -4618,6 +4618,26 @@ class TheYearAhead(unittest.TestCase):
             self.assertIn(f'["{card["key"]}", ', annual)
 
 
+    def test_a_wasted_journey(self):
+        v = Village(3, date(2026, 11, 17), warm_up=2)       # a Tuesday
+        seen = set()
+        for _ in range(24 * 3):
+            before = v.dumps()
+            shut = yearahead.shut(v)
+            self.assertEqual(before, v.dumps())
+            for key, look in dict(marsh=marsh.page, walling=walling.page, sheep=sheep.page, dominoes=dominoes.page, darts=darts.page).items():
+                self.assertEqual(key in shut, bool(look(v)["why"]), (key, v.minute % DAY))
+            self.assertEqual("desk" in shut, not desk.page(v)["open"])
+            seen |= {(key, key in shut) for key in ("marsh", "walling", "sheep", "dominoes", "darts", "stars", "counter", "bells", "desk", "crib")}
+            v.run(60)
+        self.assertEqual(len(seen), 20)                     # each of them is open at some time, and shut at another
+        with open(os.path.join(os.path.dirname(server.__file__), "web", "board.js"), encoding="utf-8") as file:
+            board = file.read()
+        first = json.loads(re.search(r"const FIRST = (\[.*?\]);", board).group(1))
+        for key in {key for key, _ in seen} | set(first):
+            self.assertIn(f'    ["{key}", ', board)
+
+
 class WhatPeopleSay(unittest.TestCase):
     """The second half of the line in the news."""
 
