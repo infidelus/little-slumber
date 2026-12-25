@@ -797,3 +797,10 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .doorstep .no { opacity: .55; }
 .doorstep i { color: var(--quiet); }
 .noted { margin: 10px 0; padding: 12px 16px; background: #f7efd9; color: #33241a; border-radius: 3px; font-style: italic; }
+
+/* The kite */
+.kitemaker { display: grid; gap: 8px; margin: 14px 0; }
+.kitemaker[hidden] { display: none; }
+#content .dye { width: 34px; height: 34px; padding: 0; border: 2px solid var(--enamel-light); border-radius: 50%; cursor: pointer; }
+#content .dye[aria-pressed=true] { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
+#content .kitemaker .action[aria-pressed=true] { outline: 2px solid var(--brass); }

@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5712,6 +5712,87 @@ class SmallFavours(unittest.TestCase):
         self.assertEqual(v.favours["shelf"], [])
 
 
+class TheKite(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        v = Village(4, date(2027, 4, 14), warm_up=2)
+        v.run((11 * 60 - v.minute) % DAY)
+        v.weather.update(am="wind", pm="wind")
+        cls.saved = v.dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def test_the_weather_for_it(self):
+        v, days = self.v, set()
+        for sky, may in (("wind", True), ("clear", True), ("cloud", True), ("rain", False), ("drizzle", False), ("snow", False), ("fog", False), ("storm", False)):
+            v.weather.update(am=sky, pm=sky)
+            before = v.dumps()
+            page = kite.page(v)
+            self.assertEqual((kite.is_open(v), page["why"] == ""), (may, may), sky)
+            self.assertEqual("kite" in [t["page"] for _, t in today.everything(v)], may)
+            self.assertEqual("kite" in yearahead.shut(v), not may)
+            self.assertEqual(v.dumps(), before)
+            if not may:
+                self.assertRaises(ValueError, kite.finish, v, 3, False)
+            elif sky != "wind":
+                for _ in range(12):
+                    days.add(kite.wind(v))
+                    v.minute += DAY
+                v.minute -= 12 * DAY
+        self.assertEqual(days, {"gentle", "breezy"})
+        v.weather.update(am="wind", pm="wind")
+        self.assertEqual(kite.wind(v), "windy")
+        v.run(12 * 60)
+        self.assertFalse(kite.is_open(v))
+
+    def test_how_you_got_on(self):
+        v = self.v
+        for clouds, snapped in ((8, False), (-1, False), (True, False), ("3", False), (3, 0), (7, True), (None, None)):
+            self.assertRaises(ValueError, kite.finish, v, clouds, snapped)
+        self.assertFalse(kite.finish(v, 2, False)["record"])
+        self.assertTrue(kite.finish(v, 7, False)["record"])
+        self.assertFalse(kite.finish(v, 5, False)["record"])
+        page = kite.page(v)
+        self.assertEqual((page["goes"], page["flown"], page["best"], page["record"]), (3, 3, 7, 7))
+        self.assertTrue(any("clouds" in c["text"] for c in v.chronicle[-3:]))
+        self.assertNotIn("kite", [t["page"] for _, t in today.everything(v)])
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).kite, v.kite)
+
+    def test_on_somebody_s_roof(self):
+        v, me = self.v, None
+        me = resident.move_in(v, MovingIn.FORM)
+        said = kite.finish(v, 1, True)["said"]
+        gone = kite.lost(v)
+        self.assertNotEqual(gone["place"], me.home)
+        self.assertIn(v.place_name(gone["place"]), said)
+        self.assertEqual(kite.on_the_map(v)["roof"], gone["place"])
+        self.assertRaises(ValueError, kite.finish, v, 1, False)
+        self.assertEqual(yearahead.shut(v)["kite"], "On a roof")
+        v.run(DAY)
+        self.assertIsNone(kite.lost(v))
+        self.assertIn(v.people[gone["who"]].name, kite.page(v)["found"])
+        self.assertEqual(kite.on_the_map(v)["roof"], "")
+
+    def test_other_people_have_them_too(self):
+        v = self.v
+        for p in v.living():
+            p.place = "green"
+        self.assertEqual(len(kite.on_the_map(v)["flying"]), kite.FLYERS)
+        v.weather.update(am="clear", pm="clear")
+        self.assertEqual(kite.on_the_map(v)["flying"], [])
+
+    def test_what_it_looks_like(self):
+        v = self.v
+        for bad in (None, [0, 1], [3, 0, 0], [0, 6, 0], [0, 0, -1], [0, 0, True], [0.0, 1, 1], "abc"):
+            self.assertRaises(ValueError, kite.paint, v, bad)
+        kite.paint(v, [2, 5, 1])
+        self.assertEqual((kite.page(v)["look"], kite.page(v)["flown"]), ([2, 5, 1], 0))
+        art = (Path(server.__file__).parent / "web" / "kite.js").read_text(encoding="utf-8")
+        self.assertEqual(len(re.search(r"DYES = \[(.*?)\]", art)[1].split(",")), kite.COLOURS)
+        self.assertEqual(len(re.search(r"MAKES = \[(.*?)\]", art)[1].split(",")), kite.SHAPES)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -6080,7 +6161,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

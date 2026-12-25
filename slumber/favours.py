@@ -51,6 +51,13 @@ SECRETS = [                             # what they said to you, and what it was
     ("My cat isn’t missing. I put the posters up because I like the photograph", "the cat"),
 ]
 LIES = ["a rash", "drains", "the price of string", "a surprise party, but not for anybody here", "whether owls are getting bigger", "a cousin in Swindon"]
+NEWS = {                                # what gets said about it, which mustn't give anything away
+    "dish": ["{me} has taken something back for {a}, after eleven years. There was no fuss, and everybody has heard about it.", "Something that {a} had borrowed has gone home. {me} found out where that was.",
+             "{me} has been going from door to door on behalf of {a}, with something under one arm."],
+    "note": ["{me} delivered a note for {a}. People are guessing.", "{a} had something to say to somebody, and {me} carried it there.", "{me} was seen with an envelope of {first}’s, walking quite fast."],
+    "secret": ["{me} knows something about {a}, and three people have tried to find out what.", "{a} has told {me} something. Cake was offered for it, and refused.", "Nobody has got anything out of {me} about {a}. Several people have gone home annoyed."],
+    "hens": ["{me} looked after {a}’s hens for two days, and has been asked back by the hens.", "{first}’s hens have been seen to by {me}. {first} and the hens are talking again.", "{me} did two mornings with the hens for {a}, and has straw in one ear."],
+}
 HENS = [
     "The hens looked at you, first with one eye and then with the other. You have been approved.",
     "One of the hens has laid an egg in the watering can, and stood back to see what you would do.",
@@ -198,7 +205,8 @@ def _done(village, now, what, said):
         said += f" {asker.first} has given you {name}. It is on the mantelpiece."
     else:
         said += f" {asker.first} looked at the mantelpiece, and gave you a cup of tea instead."
-    village.tell(f"{me.name} did {asker.name} a favour, and won’t hear another word about it.", "resident", 4, [me, asker])
+    lines = NEWS[now["kind"]]
+    village.tell(lines[book["count"] % len(lines)].format(me=me.name, a=asker.name, first=asker.first), "resident", 4, [me, asker])
     _over(village)
     book["ended"] = dict(said=said, day=village.minute // DAY)
     return said

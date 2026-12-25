@@ -52,6 +52,8 @@ There are [pictures](PICTURES.md) as well.
 - **Tell somebody the way.** Three times a day a driver gets lost, and pulls in at the side of the road. Give them a short
   list of turnings, and they will do exactly what you said. Every garden path counts, left and right are theirs and not
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
+- **Fly a kite.** On a dry day, there is one thing to do, which is to pull the string or not to. Seven clouds, a minute and
+  a half, and you can see the gusts coming through the grass. If the string breaks, look for the kite on somebody's roof.
 - **Fetch the sheep in.** Seven sheep, a pen and a dog, who goes wherever you point. The sheep don't like
   the dog, and they don't like the pen either. You have two minutes, and as many goes as you want.
 - **Mend the wall at Far Field.** There is a gap in it every day, and a heap of stones. All of them did fit once. The rule is

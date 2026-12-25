@@ -6,6 +6,7 @@ const NOTICES = [
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
     ["treasure", "The treasure map", "It was behind a picture in the museum. You will need a spade.", () => drawTreasure()],
     ["asking", "Asking the way", "Three lost drivers a day. They will do exactly what you say.", () => drawAsking()],
+    ["kite", "The kite", "Pull, or don’t pull. Seven clouds, and one piece of string.", () => drawKitePage()],
     ["sheep", "The sheepdog", "Seven sheep, one pen and two minutes. One of the sheep has ideas.", () => drawSheepdog()],
     ["walling", "The gap in the wall", "A heap of stones, and no cement. They did all fit once.", () => drawWalling()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
@@ -55,7 +56,7 @@ const NOTICES = [
   ]],
 ];
 /* Easy to pick up, and finished in a few minutes. */
-const FIRST = ["counter", "sheep", "asking", "darts", "jigsaw", "museum", "marsh", "quiz", "bells", "stars"];
+const FIRST = ["counter", "kite", "sheep", "asking", "darts", "jigsaw", "museum", "marsh", "quiz", "bells", "stars"];
 /* What only happens once a year. The dates come from yearahead.py, and so does the order. */
 const ANNUALS = [
   ["wassail", "The Twelfth Night wassail", "Sing to three apple trees. One of them prefers to be threatened.", () => drawWassail()],
