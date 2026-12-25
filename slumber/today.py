@@ -7,7 +7,7 @@ off the list. Looking at the list changes nothing.
 """
 from datetime import date
 
-from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import allotments, almanac, bakeoff, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -124,6 +124,8 @@ def suggestions(village):
 
     if pig.current(village):
         add(98, f"{pig.name(village)} the pig has got out, and {'somebody has to get her home' if pig.current(village)['found'] else 'there are footprints'}.", "Get a bucket" if pig.current(village)["found"] else "Follow them", "pig")
+    if flood.is_open(village) and not all(one["held"] for one in flood.current(village)["lanes"]):
+        add(96, f"The {village.names['river']} will be over the bank at three o’clock, and there are sandbags to put down.", "Get your boots on", "flood")
     chart = treasure.current(village)
     if chart:
         add(58, f"{'You have a treasure map, and nobody has found the treasure yet' if chart['mended'] else 'There was a treasure map behind a picture in the museum. It is in five pieces'}.", "Look at the map", "treasure")

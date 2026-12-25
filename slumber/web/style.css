@@ -668,3 +668,6 @@ canvas.sky.held { cursor: grabbing; }
 .strip[aria-pressed="true"] { position: relative; z-index: 1; }
 .strip[aria-pressed="true"] canvas { transform: translateY(-9px) rotate(var(--turn, 0deg)); filter: drop-shadow(0 6px 5px #0008) brightness(1.08); }
 @media (prefers-reduced-motion: reduce) { .strip canvas { transition: none; } }
+
+/* Said, but not shown: for anybody who is listening to the page rather than looking at it. */
+.hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

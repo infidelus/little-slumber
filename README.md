@@ -127,6 +127,8 @@ Or just watch.
   notebook every night, as Galileo did, and you can work out which is which.
 - **Bring a colander.** The eclipses are the real ones too. Try `--date 2026-08-12`, and go out on the green at seven in
   the evening.
+- **Keep the river out.** One weekday in November it comes over the bank at three in the afternoon. There are three lanes to
+  save, and never a sandbag to spare. Pour a bucket out to see where the water would go, as often as you like.
 - **Dig up some treasure.** Before long a picture falls off the wall in the museum, and there is a torn map behind it. Put the
   strips in order, work out which door it means, pace it out across the village, and dig. When you have found it, there will
   be another one, drawn by somebody whose legs were not the same length as yours.
@@ -189,6 +191,7 @@ Or just watch.
 | ![Plaiting the maypole, with an old photograph to go by](docs/maypole.jpg) | ![Across the marsh, less one wellington](docs/marsh.jpg) |
 | ![The Vicar's Surprise, on Bonfire Night](docs/fireworks.jpg) | ![Penny for the guy](docs/guy.jpg) |
 | ![Fives and threes, with an audience](docs/dominoes.jpg) | ![The empty chair is yours](docs/chair.jpg) |
+| ![A lane, some sandbags, and water that has been stopped](docs/sandbags.jpg) | ![A very wide river, with a gnome in it](docs/flood.jpg) |
 | ![Five strips of an old map, in the wrong order](docs/torn.jpg) | ![A dotted line across the village, and a spade](docs/spade.jpg) |
 | ![A cracked and sticky honey cake, and a wasp](docs/baked.jpg) | ![An old recipe with stains on it](docs/recipe.jpg) |
 | ![Footprints, and a pig under the trees](docs/pig.jpg) | ![A field, a gate, and a pig who is not looking at it](docs/field.jpg) |
@@ -318,6 +321,7 @@ epitaphs, and the incidents that gossip grows from.
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
+| `slumber/flood.py` | The day the river comes up, and exactly how many sandbags it takes |
 | `slumber/treasure.py` | The torn map, the paces, and what is buried |
 | `slumber/bakeoff.py` | The bake-off, a stained recipe, and what people say about cake |
 | `slumber/pig.py` | The prize pig, her footprints, and three fields |

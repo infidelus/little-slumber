@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4162,6 +4162,74 @@ class TheTreasureMap(unittest.TestCase):
         self.assertFalse(treasure.dig(self.v, *grass[50])[0])
 
 
+class TheFlood(unittest.TestCase):
+    """Three lanes, and exactly enough sandbags."""
+
+    def setUp(self):
+        self.v = Village(3, flood.day_for(3, 2027), warm_up=0)
+        self.v.run(9 * 60)
+        self.lanes = flood.current(self.v)["lanes"]
+
+    def test_it_is_a_weekday_in_november(self):
+        for seed in range(60):
+            day = flood.day_for(seed, 2025 + seed % 9)
+            self.assertEqual((day.month, day.weekday() < 5), (11, True))
+
+    def test_every_lane_can_be_saved_and_not_with_fewer(self):
+        for seed in range(25):
+            for bags in flood.BAGS:
+                rows, answer = flood.lane(random.Random(f"{seed} {bags}"), bags)
+                self.assertEqual(len(answer), bags)
+                self.assertTrue(all(rows[y][x] == "." for x, y in answer))
+                homes = {(x, y) for y, row in enumerate(rows) for x, k in enumerate(row) if k == "H"}
+                self.assertEqual(len(homes), flood.HOMES)
+                self.assertFalse(homes & set(flood.spread(rows, {tuple(a) for a in answer})))
+                self.assertLessEqual(homes, set(flood.spread(rows, set())))
+                if bags == 3 and seed < 6:                      # the slow way, to be sure of the quick one
+                    grass = [(x, y) for y, row in enumerate(rows) for x, k in enumerate(row) if k == "."]
+                    self.assertTrue(all(homes & set(flood.spread(rows, set(two))) for two in itertools.combinations(grass, 2)))
+
+    def test_a_bucket_is_only_a_bucket(self):
+        got = flood.lay(self.v, 0, [])
+        self.assertEqual((got["held"], got["wet"]), (False, 3))
+        self.assertTrue(flood.lay(self.v, 0, self.lanes[0]["answer"])["held"])
+        with self.assertRaises(ValueError):
+            flood.lay(self.v, 0, [])
+
+    def test_doing_as_you_are_told_works(self):
+        bags = []
+        for _ in range(self.lanes[2]["bags"]):
+            bags.append(flood.ask(self.v, 2, bags))
+        with self.assertRaises(ValueError):
+            flood.ask(self.v, 2, bags)
+        self.assertTrue(flood.lay(self.v, 2, bags)["held"])
+
+    def test_sandbags_that_are_not_sandbags(self):
+        x, y = self.lanes[0]["answer"][0]
+        house = next([a, b] for b, row in enumerate(self.lanes[0]["rows"]) for a, k in enumerate(row) if k == "H")
+        for bags in (None, "bags", [[x]], [[x, y], [x, y]], [[x, y, 1]], [[True, y]], [[float(x), y]], [[-1, 0]], [[99, 0]], [house], [[x, y]] * 9):
+            with self.assertRaises(ValueError):
+                flood.lay(self.v, 0, bags)
+        for n in (None, -1, 3, True, "0"):
+            with self.assertRaises(ValueError):
+                flood.lay(self.v, n, [])
+
+    def test_the_water_comes_and_goes(self):
+        flood.lay(self.v, 1, self.lanes[1]["answer"])
+        self.v = Village.from_dict(json.loads(json.dumps(self.v.to_dict())))
+        before = flood.level(self.v)
+        self.v.run(8 * 60)
+        self.assertFalse(flood.is_open(self.v))
+        self.assertGreater(flood.level(self.v), before)
+        with self.assertRaises(ValueError):
+            flood.lay(self.v, 0, [])
+        page = flood.page(self.v)
+        self.assertEqual((page["past"][0]["dry"], page["past"][0]["wet"]), (3, 6))
+        self.assertNotIn("answer", page["lanes"][0])
+        self.v.run(DAY)
+        self.assertEqual((flood.level(self.v), flood.page(self.v)["on"]), (0, False))
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4516,7 +4584,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
