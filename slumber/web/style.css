@@ -660,3 +660,11 @@ canvas.sky.held { cursor: grabbing; }
 .bowl span { flex: 1; text-align: center; }
 .bowl .action { min-width: 46px; font-size: 20px; line-height: 1.1; }
 .marks.wide { max-width: none; }
+
+/* The treasure map */
+.strips { display: flex; margin: 10px 0; }
+.strip { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.strip canvas { display: block; width: 113.44%; margin-left: -6.72%; transform: rotate(var(--turn, 0deg)); transition: transform .2s; }
+.strip[aria-pressed="true"] { position: relative; z-index: 1; }
+.strip[aria-pressed="true"] canvas { transform: translateY(-9px) rotate(var(--turn, 0deg)); filter: drop-shadow(0 6px 5px #0008) brightness(1.08); }
+@media (prefers-reduced-motion: reduce) { .strip canvas { transition: none; } }

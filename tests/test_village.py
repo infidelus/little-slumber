@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4082,6 +4082,86 @@ class TheBakeOff(unittest.TestCase):
         self.assertEqual((past["place"], len(past["table"])), (0, 5))
 
 
+class TheTreasureMap(unittest.TestCase):
+    """Five strips of paper, a door, some paces and a spade."""
+    WHOLE = [[i, False] for i in range(5)]
+
+    def setUp(self):
+        self.v = Village(3, date(2027, 6, 3), warm_up=3)
+        self.now = treasure.current(self.v)
+
+    def follow(self, now):
+        """Do what the map says, from the words alone."""
+        start = next(d for d, text in treasure.DOORS.items() if text in now["text"])
+        x, y = self.v.map.places[start]["door"]
+        size = 0.5 if "two of my paces" in now["text"] else 2 if "is two of anybody" in now["text"] else 1
+        ways = {text: way for way, both in treasure.SAID.items() for text in both}
+        found = re.findall(r"(\w+) paces? (" + "|".join(sorted(ways, key=len, reverse=True)) + ")", now["text"])
+        self.assertEqual(len(found), 4, now["text"])
+        for many, text in found:
+            n = (int(many) if many.isdigit() else words.NUMBERS.index(many)) * size
+            self.assertEqual(n, int(n))
+            x, y = x + treasure.WAYS[ways[text]][0] * int(n), y + treasure.WAYS[ways[text]][1] * int(n)
+        return [x, y]
+
+    def test_the_words_always_lead_to_the_treasure(self):
+        for seed in range(25):
+            self.v.seed, self.v.treasure = seed, None
+            for _ in range(4):
+                treasure._find(self.v)
+                now = treasure.current(self.v)
+                self.assertEqual(self.follow(now), now["spot"])
+                self.assertTrue(treasure._land(self.v, *now["spot"]))
+                self.assertNotEqual(now["strips"], self.WHOLE)
+
+    def test_the_page_does_not_give_it_away(self):
+        page = treasure.page(self.v)
+        self.assertFalse({"spot", "start", "item"} & set(page))
+        self.assertNotIn("spot", treasure.on_the_map(self.v))
+
+    def test_it_has_to_be_mended_first(self):
+        with self.assertRaises(ValueError):
+            treasure.dig(self.v, *self.now["spot"])
+        for strips in (None, [], self.WHOLE[:4], self.WHOLE[::-1], [[i, True] for i in range(5)], [[i, 0] for i in range(5)], [[float(i), False] for i in range(5)]):
+            with self.assertRaises(ValueError):
+                treasure.mend(self.v, strips)
+        self.assertFalse(self.now["mended"])
+
+    def test_digging_it_up(self):
+        treasure.mend(self.v, self.WHOLE)
+        self.v = Village.from_dict(json.loads(json.dumps(self.v.to_dict())))
+        found, said = treasure.dig(self.v, *treasure.current(self.v)["spot"])
+        self.assertTrue(found, said)
+        self.assertIsNone(treasure.current(self.v))
+        self.assertEqual(self.v.museum["shelf"][-1]["name"], treasure.page(self.v)["past"][0]["name"])
+        self.v.run((treasure.AGAIN + 1) * DAY)
+        self.assertEqual(treasure.current(self.v)["n"], 1)
+        self.assertRegex(treasure.current(self.v)["text"], "legs|small")
+
+    def test_four_holes_a_day_and_none_in_the_road(self):
+        treasure.mend(self.v, self.WHOLE)
+        for x, y in ((None, 3), (3, "4"), (True, 3), (3.0, 3), (-1, 3), (900, 3)):
+            with self.assertRaises(ValueError):
+                treasure.dig(self.v, x, y)
+        seen = set()
+        for y, row in enumerate(self.v.map.rows()):
+            for x, ground in enumerate(row):
+                if ground != "." and ground not in seen:
+                    seen.add(ground)
+                    with self.assertRaises(ValueError):
+                        treasure.dig(self.v, x, y)
+        self.assertEqual(seen, set(treasure.REFUSED))
+        grass = [(x, y) for y, row in enumerate(self.v.map.rows()) for x, g in enumerate(row) if g == "." and [x, y] != self.now["spot"]]
+        for x, y in grass[:treasure.HOLES]:
+            self.assertFalse(treasure.dig(self.v, x, y)[0])
+        with self.assertRaises(ValueError):
+            treasure.dig(self.v, *grass[50])
+        self.v.run(DAY)
+        with self.assertRaises(ValueError):
+            treasure.dig(self.v, *grass[0])
+        self.assertFalse(treasure.dig(self.v, *grass[50])[0])
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -4436,7 +4516,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
