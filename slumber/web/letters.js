@@ -51,7 +51,7 @@ async function drawLetters(said) {
     el("p", { className: "quiet" }, "Write to anybody you like. They will write back by the next post", d.postie ? [", which is brought by ", link(d.postie)] : "", ". There is none on a Sunday."), form,
     d.letters.length ? el("h3", {}, "Your letters") : null,
     d.letters.map(l => !l.answer ? el("div", { className: "line" }, el("time", {}, `Posted ${l.sent}`), "To ", link(l.to), ". No answer yet.") : l.id === opened ? sheet(l, open)
-      : el("div", { className: "line" + (l.read ? "" : " big") }, el("time", {}, `Came ${l.came}`), el("button", { className: "link", onclick: () => open(l) }, l.answer.returned ? `Your letter to ${l.to.name}, returned` : `A letter from ${l.to.name}`), l.read ? "" : ", not opened yet")));
+      : el("button", { className: "unopened" + (l.read ? " slit" : ""), onclick: () => open(l) }, stampOn(l.came), l.answer.returned ? [el("s", {}, l.to.name), el("b", {}, "Return to sender")] : [el("b", {}, "You,"), el("span", {}, world.names.village)], el("small", {}, `${l.answer.returned ? `Your letter to ${l.to.name}, returned` : `From ${l.to.name}`}. Came ${l.came}.${l.read ? "" : " Not opened yet."}`))));
 }
 let opened = 0;
 

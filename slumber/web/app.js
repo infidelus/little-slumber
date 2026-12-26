@@ -187,12 +187,6 @@ function meddler(p) {
   return box;
 }
 
-async function drawRegister() {
-  const lines = await get("register"); let year = null; tab = "register"; content.scrollTop = 0;
-  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish register"),
-    el("p", { className: "quiet" }, "Arrivals, weddings, births, farewells and high days, for as long as the village has been going."),
-    lines.map(l => [l.year !== year ? el("h3", {}, String(year = l.year)) : null, el("div", { className: "line" }, el("time", {}, l.date), l.text)]).flat());
-}
 
 function tableOf(rows, head, bold) {
   return el("table", {}, head ? el("tr", {}, head.map(h => el("th", {}, h))) : null,

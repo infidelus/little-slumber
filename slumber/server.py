@@ -1255,6 +1255,25 @@ def register(keeper, query):
                  text=l["text"]) for l in v.annals[::-1]]
 
 
+def households(keeper, query):
+    """Every cottage: who lives there, and who used to."""
+    v, found = keeper.village, []
+    today = v.today()
+    for home, place in v.map.places.items():
+        if not home.startswith("home"):
+            continue
+        people = sorted((p for p in v.living() if p.home == home and not p.guest), key=lambda p: p.born)
+        before = {}
+        for p in v.people.values():
+            if not p.alive and p.home == home and not p.guest and not p.visiting:
+                group = before.setdefault((p.left, p.moved), dict(moved=p.moved, year=v.date_of(p.left).year, people=[]))
+                group["people"].append(dict(id=p.id, name=p.name))
+        found.append(dict(id=home, name=v.place_name(home), before=[before[key] for key in sorted(before, reverse=True)],
+                          people=[dict(id=p.id, name=p.name, age=p.age(today), title=p.title(today), coat=p.coat, hat=p.hat, height=p.height)
+                                  for p in people]))
+    return sorted(found, key=lambda h: h["name"])
+
+
 def league(keeper, query):
     v = keeper.village
     now = sport.current_league(v)
@@ -1443,7 +1462,7 @@ def go_back(keeper, body):
 
 
 GET = {"/api/fog": lost_in_it, "/api/leaks": drip_drip, "/api/kite": in_the_wind, "/api/favours": at_the_door, "/api/seaside": on_the_beach, "/api/tune": stuck_in_the_head, "/api/raft": boatyard, "/api/beast": the_beast, "/api/darts": dartboard, "/api/sheep": far_field, "/api/desk": editors_desk, "/api/walling": the_gap, "/api/asking": by_the_road, "/api/yearahead": year_ahead, "/api/straw": scarecrows, "/api/bounds": parish, "/api/jumble": stall, "/api/sportsday": sports_page, "/api/flood": lanes, "/api/treasure": chart, "/api/bakeoff": kitchen, "/api/pig": pig_page, "/api/powercut": in_the_dark, "/api/bestkept": bestkept_page, "/api/breakfast": breakfast_page, "/api/crib": crib_table, "/api/drawing": drawing_class, "/api/concert": bandstand, "/api/callers": doorstep, "/api/band": band_page, "/api/horoscope": horoscope_page, "/api/supper": supper_page, "/api/stars": sky_page, "/api/chart": star_chart, "/api/wireless": wireless_page, "/api/dominoes": domino_table, "/api/crossword": crossword_page, "/api/maypole": maypole_page, "/api/bonfire": bonfire_page, "/api/album": photographs, "/api/hopes": porch, "/api/marsh": marsh_page, "/api/counter": shop_counter, "/api/wassail": orchard_page, "/api/football": match_page, "/api/bells": tower, "/api/museum": museum_cabinet, "/api/jigsaw": jigsaw_table, "/api/diaries": diary_shelf, "/api/pancakes": race_page, "/api/eggs": egg_page, "/api/fete": fete_page, "/api/skating": rink_page, "/api/snowman": snow_page, "/api/letters": letter_box, "/api/today": worth_doing, "/api/fishing": river, "/api/council": chamber, "/api/cats": all_cats, "/api/annual": yearbook, "/api/listen": listen, "/api/allotments": plots, "/api/why": why, "/api/visits": visits, "/api/panto": panto, "/api/world": world, "/api/state": state, "/api/people": roll, "/api/person": person,
-       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
+       "/api/gossip": rumours, "/api/paper": paper, "/api/case": case, "/api/stranger": visitor, "/api/presents": presents, "/api/churchyard": churchyard, "/api/others": others, "/api/you": you, "/api/quiz": quiz_paper, "/api/register": register, "/api/households": households, "/api/bonds": bonds, "/api/league": league, "/api/notebook": notebook,
        "/api/sayable": sayable, "/api/welcome": welcome}
 POST = {"/api/fog": found_a_door, "/api/leaks": under_the_drips, "/api/kite": hold_the_string, "/api/favours": oblige, "/api/seaside": who_is_that, "/api/tune": where_from, "/api/raft": launch, "/api/beast": name_the_beast, "/api/darts": throw_a_dart, "/api/sheep": lie_down, "/api/desk": to_the_printer, "/api/walling": mend_the_gap, "/api/asking": give_directions, "/api/straw": good_morning, "/api/bounds": with_sticks, "/api/jumble": mind_the_stall, "/api/sportsday": hold_the_tape, "/api/flood": sandbags, "/api/treasure": with_a_spade, "/api/bakeoff": in_the_oven, "/api/pig": after_the_pig, "/api/powercut": by_candlelight, "/api/bestkept": tidy_up, "/api/breakfast": arrange_the_breakfast, "/api/crib": crib_move, "/api/drawing": with_a_crayon, "/api/concert": baton, "/api/callers": open_the_door, "/api/band": strike_up_the_band, "/api/horoscope": have_them_done, "/api/supper": seat_somebody, "/api/stars": point_at, "/api/wireless": turn_the_dial, "/api/dominoes": domino_move, "/api/crossword": crossword_move, "/api/maypole": strike_up, "/api/bonfire": bonfire_move, "/api/album": camera, "/api/hopes": see_to_it, "/api/marsh": walk_the_marsh, "/api/counter": hand_over, "/api/wassail": sing_to_tree, "/api/football": penalties, "/api/bells": ring, "/api/museum": museum_visitor, "/api/jigsaw": jigsaw_move, "/api/diaries": read_diary, "/api/pancakes": run_with_pan, "/api/eggs": pick_up_egg, "/api/fete": have_a_go, "/api/skating": take_to_the_ice, "/api/snowman": dress_up, "/api/letters": correspond, "/api/cracker": cracker, "/api/fishing": angle, "/api/council": address, "/api/allotments": dig, "/api/travel": travel, "/api/panto": direct, "/api/speed": set_speed, "/api/ask": ask, "/api/accuse": accuse, "/api/new": new_village, "/api/back": go_back, "/api/bring": bring, "/api/movein": move_in, "/api/moveout": move_out, "/api/go": outing, "/api/talk": talk, "/api/dog": dog, "/api/presents": choose_present, "/api/quiz": quiz_answer, "/api/meddle": meddle, "/api/spot": spot, "/api/theory": theorise}
 

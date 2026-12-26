@@ -43,6 +43,8 @@ There are [pictures](PICTURES.md) as well.
 
 ## Join in, on any day
 
+- **Look somebody up.** The parish register has everything that has happened, and a page for every cottage, with whoever
+  lives there stood outside it, and a note of whoever lived there before them.
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
   is best not to complain to a child about the ducks.
 - **Ring the bells.** There is a spare rope in the church tower. Try rounds first, and then a plain

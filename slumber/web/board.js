@@ -52,7 +52,7 @@ const NOTICES = [
     ["map", "A map to keep", "To print, and put on the wall.", () => openWallMap()],
     ["league", "The league", "How the football or the cricket is going, and who to blame.", () => drawLeague()],
     ["notebook", "Nature notebook", "Everything with fur, feathers or fins that has been seen.", () => drawNotebook()],
-    ["register", "Parish register", "Who has arrived, who has married, and who has gone.", () => drawRegister()],
+    ["register", "Parish register", "Who has arrived, who has married, who has gone, and who lives where.", () => drawRegister()],
     ["cats", "The cats", "Where they really have their dinner, and how often.", () => drawCats()],
     ["annual", "The year", "What happened, month by month, with prizes.", () => drawAnnual()],
   ]],
