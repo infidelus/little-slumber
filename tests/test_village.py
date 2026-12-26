@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5945,6 +5945,98 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class AfterTheRain(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 6, 21), warm_up=1)
+        self.sky("clear", "rain", "clear")
+
+    def sky(self, before, am, pm, **other):
+        self.v.weather.update(dict(am=am, pm=pm, snow=0, frozen=False, temp=15), **other)
+        self.v.almanac_log[-1].update(pm=before)
+
+    def at(self, minute):
+        self.v.minute = self.v.minute // DAY * DAY + minute
+
+    def lucky(self, village=None):
+        """A day on which there is one, if the weather allows."""
+        v = village or self.v
+        while not rainbow.when(v):
+            v.minute += DAY
+        return rainbow.when(v)
+
+    def test_puddles_fill_and_dry(self):
+        self.at(12 * 60)
+        full = rainbow.wetness(self.v)
+        self.assertGreater(full, .8)
+        self.assertGreater(len(rainbow.puddles(self.v)), 15)
+        self.at(15 * 60)
+        self.assertTrue(0 < rainbow.wetness(self.v) < full)
+        self.at(20 * 60)
+        self.assertEqual((rainbow.wetness(self.v), rainbow.puddles(self.v)), (0, []))
+        self.sky("storm", "clear", "clear")
+        self.at(30)
+        self.assertGreater(rainbow.wetness(self.v), .8)                          # it rained in the night
+        self.sky("rain", "rain", "rain", frozen=True)
+        self.assertEqual(rainbow.wetness(self.v), 0)
+
+    def test_there_is_never_one_at_noon_in_june(self):
+        start, end = self.lucky()
+        self.assertTrue(15 * 60 < start < end)
+        self.assertLess(rainbow._height(self.v, start), 42)
+        self.assertGreater(rainbow._height(self.v, start - 3), 42)
+        self.assertAlmostEqual(rainbow._height(self.v, 13 * 60 + 6), 90 - 52.6 + 23.4, delta=1)
+        winter = Village(4, date(2027, 11, 21), warm_up=1)
+        winter.weather.update(am="rain", pm="clear", snow=0, frozen=False)
+        self.assertEqual(self.lucky(winter)[0], 13 * 60 + 5)
+
+    def test_it_needs_rain_and_then_none(self):
+        for before, am, pm in (("clear", "clear", "clear"), ("clear", "rain", "rain"), ("rain", "rain", "storm"), ("rain", "fog", "clear")):
+            self.sky(before, am, pm)
+            for _ in range(12):
+                self.v.minute += DAY
+                self.assertIsNone(rainbow.when(self.v))
+
+    def test_going_to_the_end(self):
+        v = self.v
+        start, end = self.lucky()
+        self.at(start - 1)
+        with self.assertRaises(ValueError):
+            rainbow.look(v, v.minute // DAY, 0)
+        self.at(start + 5)
+        before = v.dumps()
+        d = rainbow.page(v)
+        self.assertEqual((v.dumps(), d["out"], d["goes"]), (before, True, 0))
+        places = [rainbow.on_the_map(v)["at"]]
+        for wrong in ((d["day"], 1), (d["day"] - 1, 0), (True, 0), ("x", None)):
+            with self.assertRaises(ValueError):
+                rainbow.look(v, *wrong)
+        for goes in range(rainbow.MOVES):
+            self.assertEqual(rainbow.look(v, d["day"], goes)["found"], "")
+            places.append(rainbow.on_the_map(v)["at"])
+        self.assertEqual(len({tuple(p) for p in places}), rainbow.MOVES + 1)
+        got = rainbow.look(v, d["day"], rainbow.MOVES)
+        self.assertIn(got["found"], rainbow.POT)
+        self.assertIn(got["found"], v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            rainbow.look(v, d["day"], rainbow.MOVES)
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(rainbow.page(again), rainbow.page(v))
+        self.assertEqual(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "rainbow")["text"], "Went to the end of one rainbow")
+        v.minute += DAY
+        self.assertEqual((rainbow.page(v)["found"], rainbow.page(v)["total"]), ("", 1))
+
+    def test_jumping_in_them(self):
+        v, most = Village(4, date(2027, 4, 3), warm_up=0), 0                    # the Easter holidays
+        for _ in range(4 * DAY // 5):
+            v.weather.update(am="rain", pm="cloud", snow=0, frozen=False, temp=11)
+            v.run(5)
+            jumping = [p for p in v.living() if p.activity == rainbow.JUMPING and p.place == "green"]
+            most = max(most, len(jumping))
+            for p in jumping:
+                self.assertGreaterEqual(p.age(v.today()), 4)
+        self.assertGreater(most, 2)
+
+
 class WhatGoesPast(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 8, 2), warm_up=0)                         # a Monday
@@ -6997,7 +7089,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

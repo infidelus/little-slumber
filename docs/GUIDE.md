@@ -56,6 +56,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Go to the end of the rainbow.** There is one when the rain stops and the sun is low enough. It moves when you get close, but it gets
+  tired. In the meantime there are puddles, and children in them.
 - **Watch the road.** There is a bus three times a day, which is usually late, a milk float before breakfast, a mobile library on
   Wednesdays, and an ice-cream van when it is hot. The bins go out on a Wednesday night. People go to town on the bus, and
   come home with the shopping, and there is a queue for the van. Click on anything with wheels for the timetable.
