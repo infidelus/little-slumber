@@ -50,6 +50,7 @@ def entries(v):
     return [
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
+        ("hapenny", *_said((v.hapenny or {"won": 0})["won"], f"Won {_many((v.hapenny or {'won': 0})['won'], 'game')} of shove ha’penny", (v.hapenny or {"won": 0})["won"] >= 5), "for five wins", "There is a jam jar in the pub, with five halfpennies in it"),
         ("tin", *_said((v.tin or {"dug": 0})["dug"], f"Dug up {_many((v.tin or {'dug': 0})['dug'], 'tin')}", (v.tin or {"longest": 0})["longest"] >= max(tin.YEARS)), "for one that had been down there for ten years", "Somebody has an empty biscuit tin, and a spade"),
         ("mole", *_said((v.mole or {"caught": 0})["caught"], f"Found {_many((v.mole or {'caught': 0})['caught'], 'mole')}", (v.mole or {"star": False})["star"]), f"for finding one with {words.NUMBERS[mole.GOOD]} sticks, and no help", "Somebody is making a mess of the green"),
         ("dreams", *_said((v.dreams or {"had": 0})["had"], f"Had {_many((v.dreams or {'had': 0})['had'], 'dream')}", len((v.dreams or {"seen": []})["seen"]) == len(dreams.SCENES)), "for having had every sort of dream there is", "Something from your sleep"),

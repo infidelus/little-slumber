@@ -9,7 +9,7 @@ You will have a dream, too (see dreams.py), and that is all that the village eve
 The Keeper, in server.py, does the winding.
 """
 
-from . import dreams, beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tin, tune, walling, yearahead
+from . import dreams, beast, crib, darts, dominoes, flood, hapenny, marsh, powercut, sheep, tin, tune, walling, yearahead
 
 DAY = 1440
 LONGEST = 400                  # days, and then you wake up whatever happens
@@ -74,12 +74,12 @@ def _worth_waiting(village):
     if dominoes._why_not(village) and not darts._stolen(village):
         pages["darts"] = "evening"
     if dominoes._why_not(village):
-        pages.update(dominoes="evening", crib="evening")
-    return {page: when for page, when in pages.items() if not (page in ("dominoes", "crib") and _playing(village, page))}
+        pages.update(dominoes="evening", crib="evening", hapenny="evening")
+    return {page: when for page, when in pages.items() if not (page in ("dominoes", "crib", "hapenny") and _playing(village, page))}
 
 
 def _playing(village, page):
-    game = (dominoes if page == "dominoes" else crib).current(village)
+    game = {"dominoes": dominoes, "crib": crib, "hapenny": hapenny}[page].current(village)
     return bool(game and not game["done"])
 
 

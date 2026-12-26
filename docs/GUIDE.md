@@ -57,6 +57,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Shove a halfpenny.** The slate is on the table by the window in the pub. Press and hold, and the longer you hold the harder it goes. Two
+  chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
 - **Find the mole.** From late January to the end of April there is another molehill on the green every morning. Push a stick into the grass, listen

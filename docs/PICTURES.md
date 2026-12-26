@@ -55,3 +55,4 @@
 | ![Seven sheep, six lambs and a hole in the fence](lambs.jpg) | ![A valentine with no name on it, and eight people it might be for](valentines.jpg) |
 | ![Sixteen things that you might dream about](dreams.jpg) | ![Listening for a mole with a stick](mole.jpg) |
 | ![Three generations of one family, in the parish register](families.jpg) | ![An old photograph, and what became of everybody in it](tin.jpg) |
+| ![Shove ha’penny, in the pub](hapenny.jpg) | |

@@ -24,6 +24,7 @@ const NOTICES = [
   ]],
   ["In the pub", [
     ["darts", "Darts", "Down from 301. Mind the clock.", () => drawDarts()],
+    ["hapenny", "Shove ha’penny", "Five coins, seven beds, and the flat of your hand.", () => drawHapenny()],
     ["dominoes", "Dominoes", "Fives and threes, against whoever is in. Watch the pegs.", () => drawDominoes()],
     ["crib", "Cribbage", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
     ["jigsaw", "The jigsaw", "It is the village, in bits. Other people have been at it.", () => drawJigsaw()],

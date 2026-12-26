@@ -17,7 +17,7 @@ async function drawNap() {
 }
 
 /* Some pages are about something that is months away, or shut until the morning. Offer to sleep until then. */
-const YEARLY = () => ANNUALS.map(([key]) => key), SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib"];
+const YEARLY = () => ANNUALS.map(([key]) => key), SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny"];
 function offerNap() {
   const here = tab, first = content.firstElementChild; if (chosen || !first || !(YEARLY().includes(here) || SHUT_AT_NIGHT.includes(here))) return;
   get("nap").then(d => {

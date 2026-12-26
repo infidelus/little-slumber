@@ -987,3 +987,7 @@ button.sheepcard { cursor: pointer; }
 .keepsake p { margin: 3px 0 0; } .keepsake > div:first-child, .wholerow { grid-column: 1 / -1; }
 .oldphoto { display: block; width: 100%; height: auto; margin: 4px 0 10px; border: 7px solid #fbf4e0; box-shadow: 0 3px 10px #0006; box-sizing: border-box; }
 .keepsake.note { padding: 12px 14px; color: var(--ink); background: #f3ead0; border-radius: 3px; font: italic 18px/1.35 Fell, Georgia, serif; overflow-wrap: anywhere; }
+
+/* Shove ha'penny */
+.shoving { touch-action: none; cursor: grab; }
+.shoving:active { cursor: grabbing; }

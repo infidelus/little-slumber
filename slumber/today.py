@@ -11,13 +11,13 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import lambs, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import lambs, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "kite", "leaks", "darts", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "kite", "leaks", "darts", "hapenny", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -121,6 +121,11 @@ def everything(village):
         add(54, f"You want {arrows['left'][0]} at darts, and {village.people[arrows['who']].first} is holding your drink.", "Throw", "darts")
     elif now >= 18 * 60 and not darts.page(village)["why"]:
         add(44, "Nobody is using the dartboard in the pub.", "Have a throw", "darts")
+    coins = hapenny.current(village)
+    if coins and not coins["done"]:
+        add(53, f"{village.people[coins['who']].first} has put a beer mat on the ha’penny board, to save your place.", "Give it a shove", "hapenny")
+    elif now >= 18 * 60 and not dominoes._why_not(village):
+        add(43, "There are five old halfpennies in a jam jar in the pub, next to a slate.", "Give one a shove", "hapenny")
 
     if fog.is_open(village):
         add(84, f"There is somebody out in the fog, saying “Hello?” It is {fog.page(village)['who']}.", "Go and find them", "fog")

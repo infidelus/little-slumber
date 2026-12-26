@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,108 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class ShoveHapenny(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 12), warm_up=1)
+        self.v.run(DAY + 19 * 60 + 35 - self.v.minute % DAY)
+        self.assertTrue(dominoes.here(self.v))
+
+    def middle(self, bed):
+        """How hard to shove it, for the middle of a bed."""
+        return round((hapenny.FIRST + (bed + .5) * hapenny.BED) * hapenny.HARDEST / hapenny.FURTHEST)
+
+    def test_which_bed(self):
+        self.assertEqual([hapenny.bed_of(y) for y in (99, 111, 112, 119, 126, 127, 138, 150, 353, 354, 366, 400)], [None, None, 0, 0, 0, None, None, 1, 6, 6, None, None])
+
+    def test_sliding(self):
+        for far in (100, 200.5, 340):
+            coins, film, touched = hapenny.slide([], 80, far)
+            self.assertAlmostEqual(coins[0][1], far, delta=3)
+            self.assertEqual((coins[0][0], touched, film[-1][0]), (80, False, [80, round(coins[0][1])]))
+        self.assertEqual(hapenny.slide([], 80, 560)[0], [None])                  # on the floor
+        coins, _, touched = hapenny.slide([[80, 200]], 80, 300)                  # one on to another
+        self.assertTrue(touched)
+        self.assertGreater(coins[0][1], 220)
+        self.assertLess(coins[1][1], coins[0][1])
+        coins, _, _ = hapenny.slide([[88, 200]], 80, 420)                        # and off to one side
+        self.assertGreater(coins[0][0], 90)
+        self.assertLess(coins[1][0], 80)
+        dice = random.Random(3)
+        for _ in range(60):
+            coins = []
+            for _ in range(5):
+                coins, _, _ = hapenny.slide(coins, dice.randint(12, 288), dice.randint(112, 470))
+            here = [c for c in coins if c]
+            self.assertTrue(all(12 <= x <= 288 and y <= hapenny.END + 12 for x, y in here))
+            self.assertTrue(all(math.dist(a, b) > 23 for a, b in itertools.combinations(here, 2)))
+
+    def test_chalking_up(self):
+        first = [50, hapenny.FIRST + 19]
+        chalks = [[0] * 7, [0] * 7]
+        self.assertEqual(hapenny._chalk(chalks, 0, [first, [90, 119], [130, 119], None, [170, 138]]), (2, 1))
+        self.assertEqual((chalks[0][0], chalks[1][0]), (2, 1))
+        chalks = [[2] * 7, [1] + [2] * 6]
+        self.assertEqual(hapenny._chalk(chalks, 0, [first]), (0, 0))             # nobody is given the one that wins
+        self.assertEqual(chalks[1][0], 1)
+
+    def test_what_you_cannot_do(self):
+        v = self.v
+        before = v.dumps()
+        self.assertEqual((hapenny.page(v)["game"], v.dumps()), (None, before))
+        for wrong in (lambda: hapenny.shove(v, 0, 100, 300), lambda: hapenny.stop(v), lambda: hapenny.start(v, "p999"), lambda: hapenny.start(v, ["p1"])):
+            with self.assertRaises(ValueError):
+                wrong()
+        hapenny.start(v)
+        before = v.dumps()
+        for n, x, hard in ((1, 100, 300), (0, 11, 300), (0, 289, 300), (0, 100, 1001), (0, 100, -1), (0, "100", 300), (0, 100, 3.5), (False, 100, 300), (0, True, 300), (0, None, None)):
+            with self.assertRaises(ValueError):
+                hapenny.shove(v, n, x, hard)
+        with self.assertRaises(ValueError):
+            hapenny.start(v)
+        self.assertEqual(v.dumps(), before)
+
+    def test_a_go(self):
+        v = self.v
+        hapenny.start(v)
+        got = hapenny.shove(v, 0, 100, 60)                                       # not as far as the line
+        self.assertEqual((got["back"], hapenny.page(v)["game"]["coins"]), (True, []))
+        self.assertIsNone(hapenny.shove(v, 1, 100, 1000)["film"][-1][0])         # and much too far
+        for n in range(3):
+            self.assertNotIn("yours", hapenny.shove(v, 2 + n, 40 + 50 * n, self.middle(n)))
+        again = Village.from_dict(json.loads(v.dumps()))
+        got = hapenny.shove(v, 5, 250, self.middle(3))
+        self.assertEqual(hapenny.shove(again, 5, 250, self.middle(3)), got)      # and it would have been the same tomorrow
+        game = hapenny.page(v)["game"]
+        self.assertEqual((got["yours"], got["chalks"][0], game["coins"], len(game["last"])), ("You get four. " + got["yours"].split(". ", 1)[1], [1, 1, 1, 1, 0, 0, 0], [], 5))
+        self.assertEqual(got["chalks"][1], [0] * 7)
+        self.assertEqual(len(game["theirs"]), 5)
+        self.assertEqual(game["theirs"][-1][-1], [[round(c[0]), round(c[1])] if c else None for c in game["their_coins"]])
+        self.assertEqual(sum(sum(side) for side in game["chalks"]) - 4, sum(1 for c in game["their_coins"] if c and hapenny.bed_of(c[1]) is not None))
+
+    def play(self, v, aim):
+        n = 0
+        while not hapenny.page(v)["game"]["done"]:
+            game = hapenny.page(v)["game"]
+            hapenny.shove(v, n, 30 + 55 * len(game["coins"]), aim(game))
+            n += 1
+        return hapenny.page(v)
+
+    def test_winning_and_losing(self):
+        v = self.v
+        hapenny.start(v)
+        d = self.play(v, lambda game: self.middle(next((bed for bed in range(7) if game["chalks"][0][bed] + sum(hapenny.bed_of(c[1]) == bed for c in game["coins"] if c) < 2), 0)))
+        self.assertEqual((d["won"], d["lost"], d["best"], d["game"]["won"], d["game"]["chalks"][0]), (1, 0, 3, "you", [2] * 7))
+        self.assertIn("shove ha’penny", v.chronicle[-1]["text"])
+        self.assertTrue(d["there"])
+        self.assertEqual(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "hapenny")["text"], "Won one game of shove ha’penny")
+        hapenny.start(v)
+        d = self.play(v, lambda game: 1000)
+        self.assertEqual((d["won"], d["lost"], d["game"]["won"]), (1, 1, "them"))
+        hapenny.start(v)
+        hapenny.stop(v)
+        self.assertIsNone(hapenny.page(v)["game"])
+
+
 class TheTin(unittest.TestCase):
     ALL = ["photo", "guess", "names", "paper"]
 
@@ -6526,7 +6628,7 @@ class HavingANap(unittest.TestCase):
         v.run(120)
         before, d = v.dumps(), nap.page(v)
         self.assertEqual(v.dumps(), before)
-        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening"))
+        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening", hapenny="evening"))
         for wrong in ("christmas", "", None, 3, ["fete"], {}):
             with self.assertRaises(ValueError):
                 nap.begin(v, wrong)
@@ -7949,7 +8051,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
