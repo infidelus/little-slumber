@@ -577,6 +577,7 @@ function frame(time) {
   if (state.frozen) scratches(pen); else ducks(time);
   for (const [name, x, y, colour] of state.cats) animal((x + .5) * CELL, (y + .8) * CELL, colour, .85, time, false);
   treasureAbout(pen, time); strawAbout(pen, time); wallAbout(pen); sheepAbout(pen, time); vanAbout(pen, time); beastAbout(pen); pigAbout(pen, time); hiddenEggs(pen); untidiness(pen, time);
+  washingAbout(pen, time);
   if (state.guy) guyOnMap();
   if (state.concert) bandOnMap(time);
   if (state.snowman) { const [x, y] = snowmanSpot(); pen.save(); pen.translate(x, y); pen.scale(1.05, 1.05); snowmanOn(pen, state.snowman); pen.restore(); }
@@ -795,7 +796,7 @@ function under([x, y]) {
   if (state.concert) { const [a, b] = standSpot(); if (Math.abs(x - a) < 52 && y < b + 8 && y > b - 62) return { concert: true }; }
   if (state.guy) { const [a, b] = guySpot(); if (Math.abs(x - a) < 14 && y < b + 4 && y > b - 36) return { guy: true }; }
   if (state.snowman) { const [a, b] = snowmanSpot(); if (Math.abs(x - a) < 13 && y < b + 4 && y > b - 38) return { snowman: true }; }
-  const thing = builtAt(x, y); if (thing) return { thing };
+  const thing = builtAt(x, y); if (thing) return { thing }; const line = lineUnder(x, y); if (line) return { line };
   const yard = world.places.churchyard, gx = x - yard.x * CELL, gy = y - yard.y * CELL;
   if (gx > -26 && gx < 26 && gy > -10 && gy < 28) return { yard: true };
   if (x > 43 * CELL && x < 51 * CELL && y > 32 * CELL && y < 39 * CELL) return { plots: true };
@@ -828,6 +829,7 @@ canvas.addEventListener("pointermove", e => {
   else if (hit.rafts) tip.replaceChildren(el("b", {}, "The raft race"), ". Click for a better view");
   else if (hit.beast) tip.replaceChildren(el("b", {}, "Beware of the Beast"), ". Click to see who has seen it");
   else if (hit.straw) tip.replaceChildren(el("b", {}, hit.straw.title), ", a scarecrow. Click for a closer look");
+  else if (hit.line) tip.replaceChildren(el("b", {}, world.places[hit.line].name), " has got its washing out. Click to see some that came down");
   else if (hit.judge) tip.replaceChildren(state.tidy.judge[2]);
   else if (hit.mess) tip.replaceChildren(el("b", {}, "Somebody has left that there."), " Click to pick it up");
   else if (hit.maypole) tip.replaceChildren(el("b", {}, "The maypole"), ". Click to sort out the ribbons");
@@ -845,7 +847,7 @@ canvas.addEventListener("pointermove", e => {
 });
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.line) drawWashing().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
   drag = null;
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);

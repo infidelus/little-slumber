@@ -144,3 +144,22 @@ def page(village):
     return dict(found, done=now["done"], goes=now["goes"], small=SMALL,
                 lots=[dict(things=[dict(kind=k, what=w if k != "hanky" else list(words.HOBBIES).index(w), small=s, name=_called((k, w, s))) for k, w, s in lot["things"]], home=lot["home"] if now["done"] else "") for lot in now["lots"]],
                 doors=[dict(home=d["home"], name=village.place_name(d["home"]), people=[dict(id=p.id, name=p.name, first=p.first, age=p.age(today), coat=p.coat, hat=p.hat, height=p.height, hobby=p.hobby) for p in (people[i] for i in d["people"])]) for d in now["doors"]])
+
+
+# -- and all of the washing that is still where it was put ----------------------------------------
+OUT, IN = 9 * 60, 17 * 60
+DRYING = ("clear", "cloud", "wind")
+
+
+def on_the_map(village):
+    """What is on the line beside each cottage at the moment. Monday is washday, and Sunday isn't."""
+    now, day, today = village.minute % DAY, village.minute // DAY, village.today()
+    if not OUT <= now < IN or village.sky() not in DRYING or village.weather["snow"] or village.is_dark() or today.weekday() == 6:
+        return {}
+    found = {}
+    for home, people in _houses(village).items():
+        dice = random.Random(f"pegs {village.seed} {day} {home}")
+        # Some people are quicker than others at getting it out, and at getting it in again.
+        if (today.weekday() == 0 or dice.random() < .25) and OUT + dice.randrange(75) <= now < IN - dice.randrange(100):
+            found[home] = [[p.coat, p.age(today) < SMALL] for p in people[:4]]
+    return found

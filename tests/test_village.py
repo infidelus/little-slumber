@@ -6008,6 +6008,26 @@ class TheWashing(unittest.TestCase):
                 washing.take(self.v, day, homes)
         self.assertIsNone(self.v.washing)
 
+    def test_washday(self):
+        v = Village(4, date(2027, 5, 17), warm_up=0)                             # a Monday
+        v.run((12 * 60 - v.minute) % DAY)
+        v.weather.update(am="clear", pm="clear", snow=0)
+        before = v.dumps()
+        out = washing.on_the_map(v)
+        self.assertEqual(v.dumps(), before)
+        self.assertEqual(set(out), {p.home for p in v.living()})
+        self.assertTrue(all(1 <= len(line) <= 4 and coat in words.COATS for line in out.values() for coat, _ in line))
+        for wet in ("rain", "drizzle", "storm", "fog", "snow"):
+            v.weather.update(am=wet, pm=wet)
+            self.assertEqual(washing.on_the_map(v), {})
+        v.weather.update(am="clear", pm="clear")
+        v.minute += 9 * 60                                                       # nine at night
+        self.assertEqual(washing.on_the_map(v), {})
+        v.minute += DAY - 9 * 60
+        self.assertLess(len(washing.on_the_map(v)), len(out) // 2 + 2)
+        v.minute += 5 * DAY
+        self.assertEqual((v.today().weekday(), washing.on_the_map(v)), (6, {}))
+
     def test_an_empty_village(self):
         for p in list(self.v.living())[3:]:
             p.alive = False

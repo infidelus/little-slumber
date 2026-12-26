@@ -35,6 +35,32 @@ function washingLine(lot, n) {
   return pic;
 }
 
+/* On the big map, every cottage with a bit of grass beside it has a line of its own. This finds the grass, once. */
+const linePosts = {};
+function postsFor(id) {
+  if (id in linePosts) return linePosts[id];
+  const p = world.places[id], grass = (x, y) => (world.map[y] || "")[x] === ".", taken = Object.keys(BUILT).flatMap(key => builtSpots(key, world.places)), others = Object.values(linePosts).filter(Boolean), rows = [p.y + p.h - 1, p.y + p.h - 2, p.y + p.h];
+  const clear = (x, y) => [0, 1, 2].every(i => grass(x + i, y) && grass(x + i, y - 1)) && !taken.some(([a, b]) => a > (x - 1) * CELL && a < (x + 4) * CELL && b > (y - 1.5) * CELL && b < (y + 2) * CELL) && !others.some(([a, b]) => Math.abs(a - x) < 4 && Math.abs(b - y) < 2);
+  for (const y of rows) for (const x of [p.x + p.w, p.x - 3]) if (clear(x, y)) return linePosts[id] = [x, y];
+  return linePosts[id] = null;
+}
+
+function washingAbout(c, time) {
+  const gale = state.sky === "wind" ? .34 : .12, t = calm || !state.speed ? 0 : time;
+  for (const [id, things] of Object.entries(state.drying)) {
+    const at = postsFor(id); if (!at) continue; const x = at[0] * CELL + 4, y = at[1] * CELL + 13, wide = 40, seed = scatter(at[0], at[1], 6) * 9, sag = (u) => -15 + Math.sin(u * Math.PI) * 2.4;
+    c.save(); c.translate(x, y); c.lineCap = "round"; c.strokeStyle = "#00000026"; c.lineWidth = 2; c.beginPath(); c.moveTo(1, 1.5); c.lineTo(wide + 1, 1.5); c.stroke();
+    c.strokeStyle = "#6b4a2f"; c.lineWidth = 1.7; c.beginPath(); c.moveTo(0, 1); c.lineTo(0, -16); c.moveTo(wide, 1); c.lineTo(wide, -16); c.stroke(); c.strokeStyle = INK; c.lineWidth = .6; c.beginPath(); for (let u = 0; u <= 1; u += .1) c.lineTo(u * wide, sag(u)); c.stroke();
+    things.forEach(([coat, small], i) => {
+      const u = (i + .5) / things.length, k = small ? .62 : 1; c.save(); c.translate(u * wide, sag(u)); c.rotate((state.sky === "wind" ? -.2 : 0) + Math.sin(t / (state.sky === "wind" ? 190 : 640) + i + seed) * gale); c.scale(k, k); c.lineWidth = .7; c.strokeStyle = INK;
+      c.fillStyle = world.coats[coat]; c.beginPath(); c.moveTo(-3, 0); c.lineTo(3, 0); c.lineTo(5.6, 4.6); c.lineTo(3.8, 5.8); c.lineTo(3, 4.2); c.lineTo(3, 9.6); c.lineTo(-3, 9.6); c.lineTo(-3, 4.2); c.lineTo(-3.8, 5.8); c.lineTo(-5.6, 4.6); c.closePath(); c.fill(); c.stroke(); c.restore();
+    });
+    c.restore();
+  }
+}
+
+const lineUnder = (x, y) => Object.keys(state.drying).find(id => { const at = postsFor(id); return at && x > at[0] * CELL + 2 && x < at[0] * CELL + 46 && y > at[1] * CELL - 5 && y < at[1] * CELL + 15; });
+
 const pegs = { day: -1, homes: [] };                // what you have chosen so far, for as long as the page is open
 
 async function drawWashing(said = "") {
