@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,98 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TheMole(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 2, 10), warm_up=1)
+        self.v.weather.update(am="clear", pm="clear", snow=0, frozen=False, temp=8)
+
+    def where(self, v):
+        return mole._path(v, v.minute // DAY)
+
+    def test_when_he_is_about(self):
+        about = []
+        for n in range(365):
+            v = types.SimpleNamespace(today=lambda n=n: date(2027, 1, 1) + timedelta(days=n))
+            if mole.season(v):
+                about.append(v.today())
+        self.assertEqual((about[0], about[-1]), (date(2027, 1, 20), date(2027, 4, 30)))
+        self.assertTrue(mole.is_open(self.v))
+        for hard in (dict(frozen=True), dict(snow=2, frozen=False)):
+            self.v.weather.update(hard)
+            self.assertFalse(mole.is_open(self.v))
+            with self.assertRaises(ValueError):
+                mole.listen(self.v, 0, 0)
+
+    def test_the_way_he_goes(self):
+        for day in range(200):
+            path = mole._path(self.v, day)
+            self.assertEqual((len(path), len(set(path))), (4, 4))
+            self.assertTrue(all(mole._far(a, b) == 1 for a, b in zip(path, path[1:])))
+            self.assertTrue(all(0 <= x < 7 and 0 <= y < 7 for x, y in path))
+
+    def test_listening(self):
+        v, path = self.v, self.where(self.v)
+        before, d = v.dumps(), mole.page(v)
+        self.assertEqual((v.dumps(), d["open"], d["over"], d["hills"], d["at"]), (before, True, False, [], None))
+        for wrong in ((7, 0), (-1, 0), (True, 0), ("1", 0), (None, None), (1.0, 2)):
+            with self.assertRaises(ValueError):
+                mole.listen(v, *wrong)
+        with self.assertRaises(ValueError):
+            mole.ask(v)
+        away = next((x, y) for x in range(7) for y in range(7) if (x, y) not in path)
+        for n in range(8):
+            mole.listen(v, *away)
+            d = mole.page(Village.from_dict(json.loads(v.dumps())))
+            self.assertEqual(d, mole.page(v))
+            self.assertEqual(d["sticks"][-1], [*away, mole._far(path[n // 2], away)])
+            self.assertEqual(d["hills"], [list(p) for p in path[:(n + 1) // 2]])     # you only ever see where he was
+            if n == 2:
+                mole.ask(v)
+            if 2 <= n < 7:
+                self.assertIn(path[(n + 1) // 2], mole.page(v)["might"])
+        self.assertEqual((d["over"], d["found"], d["at"]), (True, False, list(path[3])))
+        with self.assertRaises(ValueError):
+            mole.listen(v, 0, 0)
+        v.run(DAY)
+        self.assertEqual(mole.page(v)["sticks"], [])                             # there is another one in the morning
+
+    def test_finding_him(self):
+        v = self.v
+        self.assertEqual(len(mole.on_the_map(v)), 6)
+        self.assertIn("Far Field", mole.listen(v, *self.where(v)[0])["said"])
+        d = mole.page(v)
+        self.assertEqual((d["found"], d["over"], d["caught"], d["best"], d["star"], d["met"]), (True, True, 1, 1, True, [d["name"]]))
+        self.assertIn("mole", v.chronicle[-1]["text"])
+        self.assertEqual(mole.on_the_map(v), [])                                 # they have been raked flat
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "mole")
+        self.assertEqual((entry["text"], entry["star"]), ("Found one mole", True))
+        v.run(DAY)
+        v.weather.update(snow=0, frozen=False)
+        self.assertEqual(len(mole.on_the_map(v)), 1)
+        elsewhere = next((x, y) for x in range(7) for y in range(7) if (x, y) not in self.where(v))
+        mole.listen(v, *elsewhere)
+        mole.ask(v)
+        mole.listen(v, *self.where(v)[0])
+        self.assertEqual((mole.page(v)["caught"], mole.page(v)["best"]), (2, 1))
+
+    def test_no_star_with_help(self):
+        v, path = self.v, self.where(self.v)
+        mole.listen(v, *next((x, y) for x in range(7) for y in range(7) if (x, y) not in path))
+        mole.ask(v)
+        mole.listen(v, *path[0])
+        self.assertEqual((mole.page(v)["caught"], mole.page(v)["star"]), (1, False))
+
+    def test_the_molehills_are_on_the_green(self):
+        for seed in range(1, 30):
+            v = Village(seed, date(2027, 2, 10), warm_up=0)
+            v.weather.update(snow=0)
+            spots, rows = mole.on_the_map(v), v.map.rows()
+            self.assertEqual(len(spots), 6)
+            self.assertTrue(all(rows[y][x] == "g" for x, y in spots))
+            for x, y in spots:                                                   # and none of them is in the pond, or nearly
+                self.assertNotIn("~", rows[y - 1][x - 1:x + 2] + rows[y][x - 1:x + 2] + rows[y + 1][x - 1:x + 2])
+
+
 class Dreams(unittest.TestCase):
     def test_every_sort_comes_round_once(self):
         v = Village(4, date(2027, 5, 12), warm_up=1)
@@ -6673,8 +6765,8 @@ class WhatGoesPast(unittest.TestCase):
                 v.run(1)
                 now, town = v.minute % DAY, traffic.in_town(v)
                 gone += now == 10 * 60 and len(town)
-                missed += now == 9 * 60 and sum("ran for the bus" in l["text"] for l in v.chronicle[-15:])
                 doing = [p.activity for p in v.living()]
+                missed += doing.count(traffic.MISSED)
                 queued, cones = max(queued, doing.count(traffic.QUEUES["ices"])), max(cones, doing.count(traffic.CONE))
                 if town:
                     self.assertTrue(8 * 60 < now < 18 * 60 + 30, v.clock(v.minute))
@@ -6686,6 +6778,14 @@ class WhatGoesPast(unittest.TestCase):
         self.assertGreater(queued, 2)
         self.assertGreater(cones, 2)
         self.assertGreater(missed, 0)
+
+    def test_it_isnt_always_put_the_same_way(self):
+        for ways in (traffic.MISSING_IT, traffic.SHOPPING):
+            for seed in (4, 21):
+                v = Village(seed, date(2027, 6, 21), warm_up=0)
+                said = [traffic._turn(v, ways, day).format(a="Bob", x="a mop", y="a cactus") for day in range(300, 300 + len(ways))]
+                self.assertEqual(len(set(said)), len(ways))
+                self.assertTrue(all("Bob" in line and "{" not in line for line in said))
 
     def test_the_bus_stop_is_on_the_road(self):
         for seed in range(1, 30):
@@ -7650,7 +7750,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

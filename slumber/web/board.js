@@ -13,6 +13,7 @@ const NOTICES = [
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
     ["chorus", "The dawn chorus", "Five birds on a tape. Say who they are, by ear or by eye.", () => drawChorus()],
     ["ride", "The number 12", "All the way round on the bus. Remember who got on, and what with.", () => drawRide()],
+    ["mole", "The mole", "Eight sticks, one ear, and somebody underneath who can hear you, too.", () => drawMole()],
     ["sweeping", "The leaves", "A broom, a minute, and the wind. Look for hedgehogs before you jump.", () => drawSweeping()],
     ["rainbow", "The end of the rainbow", "When the rain stops, and the sun is low. It moves.", () => drawRainbow()],
     ["washing", "The washing", "It blew down in the night. Five lines of it, and five front doors.", () => drawWashing()],

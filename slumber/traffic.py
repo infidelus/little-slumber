@@ -129,7 +129,16 @@ QUEUES = {"ices": "queueing for an ice cream", "library": "choosing a library bo
 CONE = "eating an ice cream"
 WANTED = ["a new kettle", "some light bulbs", "a pair of sensible shoes", "a birthday card", "a mop", "some curtain hooks", "a hat", "a hot-water bottle", "some batteries", "a new plug"]
 BOUGHT = ["a trifle bowl", "a garden gnome, reduced", "eleven tea towels", "a set of fish knives", "an umbrella stand, but no umbrella", "a very large cheese", "two left slippers", "a lampshade", "a cactus", "a jigsaw with one piece missing",
-          "somebody else's umbrella", "half a dozen buns, now four"]
+          "somebody else's umbrella", "half a dozen buns, now four", "a tin of paint in the wrong green", "a book about owls", "a barometer that says ‘Change’", "a rug, with some difficulty", "a clock that only goes in the evenings", "a hatstand"]
+# {a} is whoever went, {x} is what they wanted, and {y} is what they came back with.
+SHOPPING = ["{a} went to town on the bus for {x}, and came back with {y}.", "{a} went all the way to town for {x}, and is now the owner of {y}.", "{a} says that {y} will do just as well as {x}.", "The bus has brought back {a}, and {y}. The idea had been {x}.",
+            "It was going to be {x}. {a} got off the bus with {y}, and walked home quickly.", "{a} has been to town for {x}, and would rather not talk about {y}.", "{a} went to town for {x}, saw {y}, and says that these things are meant to be.",
+            "Everybody on the bus moved up, to make room for {a} and {y}. Nobody mentioned {x}.", "{a} only went to town for {x}. The person in the shop was very persuasive about {y}."]
+# {a} was nearly on it.
+MISSING_IT = ["{a} ran for the bus. The driver waved.", "{a} missed the bus, and has told the timetable what they think of it.", "{a} got to the stop in time to be splashed by the bus.", "{a} ran after the bus as far as the bridge, and then pretended to be out for a run.",
+              "The bus was on time, for once, so {a} missed it.", "{a} missed the bus by one sandwich.", "{a} missed the bus. The driver says that there was a lot of waving, and that it seemed rude not to wave back.",
+              "{a} was tying a shoelace when the bus went.", "{a} went back for an umbrella, and missed the bus. It didn’t rain.", "{a} missed the bus, stood there for a bit, and went home as if that had been the plan.",
+              "{a} put out a hand for the bus. It was the wrong side of the road.", "{a} missed the bus, and got a lift with a tractor as far as the next gate."]
 
 
 def _stops(village, kind, turn):
@@ -278,11 +287,22 @@ def watch(village):
             continue
         p.activity, p.until = IN_TOWN, midnight + _stops(village, "bus", back)[0]
     if missed:
-        village.tell(f"{missed[0].name} ran for the bus. The driver waved.", "village", 2, missed[:1])
+        # It happens most weeks, so it isn't always news, and they take turns with the ways of putting it.
+        day = village.minute // DAY
+        if random.Random(f"nearly {village.seed} {day}").random() < .6:
+            village.tell(_turn(village, MISSING_IT, day).format(a=missed[0].name), "village", 2, missed[:1])
+
+
+def _turn(village, ways, day):
+    """One way of putting something. The same one doesn't come round again for as many days as there are ways."""
+    order = ways[:]
+    random.Random(f"ways {village.seed} {len(ways)}").shuffle(order)
+    return order[day % len(order)]
 
 
 def home_again(village, p):
     """What somebody went for, and what they came back with, which is not always worth mentioning."""
     dice = random.Random(f"shopping {village.seed} {village.minute // DAY} {p.id}")
-    if dice.random() < .3:
-        village.tell(f"{p.name} went to town on the bus for {dice.choice(WANTED)}, and came back with {dice.choice(BOUGHT)}.", "village", 2, [p])
+    if dice.random() < .2:
+        said = _turn(village, SHOPPING, village.minute // DAY + int(p.id[1:])).format(a=p.name, x=dice.choice(WANTED), y=dice.choice(BOUGHT))
+        village.tell(said[0].upper() + said[1:], "village", 2, [p])

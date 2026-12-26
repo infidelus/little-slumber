@@ -56,6 +56,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Find the mole.** From late January to the end of April there is another molehill on the green every morning. Push a stick into the grass, listen
+  to the end of it, and you can hear how far away he is. He can hear you, too, and he moves.
 - **Deliver the valentines.** On 14 February the postie has six, with verses in and no names on. Work out who they’re for, or put them through
   the wrong doors and see what happens. You can write one of your own, too.
 - **Sort out the lambs.** They are born in March, and on the first Wednesday in April they get under the fence. Each takes after its mother in

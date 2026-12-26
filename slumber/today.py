@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import lambs, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import lambs, mole, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -49,12 +49,13 @@ def suggestions(village):
     return chosen + [dict(text=text, see=see, page=page)]
 
 
+MOLE = [("There is a new molehill on the green this morning, and it’s still warm.", "Listen for the mole", "mole")]
 LEAVES = [("The green is covered in leaves, and the gardener has gone for tea.", "Borrow the broom", "sweeping")]
 
 
 def _any_day(village, day, already):
     """Today's from the list. All of them have a turn before any of them comes round again."""
-    choices = [one for one in ANY_DAY + LEAVES * bool(sweeping.season(village)) if not (one[2] == "you" and village.you)]
+    choices = [one for one in ANY_DAY + LEAVES * bool(sweeping.season(village)) + MOLE * bool(mole.is_open(village) and not mole.page(village)["over"]) if not (one[2] == "you" and village.you)]
     random.Random(f"any day {village.seed} {day // len(choices)}").shuffle(choices)
     choices = choices[day % len(choices):] + choices[:day % len(choices)]
     return next(one for one in choices if one[2] not in already)

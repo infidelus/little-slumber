@@ -5,6 +5,7 @@
 const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
+  mole(c, b, l) { c.save(); c.translate(0, 18); c.scale(1.5, 1.5); moleOn(c, 1); c.restore(); },
   dreams(c, b, l) { b("#dfe6f2", () => { c.arc(-12, -2, 11, 1.8, 4.6); c.arc(0, -10, 13, 3.6, 5.6); c.arc(14, -3, 11, 4.6, 7.4); c.arc(0, 3, 13, .4, 2.8); c.closePath(); }); b("#dfe6f2", () => c.arc(-14, 17, 4.5, 0, 7)); b("#dfe6f2", () => c.arc(-22, 24, 2.6, 0, 7)); },
   valentines(c, b, l) { b("#f6d6d2", () => c.rect(-24, -20, 48, 40)); b("#b8412f", () => { c.moveTo(0, 14); c.bezierCurveTo(-26, -4, -15, -20, 0, -7); c.bezierCurveTo(15, -20, 26, -4, 0, 14); }); l(1.6, "#fffaf0", () => { c.moveTo(-9, -5); c.quadraticCurveTo(-9, -9, -5, -9); }); },
   lambs(c, b, l) { for (const x of [-9, 6]) b("#f1ebda", () => c.rect(x, 6, 5, 15)); b("#faf6ea", () => c.ellipse(0, 0, 19, 13, 0, 0, 7)); b("#38333a", () => c.ellipse(16, -10, 8, 10, 0, 0, 7)); l(2.4, INK, () => { c.moveTo(-18, -4); c.quadraticCurveTo(-27, -2, -25, 7); }); },

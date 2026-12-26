@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import counter, dreams, favours, kite, lambs, leaks, valentines, words
+from . import counter, dreams, favours, kite, lambs, leaks, mole, valentines, words
 
 
 def _many(n, one, more=""):
@@ -50,6 +50,7 @@ def entries(v):
     return [
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
+        ("mole", *_said((v.mole or {"caught": 0})["caught"], f"Found {_many((v.mole or {'caught': 0})['caught'], 'mole')}", (v.mole or {"star": False})["star"]), f"for finding one with {words.NUMBERS[mole.GOOD]} sticks, and no help", "Somebody is making a mess of the green"),
         ("dreams", *_said((v.dreams or {"had": 0})["had"], f"Had {_many((v.dreams or {'had': 0})['had'], 'dream')}", len((v.dreams or {"seen": []})["seen"]) == len(dreams.SCENES)), "for having had every sort of dream there is", "Something from your sleep"),
         ("valentines", *_said(valentines.tally(v)[0], f"Delivered {_many(valentines.tally(v)[0], 'valentine')} to the right person", valentines.tally(v)[1]), "for getting all six right in one year", "Something pink"),
         ("lambs", *_said(lambs.tally(v)[0], f"Gave {_many(lambs.tally(v)[0], 'lamb')} back", lambs.tally(v)[1]), "for all six, with no mistakes and no help", "Whose is this?"),
