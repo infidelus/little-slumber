@@ -11,6 +11,8 @@ const NOTICES = [
     ["sheep", "The sheepdog", "Seven sheep, one pen and two minutes. One of the sheep has ideas.", () => drawSheepdog()],
     ["walling", "The gap in the wall", "A heap of stones, and no cement. They did all fit once.", () => drawWalling()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
+    ["chorus", "The dawn chorus", "Five birds on a tape. Say who they are, by ear or by eye.", () => drawChorus()],
+    ["ride", "The number 12", "All the way round on the bus. Remember who got on, and what with.", () => drawRide()],
     ["sweeping", "The leaves", "A broom, a minute, and the wind. Look for hedgehogs before you jump.", () => drawSweeping()],
     ["rainbow", "The end of the rainbow", "When the rain stops, and the sun is low. It moves.", () => drawRainbow()],
     ["washing", "The washing", "It blew down in the night. Five lines of it, and five front doors.", () => drawWashing()],
@@ -53,7 +55,6 @@ const NOTICES = [
     ["visits", "Other people's villages", "Twin with a friend's village, and swap visitors.", () => drawVisits()],
   ]],
   ["Things to look up", [
-    ["ride", "The number 12", "All the way round on the bus. Remember who got on, and what with.", () => drawRide()],
     ["traffic", "The timetable", "The bus, the milk float, and everything else that goes past.", () => drawTraffic()],
     ["scrapbook", "Your scrapbook", "Everything that you have to show for it, and a few gold stars.", () => drawScrapbook()],
     ["pig", "The prize pig", "She has a sty of her own, and doesn't always stay in it.", () => drawPigPage()],

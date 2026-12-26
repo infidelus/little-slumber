@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5945,6 +5945,77 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheDawnChorus(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 12), warm_up=1)
+        self.day = self.v.minute // DAY
+
+    def tape(self, day=None):
+        return [bird for bird, _ in chorus._tape(self.v, self.day if day is None else day)]
+
+    def test_everybody_can_sing(self):
+        for bird in chorus.BIRDS:
+            for n in range(40):
+                notes = chorus._sing(bird, random.Random(n))
+                self.assertGreater(len(notes), 5)
+                for at, long, start, end, loud in notes:
+                    self.assertTrue(at >= 0 and long > .02 and 380 < start < 8400 and 380 < end < 8400 and 0 < loud <= 1, (bird, at, long, start, end, loud))
+                self.assertTrue(2 < max(at + long for at, long, *_ in notes) < 11, bird)
+
+    def test_the_songs_go_as_the_guide_says(self):
+        cuckoo = chorus._sing("cuckoo", random.Random(1))
+        self.assertTrue(all(a[2] > b[2] for a, b in zip(cuckoo[::2], cuckoo[1::2])))
+        self.assertEqual(len(chorus._sing("woodpigeon", random.Random(1))) % 5, 1)    # it stops in the middle
+        self.assertEqual(len(chorus._sing("dove", random.Random(1))) % 3, 0)
+        yellowhammer = chorus._sing("yellowhammer", random.Random(1))
+        self.assertEqual(max(yellowhammer[:11], key=lambda n: n[1]), yellowhammer[10])
+
+    def test_who_is_about(self):
+        months = {chorus.BIRDS[b][0]: sorted({self.v.date_of(d * DAY).month for d in range(self.day, self.day + 365) if b in chorus.singing(self.v, d)}) for b in ("cuckoo", "robin")}
+        self.assertEqual(months, {"cuckoo": [4, 5, 6], "robin": list(range(1, 13))})
+        for day in range(self.day, self.day + 365):
+            tape, about = self.tape(day), chorus.singing(self.v, day)
+            self.assertEqual(len(tape), 5)
+            self.assertLessEqual(set(tape), set(about))
+            self.assertEqual(len(set(tape)), min(5, len(about)))
+
+    def test_a_tape(self):
+        v = self.v
+        before = v.dumps()
+        d = chorus.page(v)
+        self.assertEqual((v.dumps(), d["known"]), (before, 0))
+        self.assertEqual({(c["bird"], c["guess"]) for c in d["calls"]}, {("", "")})     # it doesn't give them away
+        self.assertFalse(any(b["notes"] for b in d["guide"]))
+        tape = self.tape()
+        for wrong in ((self.day, 1, tape[1]), (self.day, 0, "tawny"), (self.day, 0, "penguin"), (True, 0, tape[0]), (self.day, 0, None), (self.day, "0", tape[0]), (self.day + 1, 0, tape[0]), (-1, 0, tape[0])):
+            with self.assertRaises(ValueError):
+                chorus.guess(v, *wrong)
+        for n, bird in enumerate(tape):
+            got = chorus.guess(v, self.day, n, bird)
+            self.assertTrue(got["right"] and got["new"])
+            self.assertEqual([c["bird"] for c in chorus.page(v)["calls"]], tape[:n + 1] + [""] * (4 - n))
+        d = chorus.page(v)
+        self.assertEqual((d["tapes"], d["right"], d["full"], d["known"]), (1, 5, 1, 5))
+        with self.assertRaises(ValueError):
+            chorus.guess(v, self.day, 5, tape[0])
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(chorus.page(again), d)
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "chorus")
+        self.assertEqual((entry["text"], entry["star"]), ("Knew five birds by ear", True))
+
+    def test_the_tape_stays_in_the_machine_at_a_gallop(self):
+        v, tape = self.v, self.tape()
+        v.minute += 3 * DAY
+        chorus.guess(v, self.day, 0, tape[0])                                    # it was already playing
+        self.assertEqual(chorus.page(v)["day"], self.day)
+        v.minute += 3 * DAY
+        for n in range(1, 5):
+            chorus.guess(v, self.day, n, tape[n])
+        self.assertEqual((chorus.page(v)["day"], chorus.page(v)["full"]), (self.day + 6, 1))
+        with self.assertRaises(ValueError):
+            chorus.guess(v, self.day, 0, tape[0])                                # and it can't be done again
+
+
 class TheLeaves(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 11, 3), warm_up=1)                        # a Wednesday
@@ -7256,7 +7327,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

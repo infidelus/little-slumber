@@ -5,6 +5,7 @@
 const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
+  chorus(c, b, l) { b("#f3ead2", () => c.rect(-28, -13, 56, 27)); [[-23, 6], [-17, -4], [-11, 6], [-5, -4], [1, 6], [7, -4], [13, 6], [19, -4]].forEach(([x, y]) => l(2.6, INK, () => { c.moveTo(x, y); c.lineTo(x + 4, y + 1); })); },
   sweeping(c, b, l) { c.save(); c.translate(-4, 13); c.scale(1.35, 1.35); heapOn(c, 1, 3); c.restore(); c.save(); c.translate(22, 13); c.scale(.8, .8); hedgehogOn(c); c.restore(); },
   ride(c, b, l) { c.save(); c.translate(0, 12); c.scale(1.15, 1.15); wheelsOn(c, "bus", 1, 0, false); c.restore(); },
   rainbow(c, b, l) { BOW.forEach((colour, i) => l(2, colour, () => { c.arc(4, 12, 27 - i * 2, Math.PI, Math.PI * 1.75); })); c.save(); c.translate(-15, 11); c.scale(.42, .42); c.strokeStyle = INK; c.lineWidth = 2.4; potShape(c); c.restore(); },

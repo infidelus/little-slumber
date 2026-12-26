@@ -916,3 +916,8 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .fares legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 .fares label { display: block; padding: 5px 0; cursor: pointer; }
 .fares input { accent-color: var(--brass); margin: 0 6px 0 0; }
+
+/* The dawn chorus */
+.birds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tape { margin: 6px 0 8px; }
+.lot.gap { margin-top: 18px; }
