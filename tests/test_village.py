@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,51 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class YourCottage(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(77, date(2027, 5, 3), warm_up=1)
+
+    def test_nobody_home(self):
+        v = self.v
+        self.assertEqual((cottage.page(v), cottage.on_the_map(v)), (dict(here=False, away=False), None))
+        with self.assertRaises(ValueError):
+            cottage.change(v, "paper", "mint")
+
+    def test_decorating(self):
+        v = self.v
+        me = resident.move_in(v, MovingIn.FORM)
+        before = v.dumps()
+        d = cottage.page(v)
+        self.assertEqual((d["room"], d["place"], cottage.on_the_map(v)["gifts"], v.dumps()), (cottage.BEFORE, me.home, [], before))
+        for what, names in cottage.CHOICES.items():
+            self.assertIn(cottage.BEFORE[what], names)
+            for key in names:
+                self.assertTrue(cottage.change(v, what, key))
+                self.assertEqual(cottage.page(v)["room"][what], key)
+        self.assertEqual(cottage.change(v, "corner", "ladder"), "It is like that already.")
+        told = [line for line in v.chronicle if line["kind"] == "resident"]
+        self.assertEqual(len(told), 1)                                           # once a day is plenty
+        self.assertEqual(told[0]["who"][0], me.id)
+        self.assertEqual(cottage.page(Village.from_dict(json.loads(v.dumps()))), cottage.page(v))
+        v.run(DAY)
+        cottage.change(v, "rug", "moss")
+        self.assertIn("rug", [line for line in v.chronicle if line["kind"] == "resident"][-1]["text"])
+        for wrong in (("paper", "none"), ("roof", "tea"), (None, "tea"), ("paper", ["tea"]), (["paper"], "tea"), ("paper", 1)):
+            with self.assertRaises(ValueError):
+                cottage.change(v, *wrong)
+        resident.move_out(v)
+        self.assertIsNone(cottage.on_the_map(v))
+
+    def test_everybody_has_a_view(self):
+        self.assertEqual(set(cottage.THINKS), set(words.TRAITS))
+        self.assertEqual(set(cottage.DONE), set(cottage.CHOICES))
+        # The browser has to have heard of all of it
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "cottage.js").read_text(encoding="utf-8")
+        for names in cottage.CHOICES.values():
+            for key in names:
+                self.assertRegex(script, rf"\b{key}\b")
+
+
 class SettlingIn(unittest.TestCase):
     def setUp(self):
         self.v = Village(77, date(2027, 5, 3), warm_up=1)
@@ -8321,7 +8366,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -111,12 +111,12 @@ const ROOMS = {
     for (let i = 0; i < Math.min(6, crackers); i++) { const x = 48 + i * 54 + (i > 2 ? 8 : 0); r.box(x - 7, 194, 14, 6, HATS[(i * 2) % 5]); r.poly(HATS[(i * 2) % 5], [x - 7, 197], [x - 13, 193], [x - 13, 201]); r.poly(HATS[(i * 2) % 5], [x + 7, 197], [x + 13, 193], [x + 13, 201]); }
   },
   home(r, n, folk) {
-    const c = r.c; r.shell(["#d9c9a3", "#c9d0b8", "#dcb9a0", "#bfcad0", "#d6c3cf"][n % 5], ["#a87c50", "#94694a", "#b58c5e"][n % 3]);
-    c.fillStyle = "rgba(255,255,255,.16)"; for (let i = 0; i < 90; i++) { c.beginPath(); c.arc((i % 15) * 26 + (Math.floor(i / 15) % 2) * 13, 12 + Math.floor(i / 15) * 24, n % 2 ? 3 : 1.8, 0, 7); c.fill(); }
-    r.window(40, 38); r.curtains(40, 38, ["#a5533f", "#4d7a6a", "#79446b", "#c08a2d"][n % 4]); r.picture(124, 40, 38, 30, n); r.fire(180, state.temp < 13);
+    const c = r.c, mine = state.cottage && r.place.id === state.cottage.place; if (mine) yourWalls(r); else r.shell(["#d9c9a3", "#c9d0b8", "#dcb9a0", "#bfcad0", "#d6c3cf"][n % 5], ["#a87c50", "#94694a", "#b58c5e"][n % 3]);
+    c.fillStyle = "rgba(255,255,255,.16)"; if (!mine) for (let i = 0; i < 90; i++) { c.beginPath(); c.arc((i % 15) * 26 + (Math.floor(i / 15) % 2) * 13, 12 + Math.floor(i / 15) * 24, n % 2 ? 3 : 1.8, 0, 7); c.fill(); }
+    r.window(40, 38); if (!mine) { r.curtains(40, 38, ["#a5533f", "#4d7a6a", "#79446b", "#c08a2d"][n % 4]); r.picture(124, 40, 38, 30, n); } r.fire(180, state.temp < 13);
     r.shelf(272, 56, 80, (x, y, i) => i % 4 === 3 ? r.disc(x + 4, y - 5, 4.4, "#c4553f") : r.box(x, y - 14 - (i * n) % 5, 7, 14 + (i * n) % 5, ["#3d6690", "#c4553f", "#4d7a45", "#e0ae4d"][(i + n) % 4])); r.box(280, ROOM.floor - 44, 66, 44, "#8a6240"); for (const d of [0, 1]) { r.box(284 + d * 31, ROOM.floor - 40, 27, 36, "#9c7350"); r.disc(284 + d * 31 + (d ? 4 : 23), ROOM.floor - 22, 1.8, "#e0ae4d"); }
     r.wireless(298, ROOM.floor - 44, folk.some(f => /wireless/.test(f.activity)));
-    c.fillStyle = ["#79446b", "#3d6690", "#a5533f"][n % 3]; c.globalAlpha = .55; c.beginPath(); c.ellipse(186, 214, 130, 24, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+    if (mine) yourThings(r); else { c.fillStyle = ["#79446b", "#3d6690", "#a5533f"][n % 3]; c.globalAlpha = .55; c.beginPath(); c.ellipse(186, 214, 130, 24, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
     if (state.month === 12) { r.tree(332, 172); c.strokeStyle = "#4d7a45"; c.lineWidth = 4; c.beginPath(); c.moveTo(176, 88); c.quadraticCurveTo(213, 102, 250, 88); c.stroke(); c.lineWidth = 1.6; }
     if (folk.some(f => /4\.15/.test(f.activity))) { c.strokeStyle = "#5a4632"; c.lineWidth = 5; c.setLineDash([2, 4]); c.beginPath(); c.ellipse(186, 236, 120, 10, 0, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 1.6; const a = calm || !state.speed ? 4 : performance.now() / 1500; for (let i = 0; i < 3; i++) { const b = a - i * .22; r.box(186 + Math.cos(b) * 120 - 10, 236 + Math.sin(b) * 10 - 13, 20, 12, i ? "#a5533f" : "#2f5a3d"); if (!i) { r.box(186 + Math.cos(b) * 120 - 7, 236 + Math.sin(b) * 10 - 19, 5, 6, INK); steam(c, 182 + Math.cos(b) * 120, 214 + Math.sin(b) * 10); } } }
   },

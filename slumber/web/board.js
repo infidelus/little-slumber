@@ -4,6 +4,7 @@
 const NOTICES = [
   ["At home", [
     ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
+    ["cottage", "Your cottage", "Wallpaper, curtains, and something for that corner.", () => drawCottage()],
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
     ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
@@ -108,7 +109,7 @@ const ANNUALS = [
 ];
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
-  you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
+  cottage: "house home decorate furniture room paint rug colour", you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
   leaks: "rain drips music", council: "vote build politics", supper: "dinner seating table", breakfast: "marriage cake speech", band: "music tune compose", bells: "church ringing", drawing: "art picture portrait paint", quiz: "questions trivia", railway: "trains puzzle", fog: "sound hearing", stars: "telescope constellations astronomy sky moon planets", treasure: "dig spade",
   asking: "directions drivers car lost", kite: "wind fly", sheep: "dog farm", walling: "stones puzzle", marsh: "bog minesweeper", chorus: "birds song", ride: "bus memory", tin: "time capsule bury", mole: "dig green", sweeping: "autumn hedgehog broom", rainbow: "gold weather", washing: "clothes laundry", sticks: "bridge river race", fishing: "river fish", allotments: "garden vegetables grow",
   darts: "game", hapenny: "game coins halfpenny shove", dominoes: "game", crib: "cards game cribbage", jigsaw: "puzzle", wireless: "radio", horoscope: "fortune zodiac", hopes: "wishes church", letters: "mail write", listening: "gossip eavesdrop", diaries: "secrets", museum: "history", churchyard: "graves ghosts headstones", visits: "friend share twin", traffic: "bus times",

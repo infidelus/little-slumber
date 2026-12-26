@@ -57,3 +57,4 @@
 | ![Three generations of one family, in the parish register](families.jpg) | ![An old photograph, and what became of everybody in it](tin.jpg) |
 | ![Shove ha’penny, in the pub](hapenny.jpg) | ![The news books, being marked](marking.jpg) |
 | ![The telephone exchange](exchange.jpg) | ![The list on your doormat, when you have just moved in](settling.jpg) |
+| ![Your own front room](cottage.jpg) | |

@@ -1012,3 +1012,8 @@ button.sheepcard { cursor: pointer; }
 #content .doormat summary { font-size: 22px; color: inherit; cursor: pointer; } #content .doormat ul { margin: 10px 0; padding: 0; list-style: none; } .doormat li[hidden] { display: none; } .doormat li:not([hidden]) { display: grid; grid-template-columns: 22px 1fr; gap: 10px; margin: 9px 0; }
 .doormat .mark { width: 18px; height: 18px; margin-top: 2px; border: 1.5px solid #6d5f50; border-radius: 3px; color: #b3221a; font: 700 22px/14px Alegreya, Georgia, serif; text-align: center; }
 .doormat .ticked div > span { opacity: .55; text-decoration: line-through; } .doormat em { color: #8f1f18; } #content .doormat .link { color: #7a2a1c; }
+
+/* Your cottage */
+.samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.samples button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 6px 4px; font: inherit; font-size: 14.5px; line-height: 1.15; color: inherit; text-align: center; background: var(--enamel-light); border: 0; border-radius: 6px; cursor: pointer; } .samples canvas { width: 100%; max-width: 74px; height: auto; border-radius: 3px; }
+.samples [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }

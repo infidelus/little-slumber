@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
+| `slumber/cottage.py` | Your own front room, and what people think of it |
 | `slumber/settling.py` | The list on your doormat, and when you count as having settled in |
 | `slumber/exchange.py` | The telephone exchange: who is ringing, who they want, and what they say |
 | `slumber/marking.py` | What the children wrote about their weekend, and how they spelt it |

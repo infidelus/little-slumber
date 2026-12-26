@@ -162,7 +162,8 @@ There are [pictures](PICTURES.md) as well.
   secretly fond of whom. They will notice, though.
 - **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. The way in is on the News page, just under
   the noticeboard, and on the People page. Once you live here, it says “Your life here” instead. There is a list on the
-  doormat of ten things to do first, and it says who is about for you to talk to. People will remember what you do to
+  doormat of ten things to do first, and it says who is about for you to talk to. You can
+  decorate the front room, too, and people will look in at the window and have a view. They will remember what you do to
   them: whom you accused, whom you found on the beach, whose part in the pantomime you gave away. They may bring it up. Go to the
   pub, pay compliments, offer opinions, and see what people say about you afterwards. You may
   have a dog.
