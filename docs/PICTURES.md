@@ -46,3 +46,4 @@
 | ![The beach, with some of the village on it somewhere](seaside.jpg) | ![Somebody has brought a cake, and wants to know what you know](favours.jpg) |
 | ![Pulling, on a windy day in April](kite.jpg) | ![A tin bath and a milk jug, under the hall roof](leaks.jpg) |
 | ![Out in the fog, at what might be the bakery](fog.jpg) | ![Three households, asked to stand outside for a moment](houses.jpg) |
+| ![Somebody has put a mug of tea down on the pattern](knitting.jpg) | |

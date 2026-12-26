@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5943,6 +5943,110 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheKnitting(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = Village(4, date(2027, 5, 17), warm_up=1).dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def finish(self):
+        now = knitting.page(self.v)
+        return knitting.knit(self.v, now["number"], "".join(knitting.rows_of(knitting._now(self.v)["key"])).replace("#", "1").replace(".", "0"))
+
+    def test_nobody_has_to_guess(self):
+        """Every pattern can be worked out from its numbers, one line at a time."""
+        for key in knitting.PATTERNS:
+            rows, wide = knitting.rows_of(key), len(knitting.rows_of(key)[0])
+            self.assertEqual({len(r) for r in rows}, {wide}, key)
+            self.assertEqual(len(rows), wide, key)
+            across, down = knitting.edges(key)
+            known, before = ["?" * wide] * wide, None
+            while known != before:
+                before = known
+                known = [knitting.certain(n, line) for n, line in zip(across, known)]
+                turned = [knitting.certain(n, "".join(c)) for n, c in zip(down, zip(*known))]
+                known = ["".join(c) for c in zip(*turned)]
+            self.assertEqual(known, rows, key)
+        self.assertEqual(len({art for _, art in knitting.PATTERNS.values()}), len(knitting.PATTERNS))
+
+    def test_help_is_always_right(self):
+        """Do whatever you are told, and nothing else, and it gets finished."""
+        v = self.v
+        for _ in range(3):
+            for _ in range(60):
+                now = knitting._now(v)
+                if now["done"]:
+                    break
+                said = knitting.ask(v)
+                kind, n = re.search(r"look at (row|column) (\d+),", said).groups()
+                wide, grid = knitting._across(now), list(now["grid"])
+                places = [(int(n) - 1) * wide + i if kind == "row" else i * wide + int(n) - 1 for i in range(wide)]
+                line = "".join({"0": "?", "1": "#", "2": "."}[grid[i]] for i in places)
+                sure = knitting.certain(knitting.edges(now["key"])[kind == "column"][int(n) - 1], line)
+                self.assertNotEqual(sure, line)
+                for i, c in zip(places, sure):
+                    grid[i] = {"?": "0", "#": "1", ".": "2"}[c]
+                knitting.knit(v, now["number"], "".join(grid))
+            self.assertTrue(knitting.page(v)["done"])
+            knitting.give(v, next(p.id for p in v.living()))
+
+    def test_a_mistake(self):
+        v = self.v
+        before = v.dumps()
+        page = knitting.page(v)
+        self.assertEqual((v.dumps(), page["done"], page["what"], page["made"]), (before, False, "", []))
+        for number, grid in ((0, "1" * 24), (0, "3" * 25), (0, None), (0, ["1"] * 25), (1, "0" * 25), (True, "0" * 25), ("0", "0" * 25)):
+            self.assertRaises(ValueError, knitting.knit, v, number, grid)
+        self.assertRaises(ValueError, knitting.give, v, "p1")
+        self.assertIsNone(v.needles)
+        knitting.knit(v, 0, "0" * 5 + "11211" + "0" * 15)
+        self.assertIn("row 2,", knitting.ask(v))
+        self.assertIn("Column 3", knitting.ask(v))
+
+    def test_giving_it_to_somebody(self):
+        v = self.v
+        self.assertIn("a heart", self.finish())
+        self.assertRaises(ValueError, knitting.knit, v, 0, "0" * 25)
+        self.assertRaises(ValueError, knitting.ask, v)
+        for who in ("nobody", None, 3, []):
+            self.assertRaises(ValueError, knitting.give, v, who)
+        who = next(p for p in v.living() if v.is_adult(p))
+        said = knitting.give(v, who.id)
+        self.assertNotIn("{", said)
+        self.assertIn("a heart", v.chronicle[-1]["text"])
+        self.assertEqual(list(knitting.worn(v)), [who.id])
+        self.assertEqual(knitting.page(v)["made"][0]["who"]["id"], who.id)
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).needles, v.needles)
+        v.minute += 7 * DAY
+        self.assertEqual(knitting.worn(v), {})
+
+    def test_every_pattern_comes_round(self):
+        v, seen = self.v, []
+        folk = [p.id for p in v.living()]
+        for n in range(len(knitting.PATTERNS)):
+            seen.append(knitting._now(v)["key"])
+            self.finish()
+            self.assertNotIn("{", knitting.give(v, folk[n % len(folk)]))
+        self.assertEqual(set(seen), set(knitting.PATTERNS))
+        for month in (1, 7, 8, 10):
+            v.minute += (date(2028, month, 9) - v.today()).days * DAY
+            for who in folk[:12]:
+                self.finish()
+                said = knitting.give(v, who)
+                self.assertFalse(re.search(r"[{}]", said), said)
+        self.assertEqual(len(knitting.page(v)["made"]), knitting.KEPT)
+
+    def test_they_know_who_it_was(self):
+        v = self.v
+        me, who = resident.move_in(v, MovingIn.FORM), next(p for p in v.living() if v.is_adult(p) and not p.you)
+        self.finish()
+        self.assertRaises(ValueError, knitting.give, v, me.id)
+        knitting.give(v, who.id)
+        self.assertTrue(any("a jumper with a heart on it" in m[3] for m in who.memories))
+
+
 class HouseByHouse(unittest.TestCase):
     def test_everybody_has_a_front_door(self):
         v = Village(4, date(2027, 5, 17), warm_up=1)
@@ -6422,7 +6526,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
