@@ -93,6 +93,7 @@ function drawNews() {
     // Whatever will not last comes first, and only while there is any of it. Everything else is on the noticeboard.
     links("Lately", noticed.lately.map(anyNotice).filter(Boolean).map(n => [noticeName(n), n[3]])),
     el("button", { className: "toboard", onclick: () => drawBoard() }, el("b", {}, "The noticeboard"), el("span", {}, notTried().length === everyNotice().length ? `Everything that there is to do: ${notTried().length} things for any day, and ${ANNUALS.length} that come once a year.` : notTried().length ? `Everything that there is to do. You haven't tried ${notTried().length} of the ${everyNotice().length} that are there on any day.` : "Everything that there is to do. You have tried all of it.")),
+    el("button", { className: "toboard yourhome", onclick: () => drawYou().catch(() => {}) }, el("b", {}, state.you ? "Your life here" : "Move in yourself"), el("span", {}, state.you ? "Go somewhere, talk to somebody, or see what they think of you." : "Take a cottage and a hat, and live here like anybody else.")),
     state.post || state.haunted ? el("div", { className: "also" }, state.post ? also(`There ${state.post === 1 ? "is a letter" : `are ${state.post} letters`} for you`, () => drawLetters()) : null, state.haunted ? also("The churchyard is restless", () => drawChurchyard()) : null) : null,
     el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
@@ -125,7 +126,7 @@ function drawPeople(people) {
     .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, dot(p.coat), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
   const box = el("input", { type: "search", placeholder: "Search by name, job, hobby or coat", value: search, oninput: () => { search = box.value; show(); } });
   box.setAttribute("aria-label", "Search the villagers");
-  show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), box, list);
+  show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), " ", el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, state.you ? "Your life here" : "Move in yourself"), box, list);
 }
 
 let cameFrom = 0, lastPlace = null;         // how far down the page you were, and which building you were looking into

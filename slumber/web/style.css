@@ -582,6 +582,7 @@ canvas.sky.held { cursor: grabbing; }
 .toboard { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 8px 0 14px; padding: 11px 14px; font: inherit; text-align: left; color: #33241a; background: #f7efd9; border: 4px solid #a3713f; border-radius: 6px; cursor: pointer; }
 .toboard b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 21px; line-height: 1.1; }
 .toboard span { font-size: 15px; }
+.toboard.yourhome { margin-top: -4px; border-color: #3d6690; }
 .toboard:hover { background: #fffaf0; }
 
 /* The band, on the green */

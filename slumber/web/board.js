@@ -30,6 +30,7 @@ const NOTICES = [
     ["jigsaw", "The jigsaw", "It is the village, in bits. Other people have been at it.", () => drawJigsaw()],
   ]],
   ["Indoors", [
+    ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
     ["leaks", "The hall roof", "It leaks in tune, if you put the right thing under each drip.", () => drawLeaks()],
     ["railway", "The model railway", "Three sidings, one engine, and it has to leave on time.", () => drawRailway()],
     ["knitting", "The knitting", "There is tea on the pattern, so you will have to count.", () => drawKnitting()],
@@ -48,7 +49,6 @@ const NOTICES = [
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
     ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
-    ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
   ]],
   ["Things to read, or overhear", [
     ["wireless", "The wireless", "Turn the dial. There are things on it that aren't marked.", () => drawWireless()],
