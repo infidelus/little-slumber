@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,117 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TheTin(unittest.TestCase):
+    ALL = ["photo", "guess", "names", "paper"]
+
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 12), warm_up=1)
+        self.v.run(600 - self.v.minute % DAY)
+
+    def wait(self, v):
+        """The years go by without anybody having to live through them."""
+        v.minute = tin.due(v)
+
+    def test_what_will_not_go_in(self):
+        v = self.v
+        before, d = v.dumps(), tin.page(v)
+        self.assertEqual((v.dumps(), d["down"], d["opened"], tin.on_the_map(v), tin.due(v)), (before, None, [], None, None))
+        for things, years, guess, note in ((["photo"], 1, "", ""), (self.ALL + ["bun"], 1, "more", ""), (["bun"] * 4, 1, "", ""), ("bun", 1, "", ""), ([["bun"]] * 4, 1, "", ""), (None, 1, "", ""),
+                                           (["bun", "lid", "key", "dog"], 1, "", ""), (self.ALL, 2, "more", ""), (self.ALL, True, "more", ""), (self.ALL, "5", "more", ""), (self.ALL, 1, "", ""),
+                                           (self.ALL, 1, ["more"], ""), (self.ALL, 1, "moon", ""), (self.ALL, 1, "more", "x" * 201), (self.ALL, 1, "more", "a\x07b"), (self.ALL, 1, "more", None)):
+            with self.assertRaises(ValueError):
+                tin.bury(v, things, years, guess, note)
+        with self.assertRaises(ValueError):
+            tin.dig(v)
+        self.assertEqual(v.dumps(), before)
+        v.minute += 13 * 60
+        with self.assertRaises(ValueError):                                      # in the dark
+            tin.bury(v, self.ALL, 1, "more")
+
+    def test_five_years(self):
+        v = self.v
+        tin.bury(v, self.ALL, 5, "more", " Hello. ")
+        self.assertIn("2032", v.chronicle[-1]["text"])
+        self.assertEqual(nap.choices(v)["tin"], tin.due(v))
+        self.assertIn("tin", {one["key"] for one in nap.page(v)["choices"]})
+        for wrong in (lambda: tin.dig(v), lambda: tin.bury(v, self.ALL, 5, "more")):
+            with self.assertRaises(ValueError):
+                wrong()
+        v = Village.from_dict(json.loads(v.dumps()))
+        taken = v.tin["now"]["photo"]
+        self.assertEqual(len(taken), 8)
+        people = [v.people[one["id"]] for one in taken]
+        grown = [p for p in people if p.age(v.today()) >= 18]
+        v._departs(grown[0], "to Norfolk, which is flatter")
+        v._farewell(grown[1], 80)
+        self.assertFalse(tin.is_ready(v))
+        self.wait(v)
+        self.assertEqual((v.today(), tin.is_ready(v), tin.due(v)), (date(2032, 5, 12), True, None))
+        self.assertNotIn("tin", nap.choices(v))
+        tin.watch(v)
+        tin.watch(v)
+        self.assertEqual(sum(line["text"] in tin.DUE for line in v.chronicle), 1)
+        self.assertIn("tin", {one["page"] for _, one in today.everything(v)})
+        tin.dig(v)
+        opened = tin.page(v)["opened"][0]
+        self.assertEqual((opened["buried"], opened["opened"], opened["note"]), ("12 May 2027", "12 May 2032", "Hello."))
+        photo, guess, names, paper = opened["found"]
+        became = {one["id"]: one for one in photo["photo"]}
+        self.assertEqual(became[grown[0].id]["text"], "In 2027, went to Norfolk, which is flatter.")
+        self.assertIn("Died in 2027", became[grown[1].id]["text"])
+        self.assertEqual(photo["text"], "Six people out of eight came to look at it.")
+        self.assertFalse(guess["right"])                                         # there are two fewer
+        self.assertIn("2 of them have gone, and there is nobody here now who isn’t on it", names["text"])
+        self.assertTrue(paper["text"])
+        self.assertIsNone(v.tin["now"])
+        self.assertEqual(tin.page(v)["dug"], 1)
+        kept = v.dumps()
+        self.assertEqual(tin.page(Village.from_dict(json.loads(kept))), tin.page(v))
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "tin")
+        self.assertEqual((entry["text"], entry["star"]), ("Dug up one tin", False))
+
+    def test_every_guess_can_be_right(self):
+        v = self.v
+        people = [p for p in v.living() if p.age(v.today()) >= 18 and not p.partner]
+        a, b, c, d = people[:4]
+        v.bonds = {"|".join(sorted((a.id, b.id))): dict(kind="courting", since=0), "|".join(sorted((c.id, d.id))): dict(kind="feud", since=0, cause="a hedge")}
+        found = tin._guesses(v)
+        self.assertEqual(set(found), {"more", "fewer", "oldest", "married", "speaking", "stays"})
+        before = len(tin._locals(v))
+        ask = {kind: dict(kind=kind, about=about) for kind, (_, about) in found.items()}
+        self.assertEqual({kind for kind in ask if tin._was_right(v, ask[kind], before)}, {"oldest", "speaking", "stays"})
+        self.assertTrue(tin._was_right(v, ask["more"], before - 1))
+        self.assertTrue(tin._was_right(v, ask["fewer"], before + 1))
+        a.partner, b.partner = b.id, a.id
+        self.assertTrue(tin._was_right(v, ask["married"], before))
+        v.bonds = {}
+        self.assertFalse(tin._was_right(v, ask["speaking"], before))
+        v._departs(v.people[ask["stays"]["about"][0]], "to sea")
+        self.assertFalse(tin._was_right(v, ask["stays"], before))
+
+    def test_the_others_and_the_trees(self):
+        v, rows = self.v, self.v.map.rows()
+        for n, years in enumerate((1, 5, 10)):
+            tin.bury(v, ["conker", "bun", "clock", "lid"], years)
+            x, y = tin.on_the_map(v)["stick"]
+            self.assertEqual(rows[y][x], "g")
+            self.wait(v)
+            tin.dig(v)
+            for one in tin.page(v)["opened"][0]["found"]:
+                self.assertNotIn("{", one["text"])
+            here = tin.on_the_map(v)
+            self.assertEqual((here["stick"], len(here["trees"])), (None, n + 1))
+            self.assertEqual([x, y], here["trees"][-1][:2])
+        self.assertEqual([round(age) for _, _, age in here["trees"]], [16, 15, 10])
+        self.assertEqual(len({(x, y) for x, y, _ in here["trees"]}), 3)
+        self.assertFalse(set(tin.taken(v)) & set(mole._spots(v)))
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "tin")["star"])
+
+    def test_leap_days(self):
+        self.assertEqual(tin._later(date(2028, 2, 29), 1), date(2029, 3, 1))
+        self.assertEqual(tin._later(date(2028, 2, 28), 5), date(2033, 2, 28))
+
+
 class FamilyTrees(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 2, 10), warm_up=1)
@@ -6366,7 +6477,7 @@ class Dreams(unittest.TestCase):
 class HavingANap(unittest.TestCase):
     def test_there_is_something_to_wake_up_for(self):
         self.assertEqual(set(nap.WAKE) | set(nap.SECRET), set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows", "lambs", "valentines"})
-        self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | {"morning", "evening", ""})
+        self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | {"morning", "evening", "tin", ""})
         v = Village(4, date(2027, 5, 12), warm_up=1)
         for day in range(0, 365, 9):
             v.minute = day * DAY + 700
@@ -7838,7 +7949,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

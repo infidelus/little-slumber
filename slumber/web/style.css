@@ -976,3 +976,14 @@ button.sheepcard { cursor: pointer; }
 .dream b { display: block; margin-top: 8px; }
 .dream p { margin: 4px 0 10px; }
 .dreamt { display: block; width: 100%; height: auto; border-radius: 22px; }
+
+/* The tin on the green */
+.packing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.packing button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; font-size: 14.5px; line-height: 1.2; }
+.packing span { width: 100%; text-align: center; }
+.packing canvas { width: 64px; height: 52px; } .packing [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+.guess { display: block; padding: 5px 0; }
+.keepsake { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; margin: 16px 0; align-items: start; } .keepsake canvas:first-child:not(.oldphoto) { width: 64px; height: 52px; }
+.keepsake p { margin: 3px 0 0; } .keepsake > div:first-child, .wholerow { grid-column: 1 / -1; }
+.oldphoto { display: block; width: 100%; height: auto; margin: 4px 0 10px; border: 7px solid #fbf4e0; box-shadow: 0 3px 10px #0006; box-sizing: border-box; }
+.keepsake.note { padding: 12px 14px; color: var(--ink); background: #f3ead0; border-radius: 3px; font: italic 18px/1.35 Fell, Georgia, serif; overflow-wrap: anywhere; }

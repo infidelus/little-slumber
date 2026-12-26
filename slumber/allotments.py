@@ -228,7 +228,8 @@ def _night(village):
     plot["grown"] *= 0.95
     left = [c for c in _clues(village.people[now["rotter"]]) if c not in now["clues"]]
     whose = "the spare plot" if not plot["who"] else f"{_grower(village, plot)}\u2019s plot"
-    text = f"There was trouble on {whose} in the night: {village.rng.choice(words.DIRTY_DEEDS).format(veg=now['veg'])}."
+    ways = ["There was trouble on {whose} in the night: {deed}.", "Somebody has been on {whose} in the dark. To be exact, {deed}.", "The sun came up on {whose}, and on a scandal: {deed}.", "All was not well on {whose} this morning. It seems that {deed}."]
+    text = ways[village.minute // 1440 % len(ways)].format(whose=whose, deed=village.rng.choice(words.DIRTY_DEEDS).format(veg=now["veg"]))
     if left:
         clue = village.rng.choice(left)
         now["clues"].append(clue)

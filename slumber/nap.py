@@ -9,7 +9,7 @@ You will have a dream, too (see dreams.py), and that is all that the village eve
 The Keeper, in server.py, does the winding.
 """
 
-from . import dreams, beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tune, walling, yearahead
+from . import dreams, beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tin, tune, walling, yearahead
 
 DAY = 1440
 LONGEST = 400                  # days, and then you wake up whatever happens
@@ -34,6 +34,7 @@ WOKE = {
     "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and that was the doorbell.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
     "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "panto": "Everybody is going to the hall. Oh yes, they are.",
     "valentines": "The postie is at the door, holding six pink envelopes a long way away.",
+    "tin": "Somebody is stood outside with a spade, looking at a watch.",
     "lambs": "You can hear six sheep, all shouting for somebody different.",
     "flood": "There is a noise like a bath. It is the river.", "powercut": "Something has stopped humming, and you hadn’t noticed that it was humming.", "tune": "Somebody went past just now, and they were humming.",
     "beast": "There was a noise outside. It was probably nothing.", "morning": "It is morning, and somebody has put the kettle on.", "evening": "The lights are on in the pub.", "": "You woke up by yourself.",
@@ -49,6 +50,8 @@ def _next(village, at):
 def choices(village):
     """Everything that you could be woken for, soonest first: {what it is: the minute, or none if nobody knows}."""
     found = {"morning": _next(village, MORNING), "evening": _next(village, EVENING)}
+    if tin.due(village):
+        found["tin"] = tin.due(village)
     today = village.minute // DAY
     for card in yearahead.coming(village):
         page = card["key"]

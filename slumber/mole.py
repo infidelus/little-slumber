@@ -12,6 +12,8 @@ nothing that you do puts him off. Everything here uses dice of its own.
 import random
 from datetime import date
 
+from . import tin
+
 DAY = 1440
 FIRST, LAST = (1, 20), (4, 30)
 SIZE, STICKS = 7, 8
@@ -147,6 +149,8 @@ def _spots(village):
     dice, found = _dice(village, "spots"), []
     dice.shuffle(grass)
     for spot in grass:
+        if any(_far(spot, other) < 3 for other in tin.taken(village)):
+            continue
         if len(found) < MOST_HILLS and all(_far(spot, other) > 2 for other in found):
             found.append(spot)
     return found

@@ -106,6 +106,8 @@ def discover(village):
                 held_back=held_back, witnesses=witnesses[:4], where=heist["where"],
                 motive=rng.choice(words.MOTIVES), status="open", guesses=3, asked=[], accused=[])
     village.cases.append(case)
+    for old in village.cases[:-3]:             # nobody will ever be asked about those nights again
+        old.pop("where", None)
     village.heist = None
     village.tell(f"{finder.name} arrived at {place['name']} to find that {heist['item']} had gone.",
                  "mystery", 9, [finder])
@@ -191,11 +193,17 @@ def accuse(village, person):
     return False
 
 
+def _owned_up(case):
+    ways = ["{name} owned up to taking {item}.", "It was {name} who had taken {item}.", "{name} said that it might be worth looking under a certain bed, and there was {item}.", "{name} came in with {item}, and put it down without a word.",
+            "{name} asked, in a general sort of way, what happens to people who take things like {item}.", "“All right,” said {name}, who had {item} in a wheelbarrow."]
+    return ways[case["id"] % len(ways)]
+
+
 def give_up(village, opening):
     case = village.cases[-1]
     culprit = village.people[case["culprit"]]
     case["status"] = "unsolved"
     case["closed"] = village.minute
     _tidings_reach_the_owner(village, case)
-    village.tell(f"{opening} {culprit.name} owned up to taking {case['item']}. {case['motive']}",
+    village.tell(f"{opening} {_owned_up(case).format(name=culprit.name, item=case['item'])} {case['motive']}",
                  "mystery", 8, [culprit])
