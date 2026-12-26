@@ -52,6 +52,7 @@ const NOTICES = [
     ["visits", "Other people's villages", "Twin with a friend's village, and swap visitors.", () => drawVisits()],
   ]],
   ["Things to look up", [
+    ["ride", "The number 12", "All the way round on the bus. Remember who got on, and what with.", () => drawRide()],
     ["traffic", "The timetable", "The bus, the milk float, and everything else that goes past.", () => drawTraffic()],
     ["scrapbook", "Your scrapbook", "Everything that you have to show for it, and a few gold stars.", () => drawScrapbook()],
     ["pig", "The prize pig", "She has a sty of her own, and doesn't always stay in it.", () => drawPigPage()],

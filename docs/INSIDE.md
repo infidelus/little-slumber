@@ -37,6 +37,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/asking.py` | Three lost drivers a day, and what happens if you tell them the way |
 | `slumber/darts.py` | Darts in the pub: what each one scored, and how well everybody throws |
 | `slumber/fog.py` | Who is lost, where they are, and where they think they are |
+| `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/traffic.py` | The bus, the milk float, bin day, and everything else that goes past |
 | `slumber/washing.py` | Five lines of washing, and the one way that they can all go home |

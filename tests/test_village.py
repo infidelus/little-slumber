@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5945,6 +5945,99 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheNumberTwelve(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 6, 2), warm_up=1)
+        self.day = self.v.minute // DAY
+
+    def test_the_rides_make_sense(self):
+        for day in range(150):
+            for go, stops in enumerate(busride.STOPS):
+                ride = busride.make(self.v, day, go)
+                people, events, aboard, seen = ride["people"], ride["events"], [], []
+                self.assertEqual(len({e["place"] for e in events}), stops)
+                self.assertEqual(len({(p["coat"], p["hat"]) for p in people}), len(people))
+                things = [p["thing"] for p in people if p["thing"]]
+                self.assertEqual(len(set(things)), len(things))
+                for e in events:
+                    for n in e["off"]:
+                        aboard.remove(n)                                         # nobody gets off who isn't on
+                    aboard += e["on"]
+                    seen += e["on"]
+                    self.assertTrue(e["on"] or e["off"])
+                self.assertEqual(sorted(seen), list(range(len(people))))
+                asked = busride.questions(self.v, day, go)
+                self.assertEqual(len(asked), 3)
+                self.assertEqual(asked[0][1][asked[0][2]], str(len(aboard)))
+                for text, options, best in asked:
+                    self.assertTrue(3 <= len(options) == len(set(options)) <= 4, (text, options))
+                    self.assertIn(best, range(len(options)))
+
+    def test_only_one_answer_is_right(self):
+        for day in range(60):
+            ride = busride.make(self.v, day, 2)
+            people, off = ride["people"], {n for e in ride["events"] for n in e["off"]}
+            for text, options, best in busride.questions(self.v, day, 2):
+                if text.startswith("Which of these"):
+                    there = [any(busride.THINGS.get(p["thing"]) == o and n not in off for n, p in enumerate(people)) for o in options]
+                    self.assertEqual([n for n, yes in enumerate(there) if yes], [best])
+                elif text.startswith("Who had"):
+                    owner = next(p for p in people if p["thing"] and busride._the(p["thing"]) in text)
+                    self.assertEqual(options[best], busride._looks(owner))
+
+    def test_three_buses(self):
+        v = self.v
+        before = v.dumps()
+        first = busride.page(v)
+        self.assertEqual((v.dumps(), first["go"], first["asking"]), (before, 0, False))
+        self.assertNotIn("questions", first)                                     # it would be a pity to know them beforehand
+        for go in range(3):
+            for wrong in ((self.day, go + 1), (self.day - 1, go), (True, go), (self.day, None)):
+                with self.assertRaises(ValueError):
+                    busride.arrive(v, *wrong)
+            with self.assertRaises(ValueError):
+                busride.answer(v, self.day, go, [0, 0, 0])
+            with self.assertRaises(ValueError):
+                busride.arrive(v, self.day, go)
+            self.assertEqual(busride.board(v, self.day, go)["events"], busride.make(v, self.day, go)["events"])
+            back = busride.arrive(v, self.day, go)
+            self.assertNotIn("events", back)                                     # and there is no going round again
+            self.assertEqual(len(back["questions"]), 3)
+            for wrong in ([0, 0], [0, 0, 9], [0, 0, True], "000", None, [0, -1, 0]):
+                with self.assertRaises(ValueError):
+                    busride.answer(v, self.day, go, wrong)
+            got = busride.answer(v, self.day, go, [best for _, _, best in busride.questions(v, self.day, go)])
+            self.assertTrue(all(r["right"] for r in got["result"]))
+        self.assertTrue(got["done"])
+        self.assertEqual((got["marks"], got["rides"], got["right"], got["full"]), ([3, 3, 3], 3, 9, 1))
+        self.assertIn(v.chronicle[-1]["text"], [line.format(you="Somebody") for line in busride.NEWS])
+        with self.assertRaises(ValueError):
+            busride.arrive(v, self.day, 2)
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(busride.page(again), busride.page(v))
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "ride")
+        self.assertEqual((entry["text"], entry["star"]), ("Rode round on three buses, and told the conductor nine things", True))
+        v.minute += DAY
+        self.assertEqual((busride.page(v)["go"], busride.page(v)["marks"], busride.page(v)["rides"]), (0, [], 3))
+
+    def test_the_bus_waits_for_you_at_a_gallop(self):
+        v = self.v
+        busride.board(v, self.day, 0)
+        v.minute += 5 * DAY
+        self.assertEqual(busride.page(v)["day"], self.day)
+        busride.arrive(v, self.day, 0)
+        v.minute += 5 * DAY
+        got = busride.answer(v, self.day, 0, [0, 0, 0])
+        self.assertEqual((got["day"], got["go"], got["marks"], got["rides"]), (self.day + 10, 0, [], 1))
+
+    def test_not_in_the_timetable(self):
+        found = {}
+        for _ in range(7):
+            found[self.v.today().weekday()] = busride.page(self.v)["extra"]
+            self.v.minute += DAY
+        self.assertEqual([day for day in found if found[day]], [6])
+
+
 class AfterTheRain(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 6, 21), warm_up=1)
@@ -7089,7 +7182,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
