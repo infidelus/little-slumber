@@ -47,4 +47,4 @@
 | ![Pulling, on a windy day in April](kite.jpg) | ![A tin bath and a milk jug, under the hall roof](leaks.jpg) |
 | ![Out in the fog, at what might be the bakery](fog.jpg) | ![Three households, asked to stand outside for a moment](houses.jpg) |
 | ![Somebody has put a mug of tea down on the pattern](knitting.jpg) | ![The 9.40 to Crewe, which isn’t ready](railway.jpg) |
-| ![A scrapbook, some of it earned with a sheepdog](scrapbook.jpg) | ![Pooh sticks on the bridge](sticks.jpg) |
+| ![A scrapbook, some of it earned with a sheepdog](scrapbook.jpg) | ![Pooh sticks on the bridge](poohsticks.jpg) |
