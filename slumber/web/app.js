@@ -411,6 +411,12 @@ function drawPaper(p) {
       part("Thought for the week", [`\u201c${p.thought[0]}\u201d`, p.thought[1]])));
 }
 
+/* What people have found out for you, and who else could be asked. */
+function owedHint({ heard = [], owed = [] }) {
+  if (!heard.length && !owed.length) return null;
+  return el("div", { className: "gap" }, heard.map(t => el("p", {}, t)), owed.length ? el("p", { className: "quiet" }, `${owed.length === 1 ? `${owed[0]} owes` : owed.length === 2 ? `${owed[0]} and ${owed[1]} owe` : `${owed[0]}, ${owed[1]} and ${owed.length === 3 ? owed[2] : "others"} owe`} you a favour. `, el("button", { className: "link", onclick: () => drawFavours().catch(() => {}) }, "Ask for some help")) : null);
+}
+
 /* Whoever has taken the room above the pub, and what everybody makes of it. */
 function strangerCard(v) {
   if (!v) return null;
@@ -425,7 +431,7 @@ function strangerCard(v) {
     pick.onchange = async () => { await post("theory", { key: pick.value }); v.guess = pick.value; pick.blur(); };
     add(el("p", {}, link(v), ` took the room above ${world.names.pub} (${v.since}). ${v.leaving ? "All will be explained at eleven o'clock." : "Nobody knows why."}`),
       el("h3", {}, "What has been seen"), v.clues.length ? el("ul", { className: "clues" }, v.clues.map(c => el("li", {}, `${c.by} saw ${c.text}, ${c.when}.`))) : el("p", { className: "quiet" }, "Nothing odd yet. Give it a day or two."),
-      el("h3", {}, "I think the stranger is..."), pick, el("p", { className: "quiet" }, "You can change your mind until it all comes out. Only one answer fits everything."));
+      owedHint(v), el("h3", {}, "I think the stranger is..."), pick, el("p", { className: "quiet" }, "You can change your mind until it all comes out. Only one answer fits everything."));
   } else add(el("div", { className: "verdict" }, el("p", {}, v.answer)),
     v.guess ? el("p", { className: "gap" }, v.guess === v.truth ? "You had it right." : `You thought it was ${name(v.guess)}.`, ` You have been right about ${v.right} of ${v.guessed}.`) : null);
   if (v.theories.length) add(el("h3", {}, v.here ? "What the village thinks" : "What the village thought"), v.theories.map(([t, n]) => {
@@ -448,7 +454,7 @@ function drawCase(data, people, visit) {
   fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
     el("h3", {}, "Clues"), el("ul", { className: "clues" }, c.clues.map(x => el("li", {}, x))),
     el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} day${c.days_left === 1 ? "" : "s"} left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
-    el("h3", {}, "Suspects"),
+    owedHint(c), el("h3", {}, "Suspects"),
     adults.map(p => {
       const out = crossed.has(p.id) || c.accused.includes(p.id);
       return el("div", { className: "suspect" + (out ? " out" : "") },

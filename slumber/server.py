@@ -805,7 +805,7 @@ def oblige(keeper, body):
     v = keeper.village
     try:
         return dict(ok=True, said={"answer": lambda: favours.answer(v, body["yes"]), "take": lambda: favours.take(v, body["who"]), "peek": lambda: favours.peek(v), "feed": lambda: favours.feed(v),
-                                   "reply": lambda: favours.reply(v, body["how"])}[body["do"]]())
+                                   "reply": lambda: favours.reply(v, body["how"]), "owed": lambda: favours.call_in(v, body["who"], body["what"])}[body["do"]]())
     except ValueError as problem:
         said = str(problem)
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")
@@ -1242,7 +1242,7 @@ def case(keeper, query):
         answer["case"] = dict(id=c["id"], item=c["item"], place=v.place_name(c["place"]), taken=v.clock(c["taken"]),
                               found=when(v, c["found"]), finder=v.people[c["finder"]].name, clues=c["clues"],
                               status=c["status"], guesses=c["guesses"], asked=c["asked"], accused=c["accused"],
-                              days_left=max(0, 7 - (v.minute - c["found"]) // DAY))
+                              days_left=max(0, 7 - (v.minute - c["found"]) // DAY), heard=favours.heard(v, "case", c["id"]), owed=[p.first for p in favours.owing(v)])
         if c["status"] != "open":
             answer["case"].update(culprit=v.people[c["culprit"]].name, motive=c["motive"])
     return answer
@@ -1360,7 +1360,7 @@ def visitor(keeper, query):
     # The secret stays on the server until the stranger owns up.
     return dict(here=here, id=guest.id, name=guest.name, since=when(v, visit["t"]).split(",")[0], leaving=visit["due"] is not None,
                 clues=[dict(text=c["text"], by=v.people[c["by"]].name, when=when(v, c["t"])) for c in visit["clues"]],
-                theories=stranger.theories(v, visit), guess=visit["guess"],
+                theories=stranger.theories(v, visit), guess=visit["guess"], heard=favours.heard(v, "stranger", visit["id"]), owed=[p.first for p in favours.owing(v)] if here else [],
                 choices=[[k, s["guess"]] for k, s in sorted(words.SECRETS.items(), key=lambda s: s[1]["guess"])],
                 answer=visit.get("answer", ""), truth="" if here else visit["secret"],
                 right=sum(x["guess"] == x["secret"] for x in past), guessed=len(past))

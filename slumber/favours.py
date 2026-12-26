@@ -11,11 +11,15 @@ across the village and find the person, or go and stand among the hens. People
 remember whether you did it (see resident.noticed), and anybody whom you have
 helped gives you something for the mantelpiece, whether you want it or not.
 
+They also owe you one. You can ask for it when you like: they will find out who
+didn't do it, or who the stranger isn't, or see to your allotment, or tell you
+something about somebody that you weren't supposed to know.
+
 Nothing here uses the village's own dice.
 """
 import random
 
-from . import resident, seaside
+from . import allotments, mystery, resident, seaside, stranger, words
 
 DAY = 1440
 KINDS = ("dish", "note", "secret", "hens")
@@ -24,6 +28,8 @@ LASTS = 3                               # how many days you have, once you have 
 GOES = 2                                # how many people you can offer a dish to before somebody keeps it
 ASKERS = 3                              # how many people will want to know the secret
 SPACES = 12                             # on the mantelpiece
+CLEARS = 5                              # how many people somebody can rule out for you, if they ask around
+REMEMBERS = 4                           # how many of the things that they told you are kept
 
 DISHES = ["a pie dish", "a very good umbrella", "a cake tin with a robin on it", "a trowel", "a casserole with a lid that doesn’t fit", "a library book", "a thermos flask", "a pair of garden shears", "a jelly mould", "one oven glove"]
 NOTES = [
@@ -196,6 +202,8 @@ def _done(village, now, what, said):
     here = {one["gift"] for one in book["shelf"]}
     left = [n for n in range(len(GIFTS)) if GIFTS[n][0] not in here]
     resident.noticed(village, asker, 10, what)
+    if asker.id not in book.setdefault("owed", []):
+        book["owed"].append(asker.id)
     asker.mood += 5
     if left:
         key, name = GIFTS[_dice(village, f"gift {book['count']}").choice(left)]
@@ -217,6 +225,82 @@ def _failed(village, now, what, said):
     _over(village)
     village.favours["ended"] = dict(said=said, day=village.minute // DAY)
     return said
+
+
+# -- what they can do for you -----------------------------------------------------------------
+def owing(village):
+    """Everybody who owes you one, and is still here to be asked."""
+    if not village.you or not village.favours or village.favours["you"] != village.you["id"] or not resident.you(village).alive:
+        return []
+    return [village.people[i] for i in village.favours.get("owed", []) if village.people[i].alive]
+
+
+def _wants(village):
+    """What there is to ask for just now."""
+    case, visit, plots = mystery.open_case(village), stranger.current(village), allotments.current(village)
+    return dict(case=bool(case), stranger=bool(visit), plot=bool(plots) and not plots["done"], tale=True)
+
+
+def heard(village, kind, ref):
+    """What people have found out for you about this theft, or this stranger."""
+    return [one["text"] for one in (village.favours or {}).get("heard", []) if one["kind"] == kind and one["ref"] == ref] if village.you and village.favours and village.favours["you"] == village.you["id"] else []
+
+
+def call_in(village, who, what):
+    """Somebody owes you one, and you would like it now."""
+    person = next((p for p in owing(village) if type(who) is str and p.id == who), None)
+    if not person:
+        raise ValueError("they don’t owe you anything, and it would be awkward to say that they did")
+    if type(what) is not str or not _wants(village).get(what):
+        raise ValueError("there is nothing of that sort to be done")
+    if person.activity == "asleep":
+        raise ValueError(f"{person.first} is asleep, and wouldn’t thank you")
+    book, first, ref, out = village.favours, person.first, "", []
+    before = [i for one in book.get("heard", []) for i in one["out"]]
+    dice = _dice(village, f"return {book['count']} {who} {what} {len(before)}")
+    if what == "case":
+        case = mystery.open_case(village)
+        ref, thief = case["id"], village.people[case["culprit"]]
+        if person is thief:
+            return f"{first} would love to help, but has just remembered something in the oven. {first} doesn’t have the oven on."
+        able = [p for p in sorted(village.living(), key=lambda p: p.id) if village.is_adult(p) and not p.guest and not p.you and p not in (thief, person) and p.id not in case["accused"] + before]
+        # The people who might have done it are the ones worth asking about.
+        able.sort(key=lambda p: (-(p.coat == thief.coat) - (p.height == thief.height) - 2 * (p.hobby == thief.hobby), dice.random()))
+        cleared = sorted(able[:CLEARS], key=lambda p: p.name)
+        if not cleared:
+            raise ValueError("there is nobody left to ask about")
+        out, text = [p.id for p in cleared], f"{first} has asked around about {case['item']}, and it wasn’t {_or(p.name for p in cleared)}. It wasn’t {first} either, since you haven’t asked."
+    elif what == "stranger":
+        visit = stranger.current(village)
+        ref, wrong = visit["id"], [k for k in sorted(words.SECRETS) if k != visit["secret"] and k not in before]
+        out = dice.sample(wrong, min(3, len(wrong)))
+        if not out:
+            raise ValueError("there is nothing left to rule out")
+        text = f"{first} has been sitting next to the stranger with a newspaper, and says that you can forget these: {'; '.join(stranger.theory_name(k) for k in out)}."
+    elif what == "plot":
+        text = allotments.lend_a_hand(village, first)
+    else:
+        text = _tale(village, person, dice, [one["text"] for one in book.get("heard", [])])
+    book["owed"].remove(person.id)
+    book["heard"] = (book.get("heard", []) + [dict(kind=what, ref=ref, by=person.name, text=text, out=out)])[-REMEMBERS:]
+    return text
+
+
+def _or(names):
+    *most, last = names
+    return f"{', '.join(most)} or {last}" if most else last
+
+
+def _tale(village, person, dice, told):
+    """Something true about two other people, which is written down nowhere else."""
+    mine, able = village.you["id"], []
+    for p in sorted(village.living(), key=lambda p: p.id):
+        for _, other, amount, what in p.memories:
+            if p is not person and not p.you and other not in (mine, person.id) and abs(amount) >= 8:
+                able.append((p, village.people[other], amount, what))
+    lines = [(f"“{p.first} still hasn’t got over {what},” says {person.first}. “You didn’t hear it from me.”" if amount < 0 else f"“Ask {p.first} about {other.first},” says {person.first}. “It all goes back to {what}.”") for p, other, amount, what in able]
+    lines = [one for one in lines if one not in told]
+    return dice.choice(lines) if lines else f"“Nobody has done anything,” says {person.first}. “I’ve looked.”"
 
 
 # -- what you can do about it ----------------------------------------------------------------
@@ -374,6 +458,7 @@ def _about(p):
 def page(village):
     book, now = village.favours or dict(shelf=[]), current(village)
     found = dict(here=bool(village.you), away=bool(village.you) and not resident.you(village).alive, on=bool(now), shelf=book["shelf"], spaces=SPACES, ended=book["ended"]["said"] if book.get("ended") and village.minute // DAY - book["ended"]["day"] < 2 and not now else "")
+    found.update(owed=[dict(_about(p), age=p.age(village.today())) for p in owing(village)] if village.you else [], wants=_wants(village), heard=[one["text"] for one in book.get("heard", [])[::-1]] if village.you and book.get("you") == village.you["id"] else [])
     if not now:
         return found
     asker, kind, errand = village.people[now["from"]], now["kind"], village.you["errand"]

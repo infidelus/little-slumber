@@ -17,7 +17,7 @@ DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "kite", "leaks", "fog", "darts", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "kite", "leaks", "darts", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -62,6 +62,8 @@ def everything(village):
     found, now, today = [], village.minute % DAY, village.today()
 
     def add(matters, text, see, page):
+        if isinstance(text, list):             # something that might be here for weeks doesn't say the same thing every day
+            text = text[village.minute // DAY % len(text)]
         found.append((matters, dict(text=text, see=see, page=page)))
 
     # Tonight only.
@@ -90,7 +92,7 @@ def everything(village):
     if visit and visit["due"] is not None:
         add(90, "The stranger is about to explain everything. This is the last chance to say who you think it is.", "Make up your mind", "stranger")
     elif visit and not visit.get("guess"):
-        add(58, "There is a stranger at the pub, and you have not said who you think it is.", "See what has been noticed", "stranger")
+        add(58, ["There is a stranger at the pub, and you have not said who you think it is.", "The stranger at the pub has been seen again, doing something that nobody can explain.", "Everybody has a theory about the stranger at the pub. Some of them have two.", "The stranger at the pub is still here, and you still haven’t said who you think it is."], "See what has been noticed", "stranger")
 
     driver = asking.waiting(village)
     if driver:
@@ -104,7 +106,7 @@ def everything(village):
         add(82, "You know what the Beast is, and nobody else does.", "Decide what to say", "beast")
 
     if walling.is_open(village):
-        add(46, "There is a gap in the wall at Far Field, and the sheep have noticed.", "Mend it", "walling")
+        add(46, ["There is a gap in the wall at Far Field, and the sheep have noticed.", "There is still a gap in the wall at Far Field. One of the sheep has been standing next to it, whistling.", "Somebody ought to see to the wall at Far Field, and it isn’t going to be the sheep."], "Mend it", "walling")
 
     arrows = darts.current(village)
     if arrows and not arrows["done"]:
@@ -113,22 +115,22 @@ def everything(village):
         add(44, "Nobody is using the dartboard in the pub.", "Have a throw", "darts")
 
     if fog.is_open(village):
-        add(68, f"There is somebody out in the fog, saying “Hello?” It is {fog.page(village)['who']}.", "Go and find them", "fog")
+        add(84, f"There is somebody out in the fog, saying “Hello?” It is {fog.page(village)['who']}.", "Go and find them", "fog")
 
     if leaks.is_open(village) and not leaks.page(village)["done"]:
-        add(59, "It is raining in the hall, although not as much as outside, and it very nearly has a tune.", "Fetch a bucket", "leaks")
+        add(59, ["It is raining in the hall, although not as much as outside, and it very nearly has a tune.", "The hall roof is dripping in time. It wants somebody with a good ear, and a bucket.", "There are several puddles in the hall, and each of them has its own ideas about the music."], "Fetch a bucket", "leaks")
 
     if kite.is_open(village) and not kite.page(village)["goes"]:
         if village.sky() == "wind":
             add(64, "It is blowing hard, and people have taken kites up to the green.", "Hold on", "kite")
         else:
-            add(45, "There is a bit of a breeze, and a kite in the cupboard.", "Take it out", "kite")
+            add(45, ["There is a bit of a breeze, and a kite in the cupboard.", "It’s dry, there’s a breeze, and the clouds are about the right height.", "Somebody has been in the cupboard and found a kite. It was you."], "Take it out", "kite")
 
     if sheep.is_open(village) and not sheep.page(village)["goes"]:
-        add(47, f"The sheep are all over Far Field, and there is a dog called {sheep.dog(village)} who only needs telling.", "Whistle", "sheep")
+        add(47, [f"The sheep are all over Far Field, and there is a dog called {sheep.dog(village)} who only needs telling.", f"{sheep.dog(village)} the sheepdog has been looking at you, and then at Far Field, and then at you.", "The sheep want fetching in from Far Field. The sheep would put it differently."], "Whistle", "sheep")
 
     if desk.is_open(village) and not desk.page(village)["sent"]:
-        add(83, "The editor of the Gazette has gone to lie down, and there is a front page to fill by Saturday.", "Sit in the big chair", "desk")
+        add(83, ["The editor of the Gazette has gone to lie down, and there is a front page to fill by Saturday.", "The front page of the Gazette is still empty, and the printer has started sending notes.", "Nobody has written Saturday’s front page. The editor has been seen under the desk."], "Sit in the big chair", "desk")
 
     # The front door.
     wanted, knocking = favours.current(village), favours.waiting(village)
@@ -201,7 +203,7 @@ def everything(village):
 
     man = village.snowman
     if man and not man["dressed"]:
-        add(70, f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", "Do something about that", "snowman")
+        add(70, [f"There is a snowman on the green, called {man['name'].split(',')[0]}, with no hat.", f"{man['name'].split(',')[0]}, the snowman, still has nothing on.", f"People are walking past {man['name'].split(',')[0]} the snowman without looking. It’s the lack of a hat."], "Do something about that", "snowman")
 
     plan = supper.page(village) if supper.ready(village) else None      # looking must not change anything
     if plan and plan["guests"] and plan["ahead"] <= 2 and not plan["begun"] and not supper.finished(village):
@@ -278,7 +280,7 @@ def everything(village):
     if cards and not cards["done"]:
         add(54, f"Your game of cribbage is still on the table in the pub, and {village.people[cards['who']].first} has not looked at your cards. Probably.", "Sit down again", "crib")
     if drawing.waiting(village):
-        add(53, f"There are five portraits of {village.drawing['sitter']['first']} on the wall of the hall, and the teacher has lost the list of who drew them.", "Work it out", "drawing")
+        add(53, [f"There are five portraits of {village.drawing['sitter']['first']} on the wall of the hall, and the teacher has lost the list of who drew them.", f"{village.drawing['sitter']['first']} is on the wall of the hall five times, and doesn’t think that any of them is a likeness.", f"Nobody will own up to the portrait of {village.drawing['sitter']['first']} with three ears. There are four others to be going on with."], "Work it out", "drawing")
     elif village.drawing and drawing.started(village) and not drawing.pinned_up(village):
         add(82, f"{village.drawing['sitter']['first']} is sitting very still in the village hall, and there is a spare easel.", "Draw", "drawing")
 
@@ -319,9 +321,9 @@ def everything(village):
         name = plots["named"] or f"your {veg}"
         days = (almanac.date.fromisoformat(plots["weighed"]) - today).days
         if mine["pests"]:
-            add(75, f"Something is eating {name}.", "Go and see to it", "allotments")
+            add(75, [f"Something is eating {name}.", f"There are holes in {name}, and there weren’t yesterday.", f"{name[0].upper()}{name[1:]} is being eaten, and has started to look at you.", f"Whatever is living on {name} has told its friends."], "Go and see to it", "allotments")
         elif plots["clues"] and not plots["caught"]:
-            add(62, f"Somebody has been interfering with the {veg}s at night, and has left clues.", "Work out who", "allotments")
+            add(62, [f"Somebody has been interfering with the {veg}s at night, and has left clues.", f"Somebody is up to something among the {veg}s after dark, and people are looking at each other."], "Work out who", "allotments")
         else:
             add(56 if days < 14 else 40, f"Nobody has seen to {name} today." + (f" It is weighed in {days} day{'s' if days != 1 else ''}." if 0 < days < 14 else ""), "Visit the allotments", "allotments")
 
@@ -333,7 +335,7 @@ def everything(village):
     # And if there is nothing else.
     quiz = village.quiz
     if not quiz or quiz["day"] != village.minute // DAY or len(quiz["answers"]) < len(quiz["questions"]):
-        add(30, "Today's quiz is about the people who live here.", "See how well you know them", "quiz")
+        add(30, ["Today's quiz is about the people who live here.", "There’s a new quiz today, and the answers are all walking about outside."], "See how well you know them", "quiz")
     if village.is_dark() and today.month in (10, 11, 12, 1, 2) and "bishop" not in (village.angling or {}).get("book", {}):
         add(45, "Something very large is moving about under the bridge.", "Fetch some cheese", "fishing")
     else:

@@ -304,6 +304,16 @@ def act(village, job, body):
     return said
 
 
+def lend_a_hand(village, first):
+    """Somebody who owed you one has been down there all morning. It doesn't use up your own turn."""
+    now, mine = current(village), _yours(current(village))
+    pests, mine["pests"] = mine["pests"], False
+    _help(now, 5)
+    said = f"{first} has spent the morning with your {now['veg']}. " + (f"The {_pest(now)} have gone, and won’t say what happened." if pests else "It has been watered, fed, dusted and told that it is doing well.")
+    _note(village, said)
+    return said
+
+
 def _help(now, amount):
     """Every little helps, but each little helps less than the one before."""
     if amount > 0:

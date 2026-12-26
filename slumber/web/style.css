@@ -818,3 +818,7 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 
 /* Lost in the fog */
 .feeling { touch-action: none; }
+
+/* People who owe you a favour */
+.owing { display: grid; gap: 6px; padding: 8px 0; }
+.owing > div { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -5697,6 +5697,63 @@ class SmallFavours(unittest.TestCase):
             self.assertEqual(v.favours["shelf"], [])
             self.assertTrue(any("forgot" in m or "never delivered" in m for m in self.about(asker, me)) or not asker.alive)
 
+    def test_they_owe_you_one(self):
+        v = Village(4, date(2027, 5, 3), warm_up=1)
+        me = resident.move_in(v, MovingIn.FORM)
+        while not (mystery.open_case(v) and stranger.current(v) and 9 <= v.minute % DAY / 60 < 15 and not allotments.current(v)["done"]):
+            v.run(60)
+        book, case, visit = favours._book(v), mystery.open_case(v), stranger.current(v)
+        self.assertEqual(favours.owing(v), [])
+        up = [p for p in v.living() if v.is_adult(p) and not p.you and not p.guest and p.activity != "asleep" and p.id != case["culprit"]][:5]
+        book["owed"] = [p.id for p in up]
+        before = v.dumps()
+        page = favours.page(v)
+        self.assertEqual(([p["id"] for p in page["owed"]], page["wants"]), (book["owed"], dict(case=True, stranger=True, plot=True, tale=True)))
+        self.assertEqual(v.dumps(), before)
+        for who, what in ((me.id, "case"), (None, "case"), ([], "tale"), (up[0].id, "money"), (up[0].id, None), (up[0].id, ["case"])):
+            self.assertRaises(ValueError, favours.call_in, v, who, what)
+        cleared = set()
+        for p in up[:2]:
+            said = favours.call_in(v, p.id, "case")
+            out = book["heard"][-1]["out"]
+            self.assertEqual(len(out), favours.CLEARS)
+            self.assertFalse(cleared & set(out) or case["culprit"] in out or p.id in out)
+            cleared |= set(out)
+            self.assertTrue(all(v.people[i].name in said for i in out))
+            self.assertRaises(ValueError, favours.call_in, v, p.id, "tale")
+        self.assertEqual(len(favours.heard(v, "case", case["id"])), 2)
+        self.assertEqual(favours.heard(v, "case", case["id"] + 1), [])
+        favours.call_in(v, up[2].id, "stranger")
+        self.assertNotIn(visit["secret"], book["heard"][-1]["out"])
+        self.assertEqual(len(favours.heard(v, "stranger", visit["id"])), 1)
+        mine = allotments.current(v)["plots"][allotments.YOURS]
+        mine["pests"], grown, may = True, mine["grown"], allotments.may_act(v)
+        favours.call_in(v, up[3].id, "plot")
+        self.assertTrue(mine["grown"] > grown and not mine["pests"])
+        self.assertEqual(allotments.may_act(v), may)
+        self.assertIn(up[4].first, favours.call_in(v, up[4].id, "tale"))
+        self.assertEqual((book["owed"], len(book["heard"])), ([], favours.REMEMBERS))
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).favours, v.favours)
+        # Whoever did it would rather not, and still owes you one.
+        thief = v.people[case["culprit"]]
+        thief.activity, book["owed"] = "reading", [thief.id]
+        self.assertIn("oven", favours.call_in(v, thief.id, "case"))
+        self.assertEqual(book["owed"], [thief.id])
+        thief.activity = "asleep"
+        self.assertRaises(ValueError, favours.call_in, v, thief.id, "tale")
+
+    def test_helping_somebody_is_what_does_it(self):
+        v, now, me, asker = self.asked("note")
+        del v.people[now["to"]].traits[:]
+        favours.hand_over(v, v.people[now["to"]])
+        self.assertEqual(favours.owing(v), [asker])
+        old = v.to_dict()
+        del old["favours"]["owed"]
+        older = Village.from_dict(json.loads(json.dumps(old)))
+        self.assertEqual((favours.owing(older), favours.page(older)["heard"]), ([], []))
+        for kind in favours.KINDS:
+            self.assertEqual(len(favours.NEWS[kind]), 3)
+
     def test_every_present_can_be_drawn_and_nobody_inherits_them(self):
         art = (Path(server.__file__).parent / "web" / "favours.js").read_text(encoding="utf-8")
         for key, name in favours.GIFTS:
@@ -5868,6 +5925,22 @@ class TheHallRoof(unittest.TestCase):
         self.assertEqual(len(soak(self.v, 3)), 3)
         self.v.minute += ((date(2027, 12, 4) - self.v.today()).days) * DAY
         self.assertEqual(set(soak(self.v, len(carols))), carols)
+
+
+class NotInTheSameWords(unittest.TestCase):
+    def test_what_can_wait_is_said_differently_tomorrow(self):
+        v = Village(21, date(2026, 12, 26), warm_up=2)
+        v.run((11 * 60 - v.minute) % DAY)
+        allotments.current(v)["plots"][allotments.YOURS]["pests"] = True
+        v.weather.update(am="rain", pm="rain")
+        said = {}
+        for _ in range(4):
+            for _, thing in today.everything(v):
+                self.assertIs(type(thing["text"]), str)
+                said.setdefault(thing["page"], set()).add(thing["text"])
+            v.minute += DAY
+        self.assertEqual((len(said["allotments"]), len(said["leaks"])), (4, 3))
+        self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
 class LostInTheFog(unittest.TestCase):

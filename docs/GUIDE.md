@@ -124,7 +124,8 @@ There are [pictures](PICTURES.md) as well.
   have a dog.
 - **Do somebody a favour.** If you live here, people come to your front door. They have had a pie dish for eleven years and
   can't think whose it is. They would like a note delivered, and not read. They want to tell you a secret, and three other
-  people want to know what it was. You get something for the mantelpiece, whether you want it or not.
+  people want to know what it was. You get something for the mantelpiece, whether you want it or not. Afterwards they owe you one, and
+  will find out who didn’t do it, or who the stranger isn’t, or see to your allotment, or tell you something about the neighbours.
 - **Meddle.** Once a village day, click on somebody and start a rumour, arrange an awkward tea,
   or leave a pie on their doorstep.
 - **Sit on the parish council.** It meets on the first Monday of the month and votes on one
