@@ -56,6 +56,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Sweep up the leaves.** In October and November there is a broom, a minute, and a wind that is not on your side. Going slowly works better
+  than going fast. Look for hedgehogs before you jump in the heap.
 - **Ride on the number 12.** It goes round the other villages and back. Watch who gets on, and what with, because the conductor has been
   asleep and will want to know. There are three buses a day, and each is longer than the last.
 - **Go to the end of the rainbow.** There is one when the rain stops and the sun is low enough. It moves when you get close, but it gets

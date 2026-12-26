@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5945,6 +5945,80 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheLeaves(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 11, 3), warm_up=1)                        # a Wednesday
+        self.v.weather.update(am="clear", pm="clear", snow=0, frozen=False, temp=10)
+
+    def test_the_season(self):
+        found = {}
+        for n in range(365):
+            v = types.SimpleNamespace(today=lambda n=n: date(2027, 1, 1) + timedelta(days=n))
+            found[v.today()] = sweeping.season(v)
+        falling = [day for day in found if found[day]]
+        self.assertEqual((falling[0], falling[-1]), (date(2027, 10, 4), date(2027, 12, 8)))
+        self.assertEqual(max(found, key=found.get), date(2027, 11, 4))
+        self.assertEqual(found[date(2027, 11, 4)], 1)
+
+    def test_the_heaps(self):
+        v = self.v
+        v.minute = v.minute // DAY * DAY + 15 * 60
+        found = sweeping.on_the_map(v)
+        self.assertEqual(len(found["heaps"]), 3)
+        rows = v.map.rows()
+        for x, y, size in found["heaps"]:
+            self.assertEqual(rows[y][x], "g")
+            self.assertTrue(0 < size <= 1)
+        v.weather["pm"] = "wind"
+        self.assertEqual(sweeping.on_the_map(v)["heaps"], [])
+        summer = Village(4, date(2027, 7, 1), warm_up=0)
+        self.assertIsNone(sweeping.on_the_map(summer))
+
+    def test_jumping_in_them(self):
+        v, most = Village(4, date(2027, 10, 23), warm_up=0), 0                   # a Saturday, so there is no school
+        for _ in range(2 * DAY // 5):
+            v.weather.update(am="clear", pm="clear", snow=0, frozen=False, temp=11)
+            v.run(5)
+            most = max(most, sum(p.activity == sweeping.JUMPING for p in v.living()))
+        self.assertGreater(most, 1)
+
+    def test_a_go_with_the_broom(self):
+        v = self.v
+        before = v.dumps()
+        d = sweeping.page(v)
+        self.assertEqual((v.dumps(), d["open"], d["goes"], d["heap"]), (before, True, 0, None))
+        for wrong in (-1, 101, True, "50", None, 50.0):
+            with self.assertRaises(ValueError):
+                sweeping.finish(v, wrong)
+        for what in ("look", "jump"):
+            with self.assertRaises(ValueError):
+                sweeping.heap(v, what)
+        self.assertIsNone(sweeping.finish(v, 12)["heap"])                        # that isn't a heap
+        got = sweeping.finish(v, 96)
+        self.assertEqual((got["best"], got["star"], got["record"], got["heap"]), (96, False, True, dict(swept=96, looked=False)))
+        self.assertTrue(sweeping.heap(v, "look")["star"])
+        with self.assertRaises(ValueError):
+            sweeping.heap(v, "look")
+        self.assertFalse(sweeping.heap(v, "jump")["hedgehog"])                   # because it has been looked in
+        self.assertIsNone(sweeping.page(v)["heap"])
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(sweeping.page(again), sweeping.page(v))
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "sweeping")
+        self.assertEqual((entry["text"], entry["star"]), ("Swept up 96 leaves in every hundred", True))
+        july = Village(4, date(2027, 7, 1), warm_up=0)
+        with self.assertRaises(ValueError):
+            sweeping.finish(july, 50)
+
+    def test_sometimes_there_is_a_hedgehog(self):
+        met = 0
+        for n in range(60):
+            sweeping.finish(self.v, 60)
+            self.assertNotIn("hog", sweeping.page(self.v)["heap"])               # you have to look
+            met += sweeping.heap(self.v, ("look", "jump")[n % 2])["hedgehog"]
+        self.assertTrue(12 < met < 36, met)
+        self.assertEqual(sweeping.page(self.v)["met"], met)
+
+
 class TheNumberTwelve(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 6, 2), warm_up=1)
@@ -7182,7 +7256,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

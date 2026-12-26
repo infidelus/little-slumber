@@ -19,8 +19,8 @@ const splash = (c, x, y, k, far) => { c.save(); c.fillStyle = "#a9c9d3"; c.strok
 
 /* Up, and down again. How high somebody is at the moment, with a splash when they land. */
 function hop(c, f, time) {
-  if (f.activity !== "jumping in puddles" || f.moving || calm || !state.speed) return 0;
-  const t = (time / 620 + f.seed * 7) % 1; if (t > .55) splash(c, 0, 0, (t - .55) / .45, 9); return t < .55 ? Math.sin(t / .55 * Math.PI) * 8 : 0;
+  const dry = f.activity === "jumping in the leaves"; if (!dry && f.activity !== "jumping in puddles" || f.moving || calm || !state.speed) return 0;
+  const t = (time / 620 + f.seed * 7) % 1; if (t > .55) { if (dry) scattering(c, (t - .55) / .45); else splash(c, 0, 0, (t - .55) / .45, 9); } return t < .55 ? Math.sin(t / .55 * Math.PI) * 8 : 0;
 }
 /* Anything with wheels goes straight through the middle of them. */
 function wheelsThrough(c, passing, time) { if (!calm) for (const v of passing) if (v.moving) for (const [x, y, size] of state.puddles) { const px = (x + .5) * CELL, py = (y + .62) * CELL; if (Math.abs(py - v.y) < 14 && Math.abs(px - v.x) < 26) for (const side of [-1, 1]) splash(c, px + side * 9, py, (time / 380 + (side > 0 ? .5 : 0)) % 1, 8 + size * 6); } }

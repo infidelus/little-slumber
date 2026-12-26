@@ -11,6 +11,7 @@ const NOTICES = [
     ["sheep", "The sheepdog", "Seven sheep, one pen and two minutes. One of the sheep has ideas.", () => drawSheepdog()],
     ["walling", "The gap in the wall", "A heap of stones, and no cement. They did all fit once.", () => drawWalling()],
     ["marsh", "Across the marsh", "Find the way over without losing a boot.", () => drawMarsh()],
+    ["sweeping", "The leaves", "A broom, a minute, and the wind. Look for hedgehogs before you jump.", () => drawSweeping()],
     ["rainbow", "The end of the rainbow", "When the rain stops, and the sun is low. It moves.", () => drawRainbow()],
     ["washing", "The washing", "It blew down in the night. Five lines of it, and five front doors.", () => drawWashing()],
     ["sticks", "Pooh sticks", "Watch the leaves first. The river is up to something.", () => drawSticks()],
