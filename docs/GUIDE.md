@@ -57,6 +57,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Mind the telephone exchange.** Every morning six people want putting through, and none of them can remember a name. They want “my husband”, or
+  “whoever it was that fell off a bicycle”. You can listen in. A wrong number may start a friendship.
 - **Mark the news books.** Every Monday three of the children write about their weekend. Put a red ring round whatever they have spelt wrong. What
   they say about home is true, so you may learn something, and now and then it is about the mystery.
 - **Shove a halfpenny.** The slate is on the table by the window in the pub. Press and hold, and the longer you hold the harder it goes. Two

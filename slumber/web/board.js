@@ -43,6 +43,7 @@ const NOTICES = [
     ["council", "The parish council", "Lean on people before the vote. It gets built if you win.", () => drawCouncil()],
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["quiz", "The quiz", "Every question is about the people who live here.", () => drawQuiz()],
+    ["exchange", "The telephone exchange", "Six callers, twelve holes, and nobody can remember a name.", () => drawExchange()],
     ["marking", "The news books", "What three children did at the weekend. Bring a red pen, and tell nobody.", () => drawMarking()],
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],

@@ -1000,3 +1000,8 @@ button.sheepcard { cursor: pointer; }
 .scrawl[aria-pressed=true], .scrawl.ringed { border-color: #c8281e; } .scrawl.slipped { border: 2px dashed #c8281e99; }
 .redpen { color: #b3221a; font: italic 17px/1 Fell, Georgia, serif; }
 .stuckin { display: flex; justify-content: flex-end; min-height: 40px; margin-top: 8px; color: #b3221a; font: italic 24px Fell, Georgia, serif; } .stuckin canvas { position: static; }
+
+/* The telephone exchange */
+.switchboard { position: relative; margin: 12px 0; } .switchboard canvas { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 3px 12px #0006; }
+.hole { position: absolute; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; } .hole:disabled { cursor: default; } .hole:not(:disabled):hover { background: #ffe08a1c; }
+.overheard p { margin: 7px 0; }

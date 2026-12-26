@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,104 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TheExchange(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 3), warm_up=1)
+        self.v.run(3 * DAY + 10 * 60 - self.v.minute % DAY)
+
+    def test_a_new_list_every_morning(self):
+        v = self.v
+        before, d = v.dumps(), exchange.page(v)
+        self.assertEqual((v.dumps(), d["at"], len(d["calls"]), exchange.is_open(v)), (before, 0, 1, True))
+        self.assertEqual((d["calls"][0]["wanted"], d["calls"][0]["heard"]), ("", []))
+        self.assertNotIn("wants", json.dumps(d))
+        calls = v.exchange["calls"]
+        v.run(20 * 60)                                                           # six the next morning
+        self.assertEqual(v.exchange["calls"], calls)
+        v.run(2 * 60)
+        self.assertNotEqual(v.exchange["calls"], calls)
+        self.assertEqual(exchange.page(Village.from_dict(json.loads(v.dumps()))), exchange.page(v))
+
+    def test_they_only_ever_mean_one_person(self):
+        for seed in range(1, 9):
+            v = Village(seed, date(2027, 3, 1), warm_up=1)
+            for _ in range(3):
+                v.run(DAY)
+                book, board = v.exchange, [v.people[i] for i in v.exchange["board"]]
+                self.assertEqual(len(board), len(set(book["board"])))
+                self.assertLessEqual(len(board), exchange.HOLES)
+                for call in book["calls"]:
+                    self.assertNotEqual(call["who"], call["wants"])
+                    self.assertTrue({call["who"], call["wants"]} <= set(book["board"]))
+                    self.assertNotIn("{", " ".join([call["hello"], call["asks"], call["hint"], *call["lines"]]))
+                self.assertEqual(len({c["wants"] for c in book["calls"]}), len(book["calls"]))
+                for a in board:
+                    ways = exchange._ways(v, a, board)
+                    self.assertEqual(len({(kind, word) for kind, word, _ in ways}), len(ways))
+                    for kind, word, b in ways:
+                        same = [p for p in board if p is not a and (kind == "dog" and p.dog == word or kind == "hobby" and p.hobby == word or kind == "coat" and f"{p.coat}|{p.hat}" == word)]
+                        self.assertIn(same, ([], [b]))
+
+    def test_a_whole_morning(self):
+        v = self.v
+        calls = v.exchange["calls"]
+        for n, call in enumerate(calls):
+            got = exchange.connect(v, n, call["wants"])
+            self.assertTrue(got["right"] and got["over"])
+            if n + 1 < len(calls):
+                self.assertEqual(exchange.page(v)["calls"][n]["wanted"], call["wants"])
+        d = exchange.page(v)
+        self.assertEqual((d["score"], d["best"], d["shifts"], d["put"], exchange.is_open(v)), (d["most"], d["most"], 1, len(calls), False))
+        self.assertIn("minding the telephone exchange", v.chronicle[-1]["text"])
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "exchange")["star"])
+        with self.assertRaises(ValueError):
+            exchange.connect(v, len(calls), calls[0]["who"])
+        v.run(DAY)
+        self.assertEqual((exchange.page(v)["shifts"], exchange.page(v)["at"]), (1, 0))
+
+    def test_wrong_numbers(self):
+        v = self.v
+        call = v.exchange["calls"][0]
+        others = [i for i in v.exchange["board"] if i not in (call["who"], call["wants"])]
+        a, b = v.people[call["who"]], v.people[others[0]]
+        a.relations[b.id] = b.relations[a.id] = 10
+        got = exchange.connect(v, 0, b.id)
+        self.assertEqual((got["right"], got["over"], a.relations[b.id], b.relations[a.id]), (False, False, 16, 16))
+        self.assertIn(call["hint"], got["said"])
+        self.assertEqual(exchange.page(v)["calls"][0]["wanted"], "")
+        c = v.people[others[1]]
+        a.relations[c.id] = c.relations[a.id] = -50
+        got = exchange.connect(v, 0, c.id)
+        self.assertEqual((got["over"], a.relations[c.id], exchange.page(v)["at"], exchange.page(v)["score"]), (True, -54, 1, 0))
+        call = v.exchange["calls"][1]
+        exchange.connect(v, 1, next(i for i in v.exchange["board"] if i not in (call["who"], call["wants"])))
+        exchange.connect(v, 1, call["wants"])
+        self.assertEqual(exchange.page(v)["score"], 1)
+
+    def test_nonsense(self):
+        v = self.v
+        who, before = v.exchange["calls"][0]["who"], v.dumps()
+        for wrong in ((1, who), (-1, who), ("0", who), (False, who), (None, who), (0, who), (0, "p99999"), (0, None), (0, [who]), (0, 3)):
+            with self.assertRaises(ValueError):
+                exchange.connect(v, *wrong)
+        self.assertEqual(v.dumps(), before)
+
+    def test_the_thief_is_careful(self):
+        v = self.v
+        a, b = (v.people[i] for i in v.exchange["board"][:2])
+        v.cases = [dict(id=1, item="the hall tea urn", culprit=a.id, status="open", where={})]
+        self.assertIn(exchange._talk(v, a, b, "job", "vicar", "", [], random.Random(1)), exchange.LOOT)
+        self.assertNotIn(exchange._talk(v, b, a, "job", "vicar", "", [], random.Random(1)), exchange.LOOT)
+
+    def test_hardly_anybody_here(self):
+        v = self.v
+        for p in [p for p in v.living() if v.is_adult(p)][5:]:
+            v._departs(p, "to sea")
+        v.exchange = None
+        exchange.watch(v)
+        self.assertEqual((exchange.page(v)["calls"], exchange.is_open(v)), ([], False))
+
+
 class TheNewsBooks(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 5, 3), warm_up=1)                         # a Monday
@@ -8150,7 +8248,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

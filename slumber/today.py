@@ -11,13 +11,13 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import exchange, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "kite", "leaks", "darts", "hapenny", "marking", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -115,6 +115,9 @@ def everything(village):
 
     if walling.is_open(village):
         add(46, ["There is a gap in the wall at Far Field, and the sheep have noticed.", "There is still a gap in the wall at Far Field. One of the sheep has been standing next to it, whistling.", "Somebody ought to see to the wall at Far Field, and it isn’t going to be the sheep."], "Mend it", "walling")
+
+    if exchange.is_open(village):
+        add(46, ["There are six lights on at the telephone exchange, and nobody sitting at it.", "Six people want to be put through, and none of them can remember the name.", "The telephone exchange needs somebody who knows everybody, or thinks that they do."], "Put them through", "exchange")
 
     if marking.is_open(village):
         add(47, ["The children have written about their weekend, and so have told the whole school what goes on at home.", "There is a pile of news books on the teacher’s desk, and a red pen on top of it.", "One of the news books at school is about somebody that you know. They all are."], "Mark the books", "marking")

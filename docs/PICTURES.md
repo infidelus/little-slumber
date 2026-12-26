@@ -56,3 +56,4 @@
 | ![Sixteen things that you might dream about](dreams.jpg) | ![Listening for a mole with a stick](mole.jpg) |
 | ![Three generations of one family, in the parish register](families.jpg) | ![An old photograph, and what became of everybody in it](tin.jpg) |
 | ![Shove ha’penny, in the pub](hapenny.jpg) | ![The news books, being marked](marking.jpg) |
+| ![The telephone exchange](exchange.jpg) | |
