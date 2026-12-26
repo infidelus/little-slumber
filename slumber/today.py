@@ -26,7 +26,7 @@ ANY_DAY = [                    # what it says, what the button says, and the pag
     ("Every cat in the village has more than one name.", "Find out where they go", "cats"), ("Somebody here can see the future, although only as far as Sunday.", "Read your stars", "horoscope"),
     ("There is a photograph album, and there is a thumb in most of it.", "Turn the pages", "album"), ("There are seventeen sorts of creature about, and one of them does not exist.", "Open the notebook", "notebook"),
     ("The churchyard is full of people with something to say.", "Read the headstones", "churchyard"), ("There is a crossword in the Gazette, and some of it is about the neighbours.", "Find a pencil", "crossword"),
-    ("You could have a cottage here, and a hat.", "Move in", "you"), ("Somebody has stood a mug of tea on the knitting pattern.", "Work out what it was", "knitting"),
+    ("You could have a cottage here, and a hat.", "Move in", "you"), ("Somebody has stood a mug of tea on the knitting pattern.", "Work out what it was", "knitting"), ("There is a railway on somebody’s dining table, and the next train isn’t ready.", "Go and shunt something", "railway"),
 ]
 
 

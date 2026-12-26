@@ -870,3 +870,12 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .jumpers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; font-size: 15px; line-height: 1.25; text-align: center; }
 .jumpers .link { text-align: center; }
 .jumpers canvas { width: 100%; height: auto; }
+
+/* The model railway */
+.railway { position: relative; overflow: clip; }
+.railway canvas { display: block; width: 100%; height: auto; }
+.points { position: absolute; inset: 0; }
+.points button { position: absolute; padding: 0; text-align: center; background: none; border: 0; border-radius: 5px; cursor: pointer; font: 13px Alegreya, Georgia, serif; color: #33241a; }
+.points button:hover:not(:disabled), .points button:focus-visible { background: #ffffff4d; outline: 2px solid var(--brass); }
+.points .leave { border: 1.5px dashed #33241a99; background: #fffaf088; }
+.points button:disabled { cursor: default; }

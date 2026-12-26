@@ -22,6 +22,7 @@ const NOTICES = [
   ]],
   ["Indoors", [
     ["leaks", "The hall roof", "It leaks in tune, if you put the right thing under each drip.", () => drawLeaks()],
+    ["railway", "The model railway", "Three sidings, one engine, and it has to leave on time.", () => drawRailway()],
     ["knitting", "The knitting", "There is tea on the pattern, so you will have to count.", () => drawKnitting()],
     ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
     ["desk", "The editor’s desk", "From Thursday until Saturday, somebody has to choose the front page.", () => drawDesk()],

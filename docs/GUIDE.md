@@ -56,6 +56,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Run the 4.15 to Paddington.** Somebody has a model railway on the dining table, with three sidings, one engine and not enough
+  room. Put the wagons in the right order and wave the flag. It can always be done, and the owner knows how.
 - **Knit somebody a jumper.** The picture has got tea on it, but you can still read the numbers down the sides, and those are enough
   to work out where every stitch goes. There are 22 patterns. Whoever you give it to will wear it about the village for a week.
 - **Put a bucket under it.** When it rains, the hall roof leaks in four, five or six places, and each of them keeps time. Everything in

@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5943,6 +5943,97 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheModelRailway(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = Village(4, date(2027, 5, 17), warm_up=1).dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+
+    def wagons(self):
+        page = railway.page(self.v)
+        return sorted(page["engine"] + sum(page["sidings"], []))
+
+    def follow(self):
+        """One step of the best way of doing it."""
+        now = railway._now(self.v)
+        return railway.move(self.v, now["number"], *railway._solve(now)[0])
+
+    def test_every_train_can_be_made_up(self):
+        for seed in range(6):
+            for number in range(8):
+                size = railway.size_of(number)
+                order, sidings = railway._laid_out(seed, number)
+                self.assertEqual([len(s) <= room for s, room in zip(sidings, size["sidings"])], [True] * 3)
+                self.assertEqual((len(set(sum(sidings, ()))), len(order)), (size["wagons"], size["sidings"][0]))
+                path = railway.shortest((), sidings, order, railway.SIZES.index(size))
+                self.assertGreaterEqual(len(path), 4)
+                self.assertLessEqual(len(path), 20)
+                engine = ()
+                for step in path:
+                    engine, sidings = next((e, s) for m, e, s in railway.moves_from(engine, sidings, size) if m == step)
+                self.assertEqual(sidings[0], order)
+
+    def test_there_is_no_shorter_way(self):
+        """The search from both ends agrees with trying everything in turn."""
+        size = railway.SIZES[0]
+        for seed in range(8):
+            order, sidings = railway._laid_out(seed, 0)
+            seen, edge, steps = {((), sidings)}, [((), sidings)], 0
+            while not any(s[0] == order for _, s in edge):
+                edge = [(e, s) for engine, now in edge for _, e, s in railway.moves_from(engine, now, size)]
+                edge = [one for one in dict.fromkeys(edge) if one not in seen]
+                seen.update(edge)
+                steps += 1
+            self.assertEqual(steps, len(railway.shortest((), sidings, order, 0)))
+
+    def test_it_stays_on_the_rails(self):
+        v = self.v
+        before = v.dumps()
+        page = railway.page(v)
+        self.assertEqual((v.dumps(), page["moves"], page["done"]), (before, 0, False))
+        for step in ((0, 0, 3, True), (0, 0, 0, True), (0, 0, 1, False), (0, 3, 1, True), (0, -1, 1, True), (1, 0, 1, True), (0, True, 1, True), (0, 0, "1", True), (0, 0, 1, 1), (None, 0, 1, True)):
+            self.assertRaises(ValueError, railway.move, v, *step)
+        self.assertRaises(ValueError, railway.send, v, 0)
+        self.assertIsNone(v.trains)
+        wagons, first = self.wagons(), page["sidings"][0]
+        railway.move(v, 0, 0, 2, True)
+        self.assertEqual((railway.page(v)["engine"], railway.page(v)["sidings"][0]), (first[:2], first[2:]))
+        railway.move(v, 0, 0, 1, False)
+        self.assertEqual((railway.page(v)["engine"], railway.page(v)["sidings"][0]), (first[:1], first[1:]))
+        self.assertEqual((self.wagons(), railway.page(v)["moves"]), (wagons, 2))
+        railway.again(v, 0)
+        self.assertEqual((railway.page(v)["sidings"], railway.page(v)["moves"]), (page["sidings"], 0))
+
+    def test_sending_it_out(self):
+        v = self.v
+        for number in range(6):
+            wagons = self.wagons()
+            while not railway.page(v)["done"]:
+                self.assertNotIn("{", railway.ask(v, number))
+                self.assertEqual(self.wagons(), wagons)
+                said = self.follow()
+            page = railway.page(v)
+            self.assertEqual((page["moves"], page["sent"], page["neat"], page["sidings"][0]), (page["least"], number + 1, number + 1, page["order"]))
+            self.assertIn(str(page["least"]), said)
+            for wrong in (lambda: railway.ask(v, number), lambda: railway.again(v, number), lambda: railway.move(v, number, 0, 1, True)):
+                self.assertRaises(ValueError, wrong)
+            self.assertEqual(Village.from_dict(json.loads(v.dumps())).trains, v.trains)
+            railway.send(v, number)
+            self.assertRaises(ValueError, railway.send, v, number)
+            v.minute += 6 * DAY
+            told = v.chronicle[-1]["text"]
+            self.assertIn(railway._owner(v).name, told)
+            self.assertNotIn("{", told)
+
+    def test_the_wagons_can_all_be_drawn(self):
+        art = (Path(server.__file__).parent / "web" / "railway.js").read_text(encoding="utf-8")
+        loads = art[art.index("const LOADS"):art.index("\n];")]
+        self.assertEqual(loads.count("\n  (c, b) =>"), len(railway.GOODS))
+        self.assertEqual(len(railway.CALLED), len(railway.GOODS))
+
+
 class TheKnitting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -6526,7 +6617,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
