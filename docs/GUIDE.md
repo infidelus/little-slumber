@@ -56,6 +56,8 @@ There are [pictures](PICTURES.md) as well.
   yours, and some of them have a peculiarity. It is really a very small computer program, so there is no shame in a bug.
 - **Find somebody in the fog.** On a foggy day there are three strangers about, and each of them wants a particular door. You can see
   two steps, and you don’t know where you are. You have the map, your ears, and anybody whose door you knock at.
+- **Play Pooh sticks.** Somebody is always leaning on the bridge. It looks like luck, but the river is quicker in some places than
+  others, and it changes after every drop. Watch where the leaves go in, and which come out first.
 - **Keep a scrapbook.** Everything that you have managed to do is stuck into it by itself, with a gold star if you did it well. The
   blank pages have a hint pencilled on them, and it even works in a village that you started long ago.
 - **Run the 4.15 to Paddington.** Somebody has a model railway on the dining table, with three sidings, one engine and not enough

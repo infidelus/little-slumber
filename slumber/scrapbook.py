@@ -58,6 +58,7 @@ def entries(v):
         ("notebook", *_said(spotted, f"Spotted {_many(spotted, 'kind')} of creature", spotted >= 12), "for twelve kinds of creature", "Something with fur or feathers."),
         ("stars", *_said(figures, f"Joined up {_many(figures, 'figure')} in the stars", figures >= 10), "for ten figures", "Look up, when it’s dark."),
         ("kite", *_said(kites.get("record"), f"Flew a kite through {_many(kites.get('record', 0), 'cloud')}", kites.get("record", 0) >= kite.CLOUDS), "for all seven clouds", "It needs a breeze."),
+        ("sticks", *_said((v.sticks or {}).get("won"), f"Won {_many((v.sticks or {}).get('won', 0), 'match', 'matches')} at Pooh sticks", (v.sticks or {}).get("clean", 0) >= 1), "for winning three–nil", "On the bridge, with a twig."),
         ("sheep", *_rosettes(v), "for a red rosette", "Come by. Away."),
         ("darts", *_said(dart.get("won"), f"Won {_many(dart.get('won', 0), 'game')} of darts", dart.get("won", 0) >= 5), "for five wins", "Mind the clock."),
         ("crib", *_said(crib[0], f"Won {_many(crib[0], 'game')} of cribbage", crib[1] >= 3), "for beating three different people", "Fifteen two, fifteen four."),

@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import sticks, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -51,7 +51,7 @@ def shut(village):
         return bool(game and not game["done"])
 
     quiet = bool(dominoes._why_not(village))
-    checks = (("fog", not fog.is_open(village), "When it’s foggy"), ("leaks", not leaks.is_open(village), "When it rains"), ("kite", not kite.is_open(village), "On a roof" if kite.lost(village) else "When it is dry, and light"), ("stars", not stars.is_dark(village), "After dark"), ("desk", not desk.is_open(village), "Back on Thursday"), ("counter", bool(counter._why_not(village)), "When the shop is open"),
+    checks = (("fog", not fog.is_open(village), "When it’s foggy"), ("leaks", not leaks.is_open(village), "When it rains"), ("kite", not kite.is_open(village), "On a roof" if kite.lost(village) else "When it is dry, and light"), ("sticks", not sticks.is_open(village), "When it is light, and wet"), ("stars", not stars.is_dark(village), "After dark"), ("desk", not desk.is_open(village), "Back on Thursday"), ("counter", bool(counter._why_not(village)), "When the shop is open"),
               ("marsh", bool(marsh._why_not(village)), "When it is light"), ("walling", bool(walling._why_not(village)), "When it is light"), ("sheep", not sheep.is_open(village), "When it is light"),
               ("bells", bool(bells._why_not(village)), "Not just now"), ("dominoes", quiet and not going(dominoes.current(village)), "When somebody is in"), ("crib", quiet and not going(crib.current(village)), "When somebody is in"),
               ("favours", not village.you, "When you live here"),

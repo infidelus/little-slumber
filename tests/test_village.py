@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5943,6 +5943,77 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class PoohSticks(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 17), warm_up=1)
+        self.v.run((11 * 60 - self.v.minute) % 1440)
+        self.v.weather["frozen"] = False
+
+    def best(self, worst=False):
+        now = sticks._now(self.v)
+        times, _ = sticks.currents(self.v.seed, now["number"], now["turn"])
+        return now["number"], now["turn"], times.index((max if worst else min)(times))
+
+    def test_the_river(self):
+        for n in range(200):
+            times, out = sticks.currents(n, 3, 1)
+            self.assertEqual(sorted(out), list(range(sticks.LANES)))
+            ordered = sorted(times)
+            self.assertTrue(all(b - a > .4 for a, b in zip(ordered, ordered[1:])))         # far enough apart to be seen
+            self.assertEqual((times, out), sticks.currents(n, 3, 1))
+        self.assertNotEqual(sticks.currents(4, 0, 0), sticks.currents(4, 0, 1))
+
+    def test_looking_changes_nothing(self):
+        before = self.v.dumps()
+        page = sticks.page(self.v)
+        self.assertEqual((page["why"], page["score"], self.v.dumps()), ("", [0, 0], before))
+        json.dumps(page)
+
+    def test_watching_the_leaves_always_wins(self):
+        for turn in range(sticks.BEST_OF):
+            got = sticks.drop(self.v, *self.best())
+            self.assertTrue(got["mine"])
+            self.assertNotIn("{", got["said"])
+            self.assertEqual(got["done"], turn == sticks.BEST_OF - 1)
+        self.assertEqual([self.v.sticks[k] for k in ("won", "lost", "clean")], [1, 0, 1])
+        self.assertIn("Pooh sticks", self.v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            sticks.drop(self.v, *self.best())
+        who = self.v.sticks["who"]
+        sticks.again(self.v, self.v.sticks["number"])
+        self.assertNotEqual(self.v.sticks["who"], who)
+        self.assertEqual((self.v.sticks["score"], self.v.sticks["won"]), ([0, 0], 1))
+
+    def test_the_slowest_place_always_loses(self):
+        for _ in range(sticks.BEST_OF):
+            got = sticks.drop(self.v, *self.best(worst=True))
+            self.assertFalse(got["mine"])
+        self.assertEqual((self.v.sticks["lost"], got["score"]), (1, [0, sticks.BEST_OF]))
+
+    def test_nonsense(self):
+        n, t, lane = self.best()
+        for bad in ((n, t, 6), (n, t, -1), (n, t, "1"), (n, t, True), (n, t + 1, lane), (n + 1, t, lane), (None, t, lane), (n, t, 1.0)):
+            with self.assertRaises(ValueError):
+                sticks.drop(self.v, *bad)
+        with self.assertRaises(ValueError):
+            sticks.again(self.v, n)
+        self.assertIsNone(self.v.sticks)
+
+    def test_ice_and_the_dark(self):
+        self.v.weather["frozen"] = True
+        self.assertIn("lid", sticks.page(self.v)["why"])
+        with self.assertRaises(ValueError):
+            sticks.drop(self.v, 0, 0, 0)
+        self.v.weather["frozen"] = False
+        self.v.run(12 * 60)
+        self.assertFalse(sticks.is_open(self.v))
+
+    def test_it_is_kept(self):
+        sticks.drop(self.v, *self.best())
+        again = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(sticks.page(again), sticks.page(self.v))
+
+
 class TheScrapbook(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 5, 17), warm_up=1)
@@ -6679,7 +6750,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
