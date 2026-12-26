@@ -1,6 +1,6 @@
 # Everything that there is to do
 
-The noticeboard in the game has all of this on it, with dates. This is the long version.
+The noticeboard in the game has all of this on it, with dates, and a box at the top for looking things up. This is the long version.
 There are [pictures](PICTURES.md) as well.
 
 ## Look about

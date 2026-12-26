@@ -2,6 +2,14 @@
 
 /* The word in front is what each page calls itself, which is how the board knows where you have been. */
 const NOTICES = [
+  ["At home", [
+    ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
+    ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
+    ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
+    ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
+    ["knitting", "The knitting", "There is tea on the pattern, so you will have to count.", () => drawKnitting()],
+    ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
+  ]],
   ["Out of doors", [
     ["fog", "Lost in the fog", "Three strangers, and two feet of village. You will have to go by ear.", () => drawFog()],
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
@@ -29,26 +37,22 @@ const NOTICES = [
     ["crib", "Cribbage", "Once round the board, and somebody will always tell you what to throw.", () => drawCrib()],
     ["jigsaw", "The jigsaw", "It is the village, in bits. Other people have been at it.", () => drawJigsaw()],
   ]],
-  ["Indoors", [
-    ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
-    ["leaks", "The hall roof", "It leaks in tune, if you put the right thing under each drip.", () => drawLeaks()],
-    ["railway", "The model railway", "Three sidings, one engine, and it has to leave on time.", () => drawRailway()],
-    ["knitting", "The knitting", "There is tea on the pattern, so you will have to count.", () => drawKnitting()],
+  ["Lending a hand", [
+    ["exchange", "The telephone exchange", "Six callers, twelve holes, and nobody can remember a name.", () => drawExchange()],
+    ["marking", "The news books", "What three children did at the weekend. Bring a red pen, and tell nobody.", () => drawMarking()],
     ["counter", "Mind the shop", "Work out what people have come in for. They won't remember.", () => drawCounter()],
     ["desk", "The editor’s desk", "From Thursday until Saturday, somebody has to choose the front page.", () => drawDesk()],
+    ["leaks", "The hall roof", "It leaks in tune, if you put the right thing under each drip.", () => drawLeaks()],
+    ["council", "The parish council", "Lean on people before the vote. It gets built if you win.", () => drawCouncil()],
+    ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
+    ["breakfast", "The wedding breakfast", "Seats, a cake and a speech. If nobody is getting married, just the cake.", () => drawBreakfast()],
+  ]],
+  ["Indoors", [
     ["band", "The village band", "Write a tune. Five people will play it.", () => drawBand()],
     ["bells", "The bell tower", "There is a spare rope, and it has your name on it.", () => drawBells()],
     ["drawing", "The drawing class", "Draw somebody from the village. Then work out who drew the others.", () => drawDrawing()],
-    ["supper", "The seating plan", "Ten people, one long table, and a lot of history.", () => drawSupper()],
-    ["breakfast", "The wedding breakfast", "Seats, a cake and a speech. If nobody is getting married, just the cake.", () => drawBreakfast()],
-    ["council", "The parish council", "Lean on people before the vote. It gets built if you win.", () => drawCouncil()],
-    ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["quiz", "The quiz", "Every question is about the people who live here.", () => drawQuiz()],
-    ["exchange", "The telephone exchange", "Six callers, twelve holes, and nobody can remember a name.", () => drawExchange()],
-    ["marking", "The news books", "What three children did at the weekend. Bring a red pen, and tell nobody.", () => drawMarking()],
-    ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
-    ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
-    ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
+    ["railway", "The model railway", "Three sidings, one engine, and it has to leave on time.", () => drawRailway()],
   ]],
   ["Things to read, or overhear", [
     ["wireless", "The wireless", "Turn the dial. There are things on it that aren't marked.", () => drawWireless()],
@@ -102,6 +106,21 @@ const ANNUALS = [
   ["flood", "When the river comes up", "Three lanes, and only just enough sandbags.", () => drawFlood()],
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
+/* Other words that somebody might look for, when the card doesn't use them. */
+const ALSO_KNOWN_AS = {
+  you: "settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
+  leaks: "rain drips music", council: "vote build politics", supper: "dinner seating table", breakfast: "marriage cake speech", band: "music tune compose", bells: "church ringing", drawing: "art picture portrait paint", quiz: "questions trivia", railway: "trains puzzle", fog: "sound hearing", stars: "telescope constellations astronomy sky moon planets", treasure: "dig spade",
+  asking: "directions drivers car lost", kite: "wind fly", sheep: "dog farm", walling: "stones puzzle", marsh: "bog minesweeper", chorus: "birds song", ride: "bus memory", tin: "time capsule bury", mole: "dig green", sweeping: "autumn hedgehog broom", rainbow: "gold weather", washing: "clothes laundry", sticks: "bridge river race", fishing: "river fish", allotments: "garden vegetables grow",
+  darts: "game", hapenny: "game coins halfpenny shove", dominoes: "game", crib: "cards game cribbage", jigsaw: "puzzle", wireless: "radio", horoscope: "fortune zodiac", hopes: "wishes church", letters: "mail write", listening: "gossip eavesdrop", diaries: "secrets", museum: "history", churchyard: "graves ghosts headstones", visits: "friend share twin", traffic: "bus times",
+  scrapbook: "achievements awards progress", pig: "animal", album: "photos pictures", map: "print poster", league: "football cricket sport", notebook: "animals wildlife birds", register: "births marriages deaths family tree", cats: "animals pets", annual: "history review calendar", panto: "christmas theatre play", bonfire: "fireworks november guy fawkes", callers: "halloween trick treat", football: "christmas penalties", wassail: "january cider singing", eggs: "chocolate", lambs: "spring sheep", valentines: "love february cards", bakeoff: "cakes baking recipe", flood: "rain sandbags", seaside: "beach", powercut: "electricity wires dark",
+};
+/* Every card that has all of these words on it, or something like them, with the ones that say so in the name first. */
+function lookFor(text) {
+  const words = plain(text).split(" ").filter(Boolean); if (!words.length) return [];
+  return [...everyNotice(), ...ANNUALS].map(n => [n, plain(`${n[1]} ${noticeName(n)}`), plain(`${n[1]} ${noticeName(n)} ${n[2]} ${ALSO_KNOWN_AS[n[0]] || ""}`)])
+    .filter(([, , all]) => words.every(w => all.includes(` ${w}`))).sort((a, b) => words.every(w => b[1].includes(` ${w}`)) - words.every(w => a[1].includes(` ${w}`))).map(([n]) => n);
+}
+const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `.replace(/^ +$/, "");
 const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4) }; } catch { return { tried: new Set(), lately: [] }; } })();
 let fromTheBoard = false;          // which way Back goes
 
@@ -125,9 +144,11 @@ function goBack() { if (fromTheBoard) drawBoard(true); else openTab("news"); }
 const passing = () => [state.valentines && ["There are six valentines to deliver", () => drawValentines()], state.loose && ["The lambs have got out", () => drawLambs()], state.rainbow && ["There is a rainbow", () => drawRainbow()], state.lost && ["There is somebody lost in the fog", () => drawFog()], state.leaking && ["The hall roof is leaking", () => drawLeaks()], state.favour && [`${state.favour} is at your door`, () => drawFavours()], state.asking && ["Somebody is lost", () => drawAsking()], state.seaside && state.seaside.away.length && ["The outing to the seaside", () => drawSeaside()], state.humming.length && ["The tune", () => drawTune()], state.rafts && ["The raft race", () => drawRaftPage()], state.beast && ["The Beast", () => drawBeastPage()], state.straw.length && ["Scarecrow week", () => drawScarecrows()], state.bounds && ["Beating the bounds", () => drawBounds()], state.jumble && ["The jumble sale", () => drawJumble()], state.sportsday && ["School sports day", () => drawSportsDay()], state.flood.on && ["The river is coming up", () => drawFlood()], state.treasure.on && ["A treasure map", () => drawTreasure()], state.baking && ["The bake-off", () => drawBakeoff()], state.pig.out && [`${state.pig.name} the pig has got out`, () => drawPigPage()], (state.dark.out || state.dark.story) && ["The night the lights went out", () => drawPowercut()], (state.tidy.on || state.tidy.plaque) && ["The Best Kept Village", () => drawBestKept()], state.wedding.name && [`The wedding of ${state.wedding.name}`, () => drawBreakfast()], state.callers && ["Hallowe'en, at your front door", () => drawCallers()], state.concert && [state.concert.on ? "The band is on the green" : "The band on the green", () => drawConcert()], state.mayday && ["The maypole", () => drawMaypole()], state.guy && ["The guy, and the fireworks", () => drawBonfire()], state.panto && (state.panto !== "over" || state.month > 11 || state.month < 2) && [state.panto === "on" ? "The pantomime has started" : "The pantomime", () => drawPanto()], state.presents && ["Under the tree", () => drawPresents()], state.wassail && ["The Twelfth Night wassail", () => drawWassail()],
   state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()], state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]].filter(Boolean);
 
+let lookingFor = "";                // what is in the box at the top of it
 let boardWas = 0;                  // how far down it you were
 async function drawBoard(back = false) {
   const { coming, shut } = await get("yearahead").catch(() => ({ coming: [], shut: {} }));
+  if (back !== true && tab !== "board") lookingFor = "";
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
@@ -138,12 +159,20 @@ async function drawBoard(back = false) {
   const starters = everyNotice().length - left < 4 ? FIRST.filter(key => !shut[key] && !noticed.tried.has(key)).slice(0, 4).map(anyNotice) : [];
   const section = (title, ...rest) => { const head = el("h3", { tabIndex: -1 }, title); sections.push([title, head]); return [head, ...rest]; };
   const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
+  const when = Object.fromEntries(coming.map(({ key, date }) => [key, date])), results = el("div", { "aria-live": "polite" }), rest = el("div");
+  const box = el("input", { type: "search", maxLength: 40, placeholder: "Look for something: dog, puzzle, music…", value: lookingFor, oninput: () => { lookingFor = box.value; find(); } }); box.setAttribute("aria-label", "Look for something on the noticeboard");
+  const find = () => {
+    const wanted = lookingFor.trim(), found = lookFor(lookingFor); rest.hidden = Boolean(wanted);
+    results.replaceChildren(...(!wanted ? [] : found.length ? [el("div", { className: "cork" }, found.map((it, n) => when[it[0]] ? yearly(it, when[it[0]], n) : card(it, n)))] : [el("p", {}, "There is nothing about that on here. Somebody may have taken it down. Try one word, or a shorter one.")]));
+  };
+  const yearly = (it, date, n) => el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(it[0], it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date));
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
-    el("button", { className: "action gap", onclick: surprise }, "Choose for me"), jump,
+    box, results, rest);
+  rest.append(...[el("button", { className: "action gap", onclick: surprise }, "Choose for me"), jump,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
-    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))) : null);
+    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); find();
   jump.append(...sections.filter(([title]) => !/^Good|^Only/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }
