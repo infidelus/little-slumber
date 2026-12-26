@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -4597,7 +4597,7 @@ class TheYearAhead(unittest.TestCase):
     def test_everything_is_coming_round_again(self):
         v = Village(3, date(2026, 11, 18), warm_up=0)
         coming = yearahead.coming(v)
-        self.assertEqual({c["key"] for c in coming}, set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows"})
+        self.assertEqual({c["key"] for c in coming}, set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows", "lambs"})
         self.assertEqual([c["away"] for c in coming], sorted(c["away"] for c in coming))
         dates = {c["key"]: c["date"] for c in coming}
         self.assertEqual(dates["football"], "Saturday 26 December")
@@ -5945,9 +5945,109 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheLambs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.early = Village(4, date(2027, 3, 3), warm_up=1)
+        cls.v = Village(4, date(2027, 4, 6), warm_up=1)
+        cls.v.run(2 * DAY - cls.v.minute % DAY - 14 * 60)                       # ten in the morning, on the day
+
+    def copy(self, v=None):
+        return Village.from_dict(json.loads((v or self.v).dumps()))
+
+    def test_there_is_only_one_answer(self):
+        for seed in range(60):
+            v = Village(seed, date(2027, 1, 1), warm_up=0) if seed < 3 else type("Valley", (), dict(seed=seed))()
+            mothers = lambs.ewes(v)
+            self.assertEqual(len({tuple(look) for look in mothers}), 7)
+            for year in (2027, 2028):
+                born = lambs._born(v, year)
+                self.assertEqual((len(born), len({lamb["ewe"] for lamb in born}), len({lamb["spare"] for lamb in born})), (6, 6, 6))
+                self.assertEqual(lambs._ways([lamb["look"] for lamb in born], mothers), 1)
+                for lamb in born:
+                    self.assertTrue(lambs._fits(lamb["look"], mothers[lamb["ewe"]]))
+                    self.assertTrue(date(year, 3, 5) <= date.fromordinal(lamb["born"]) <= date(year, 3, 28))
+
+    def test_the_day(self):
+        for year in range(2026, 2050):
+            day = lambs.muddle(year)
+            self.assertEqual((day.weekday(), day.month, day.day < 8), (2, 4, True))
+
+    def test_they_are_born_one_at_a_time(self):
+        v, seen = self.copy(self.early), []
+        self.assertFalse(lambs.page(v)["on"])
+        for _ in range(30):
+            v.run(DAY)
+            seen.append(len(lambs.on_the_map(v)))
+        self.assertEqual((seen[0], seen[-1], seen), (0, 6, sorted(seen)))
+        self.assertEqual(sum("lamb" in line["text"] for line in v.chronicle if line["kind"] == "nature" and line["weight"] == 5), 1)
+        self.assertFalse(lambs.is_open(v))
+        self.assertEqual({lamb["mother"] for lamb in lambs.page(v)["lambs"]}, {""})
+        with self.assertRaises(ValueError):
+            lambs.guess(v, 0, 0)
+
+    def test_sorting_them_out(self):
+        v = self.copy()
+        before, d = v.dumps(), lambs.page(v)
+        self.assertEqual((v.dumps(), d["open"], len(d["lambs"])), (before, True, 6))
+        self.assertEqual({(lamb["ewe"], lamb["mother"]) for lamb in d["lambs"]}, {(-1, "")})                # it doesn't give them away
+        self.assertEqual({lamb[1] for lamb in lambs.on_the_map(v)}, {""})
+        self.assertTrue(any(s["page"] == "lambs" for _, s in today.everything(v)))
+        truth = [lamb["ewe"] for lamb in lambs.current(v)["lambs"]]
+        for wrong in ((9, 0), (0, 7), (-1, 0), (True, 0), (0, True), ("0", 0), (0, None)):
+            with self.assertRaises(ValueError):
+                lambs.guess(v, *wrong)
+        with self.assertRaises(ValueError):
+            lambs.christen(v, 0, "Bob")                                          # not until you know whose it is
+        for n, ewe in enumerate(truth):
+            self.assertTrue(lambs.guess(v, n, ewe)["right"])
+            self.assertEqual(lambs.christen(v, n, f"  lamb {'abcdef'[n]} ")["said"], f"Lamb {'abcdef'[n]} it is. Lamb {'abcdef'[n]} has fallen over.")
+        self.assertFalse(lambs.is_open(v))
+        self.assertIn("lambs", v.chronicle[-1]["text"])
+        self.assertEqual(lambs.tally(v), (6, True))
+        self.assertEqual(lambs.page(self.copy(v)), lambs.page(v))
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "lambs")
+        self.assertEqual((entry["text"], entry["star"]), ("Gave six lambs back", True))
+
+    def test_mistakes_and_names(self):
+        v = self.copy()
+        first = lambs.current(v)["lambs"][0]
+        other = next(n for n in range(7) if n != first["ewe"])
+        self.assertFalse(lambs.guess(v, 0, other)["right"])
+        with self.assertRaises(ValueError):
+            lambs.guess(v, 0, other)                                             # it hasn't changed
+        lambs.guess(v, 0, first["ewe"])
+        for wrong in ("", "   ", "x" * 17, "<b>", "Bob1", "...", 3, None, sheep.flock(v)[0], "Bob\n"):
+            with self.assertRaises(ValueError):
+                lambs.christen(v, 0, wrong)
+        lambs.christen(v, 0, "zoë-may O’Hare")
+        self.assertEqual(lambs.page(v)["lambs"][0]["name"], "Zoë-may O’Hare")
+        with self.assertRaises(ValueError):
+            lambs.christen(v, 0, "Bob")
+        self.assertEqual(lambs.tally(v), (1, False))
+
+    def test_the_farmer_always_helps(self):
+        v = self.copy()
+        while lambs.is_open(v):
+            n = lambs.ask(v)["lamb"]
+            lambs.guess(v, n, lambs.current(v)["lambs"][n]["ewe"])
+        self.assertEqual(lambs.tally(v), (6, False))                             # but there is no star for it
+
+    def test_if_nobody_comes(self):
+        v = self.copy()
+        v.run(11 * DAY)
+        d = lambs.page(v)
+        self.assertEqual((d["open"], d["done"], d["mine"]), (False, True, 0))
+        self.assertTrue(all(lamb["name"] and lamb["mother"] for lamb in d["lambs"]))
+        v.lambs["now"]["year"] = 2026                                            # and by the next year they are sheep
+        v.run(10)
+        self.assertEqual((v.lambs["now"]["year"], len(v.lambs["past"])), (2027, 1))
+        self.assertTrue(lambs.page(v)["past"][0]["text"])
+
+
 class HavingANap(unittest.TestCase):
     def test_there_is_something_to_wake_up_for(self):
-        self.assertEqual(set(nap.WAKE) | set(nap.SECRET), set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows"})
+        self.assertEqual(set(nap.WAKE) | set(nap.SECRET), set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows", "lambs"})
         self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | {"morning", "evening", ""})
         v = Village(4, date(2027, 5, 12), warm_up=1)
         for day in range(0, 365, 9):
@@ -7410,7 +7510,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

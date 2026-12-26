@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import lambs, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -37,6 +37,8 @@ def coming(village):
                 found[page] = (n, _said(day, today))
         if "bestkept" not in found and day == bestkept.judging(day.year):
             found["bestkept"] = (n, _said(day, today))
+        if "lambs" not in found and (day == lambs.muddle(day.year) or n == 0 and lambs.is_open(village)):
+            found["lambs"] = (n, _said(day, today) if day == lambs.muddle(day.year) else "This week")
         if "scarecrows" not in found and straw.is_week(day) and (day.weekday() == 0 or n == 0) and not (n == 0 and day.weekday() == 5 and village.minute % 1440 >= straw.JUDGED):
             found["scarecrows"] = (n, _said(day, today) if day.weekday() == 0 else "This week")
         for page, (first, last, text) in VAGUE.items():

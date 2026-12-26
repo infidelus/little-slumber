@@ -930,3 +930,18 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .asleep progress { width: calc(100% - 40px); height: 6px; accent-color: var(--brass); }
 .asleep .news { min-height: 4.6em; margin: 12px 20px 0; opacity: .8; }
 .asleep .action { margin-top: 8px; }
+
+/* The lambs */
+.flock { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 10px; }
+.sheepcard { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 6px 8px; font: inherit; line-height: 1.25; text-align: center; color: #33241a; background: #f3ead2; border: 0; border-radius: 6px; }
+button.sheepcard { cursor: pointer; }
+.sheepcard canvas { max-width: 100%; border-radius: 4px; }
+.sheepcard span { font-size: 14.5px; color: #6b5a44; }
+.sheepcard .action { margin-top: 4px; }
+.sheepcard[aria-pressed=true] { background: var(--brass); }
+.sheepcard:disabled { opacity: .5; cursor: default; }
+#content .sheepcard.paired:disabled { opacity: 1; background: #cfe0b8; }
+.pair { position: relative; display: block; }
+.pair canvas + canvas { position: absolute; right: 0; bottom: 4px; box-shadow: 0 0 0 2px #f3ead2; }
+.christening { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; margin-top: 12px; }
+.christening input { width: 11em; max-width: 100%; }

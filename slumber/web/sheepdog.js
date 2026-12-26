@@ -64,11 +64,11 @@ function trialStep(t, dt = 1 / 60) {
 }
 
 /* ---- what it looks like --------------------------------------------------------------------- */
-function drawSheep(c, x, y, face, step, k = 1, down = false, odd = false) {
+function drawSheep(c, x, y, face, step, k = 1, down = false, odd = false, look = null) {
   c.save(); c.translate(x, y); c.scale(k * face, k); c.fillStyle = "#00000022"; c.beginPath(); c.ellipse(0, 5, 9, 2.6, 0, 0, 7); c.fill();
-  c.strokeStyle = INK; c.lineWidth = 1.5; if (!down) for (const [l, s] of [[-4, 1], [-1.5, -1], [2, 1], [4.5, -1]]) { c.beginPath(); c.moveTo(l, 0); c.lineTo(l + step * s * 1.8, 5); c.stroke(); }
-  c.fillStyle = "#f6f2e6"; c.lineWidth = .9; c.beginPath(); for (const [a, b, r] of [[-5, -3, 3.8], [-1.5, -6, 4], [3, -5.5, 3.8], [5, -2.5, 3.2], [0, -1.5, 4.6]]) { c.moveTo(a + r, b); c.arc(a, b, r, 0, 7); } c.stroke(); c.fill();
-  c.fillStyle = "#38333a"; c.beginPath(); c.ellipse(8.4, -5, 2.6, 3.4, -.4, 0, 7); c.fill(); c.beginPath(); c.ellipse(6.2, -7.4, 2.2, 1, .4, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(9, -5.8, .7, 0, 7); c.fill();
+  c.strokeStyle = look && !look[2] ? "#b9ad93" : INK; c.lineWidth = 1.5; if (!down) for (const [l, s] of [[-4, 1], [-1.5, -1], [2, 1], [4.5, -1]]) { c.beginPath(); c.moveTo(l, 0); c.lineTo(l + step * s * 1.8, 5); c.stroke(); }
+  c.strokeStyle = INK; c.fillStyle = look ? FLEECES[look[3]] : "#f6f2e6"; c.lineWidth = .9; c.beginPath(); for (const [a, b, r] of [[-5, -3, 3.8], [-1.5, -6, 4], [3, -5.5, 3.8], [5, -2.5, 3.2], [0, -1.5, 4.6]]) { c.moveTo(a + r, b); c.arc(a, b, r, 0, 7); } c.stroke(); c.fill();
+  c.fillStyle = look ? SHEEPFACES[look[0]] : "#38333a"; c.beginPath(); c.ellipse(8.4, -5, 2.6, 3.4, -.4, 0, 7); if (look && look[0] !== 1) { c.lineWidth = .8; c.stroke(); } c.fill(); c.beginPath(); c.ellipse(6.2, -7.4, 2.2, 1, .4, 0, 7); c.fill(); c.fillStyle = look && look[0] !== 1 ? INK : "#fff"; c.beginPath(); c.arc(9, -5.8, .7, 0, 7); c.fill();
   if (odd) { c.strokeStyle = "#c8443a"; c.lineWidth = 1.7; c.beginPath(); c.moveTo(5.6, -3); c.lineTo(8, -1.2); c.stroke(); } c.restore();
 }
 
@@ -82,7 +82,7 @@ function drawCollie(c, x, y, face, step, down) {
 
 /* The same seven on the big map, on the grass beside the wall, which is there to keep them out of the wheat. */
 const flockSpot = (i, time) => { const slow = calm ? 0 : time / 9000, [x, y] = [60.5 + ((i * 3) % 7 + scatter(i, 3) * .7) * 1.9, 26.3 + scatter(i, 8) * 2.4]; return [(x + Math.sin(slow + i * 2.1) * .7) * CELL, (y + Math.cos(slow * .8 + i * 1.7) * .5) * CELL, Math.cos(slow + i * 2.1) < 0 ? -1 : 1]; };
-function sheepAbout(c, time) { (world.flock || []).map((_, i) => flockSpot(i, time)).sort((a, b) => a[1] - b[1]).forEach(([x, y, face]) => drawSheep(c, x, y, face, 0, .95)); }
+function sheepAbout(c, time) { (world.flock || []).map((_, i) => [...flockSpot(i, time), world.ewes[i]]).sort((a, b) => a[1] - b[1]).forEach(([x, y, face, look]) => drawSheep(c, x, y, face, 0, .95, false, false, look)); }
 const sheepUnder = (x, y) => { const i = (world.flock || []).findIndex((_, i) => { const [a, b] = flockSpot(i, performance.now()); return Math.hypot(a - x, b - 3 - y) < 10; }); return i < 0 ? null : { ewe: world.flock[i] }; };
 
 async function drawSheepdog(said = "") {

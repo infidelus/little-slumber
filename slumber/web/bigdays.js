@@ -14,6 +14,7 @@ function bigDays() {
     ["March, with a tune going round", `${year}-03-11`, 10, "tune"],
     ["Easter Sunday, before the egg hunt", state.easter, 9, "eggs"],
     ["The morning that the pig gets out", `${year}-04-01`, 7.1, "", "pig"],
+    ["April, with the lambs all muddled up", weekdayFrom(year, 4, 1, 3), 8.3, "lambs"],
     ["The jumble sale, as the doors open", weekdayFrom(year, 4, 24, 6), 13.9, "jumble"],
     ["May Day morning", `${year}-05-01`, 9, "maypole"],
     ["Ascension Day, with sticks", easter(39), 9.9, "bounds"],

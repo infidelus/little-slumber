@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import counter, favours, kite, leaks, words
+from . import counter, favours, kite, lambs, leaks, words
 
 
 def _many(n, one, more=""):
@@ -50,6 +50,7 @@ def entries(v):
     return [
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
+        ("lambs", *_said(lambs.tally(v)[0], f"Gave {_many(lambs.tally(v)[0], 'lamb')} back", lambs.tally(v)[1]), "for all six, with no mistakes and no help", "Whose is this?"),
         ("chorus", *_said((v.chorus or {}).get("known"), f"Knew {_many(len((v.chorus or {}).get('known', [])), 'bird')} by ear", (v.chorus or {}).get("full", 0) >= 1), "for all five on one tape", "Who is singing?"),
         ("sweeping", *_said((v.broom or {}).get("goes"), f"Swept up {(v.broom or {}).get('best', 0)} leaves in every hundred", (v.broom or {}).get("star")), "for 95 in a hundred, and then looking for hedgehogs", "They come down in October."),
         ("ride", *_said((v.ride or {}).get("rides"), f"Rode round on {_many((v.ride or {}).get('rides', 0), 'bus', 'buses')}, and told the conductor {_many((v.ride or {}).get('right', 0), 'thing')}", (v.ride or {}).get("full", 0) >= 1), "for getting everything right on the last bus of the day", "Any more fares?"),
