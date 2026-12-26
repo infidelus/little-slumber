@@ -13,6 +13,7 @@ import heapq
 import random
 from datetime import date, timedelta
 
+from . import missed
 from .mapmaker import HEIGHT, WIDTH
 
 DAY = 1440
@@ -294,12 +295,19 @@ def current(village):
     return village.pig["now"] if village.pig else None
 
 
+def _outing(year, month):
+    """Which of her days out this was: there are two in a year, one in the spring and one in the autumn."""
+    return year * 2 + (month > 7)
+
+
 def watch(village):
     """Called every minute."""
     now, out = village.minute % DAY, current(village)
     if out and (now >= TEA or village.minute // DAY != out["day"]):
-        _keep(village, "She came in by herself at five, had her tea, and would not discuss it.", False)
-        village.tell(f"{name(village)} the pig walked back in at tea time, by herself, looking as if she had been abroad.", "village", 5)
+        today = village.date_of(village.minute)
+        said = missed.line(village, "pig", _outing(today.year, today.month))
+        _keep(village, said, False)
+        village.tell(f"{name(village)} the pig is home, and nobody had to fetch her. {said}", "village", 5)
     elif now == GONE and not out and village.today() in escapes(village.seed, village.today().year):
         _go(village)
 
@@ -314,7 +322,7 @@ def on_the_map(village):
 
 
 def page(village):
-    now, past = current(village), list(reversed(village.pig["past"])) if village.pig else []
+    now, past = current(village), [p if p["yours"] else dict(p, said=missed.line(village, "pig", _outing(int(p["day"][-4:]), 5 if "April" in p["day"] or "May" in p["day"] else 9))) for p in reversed(village.pig["past"])] if village.pig else []
     if not now:
         return dict(on=False, name=name(village), past=past)
     n = now["field"]

@@ -16,7 +16,7 @@ can tell everybody, or not. It uses dice of its own, so that nothing else depend
 import random
 from datetime import date
 
-from . import resident
+from . import missed, resident
 
 DAY = 1440
 FIRST, LAST = (9, 24), (10, 6)          # it starts on one of these, or on the first night after that when anybody passes a cat
@@ -288,6 +288,7 @@ def on_the_map(village):
 def page(village):
     now, book = current(village), village.beast or {}
     past = [dict(year=p["year"], seen=p["seen"], size=SIZES[p["size"]][0], how=p["how"], cat=p["cat"] if p["how"] else "") for p in book.get("past", [])[::-1]]
+    past = missed.told(village, "beast", past, lambda p: not p["how"])
     found = dict(on=bool(now), name=_name(village), past=past)
     if not now:
         return found

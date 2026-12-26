@@ -85,6 +85,9 @@ p { margin: 0; }
 .action:hover { background: #f0c46c; }
 .action.plain { background: var(--enamel-light); color: var(--letter); font-weight: 400; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* A little air between words and buttons. The :where means that any page with ideas of its own about this still wins. */
+:where(#content > p) + :where(.row, .action, .line, .answer, .page, div:not([class])),
+:where(#content > p) + p:where(.answer), :where(#content > .row, #content > .xword, #content > div:not([class])) + p { margin-top: 10px; }
 
 input[type=search] {
   width: 100%; font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light);
@@ -894,3 +897,6 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 
 /* Pooh sticks */
 .points .dropat { border: 1.5px dashed #fffbe8cc; border-radius: 50%; background: #ffffff33; color: #fff; font-weight: bold; font-size: 16px; }
+
+/* A cast list comes under a button, and wants room to take a bow. */
+.castlist { margin: 24px 0 6px; font-size: 21px; color: var(--brass); }

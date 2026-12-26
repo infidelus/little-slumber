@@ -11,7 +11,7 @@ It uses dice of its own, so that nothing else depends on it.
 import random
 from datetime import date
 
-from . import words
+from . import missed, words
 
 DAY = 1440
 MOST = 8                       # there are only eight milk bottles to stand them in
@@ -167,7 +167,7 @@ def on_the_map(village):
 
 
 def page(village):
-    guy, people, past = current(village), village.people, (village.guy or {}).get("past", [])[::-1]
+    guy, people, past = current(village), village.people, missed.told(village, "fireworks", (village.guy or {}).get("past", [])[::-1], lambda p: p["total"] is None)
     if not guy:
         return dict(on=False, past=past)
     event, now = _event(village), village.minute % DAY

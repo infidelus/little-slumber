@@ -13,7 +13,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import words
+from . import missed, words
 
 DAY = 1440
 WIDE, TALL, KNOWN = 6, 6, 21            # the fields, and about how many of them remember anything
@@ -210,6 +210,9 @@ def ditch(village, answer):
     now["text"] = random.Random(f"ditch {village.seed} {now['day']}").choice(DITCH[answer]).format(home=village.names["village"], rival=now["rival"])
 
 
+VAGUELY = "The bounds of the parish were beaten, as far as anybody could remember them."
+
+
 def result(village):
     """Dinner time: whether the parish is all still there."""
     now = current(village)
@@ -218,14 +221,14 @@ def result(village):
     if now["done"]:
         said = "The bounds of the parish have been beaten, all the way round, and it is all still there. " + (now["text"] or f"Nobody would say whose the ditch is, and {now['rival']} have gone home to look for a piece of paper.")
     else:
-        said = f"The bounds of the parish were beaten this morning, as far as anybody could remember them. The walk came home from the wrong direction, and we may have hit part of {now['rival']}."
+        said = f"{VAGUELY} {missed.line(village, 'bounds', village.today().year)}"
     village.edge["past"] = (village.edge["past"] + [dict(year=village.today().year, ours=now["ours"], done=now["done"], told=len(now["told"]), text=said)])[-12:]
     village.edge["now"] = None
     return said, [village.people[now["walkers"][0]]]
 
 
 def page(village):
-    now, past = current(village), list(reversed(village.edge["past"])) if village.edge else []
+    now, past = current(village), [p if p["done"] else dict(p, text=f"{VAGUELY} {missed.line(village, 'bounds', p['year'])}") for p in reversed(village.edge["past"])] if village.edge else []
     about = dict(on=bool(now), past=past, wide=WIDE, tall=TALL)
     if not now:
         return about

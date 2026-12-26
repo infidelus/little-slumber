@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import urllib.error
 import urllib.request
@@ -24,7 +25,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5941,6 +5942,36 @@ class NotInTheSameWords(unittest.TestCase):
             v.minute += DAY
         self.assertEqual((len(said["allotments"]), len(said["leaks"])), (4, 3))
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
+
+
+class WhenYouWereNotThere(unittest.TestCase):
+    def test_nothing_is_said_twice_running(self):
+        for seed in range(30):
+            v = types.SimpleNamespace(seed=seed)
+            for key, lines in missed.LINES.items():
+                self.assertEqual(len(set(lines)), len(lines))
+                said = [missed.line(v, key, year) for year in range(2027, 2027 + len(lines))]
+                self.assertEqual(sorted(said), sorted(lines))
+                for text in lines:
+                    self.assertRegex(text, r"^[A-Z].*\.$")
+                    self.assertNotIn("{", text)
+
+    def test_the_histories(self):
+        v = Village(4, date(2027, 6, 1), warm_up=1)
+        v.pig = dict(now=None, past=[dict(day=day, spot="in a hedge", yours=yours, shoos=3, best=2, at="5.00pm", said="As it was.") for day, yours in (("14 May 2027", False), ("2 October 2027", False), ("9 April 2028", True))])
+        v.edge = dict(now=None, past=[dict(year=y, ours=[], done=y == 2028, told=0, text="As it was.") for y in (2026, 2027, 2028)])
+        v.stall = dict(now=None, past=[dict(year=y, raised=140, sold=0, hurt=0, minded=y == 2028, vase="here", fortune=False) for y in (2027, 2028)])
+        v.maypole = dict(year=2028, past=[dict(year=2027, best=None), dict(year=2028, best=80)])
+        before = v.dumps()
+        mine, second, first = [p["said"] for p in pig.page(v)["past"]]
+        self.assertEqual(mine, "As it was.")
+        self.assertNotIn("As it was.", (first, second))
+        self.assertNotEqual(first, second)
+        yours, late, early = [p["text"] for p in bounds.page(v)["past"]]
+        self.assertEqual(yours, "As it was.")
+        self.assertNotEqual(late, early)
+        self.assertEqual(["missed" in p for p in jumble.page(v)["past"]], [False, True])
+        self.assertEqual(v.dumps(), before)                                      # what is written down stays as it was
 
 
 class PoohSticks(unittest.TestCase):

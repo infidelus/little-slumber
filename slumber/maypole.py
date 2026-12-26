@@ -10,7 +10,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import words
+from . import missed, words
 
 DAY = 1440
 OPEN = 9 * 60
@@ -106,7 +106,7 @@ def result(village):
 
 def page(village):
     pole = current(village)
-    past = (village.maypole or {}).get("past", [])[::-1]
+    past = missed.told(village, "maypole", (village.maypole or {}).get("past", [])[::-1], lambda p: p["best"] is None)
     if not pole:
         return dict(on=False, past=past)
     owner, people = village.people[pole["owner"]], village.people

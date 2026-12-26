@@ -13,7 +13,7 @@ It uses dice of its own, so that nothing else depends on it.
 """
 import random
 
-from . import museum, resident, words
+from . import missed, museum, resident, words
 
 DAY = 1440
 CUSTOMERS, UNDER = 7, 2
@@ -195,7 +195,7 @@ def result(village):
 
 
 def page(village):
-    now, past = current(village), list(reversed(village.stall["past"])) if village.stall else []
+    now, past = current(village), missed.told(village, "jumble", list(reversed(village.stall["past"])) if village.stall else [], lambda p: not p["minded"])
     if not now:
         return dict(on=False, past=past)
     people = village.people
