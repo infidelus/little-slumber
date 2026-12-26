@@ -45,3 +45,4 @@
 | ![Nearly at the bridge, in the raft race](raft.jpg) | ![How the tune got about, once you know who started it](tune.jpg) |
 | ![The beach, with some of the village on it somewhere](seaside.jpg) | ![Somebody has brought a cake, and wants to know what you know](favours.jpg) |
 | ![Pulling, on a windy day in April](kite.jpg) | ![A tin bath and a milk jug, under the hall roof](leaks.jpg) |
+| ![Out in the fog, at what might be the bakery](fog.jpg) | |

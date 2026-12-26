@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5870,6 +5870,82 @@ class TheHallRoof(unittest.TestCase):
         self.assertEqual(set(soak(self.v, len(carols))), carols)
 
 
+class LostInTheFog(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        v = Village(4, date(2027, 4, 14), warm_up=2)
+        v.run((11 * 60 - v.minute) % DAY)
+        cls.saved = v.dumps()
+
+    def setUp(self):
+        self.v = Village.from_dict(json.loads(self.saved))
+        self.v.weather.update(am="fog", pm="fog")
+
+    def test_only_when_it_is_foggy(self):
+        v = self.v
+        for sky in ("fog", "clear", "rain", "snow"):
+            v.weather.update(am=sky, pm=sky)
+            before = v.dumps()
+            foggy = sky == "fog"
+            self.assertEqual((fog.page(v)["why"] == "", "fog" in [t["page"] for _, t in today.everything(v)], "fog" not in yearahead.shut(v)), (foggy, foggy, foggy))
+            self.assertEqual(v.dumps(), before)
+            if not foggy:
+                self.assertRaises(ValueError, fog.knock, v, "pub", 30)
+        v.weather.update(am="fog", pm="fog")
+        v.minute += 12 * 60
+        self.assertFalse(fog.is_open(v))
+
+    def test_everybody_can_be_found(self):
+        for seed in (4, 11):
+            v = self.v if seed == 4 else Village(seed, date(2027, 11, 3), warm_up=1)
+            v.weather.update(am="fog", pm="fog")
+            v.run((11 * 60 - v.minute) % DAY)
+            for day in range(12):
+                for found in range(fog.LOST):
+                    lost = fog._lost(v, found)
+                    self.assertIn(v.map.get(*lost["at"]), mapmaker.WALK_COST)
+                    self.assertTrue(fog.NEAR <= lost["steps"] <= fog.FAR)
+                    self.assertEqual(fog._steps_from(v, lost["at"])[tuple(v.map.places[lost["want"]]["door"])], lost["steps"])
+                v.minute += DAY
+
+    def test_knocking(self):
+        v, me = self.v, resident.move_in(self.v, MovingIn.FORM)
+        page, steps = fog.page(v), fog._lost(v, 0)["steps"]
+        for place, n in (("green", 9), ("nowhere", 9), (None, 9), ([], 9), (page["want"], 3), (page["want"], True), (page["want"], "40"), (page["want"], -1), ("pub", 10 ** 9)):
+            self.assertRaises(ValueError, fog.knock, v, place, n)
+        self.assertIsNone(v.fog)
+        wrong = "pub" if page["want"] != "pub" else "shop"
+        got = fog.knock(v, wrong, 12)
+        self.assertFalse(got["right"])
+        self.assertIn(v.place_name(wrong), got["said"])
+        self.assertEqual((fog.page(v)["knocks"], fog.page(v)["found"]), ([wrong], 0))
+        got = fog.knock(v, page["want"], steps + 5)
+        self.assertTrue(got["right"])
+        self.assertIn("one other door first", got["said"])
+        self.assertIn(me.name, v.chronicle[-1]["text"])
+        for _ in range(2):
+            page = fog.page(v)
+            self.assertNotEqual(page["want"], me.home)
+            self.assertIn("fewer", fog.knock(v, page["want"], fog._lost(v, page["found"])["steps"])["said"])
+        self.assertEqual((fog.page(v)["total"], fog.page(v)["clean"], fog.is_open(v)), (3, 2, False))
+        self.assertRaises(ValueError, fog.knock, v, "pub", 30)
+        self.assertEqual(Village.from_dict(json.loads(v.dumps())).fog, v.fog)
+        v.minute += DAY
+        self.assertEqual((fog.page(v)["found"], fog.page(v)["total"]), (0, 3))
+
+    def test_what_you_can_hear(self):
+        art = (Path(server.__file__).parent / "web" / "fog.js").read_text(encoding="utf-8")
+        heard = {k: int(n) for k, n in re.findall(r'^  \["(\w+)", (\d+),', art, re.M)}
+        self.assertEqual({k: heard[k] for k in fog.NOISY}, fog.NOISY)
+        self.assertLessEqual(set(heard) - {"river"}, set(self.v.map.places))
+        ground = re.search(r"UNDERFOOT = \{(.*?)\};", art)[1]
+        self.assertEqual(set(re.findall(r'"(.)": "', ground)), set(mapmaker.WALK_COST))
+        self.assertEqual(len(fog.WHO), len({w[0] for w in fog.WHO}))
+        for _, coat, hat, says in fog.WHO:
+            self.assertIn(coat, words.COATS)
+            self.assertEqual(len(says), 2)
+
+
 class ThePost(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 3, 2), warm_up=20)
@@ -6238,7 +6314,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

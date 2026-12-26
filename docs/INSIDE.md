@@ -36,6 +36,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/remarks.py` | What people say about the small things that happen to them |
 | `slumber/asking.py` | Three lost drivers a day, and what happens if you tell them the way |
 | `slumber/darts.py` | Darts in the pub: what each one scored, and how well everybody throws |
+| `slumber/fog.py` | Who is lost, where they are, and where they think they are |
 | `slumber/leaks.py` | The hall roof, and the tunes that it nearly plays |
 | `slumber/kite.py` | How hard it is blowing, and whose roof your kite is on |
 | `slumber/sheep.py` | The sheep at Far Field, by name, and how you got on with the dog |
