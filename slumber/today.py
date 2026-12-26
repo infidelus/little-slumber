@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import lambs, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import lambs, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -224,6 +224,8 @@ def everything(village):
         add(98, f"{pig.name(village)} the pig has got out, and {'somebody has to get her home' if pig.current(village)['found'] else 'there are footprints'}.", "Get a bucket" if pig.current(village)["found"] else "Follow them", "pig")
     if straw.current(village) and any(not f["guess"] and not (f["spoken"] and not f["like"]) for f in straw.current(village)["figures"]):
         add(80, "It is scarecrow week. They all look like somebody, except for one.", "Go and look at them", "scarecrows")
+    if valentines.is_open(village):
+        add(95, "There are six valentines in the post, and no names on any of them.", "Deliver them", "valentines")
     if lambs.is_open(village):
         add(82, "The lambs have got under the fence, and nobody knows whose is whose.", "Sort them out", "lambs")
     if bounds.is_open(village) and not bounds.current(village)["done"]:
