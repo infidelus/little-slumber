@@ -48,4 +48,4 @@
 | ![Out in the fog, at what might be the bakery](fog.jpg) | ![Three households, asked to stand outside for a moment](houses.jpg) |
 | ![Somebody has put a mug of tea down on the pattern](knitting.jpg) | ![The 9.40 to Crewe, which isn’t ready](railway.jpg) |
 | ![A scrapbook, some of it earned with a sheepdog](scrapbook.jpg) | ![Pooh sticks on the bridge](poohsticks.jpg) |
-| ![Five lines of washing, and nobody’s name in any of it](washing.jpg) | |
+| ![Five lines of washing, and nobody’s name in any of it](washing.jpg) | ![The bus, fourteen minutes late, on a night in December](bus.jpg) |

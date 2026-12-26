@@ -905,3 +905,7 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .lot { margin: 0 0 20px; }
 .lot .hung { margin: 6px 0; }
 .lot .row { margin-top: 6px; }
+
+/* The timetable, in the bus shelter */
+.timed { display: grid; grid-template-columns: 72px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--enamel-light); }
+.timed canvas { width: 72px; height: 44px; margin-top: 4px; border-radius: 4px; }
