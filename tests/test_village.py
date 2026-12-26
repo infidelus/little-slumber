@@ -3,6 +3,7 @@ Checks that the village behaves itself. Run them with:
 
     python3 -m unittest
 """
+import collections
 import contextlib
 import io
 import itertools
@@ -25,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5944,6 +5945,83 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheWashing(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 17), warm_up=1)
+        self.day = self.v.minute // DAY
+
+    def right(self):
+        return [lot["home"] for lot in washing._now(self.v)["lots"]]
+
+    def test_there_is_only_ever_one_way(self):
+        for seed in (1, 4, 9):
+            v = Village(seed, date(2027, 5, 17), warm_up=1)
+            for day in range(25):
+                made = washing._make(v, day)
+                owned = {d["home"]: collections.Counter(t for i in d["people"] for t in washing._things(v, v.people[i])) for d in made["doors"]}
+                lots, homes = [[tuple(t) for t in lot["things"]] for lot in made["lots"]], [lot["home"] for lot in made["lots"]]
+                self.assertEqual(len(set(homes)), washing.LOTS)
+                # Worked out again here, the long way round.
+                fits = [way for way in itertools.permutations(owned) if all(all(owned[h][t] >= n for t, n in collections.Counter(lot).items()) for lot, h in zip(lots, way))]
+                self.assertEqual(fits, [tuple(homes)])
+
+    def test_looking_changes_nothing_and_gives_nothing_away(self):
+        before = self.v.dumps()
+        page = washing.page(self.v)
+        self.assertEqual(self.v.dumps(), before)
+        self.assertEqual({lot["home"] for lot in page["lots"]}, {""})
+        self.assertEqual(len(page["doors"]), washing.LOTS)
+        json.dumps(page)
+
+    def test_taking_it_home(self):
+        homes = self.right()
+        wrong = [homes[1], homes[0]] + homes[2:]
+        got = washing.take(self.v, self.day, wrong)
+        self.assertTrue(got["said"].startswith("Three "), got)
+        self.assertFalse(got["done"])
+        self.assertTrue(washing.take(self.v, self.day, homes)["done"])
+        self.assertEqual([self.v.washing[k] for k in ("total", "first", "goes")], [1, 0, 2])
+        self.assertIn("ashing", self.v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            washing.take(self.v, self.day, homes)
+        self.v.run(DAY)
+        self.assertFalse(washing.page(self.v)["done"])                           # and it has all blown down again
+        self.day += 1
+        washing.take(self.v, self.day, self.right())
+        self.assertEqual([self.v.washing[k] for k in ("total", "first")], [2, 1])
+
+    def test_over_the_hedge(self):
+        homes = self.right()
+        got = washing.ask(self.v, self.day, [homes[0], "", "", "", homes[1]])
+        self.assertEqual((got["lot"], got["home"]), (1, homes[1]))
+        self.assertIsNone(washing.ask(self.v, self.day, homes)["lot"])
+        washing.take(self.v, self.day, homes)
+        self.assertEqual(self.v.washing["first"], 0)                             # because you were told one of them
+
+    def test_nonsense(self):
+        homes = self.right()
+        for bad in (None, [], homes[:4], homes + [homes[0]], [homes[0]] * 5, ["pub"] + homes[1:], [1] + homes[1:], [None] + homes[1:], [[]] + homes[1:], [""] + homes[1:], "homes"):
+            with self.assertRaises(ValueError):
+                washing.take(self.v, self.day, bad)
+        for day in (self.day + 1, str(self.day), None, True):
+            with self.assertRaises(ValueError):
+                washing.take(self.v, day, homes)
+        self.assertIsNone(self.v.washing)
+
+    def test_an_empty_village(self):
+        for p in list(self.v.living())[3:]:
+            p.alive = False
+        self.assertEqual(washing.page(self.v)["lots"], [])
+        with self.assertRaises(ValueError):
+            washing.take(self.v, self.day, [])
+
+    def test_it_is_kept(self):
+        washing.ask(self.v, self.day, [""] * 5)
+        again = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(washing.page(again), washing.page(self.v))
+        self.assertTrue(washing.take(again, self.day, self.right())["done"])
+
+
 class WhenYouWereNotThere(unittest.TestCase):
     def test_nothing_is_said_twice_running(self):
         for seed in range(30):
@@ -6781,7 +6859,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

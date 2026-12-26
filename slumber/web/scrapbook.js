@@ -5,6 +5,7 @@
 const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
+  washing(c, b, l) { l(1.4, INK, () => { c.moveTo(-27, -15); c.quadraticCurveTo(0, -9, 27, -15); }); c.save(); c.translate(-10, -12); c.scale(.6, .6); peggedOn(c, { kind: "jumper", what: "mustard" }); c.restore(); c.save(); c.translate(16, -13); c.scale(.62, .62); peggedOn(c, { kind: "hanky", what: 1 }); c.restore(); },
   knitting(c) { c.scale(.44, .44); jumperOn(c, ["#.....#", "###.###", "#######", "##.#.##", "#######", ".#####.", "..###.."], ["#2f4d7a", "#f3e3b8"]); },
   railway(c) { c.translate(0, 17); c.scale(1.55, 1.55); engineOn(c); },
   counter(c, b, l) { b("#7f9a6a", () => c.roundRect(-20, 6, 40, 13, 3)); b("#d9ac3f", () => c.ellipse(-10, 0, 12, 3.5, 0, 0, 7)); b("#d9ac3f", () => c.ellipse(11, 0, 12, 3.5, 0, 0, 7)); b("#c4553f", () => c.rect(6, -11, 10, 8)); l(1.4, INK, () => { c.moveTo(0, 6); c.lineTo(0, -14); }); b("#f7efd9", () => c.arc(0, 12, 4, 0, 7)); },
