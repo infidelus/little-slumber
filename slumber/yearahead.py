@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import lambs, hapenny, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -59,6 +59,7 @@ def shut(village):
               ("marsh", bool(marsh._why_not(village)), "When it is light"), ("walling", bool(walling._why_not(village)), "When it is light"), ("sheep", not sheep.is_open(village), "When it is light"),
               ("bells", bool(bells._why_not(village)), "Not just now"), ("dominoes", quiet and not going(dominoes.current(village)), "When somebody is in"), ("crib", quiet and not going(crib.current(village)), "When somebody is in"),
               ("hapenny", quiet and not going(hapenny.current(village)), "When somebody is in"),
+              ("marking", not marking.is_open(village), "On Monday"),
               ("favours", not village.you, "When you live here"),
               ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
     return {page: when for page, is_shut, when in checks if is_shut}

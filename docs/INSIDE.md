@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
+| `slumber/marking.py` | What the children wrote about their weekend, and how they spelt it |
 | `slumber/hapenny.py` | Shove ha’penny: the sliding, the knocking together, and the chalks |
 | `slumber/tin.py` | What is buried on the green, and what has become of everybody by the time it comes up |
 | `slumber/families.py` | The family trees, worked out from who everybody’s parents are |

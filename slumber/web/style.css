@@ -991,3 +991,12 @@ button.sheepcard { cursor: pointer; }
 /* Shove ha'penny */
 .shoving { touch-action: none; cursor: grab; }
 .shoving:active { cursor: grabbing; }
+
+/* The news books */
+.newsbook { position: relative; margin: 14px 0; padding: 14px 16px 22px; color: #3c4054; background: #fbf7ea; border-left: 9px solid #c9573f; border-radius: 3px; box-shadow: 0 3px 12px #0006; }
+.waxpic { display: block; width: 100%; height: auto; border: 1px solid #b9b2a0; box-sizing: border-box; } .newsbook h3 { margin: 14px 0 0; color: inherit; text-align: center; text-decoration: underline; } .newsbook .writtenby { margin: 0 0 8px; text-align: center; }
+.lined { line-height: 38px; font-size: 20px; background: repeating-linear-gradient(transparent 0 36px, #7fa3c477 36px 37px, transparent 37px 38px); }
+.scrawl { display: inline-block; margin: 0; padding: 0 3px; font: inherit; line-height: 30px; color: inherit; background: none; border: 2px solid transparent; border-radius: 50%; } button.scrawl { cursor: pointer; } button.scrawl:hover { background: #c9573f22; }
+.scrawl[aria-pressed=true], .scrawl.ringed { border-color: #c8281e; } .scrawl.slipped { border: 2px dashed #c8281e99; }
+.redpen { color: #b3221a; font: italic 17px/1 Fell, Georgia, serif; }
+.stuckin { display: flex; justify-content: flex-end; min-height: 40px; margin-top: 8px; color: #b3221a; font: italic 24px Fell, Georgia, serif; } .stuckin canvas { position: static; }

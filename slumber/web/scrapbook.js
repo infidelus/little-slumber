@@ -5,6 +5,7 @@
 const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
+  marking(c, b, l) { b("#c9573f", () => c.rect(-17, -20, 34, 40)); b("#fffaf0", () => c.rect(-10, -13, 20, 10)); l(3.4, "#e0a83c", () => { c.moveTo(4, 14); c.lineTo(22, -12); }); l(1.4, INK, () => { c.moveTo(-7, -9); c.lineTo(6, -9); }); },
   hapenny(c, b, l) { b("#4b5356", () => c.rect(-20, -20, 40, 40)); for (const y of [-7, 7]) l(1.4, "#e9e2cc", () => { c.moveTo(-20, y); c.lineTo(20, y); }); halfpenny(c, -6, 0, 6.5, YOURS); halfpenny(c, 9, -13, 6.5, YOURS, 1); },
   tin(c, b, l) { b("#a5412f", () => c.roundRect(-20, -4, 40, 20, 3)); b("#c9573f", () => c.roundRect(-22, -11, 44, 8, 3)); l(2.4, "#e0a83c", () => { c.moveTo(-14, 6); c.lineTo(14, 6); }); },
   mole(c, b, l) { c.save(); c.translate(0, 18); c.scale(1.5, 1.5); moleOn(c, 1); c.restore(); },
