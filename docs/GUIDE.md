@@ -62,6 +62,7 @@ There are [pictures](PICTURES.md) as well.
   everything but one thing. Work out whose is whose, and you can name them. Then go and look at Far Field in the early evening.
 - **Have a nap.** The best days come once a year, so go to sleep and be woken in time for whichever one you like. Even one that is
   months away takes less than a minute, and you are told what happened in the meantime. The button is on the page for each of them, and on the noticeboard.
+  You will have a dream as well, about somebody you know. There are sixteen sorts, and you can go round afterwards and tell them.
 - **Learn the dawn chorus.** There are five birds on a tape every morning, and twelve altogether, though not all at the same time of year.
   Each song is drawn as well as played, so you can do it with the sound off.
 - **Sweep up the leaves.** In October and November there is a broom, a minute, and a wind that is not on your side. Going slowly works better

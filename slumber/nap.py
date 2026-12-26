@@ -5,13 +5,15 @@ Most of the best days in the village come once a year, and nobody can be expecte
 So you can go to sleep, and be woken in time for whichever one you like. Everything else happens
 while you are asleep, just as it would have done, and somebody will tell you about it.
 
-The village itself never knows that you are asleep. The Keeper, in server.py, does the winding.
+You will have a dream, too (see dreams.py), and that is all that the village ever knows about it.
+The Keeper, in server.py, does the winding.
 """
 
-from . import beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tune, walling, yearahead
+from . import dreams, beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tune, walling, yearahead
 
 DAY = 1440
 LONGEST = 400                  # days, and then you wake up whatever happens
+SHEEP = .4                     # how much of a nap is spent counting them
 MORNING, EVENING = 9 * 60, 19 * 60 + 30
 
 # How many days early to be woken, because there is something to get ready, and at what time.
@@ -94,7 +96,7 @@ def begin(village, key):
     if type(key) is not str or key not in found:
         raise ValueError("there is nothing to be woken for")
     until = found[key]
-    return dict(key=key, began=village.minute, line=village.counters.get("line", 0), secret=until is None,
+    return dict(key=key, began=village.minute, line=village.counters.get("line", 0), secret=until is None, dream=dreams.begin(village),
                 until=until if until is not None else village.minute + LONGEST * DAY)
 
 
@@ -102,12 +104,21 @@ def over(village, nap):
     return village.minute >= nap["until"] or bool(nap["secret"] and SECRET[nap["key"]](village))
 
 
+def _dreamt(village, nap, early):
+    """Whether you had got as far as the dream, which comes after the sheep."""
+    if not early:
+        return True
+    return village.minute - nap["began"] >= (DAY if nap["secret"] else (nap["until"] - nap["began"]) * SHEEP)
+
+
 def woken(village, nap, early):
-    """What to say about it afterwards."""
-    return dict(key="" if early else nap["key"], why=WOKE["" if early or nap["secret"] and village.minute >= nap["until"] else nap["key"]], at=village.clock(village.minute))
+    """What to say about it afterwards. The dream gets written down."""
+    dream = nap["dream"] if _dreamt(village, nap, early) else None
+    dreams.remember(village, dream)
+    return dict(dream=dream, key="" if early else nap["key"], why=WOKE["" if early or nap["secret"] and village.minute >= nap["until"] else nap["key"]], at=village.clock(village.minute))
 
 
 def on_the_page(village, nap):
     """For the picture: how far through it you are."""
     whole = nap["until"] - nap["began"]
-    return dict(key=nap["key"], days=(village.minute // DAY) - nap["began"] // DAY, part=None if nap["secret"] else round((village.minute - nap["began"]) / whole, 3))
+    return dict(key=nap["key"], dream=nap["dream"] if _dreamt(village, nap, True) else None, days=(village.minute // DAY) - nap["began"] // DAY, part=None if nap["secret"] else round((village.minute - nap["began"]) / whole, 3))

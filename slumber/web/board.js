@@ -42,6 +42,7 @@ const NOTICES = [
     ["quiz", "The quiz", "Every question is about the people who live here.", () => drawQuiz()],
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
+    ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
     ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
   ]],
   ["Things to read, or overhear", [

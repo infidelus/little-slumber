@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
+| `slumber/dreams.py` | What you dream about when you have a nap |
 | `slumber/lambs.py` | Who has had a lamb, and a way of muddling them up that has only one answer |
 | `slumber/nap.py` | When to be woken, and what for. The sleeping is done by the `Keeper` in `slumber/server.py` |
 | `slumber/chorus.py` | Twelve birds, the notes that each of them sings, and the tape on the windowsill |
