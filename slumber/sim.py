@@ -1010,10 +1010,12 @@ class Village:
                     self._baby(p, partner, today)
         empty = self.empty_homes()
         if empty and rng.random() < 0.07:
-            away = [p for p in self.people.values() if p.moved and p.parents and self.minute - p.left > 700 * DAY
+            away = [p for p in self.people.values() if p.moved and p.parents and self.minute - p.left > 1300 * DAY
                     and p.age(today) < 45]
-            if away and rng.random() < 0.5:
-                self._homecoming(rng.choice(away), empty[0])
+            if away and rng.random() < 0.6:
+                # Those with a mother or father still here are the likeliest to come back.
+                fond = [3 if any(self.people[i].alive for i in p.parents) else 1 for p in away]
+                self._homecoming(rng.choices(away, fond)[0], empty[0], today)
             else:
                 self._newcomers(empty[0], today)
         elif not empty and rng.random() < 1 / 420:
@@ -1064,16 +1066,19 @@ class Village:
         choices = [people for home, people in homes.items() if home not in waiting and all(self._free_to_go(p) and p.job != "vicar" for p in people)]
         if not choices:
             return
-        people = self.rng.choice(choices)
+        # Anybody who has been here long enough to have a favourite bench is much less likely to go.
+        people = self.rng.choices(choices, [.25 if any(p.age(today) >= 60 for p in people) else 1 for people in choices])[0]
         adults = [p for p in people if self.is_adult(p)]
-        where = self.rng.choice(words.MOVING_AWAY)
+        oldest = max(p.age(today) for p in people)
+        where = self.rng.choice([w for w in words.MOVING_AWAY if "grandchildren" not in w or oldest >= 50])
         for p in people:
             self._departs(p, where)
         names = " and ".join(p.name for p in adults[:2]) + (" and family" if len(people) > 2 else "")
         self.tell(f"{names} moved away from {self.place_name(people[0].home)}, {where}. "
                   f"{self.rng.choice(words.LEFT_BEHIND)}", "departure", 8, people)
 
-    def _homecoming(self, p, home):
+    def _homecoming(self, p, home, today):
+        """Somebody who grew up here comes back, and not always alone."""
         years = round((self.minute - p.left) / (365 * DAY))
         door = self.map.places[home]["door"]
         p.alive, p.moved, p.home = True, "", home
@@ -1082,9 +1087,38 @@ class Village:
             if q is not p:
                 q.relations.setdefault(p.id, self.rng.gauss(4, 8))
                 p.relations.setdefault(q.id, self.rng.gauss(4, 8))
-        self._maker().set_hours(p, p.age(self.today()))
+        self._maker().set_hours(p, p.age(today))
+        brought = self._brought_home(p, home, today)
+        with_whom = ("" if not brought else f" {brought[0].first} has come too, and is being shown the duck pond." if len(brought) == 1
+                     else f" {brought[0].first} has come too, and so has {brought[1].first}, who is {words.NUMBERS[brought[1].age(today)] if brought[1].age(today) else 'very new'}."
+                     + (" There are grandparents to be told." if any(self.people[i].alive for i in p.parents) else ""))
         self.tell(f"{p.name} is home after {years} years away, and has taken {self.place_name(home)}. "
-                  f"{p.their.capitalize()} accent is being discussed.", "arrival", 9, [p])
+                  f"{p.their.capitalize()} accent is being discussed.{with_whom}", "arrival", 9, [p, *brought])
+
+    def _brought_home(self, p, home, today):
+        """Whoever has come back with them: nobody, or somebody they met, or somebody they met and a small child."""
+        age = p.age(today)
+        if p.partner or age < 22 or self.rng.random() < 0.35:
+            return []
+        maker = self._maker()
+        she = p.fancies == "she" if p.fancies in ("she", "he") else not p.she
+        other = maker.person(today, max(21, age + self.rng.randint(-3, 3)), p.last, home, she)
+        other.partner, p.partner = p.id, other.id
+        if other.fancies != "either":
+            other.fancies = p.they
+        brought = [other]
+        youngest = min(age, other.age(today))
+        if youngest >= 23 and self.rng.random() < 0.6:
+            child = maker.person(today, self.rng.randint(0, min(4, youngest - 22)), p.last, home)
+            child.parents = [p.id, other.id]
+            brought.append(child)
+        self.counters["person"] = maker.next_id
+        for one in (p, *brought):
+            for two in (p, *brought):
+                if one is not two:
+                    one.relations[two.id] = self.rng.randint(70, 95)
+        self._settle(brought)
+        return brought
 
     def _feelings_cool(self):
         """Feuds are tiring to keep up, and friendships need a little looking after."""
@@ -1098,10 +1132,7 @@ class Village:
                 del self.bonds[key]
                 for one, other in ((a, b), (b, a)):
                     one.relations[other.id] = max(one.relations.get(other.id, 0), -10)
-                self.tell(self.rng.choice([
-                    f"{a.name} and {b.name} are speaking again, neither being able to remember what it was about.",
-                    f"{a.name} said good morning to {b.name}, by accident, and it seems to have ended the matter.",
-                    f"{a.name} and {b.name} have agreed that it was the weather's fault."]), "friendship", 5, [a, b])
+                self.tell(random.Random(f"truce {self.seed} {self.minute} {key}").choice(words.TRUCES).format(a=a.name, b=b.name), "friendship", 5, [a, b])
             elif bond["kind"] == "friends" and warmth < 40:
                 del self.bonds[key]          # drifted apart, as people do, without any announcement
 
@@ -1156,12 +1187,19 @@ class Village:
         maker = self._maker()
         taken = {p.last for p in self.living()}
         last = self.rng.choice([s for s in words.SURNAMES if s not in taken] or words.SURNAMES)
-        people = maker.household(today, home, last, self.rng.choice(["family", "couple", "single"]))
+        people = maker.household(today, home, last, self._sort_wanted(today))
         self.counters["person"] = maker.next_id
         self._settle(people)
         names = " and ".join(p.first for p in people if p.age(today) >= 18)
         self.tell(f"{names} {last} moved into {self.place_name(home)}. {self.rng.choice(words.MOVED_IN)}",
                   "arrival", 7, people)
+
+    def _sort_wanted(self, today):
+        """What sort of people take an empty cottage. A village that is short of the old, or of the young, tends to get some."""
+        ages = [p.age(today) for p in self.living() if not (p.guest or p.visiting)]
+        old, young = sum(age >= 65 for age in ages), sum(age < 16 for age in ages)
+        return self.rng.choices(["family", "couple", "single", "elders", "elder"],
+                                [2 if young > 12 else 4 if young > 6 else 9, 3, 3, *((3, 3) if old < 4 else (1, 1) if old < 7 else (0, 0))])[0]
 
     def _fill_jobs(self, today):
         away = visiting.away(self)

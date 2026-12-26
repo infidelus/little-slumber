@@ -17,6 +17,10 @@ NOTICE = 10                    # somebody else puts a motion down this many days
 QUORUM = 4
 SURE = 0.6                     # any less certain than this, and they are wavering
 
+# {motion} always begins with "that the village should"
+MOTIONS = ["{name} has put down a motion for the parish council: {motion}.", "{name} has written to the parish council, in capitals. The gist of it is {motion}.", "{name} stood on a chair at the pub, and proposed {motion}. It will go to the council.",
+           "There is a new motion before the council, from {name}: {motion}. It’s in two colours of ink.", "{name} is asking {motion}, and has filled in the form.", "{name} has been round with a clipboard. The idea is {motion}, and now the council will have to talk about it."]
+
 
 def current(village):
     if village.council is None:
@@ -173,7 +177,8 @@ def new_day(village):
             _, pid, key, remove = max(keenest)
             motion = _table(village, key, remove, pid)
             person = village.people[pid]
-            village.tell(f"{person.name} has put down a motion for the parish council: {wording(village, motion)}.", "council", 5, [person])
+            dice = random.Random(f"motion {village.seed} {village.minute} {pid}")
+            village.tell(dice.choice(MOTIONS).format(name=person.name, motion=wording(village, motion)), "council", 5, [person])
     if now["built"] and rng.random() < 0.08:
         thing = rng.choice(now["built"])
         adults = [p for p in _adults(village) if p.id != thing["subject"]]

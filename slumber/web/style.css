@@ -859,6 +859,19 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .entry canvas { width: 22px; height: 22px; margin-top: 2px; }
 .entry time { display: block; font-size: 14px; color: #8d3f2e; }
 .household { margin-top: 22px; }
+.family { margin-top: 24px; }
+#content .familytree, #content .familytree ul { list-style: none; margin: 0; padding: 0; }
+#content .familytree ul { margin-left: 14px; }
+.familytree ul > li { position: relative; padding-left: 14px; }
+.familytree ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--brass); }
+.familytree ul > li:last-child::before { bottom: auto; height: 24px; }
+.familytree ul > li::after { content: ""; position: absolute; left: 0; top: 24px; width: 12px; border-top: 2px solid var(--brass); }
+.relation { display: flex; gap: 8px; align-items: center; min-height: 48px; line-height: 1.25; }
+.relation canvas { width: 30px; height: 42px; flex: none; }
+.relation small { display: block; font-size: 14px; opacity: .8; }
+.relation.sought { background: #ffffff1c; border-radius: 6px; }
+.joined { position: relative; }
+.joined::before { content: "&"; position: absolute; left: 11px; top: -11px; font: italic 15px Fell, Georgia, serif; color: var(--brass); }
 .housefront { display: block; width: 100%; height: auto; margin: 8px 0; border-radius: 6px; }
 
 /* The post, before it has been opened */

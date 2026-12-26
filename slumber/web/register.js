@@ -4,7 +4,7 @@
 /* Which part of the register each sort of line belongs to. Anything not mentioned is a high day. */
 const CHAPTERS = [["all", "Everything"], ["comings", "Comings and goings"], ["weddings", "Weddings and babies"], ["farewells", "Farewells"], ["days", "High days"]];
 const CHAPTER_OF = { arrival: "comings", departure: "comings", stranger: "comings", village: "comings", romance: "weddings", birth: "weddings", farewell: "farewells" };
-const registerAt = { view: "ledger", chapter: "all" };
+const registerAt = { view: "ledger", chapter: "all", who: "" };
 
 /* A small drawing in the margin, so that the page can be read from across the room. */
 function marginMark(chapter) {
@@ -30,11 +30,27 @@ function outsideTheHouse(home) {
 
 const wentWhere = (g) => [`In ${g.year} `, g.people.flatMap((q, i) => [i ? (i === g.people.length - 1 ? " and " : ", ") : "", link(q)]), g.moved ? ` went away ${g.moved}` : " died", ". "];
 
+/* The family trees. Everybody stands on their own branch, with their children underneath. */
+const NUMBERED = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+function onTheBranch(q) {
+  const face = el("canvas", { width: 60, height: 84, "aria-hidden": "true" }), c = face.getContext("2d"); c.scale(2, 2); c.translate(15, 37); if (!q.here) c.globalAlpha = .45; figureOn(c, sitter({ ...q, activity: "", inside: "" }), 1.35);
+  return el("div", { className: `relation${q.here ? "" : " away"}${q.id === registerAt.who ? " sought" : ""}` }, face, el("div", {}, link(q), q.here ? `, ${q.age}` : "", el("small", {}, q.text)));
+}
+const branchOf = (b) => el("li", {}, onTheBranch(b.who), b.unions.map(u => [u.who ? el("div", { className: "joined" }, onTheBranch(u.who)) : null, u.children.length ? el("ul", {}, u.children.map(branchOf)) : null]));
+function familyTrees(head, trees) {
+  const holds = (b) => b.who.id === registerAt.who || b.unions.some(u => (u.who && u.who.id === registerAt.who) || u.children.some(holds)), mine = trees.filter(t => registerAt.who && holds(t.tree)), shown = mine.length ? mine : trees, longest = Math.max(0, ...trees.map(t => t.depth));
+  fill(head, mine.length ? null : el("p", { className: "quiet" }, trees.length ? `${longest > 2 ? `The longest goes back ${NUMBERED[longest] || longest} generations. ` : ""}Anybody pale has gone away, or is in the churchyard.` : "There are no families here at the moment, only people."),
+    mine.length ? el("button", { className: "action plain small", onclick: () => { registerAt.who = ""; drawRegister().catch(() => {}); } }, "See all the families") : null,
+    shown.map(t => el("section", { className: "family" }, el("h3", {}, `The ${t.name} family`), el("p", { className: "quiet" }, `${t.people} people in ${NUMBERED[t.depth] || t.depth} generations. ${t.here === t.people ? "They are all still here." : t.here === 1 ? "One of them is still here." : `${t.here} are still here.`}`), el("ul", { className: "familytree" }, branchOf(t.tree)))));
+  const sought = content.querySelector(".sought"); if (sought) sought.scrollIntoView({ block: "center" });
+}
+
 async function drawRegister() {
-  const houses = registerAt.view === "houses", d = await get(houses ? "households" : "register"), entering = tab !== "register"; tab = "register"; chosen = null; if (entering) content.scrollTop = 0;
+  const houses = registerAt.view === "houses", d = await get(houses ? "households" : registerAt.view === "trees" ? "families" : "register"), entering = tab !== "register"; tab = "register"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const choose = (key, list) => el("div", { className: "row chapters" }, list.map(([value, label]) => el("button", { className: "action plain small", "aria-pressed": String(registerAt[key] === value), onclick: () => { registerAt[key] = value; drawRegister().catch(() => {}); } }, label)));
-  const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish register"), choose("view", [["ledger", "What has happened"], ["houses", "House by house"]])];
+  const choose = (key, list) => el("div", { className: "row chapters" }, list.map(([value, label]) => el("button", { className: "action plain small", "aria-pressed": String(registerAt[key] === value), onclick: () => { registerAt[key] = value; registerAt.who = ""; drawRegister().catch(() => {}); } }, label)));
+  const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish register"), choose("view", [["ledger", "What has happened"], ["houses", "House by house"], ["trees", "Family trees"]])];
+  if (registerAt.view === "trees") return familyTrees(head, d);
   if (houses) return fill(head, el("p", { className: "quiet" }, "Everybody has been asked to stand outside for a moment."),
     d.map(h => el("section", { className: "household" }, el("h3", {}, h.name), outsideTheHouse(h),
       h.people.length ? h.people.map(q => el("div", {}, link(q), `, ${q.title}${q.age ? `, ${q.age}` : ""}`)) : el("p", {}, "Empty. There is a card in the shop window about it, which mentions the character and not the damp."),

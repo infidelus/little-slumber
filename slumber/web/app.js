@@ -150,6 +150,7 @@ async function drawPerson() {
     /stars|get dark/.test(p.activity) ? el("button", { className: "action plain gap", onclick: () => { chosen = null; drawStars().catch(() => {}); } }, "Lie down as well") : null,
     p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
     p.alive && !p.you && p.age >= 5 ? el("button", { className: "action plain gap", onclick: () => writeTo(p.id).catch(() => {}) }, `Write to ${p.first || p.name.split(" ")[0]}`) : null,
+    p.tree ? el("button", { className: "action plain gap", onclick: () => { registerAt.view = "trees"; registerAt.who = p.id; drawRegister().catch(() => {}); } }, "Family tree") : null,
     p.diarist ? el("button", { className: "action plain gap", onclick: () => drawDiaries(p.id).catch(() => {}) }, "Read their diary") : null,
     p.talk.length ? talker(p) : null,
     p.alive ? meddler(p) : null,

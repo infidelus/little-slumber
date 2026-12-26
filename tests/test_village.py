@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -149,7 +149,7 @@ class LivingVillage(unittest.TestCase):
         for p in village.living():
             if p.home == empty:
                 village._departs(p, "to Norfolk")
-        village._homecoming(child, empty)
+        village._homecoming(child, empty, village.today())
         self.assertEqual((child.alive, child.moved, child.home), (True, "", empty))
         village.run(10 * DAY)
         self.assertIn(child, village.living())
@@ -6132,6 +6132,94 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class FamilyTrees(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 2, 10), warm_up=1)
+
+    def grown_up_and_gone(self, age=28):
+        """Somebody's child, who went away some years ago and is now this old."""
+        v = self.v
+        child = next(p for p in v.living() if p.parents and all(v.people[i].alive for i in p.parents))
+        child.born = date(v.today().year - age, 1, 1).isoformat()
+        for i in child.parents:
+            v.people[i].born = date(v.today().year - age - 25, 1, 1).isoformat()
+        v._departs(child, "to join a band")
+        return child
+
+    def test_everybody_with_a_family_is_in_one(self):
+        v = self.v
+        before = v.dumps()
+        trees = families.page(v)
+        self.assertEqual(v.dumps(), before)
+        self.assertTrue(trees)
+        shown = [q["id"] for t in trees for q in families._everyone(t["tree"])]
+        for p in v.living():
+            self.assertEqual(p.id in shown, families.has_one(p, v), p.name)
+            self.assertTrue(set(p.parents) <= set(shown))
+        self.assertEqual(len(shown), len(set(shown)))                            # nobody has married into a second one yet
+        for t in trees:
+            self.assertGreaterEqual(t["depth"], 2)
+            self.assertGreaterEqual(t["people"], 2)
+
+    def test_three_generations(self):
+        v, child = self.v, self.grown_up_and_gone()
+        empty = v.map and next(iter(v.homes()))
+        for p in [p for p in v.living() if p.home == empty and p.id not in child.parents]:
+            v._departs(p, "to Norfolk, which is flatter")
+        seen = set()
+        for go in range(60):
+            w = Village.from_dict(json.loads(v.dumps()))
+            w.rng.seed(go)
+            w._homecoming(w.people[child.id], empty, w.today())
+            back, text = w.people[child.id], w.chronicle[-1]["text"]
+            self.assertTrue(back.alive)
+            if not back.partner:
+                seen.add("alone")
+                continue
+            other = w.people[back.partner]
+            self.assertEqual((other.partner, other.home, other.alive, other.last), (back.id, empty, True, back.last))
+            self.assertIn(other.first + " has come too", text)
+            self.assertGreaterEqual(other.age(w.today()), 21)
+            small = [p for p in w.living() if back.id in p.parents]
+            mine = next(t for t in families.page(w) if back.id in [q["id"] for q in families._everyone(t["tree"])])
+            if not small:
+                seen.add("two")
+                self.assertEqual(mine["depth"], 2)
+                self.assertIn(other.id, [q["id"] for q in families._everyone(mine["tree"])])
+                continue
+            seen.add("three")
+            self.assertIn("grandparents", text)
+            self.assertEqual(mine["depth"], 3)
+            self.assertLessEqual(small[0].age(w.today()), 4)
+            self.assertGreaterEqual(min(back.age(w.today()), other.age(w.today())) - small[0].age(w.today()), 21)
+            self.assertEqual(len({p.id for p in w.people.values()}), len(w.people))
+            w.run(2 * DAY)                                                       # and life goes on
+        self.assertEqual(seen, {"alone", "two", "three"})
+
+    def test_what_became_of_them(self):
+        v, child = self.v, self.grown_up_and_gone()
+        line = next(q for t in families.page(v) for q in families._everyone(t["tree"]) if q["id"] == child.id)
+        self.assertEqual((line["here"], line["text"]), (False, "2027: went to join a band"))
+        parent = v.people[child.parents[0]]
+        v._farewell(parent, parent.age(v.today()))
+        line = next(q for t in families.page(v) for q in families._everyone(t["tree"]) if q["id"] == parent.id)
+        self.assertEqual((line["here"], line["text"]), (False, f"{parent.born[:4]} to 2027"))
+        for p in v.living():
+            v._departs(p, "to Norfolk, which is flatter")
+        self.assertEqual(families.page(v), [])                                   # and there is nobody left to look
+
+    def test_who_takes_an_empty_cottage(self):
+        v = self.v
+        for p in v.living():
+            p.born = "1990-01-01"                                                # no children, and nobody old
+        sorts = collections.Counter(v._sort_wanted(v.today()) for _ in range(400))
+        self.assertGreater(sorts["family"], 130)
+        self.assertGreater(sorts["elders"] + sorts["elder"], 60)
+        for p in v.living():
+            p.born = "1950-01-01"
+        self.assertFalse({"elders", "elder"} & {v._sort_wanted(v.today()) for _ in range(200)})
+
+
 class TheMole(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 2, 10), warm_up=1)
@@ -7750,7 +7838,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
