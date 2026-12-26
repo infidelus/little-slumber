@@ -19,7 +19,7 @@ PATIENCE = 180                        # how long you will spend looking for some
 # Somewhere to go: what you do there, and between which hours the door is open.
 OUTINGS = {
     "home": ("having a sit down", 0, 24), "green": ("sitting on the bench", 0, 24), "pub": ("having a quiet half", 11, 23),
-    "shop": ("buying a few bits", 8.5, 17.5), "bakery": ("choosing a bun", 7, 14), "church": ("looking at the windows", 7, 20),
+    "shop": ("buying a few bits", 8.5, 17.5), "bakery": ("choosing a bun", 7, 14), "church": ("looking at the windows", 7, 20), "hall": ("reading the posters", 8, 22),
     "pond": ("feeding the ducks", 0, 24), "bridge": ("leaning on the bridge", 0, 24), "wood": ("walking in the wood", 0, 24),
     "allotments": ("admiring other people's leeks", 0, 24), "churchyard": ("reading the headstones", 0, 24),
 }

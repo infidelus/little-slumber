@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6130,6 +6130,79 @@ class ValentinesDay(unittest.TestCase):
         sent = valentines.page(self.copy(v))["sent"]
         self.assertEqual(sent["verse"], ["Turnips are round,", "and I’ve got the flu.", "I’m not very good at it,", "and I thought about you."])
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
+
+
+class SettlingIn(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(77, date(2027, 5, 3), warm_up=1)
+        self.v.run(10 * 60 - self.v.minute % DAY + DAY)
+        self.assertFalse(settling.is_open(self.v))
+        settling.watch(self.v)                                                   # nobody to do it for yet
+        self.me = resident.move_in(self.v, MovingIn.FORM)
+        self.v.stories, self.v.events = [], []
+
+    def test_ticking(self):
+        v, me = self.v, self.me
+        self.assertEqual((settling.ticked(v), len(settling.page(v)["rows"]), settling.is_open(v)), ([], 10, True))
+        other = next(p for p in v.living() if v.is_adult(p) and p is not me)
+        v.you["spoken"] = {p.id: 0 for p in v.living()[:2]}
+        self.assertIn("(2 so far.)", settling.page(v)["rows"][0]["text"])
+        v.you["spoken"] = {p.id: 0 for p in v.living()[:3]}
+        me.place, me.dog = "pub", "Rex"
+        before = v.dumps()
+        self.assertEqual(settling.ticked(v), ["hello", "pub", "dog"])
+        self.assertEqual((settling.page(v)["done"], settling.page(v)["sooner"], v.dumps()), (3, 6, before))
+        settling.watch(v)
+        me.place, me.dog = "green", ""
+        self.assertEqual(settling.ticked(v), ["hello", "pub", "dog"])            # what's done is done
+        v.bonds["|".join(sorted((me.id, other.id)))] = dict(kind="feud", since=0, cause="a hedge")
+        self.assertNotIn("friend", settling.ticked(v))
+        v.bonds["|".join(sorted((me.id, other.id)))] = dict(kind="friends", since=0, cause="")
+        v.events = [dict(key="tea", name="a tea", place="green", start=0, end=DAY, going=[])]
+        self.assertEqual(settling.ticked(v)[3:], ["event", "friend"])
+        self.assertEqual(settling.ticked(Village.from_dict(json.loads(v.dumps())))[:3], ["hello", "pub", "dog"])
+
+    def test_settled(self):
+        v, me = self.v, self.me
+        keys = list(settling.THINGS)
+        v.you["ticks"] = keys[:7]
+        settling.watch(v)
+        self.assertNotIn("settled", v.you)
+        v.you["ticks"] = keys[:8]
+        settling.watch(v)
+        told = [line for line in v.chronicle if "has settled in" in line["text"]]
+        self.assertEqual((len(told), settling.is_open(v)), (1, False))
+        self.assertIn(settling.page(v)["settled"]["present"], told[0]["text"])
+        settling.watch(v)
+        self.assertEqual(len([line for line in v.chronicle if "has settled in" in line["text"]]), 1)
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "you")
+        self.assertEqual((entry["text"], entry["star"]), ("Settled in, and did eight of the ten things on the list", False))
+        v.you["ticks"] = keys
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "you")["star"])
+        resident.move_out(v)
+        self.assertFalse(settling.is_open(v))
+        settling.watch(v)
+
+    def test_who_is_about(self):
+        v = self.v
+        near = settling.about(v)
+        self.assertTrue(near)
+        for one in near:
+            p = v.people[one["id"]]
+            self.assertTrue(p.activity != "asleep" and p is not self.me and p.age(v.today()) >= 5)
+        v.you["spoken"][near[0]["id"]] = v.minute // DAY
+        self.assertNotIn(near[0]["id"], [one["id"] for one in settling.about(v)])
+        for p in v.living():
+            p.activity = "asleep"
+        self.assertEqual(settling.about(v), [])
+
+    def test_everywhere_on_the_list_is_somewhere(self):
+        for text, see, goes, after in settling.THINGS.values():
+            self.assertEqual(bool(see), bool(goes))
+            if goes.startswith("go "):
+                self.assertIn(goes[3:], resident.OUTINGS)
+            else:
+                self.assertIn(goes, ("", "people", "favours", "letters"))
 
 
 class TheExchange(unittest.TestCase):

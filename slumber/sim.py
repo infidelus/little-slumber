@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk, traffic, band, rainbow, sweeping, exchange, lambs, marking, tin, valentines
+from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk, traffic, band, rainbow, sweeping, exchange, lambs, marking, settling, tin, valentines
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -374,6 +374,7 @@ class Village:
             tin.watch(self)
             marking.watch(self)
             exchange.watch(self)
+            settling.watch(self)
             valentines.watch(self)
             rainbow.watch(self)
             favours.watch(self)

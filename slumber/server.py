@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import album, allotments, almanac, annual, families, bakeoff, busride, chorus, nap, dreams, exchange, marking, hapenny, mole, tin, lambs, valentines, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, rainbow, scrapbook, sticks, sweeping, traffic, washing, yearahead, band, bells, bestkept, bonfire, breakfast, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, pig, powercut, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, visiting, wildlife, wireless, words, wassail
+from . import album, allotments, almanac, annual, families, bakeoff, busride, chorus, nap, dreams, exchange, settling, marking, hapenny, mole, tin, lambs, valentines, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, rainbow, scrapbook, sticks, sweeping, traffic, washing, yearahead, band, bells, bestkept, bonfire, breakfast, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, pig, powercut, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, visiting, wildlife, wireless, words, wassail
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -1473,7 +1473,10 @@ def bring(keeper, body):
 def you(keeper, query):
     """How you are getting on, or if you have not moved in, what there is to choose from."""
     here = resident.standing(keeper.village)
-    return here or dict(id="", traits=[[t, d] for t, d in words.TRAITS.items()], hobbies=list(words.HOBBIES), coats=list(words.COATS),
+    if here:
+        doormat = settling.page(keeper.village)
+        return dict(here, local=here["local"] - doormat["sooner"], doormat=doormat, about=settling.about(keeper.village))
+    return dict(id="", traits=[[t, d] for t, d in words.TRAITS.items()], hobbies=list(words.HOBBIES), coats=list(words.COATS),
                         hats=words.HATS, heights=words.HEIGHTS)
 
 

@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import counter, dreams, favours, kite, lambs, leaks, mole, tin, valentines, words
+from . import settling, counter, dreams, favours, kite, lambs, leaks, mole, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -38,6 +38,14 @@ def _said(n, text, star):
     return n and text, bool(n) and star
 
 
+def _settled(v):
+    """What there is to say about living here."""
+    if not v.you:
+        return "", False
+    n = len(settling.ticked(v))
+    return ("Settled in" if "settled" in v.you else "Moved in") + f", and did {words.NUMBERS[n] if n else 'none'} of the ten things on the list", n == len(settling.THINGS)
+
+
 def entries(v):
     """Every page of it, as (which page of the game it belongs to, what it says, whether it has earned a gold star, how to earn one, and a hint for while it is blank)."""
     knit, trains, roof, fogged, kites, dart, desk, wall, ask, marsh = (getattr(v, name) or {} for name in ("needles", "trains", "roof", "fog", "kite", "darts", "desk", "walling", "asking", "marsh"))
@@ -50,6 +58,7 @@ def entries(v):
     return [
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
+        ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
         ("exchange", *_said((v.exchange or {"put": 0})["put"], f"Put {_many((v.exchange or {'put': 0})['put'], 'caller')} through to the right person", (v.exchange or {"star": False})["star"]), "for a whole morning without a wrong number", "The telephone exchange has nobody sitting at it"),
         ("marking", *_said((v.marking or {"marked": 0})["marked"], f"Marked {_many((v.marking or {'marked': 0})['marked'], 'news book')}", (v.marking or {"star": False})["star"]), "for a whole week without a mistake of your own", "There is a red pen on the teacher’s desk"),
         ("hapenny", *_said((v.hapenny or {"won": 0})["won"], f"Won {_many((v.hapenny or {'won': 0})['won'], 'game')} of shove ha’penny", (v.hapenny or {"won": 0})["won"] >= 5), "for five wins", "There is a jam jar in the pub, with five halfpennies in it"),

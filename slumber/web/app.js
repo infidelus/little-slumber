@@ -238,14 +238,30 @@ async function drawYou(said) {
     el("p", { className: "gap" }, y.rank), said ? el("p", { className: "answer" }, said) : null,
     el("p", { id: "doing" }, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
     el("p", {}, state.favour ? `${state.favour} is at your front door. ` : "Now and then somebody comes to the door and wants something. ", el("button", { className: "link", onclick: () => drawFavours() }, state.favour ? "Open it" : "Look at your mantelpiece")),
+    doormat(y, send),
+    y.about.length ? [el("h3", { id: "aboutnow" }, "Have a word with somebody"), y.about.map(p => el("div", { className: "line" }, link(p), el("span", { className: "quiet" }, ` ${p.doing}${p.place ? `, at ${p.place}` : ", on the way somewhere"}`))), el("p", { className: "quiet" }, "Click on anybody, here or on the map, and choose what to say. You will go and find them. Once a day each is plenty.")] : null,
     el("h3", {}, "Go somewhere"), el("div", { className: "row" }, y.outings.map(o => el("button", { className: "action plain", onclick: send(o.place) }, o.name[0].toUpperCase() + o.name.slice(1)))),
     y.dog ? el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: walk(null) }, `Walk ${y.dog}`))
       : el("form", { className: "row gap", onsubmit: (e) => { e.preventDefault(); walk(pup.value)(); } }, pup, el("button", { className: "action plain", type: "submit" }, "Get a dog")),
-    el("p", { className: "quiet gap" }, "To talk to somebody, click on them. Left to yourself, you will potter about."),
+    el("p", { className: "quiet gap" }, "Left to yourself, you will potter about."),
     el("h3", {}, "What they are saying about you"), y.gossip.length ? y.gossip.map(g => el("div", { className: "line" }, g.text + ".", el("div", { className: "quiet" }, `${g.believe} ${g.believe === 1 ? "person believes" : "people believe"} this. ${g.true ? "It is true." : g.innocent ? "It was nothing to do with you." : "It has grown a little."}`))) : el("p", { className: "quiet" }, "Nothing yet. Give it a day or two."),
     y.fond.length ? [el("h3", {}, "They like you"), el("p", {}, ...listed(y.fond))] : null, y.cool.length ? [el("h3", {}, "They don't"), el("p", {}, ...listed(y.cool))] : null,
     y.memories.length ? el("h3", {}, "They haven't forgotten") : null, y.memories.map(m => el("div", { className: "line" }, link(m.by), `, ${m.good ? "fondly" : "darkly"}: ${m.text}.`)),
     el("p", { className: "gap" }, leave));
+}
+/* The list that somebody has pushed through your door. See settling.py. */
+let doormatOpen = false, doormatAll = false;
+function doormat(y, send) {
+  const d = y.doormat, places = { people: () => { const near = $("#aboutnow"); if (near) near.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); else openTab("people"); }, favours: () => drawFavours(), letters: () => drawLetters() }, all = d.done === d.rows.length;
+  const go = (goes) => goes.startsWith("go ") ? send(goes.slice(3)) : () => Promise.resolve(places[goes]()).catch(() => {});
+  // Only the next few things, unless you ask for the rest, so that everything else on the page is still within reach.
+  const next = d.rows.filter(r => !r.done).slice(0, 3), items = d.rows.map(r => { const li = el("li", { className: r.done ? "ticked" : "", hidden: !(doormatAll || d.settled || next.includes(r)) }, el("span", { className: "mark", role: "img", "aria-label": r.done ? "Done" : "Not done yet" }, r.done ? "✓" : ""), el("div", {}, el("span", {}, r.text), r.after ? el("em", {}, ` ${r.after}`) : r.see ? [" ", el("button", { className: "link", onclick: go(r.goes) }, r.see)] : null)); return li; });
+  const more = doormatAll || d.settled ? null : el("button", { className: "link", onclick: () => { doormatAll = true; for (const li of items) li.hidden = false; more.remove(); } }, d.done ? `All ten, with the ${d.done} that you have done` : "All ten of them");
+  const list = el("details", { className: "doormat", open: !d.settled || doormatOpen }, el("summary", {}, d.settled ? `The list from the doormat: ${d.done} of ${d.rows.length}` : "How we do things here"), d.settled ? null : el("p", {}, "Somebody has pushed this through your door. It isn’t signed, but the spelling is very good."),
+    el("ul", {}, items), more,
+    el("p", {}, all ? "That is all of it. There isn’t a second list." : d.settled ? "There is no hurry about the rest." : `Eight will do. Everything that you tick brings you two years nearer to being local.`));
+  list.ontoggle = () => { doormatOpen = list.open; };
+  return [d.settled ? el("p", {}, "You have settled in. ", link({ id: d.settled.id, name: d.settled.by }), ` left ${d.settled.present} on the step.`) : null, list];
 }
 function drawMoveIn(y, back) {
   const pick = (list, name) => el("select", { name }, list.map(o => Array.isArray(o) ? el("option", { value: o[0] }, o[1]) : el("option", { value: o }, o[0].toUpperCase() + o.slice(1))));

@@ -1006,3 +1006,9 @@ button.sheepcard { cursor: pointer; }
 .switchboard { position: relative; margin: 12px 0; } .switchboard canvas { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 3px 12px #0006; }
 .hole { position: absolute; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; } .hole:disabled { cursor: default; } .hole:not(:disabled):hover { background: #ffe08a1c; }
 .overheard p { margin: 7px 0; }
+
+/* The list on the doormat */
+#content .doormat { margin: 14px 0 18px; padding: 12px 16px; color: #3a2c20; background: #f7efd9; border: 0; border-radius: 2px; box-shadow: 0 3px 10px #0006; font: 18px/1.35 Fell, Georgia, serif; }
+#content .doormat summary { font-size: 22px; color: inherit; cursor: pointer; } #content .doormat ul { margin: 10px 0; padding: 0; list-style: none; } .doormat li[hidden] { display: none; } .doormat li:not([hidden]) { display: grid; grid-template-columns: 22px 1fr; gap: 10px; margin: 9px 0; }
+.doormat .mark { width: 18px; height: 18px; margin-top: 2px; border: 1.5px solid #6d5f50; border-radius: 3px; color: #b3221a; font: 700 22px/14px Alegreya, Georgia, serif; text-align: center; }
+.doormat .ticked div > span { opacity: .55; text-decoration: line-through; } .doormat em { color: #8f1f18; } #content .doormat .link { color: #7a2a1c; }
