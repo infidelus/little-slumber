@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk
+from . import album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, football, gazette, ghosts, gossip, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk, traffic, band
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -326,6 +326,7 @@ class Village:
         bestkept.watch(self)
         powercut.watch(self)
         pig.watch(self)
+        traffic.watch(self)
         if now % 3 == 0:
             wildlife.stir(self)
             ghosts.watch(self)
@@ -370,6 +371,9 @@ class Village:
             self.incident_times.pop(0)
             self._incident()
         for event in self.events:
+            if event["key"] == "concert" and now == event["start"] - 60:
+                for pid in band.players(self):
+                    self.people[pid].until = self.minute
             if now == event["start"] - 25:
                 # Down tools: it is time to set off.
                 for pid in event["going"]:
@@ -452,12 +456,22 @@ class Village:
             self._because(p, "event")
             return self._send(p, *errand)
         for event in self.events:
-            if p.id in event["going"] and event["start"] - 25 <= now < event["end"] - 5:
+            early = 60 if event["key"] == "concert" and p.id in band.players(self) else 25      # they have to tune up
+            if p.id in event["going"] and event["start"] - early <= now < event["end"] - 5:
                 self._because(p, "event")
                 self._send(p, event["place"], f"at {event['name']}", event["end"] - now)
                 if event["key"] == "concert":
                     concert.find_a_place(self, p)
                 return None
+
+        # The bus won't wait for anybody.
+        trip = traffic.going(self, p)
+        if trip:
+            self._because(p, "bus")
+            if trip[1] == traffic.HOMEWARD:
+                traffic.home_again(self, p)
+            self._send(p, *trip)
+            return traffic.join(self, p, trip[1])
 
         # 3. An eclipse, or a clear night, for anybody who would rather look at that than go to bed.
         above = eclipses.going(self, p) or stars.lying_down(self, p)
@@ -567,6 +581,7 @@ class Village:
             if friends:
                 friend = rng.choice(friends)
                 options.append((2.2, friend.home, f"visiting {friend.first}"))
+        options += traffic.tempting(self, p)
         weights = [max(0.01, o[0]) for o in options]
         _, place, doing = rng.choices(options, weights)[0]
         self._because(p, "free", [(w, o[1], o[2]) for w, o in zip(weights, options)], fine)
@@ -575,6 +590,7 @@ class Village:
                                     if age >= 16 else ["drawing", "building something", "being noisy", "reading"])
         stay = rng.randint(35, 110)
         self._send(p, place, doing, min(stay, max(10, p.bed * 60 - self.minute % DAY)))
+        traffic.join(self, p, doing)
 
     def _run_about(self, event):
         """Keep the players moving, with or without purpose."""
@@ -586,10 +602,10 @@ class Village:
 
     # -- talking ------------------------------------------------------------------
     def _conversations(self):
-        together, away = {}, seaside.away(self)
+        together, away, town = {}, seaside.away(self), traffic.in_town(self)
         for p in self.people.values():
             if p.alive and p.place and p.activity not in ("asleep", "just stretching the legs"):
-                together.setdefault("seaside" if p.id in away else p.place, []).append(p)
+                together.setdefault("seaside" if p.id in away else "town" if p.id in town else p.place, []).append(p)
         for group in together.values():
             if len(group) < 2:
                 continue
@@ -687,7 +703,7 @@ class Village:
         """Something small happens to somebody, somewhere it could really have happened. Returns whether it did."""
         rng, season, sky = self.rng, self.season(), self.sky()
         recent = [s["versions"][0]["key"] for s in self.stories[-20:]]
-        possible, away = [], seaside.away(self)
+        possible, away = [], seaside.away(self) | traffic.in_town(self)
         for p in self.living():
             if p.id in away or not p.place or p.activity == "asleep" or p.age(self.today()) < 5 or (only and p is not only):
                 continue

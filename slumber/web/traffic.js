@@ -57,6 +57,14 @@ function lampsOf(passing, dark) {
   pen.globalCompositeOperation = "source-over";
 }
 
+/* What somebody has in their hand, if they have been to the van, the library or town. */
+function carrying(c, f) {
+  c.strokeStyle = INK; c.lineWidth = .6;
+  if (f.activity === "eating an ice cream") { c.fillStyle = "#d9a860"; c.beginPath(); c.moveTo(3, -10.4); c.lineTo(6.2, -10.4); c.lineTo(4.6, -6); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(4.6, -11.4, 1.9, 0, 7); c.fill(); c.stroke(); }
+  else if (f.activity === "choosing a library book") { c.fillStyle = ["#b8412f", "#4d7a45", "#3d6690"][Math.floor(f.seed * 3)]; c.beginPath(); c.rect(2.2, -10, 4.4, 5); c.fill(); c.stroke(); c.fillStyle = "#fffaf0"; c.fillRect(3.2, -8.8, 2.4, 1); }
+  else if (f.activity === "carrying the shopping home") for (const x of [-7.4, 3]) { c.beginPath(); c.arc(x + 2.2, -6, 1.6, Math.PI, 0); c.stroke(); c.fillStyle = x < 0 ? "#e9e2cf" : "#7fb0c9"; c.beginPath(); c.rect(x, -6, 4.4, 5); c.fill(); c.stroke(); }
+}
+
 /* The bus stop, on the verge beside the green. */
 function busStop(c) {
   if (!throughRoad().length) return; const [x, y] = roadAt(.46); c.save(); c.translate(x + 30, y - 11); c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -20); c.stroke(); c.strokeStyle = "#c9c3b4"; c.lineWidth = 1.4; c.stroke();

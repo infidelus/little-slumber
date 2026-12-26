@@ -86,7 +86,7 @@ def watch(village):
     if not is_today(village) or not STARTS < now <= ENDS - 10:
         return
     still = left(current(village))
-    hunters = [p for p in village.living() if p.place == "green" and not p.you and p.age(village.today()) >= 3]
+    hunters = [p for p in village.living() if p.place == "green" and p.activity != "in town, on the bus" and not p.you and p.age(village.today()) >= 3]
     if len(still) <= LEFT or not hunters:
         return
     dice = _dice(village, "found", village.minute)

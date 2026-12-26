@@ -3,11 +3,15 @@ What goes past.
 
 There is one road through the village, and it has a timetable. This works out, from nothing but the
 date, the time and the weather, which things are on the road at the moment and how far along they
-have got. It never changes anything, so it is the same however often anybody looks.
+have got. The second half is about the people who use it: some of them go to town
+on the bus, and anybody might want an ice cream.
 """
+import math
 import random
+from collections import deque
 
-from . import almanac, flood, words
+from . import flood
+from .people import JOBS
 
 DAY = 1440
 EAST, WEST = 1, -1
@@ -116,3 +120,169 @@ def page(village):
             note = f"It was due at {_clock(left[0])}. There is no sign of it."
         rows.append(dict(kind=kind, name=thing["name"], days=thing.get("when") or _days(thing["days"]), times=[_clock(start) for start, _ in thing["times"]], about=thing["about"], note=note, here=bool(there)))
     return dict(rows=rows, closed="The river is over the bridge, and nothing can get through." if _closed(village) else "Nothing runs today. It is a holiday, and the drivers are asleep in front of the television." if _holiday(today) else "")
+
+
+# -- the people who use it ---------------------------------------------------------------------
+WAITING, IN_TOWN, HOMEWARD = "waiting for the bus", "in town, on the bus", "carrying the shopping home"
+MISSED = "watching the bus go"
+QUEUES = {"ices": "queueing for an ice cream", "library": "choosing a library book"}
+CONE = "eating an ice cream"
+WANTED = ["a new kettle", "some light bulbs", "a pair of sensible shoes", "a birthday card", "a mop", "some curtain hooks", "a hat", "a hot-water bottle", "some batteries", "a new plug"]
+BOUGHT = ["a trifle bowl", "a garden gnome, reduced", "eleven tea towels", "a set of fish knives", "an umbrella stand, but no umbrella", "a very large cheese", "two left slippers", "a lampshade", "a cactus", "a jigsaw with one piece missing",
+          "somebody else's umbrella", "half a dozen buns, now four"]
+
+
+def _stops(village, kind, turn):
+    """When it pulls up beside the green today, and when it goes again."""
+    thing = THINGS[kind]
+    start, way = thing["times"][turn]
+    late = _late(village, village.minute // DAY, start, thing.get("late", 0))
+    there = start + late + math.ceil(thing["takes"] * (STOP_AT if way == EAST else 1 - STOP_AT))
+    return there, there + thing["stops"]
+
+
+def _runs(village, kind):
+    today = village.today()
+    return today.weekday() in THINGS[kind]["days"] and not _closed(village) and not _holiday(today) and _comes(village, kind)
+
+
+def bus_stop(village):
+    """Where the bus stop is, as a square of the map. It is found in the same way as the road is in traffic.js, so that they agree."""
+    rows = village.map.rows()
+    wide = len(rows[0])
+    starts = [(0, y) for y in range(len(rows)) if rows[y][0] in "#="]
+    before, queue, end = {s: None for s in starts}, deque(starts), None
+    while queue:
+        x, y = queue.popleft()
+        if x == wide - 1:
+            end = (x, y)
+            break
+        for a, b in ((1, 0), (0, 1), (0, -1), (-1, 0)):
+            there = (x + a, y + b)
+            if 0 <= there[0] < wide and 0 <= there[1] < len(rows) and rows[there[1]][there[0]] in "#=" and there not in before:
+                before[there] = (x, y)
+                queue.append(there)
+    way = []
+    while end:
+        way.append(end)
+        end = before[end]
+    if not way:
+        return None
+    way.reverse()
+    return way[max(0, min(len(way) - 1, round(STOP_AT * (len(way) + 7)) - 4))]       # there are four squares of road off each edge
+
+
+def _stand(village, p, doing, side):
+    """Give somebody a place in the queue, rather than anywhere on the green."""
+    if p.place == "green":
+        p.place, p.going = "", "green"
+    stop = bus_stop(village)
+    if not stop:
+        return
+    reachable = village.map.directions_to(village.map.places["pub"]["door"])
+    taken = {tuple(q.spot) for q in village.living() if q is not p and q.activity == doing}
+    x, y = stop
+    places = [(x + n, y + side) for n in (range(2, 9) if not side else range(-1, 8))]
+    free = [s for s in places if s in reachable and s not in taken] or [s for s in places if s in reachable]
+    if free:
+        p.spot = list(free[0])
+
+
+def shoppers(village):
+    """Who is going to town today, and which bus each of them will come home on. It is the same all day, unless something else turns up."""
+    if not _runs(village, "bus"):
+        return {}
+    today, day = village.today(), village.minute // DAY
+    dice, found = random.Random(f"shoppers {village.seed} {day}"), {}
+    busy = {i: e["start"] for e in village.events for i in e["going"]}
+    for p in sorted(village.living(), key=lambda p: int(p.id[1:])):
+        roll, back = dice.random(), 1 if dice.random() < .5 else 2
+        works = p.job and today.weekday() in JOBS[p.job][2]
+        if roll > .28 or p.age(today) < 18 or works or p.you or p.guest or p.visiting or p.wake > 7.5 or p.bed < 19:
+            continue
+        if p.id in busy and busy[p.id] < _stops(village, "bus", back)[1] + 45:
+            continue
+        found[p.id] = back
+        if len(found) == 4:
+            break
+    return found
+
+
+def _sets_off(village, p):
+    """How many minutes they allow. Most people allow plenty, and there is always somebody who can't find a glove."""
+    return 30 if random.Random(f"glove {village.seed} {village.minute // DAY} {p.id}").random() > .12 else 2
+
+
+def in_town(village):
+    """Everybody who went on the bus, and has not come back yet."""
+    return frozenset(p.id for p in village.living() if p.activity == IN_TOWN)
+
+
+def going(village, p):
+    """The bus comes before most things: where to stand, doing what, and for how long."""
+    if p.activity == IN_TOWN:
+        return p.home, HOMEWARD, 10
+    now = village.minute % DAY
+    if not 7 * 60 <= now < 9 * 60 or p.id not in shoppers(village):
+        return None
+    there, leaves = _stops(village, "bus", 0)
+    if not there - _sets_off(village, p) <= now < leaves:
+        return None
+    return "green", WAITING, leaves - now + 1
+
+
+def tempting(village, p):
+    """What there is on the road that somebody with nothing to do might like, as choices for them to weigh up."""
+    if p.activity == QUEUES["ices"] and p.place == "green":
+        return [(60, "green", CONE)]                                 # they have got to the front
+    now, age, found = village.minute % DAY, p.age(village.today()), []
+    for kind, doing in QUEUES.items():
+        if _runs(village, kind):
+            there, leaves = _stops(village, kind, 0)
+            if there - 5 <= now < leaves - 12 and p.activity not in (doing, CONE):
+                found.append(((14 if age < 16 else 5) if kind == "ices" else 9 if p.hobby == "poetry" or "shy" in p.traits else 6, "green", doing))
+    return found
+
+
+def join(village, p, doing):
+    """Somebody has made up their mind. If it is to queue, find them a place in it."""
+    if doing in (*QUEUES.values(), WAITING):
+        _stand(village, p, doing, 0 if doing == WAITING else 1)
+    if doing in QUEUES.values():
+        kind = next(k for k in QUEUES if QUEUES[k] == doing)
+        p.until = min(p.until, village.minute + (28 if kind == "ices" else 40), village.minute // DAY * DAY + _stops(village, kind, 0)[1])
+    elif doing == CONE:
+        p.until = min(p.until, village.minute + 25)
+
+
+def watch(village):
+    """Get people out to the bus, on to it, and off it again."""
+    now = village.minute % DAY
+    if not 7 * 60 <= now < 9 * 60 or not _runs(village, "bus"):
+        return
+    there, leaves = _stops(village, "bus", 0)
+    if now in (there - 30, there - 2):
+        for i in shoppers(village):
+            if village.people[i].place and village.people[i].activity != WAITING and now == there - _sets_off(village, village.people[i]):
+                village.people[i].until = village.minute
+    if now != leaves:
+        return
+    going_out, midnight, missed = shoppers(village), village.minute - now, []
+    for i, back in going_out.items():
+        p = village.people[i]
+        if p.activity != WAITING:
+            continue
+        if p.place != "green":
+            p.activity = MISSED
+            missed.append(p)
+            continue
+        p.activity, p.until = IN_TOWN, midnight + _stops(village, "bus", back)[0]
+    if missed:
+        village.tell(f"{missed[0].name} ran for the bus. The driver waved.", "village", 2, missed[:1])
+
+
+def home_again(village, p):
+    """What somebody went for, and what they came back with, which is not always worth mentioning."""
+    dice = random.Random(f"shopping {village.seed} {village.minute // DAY} {p.id}")
+    if dice.random() < .3:
+        village.tell(f"{p.name} went to town on the bus for {dice.choice(WANTED)}, and came back with {dice.choice(BOUGHT)}.", "village", 2, [p])

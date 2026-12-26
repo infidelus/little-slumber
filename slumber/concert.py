@@ -126,7 +126,7 @@ def conduct(village, n, gaps):
 
 def result(village):
     """It is half past four, and the van has come."""
-    here = [p for p in village.living() if p.place == "green"]
+    here = [p for p in village.living() if p.place == "green" and p.activity != "in town, on the bus"]
     playing = going(village)
     crowd = [p for p in here if p.id not in playing and village.is_adult(p)]
     listening = sum(p.id not in playing for p in here)

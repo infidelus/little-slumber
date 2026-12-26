@@ -6012,6 +6012,46 @@ class WhatGoesPast(unittest.TestCase):
         self.at(3, 9 * 60)
         self.assertEqual(traffic.bins(self.v), {})
 
+    def test_a_day_in_town(self):
+        gone = queued = cones = missed = 0
+        for seed in (4, 21):
+            v = Village(seed, date(2027, 6, 21), warm_up=0)
+            for _ in range(14 * DAY):
+                v.run(1)
+                now, town = v.minute % DAY, traffic.in_town(v)
+                gone += now == 10 * 60 and len(town)
+                missed += now == 9 * 60 and sum("ran for the bus" in l["text"] for l in v.chronicle[-15:])
+                doing = [p.activity for p in v.living()]
+                queued, cones = max(queued, doing.count(traffic.QUEUES["ices"])), max(cones, doing.count(traffic.CONE))
+                if town:
+                    self.assertTrue(8 * 60 < now < 18 * 60 + 30, v.clock(v.minute))
+                    self.assertTrue(all(v.is_adult(v.people[i]) and not v.people[i].you for i in town))
+                if now == 11 * 60 and town:
+                    again = Village.from_dict(json.loads(v.dumps()))
+                    self.assertEqual(traffic.in_town(again), town)               # they are still there when it is opened again
+        self.assertGreater(gone, 5)
+        self.assertGreater(queued, 2)
+        self.assertGreater(cones, 2)
+        self.assertGreater(missed, 0)
+
+    def test_the_bus_stop_is_on_the_road(self):
+        for seed in range(1, 30):
+            v = Village(seed, date(2027, 6, 21), warm_up=0)
+            rows = v.map.rows()
+            x, y = traffic.bus_stop(v)
+            self.assertIn(rows[y][x], "#=")
+
+    def test_nobody_goes_to_town_in_a_flood(self):
+        self.v.minute = (self.day + 1) * DAY + 7 * 60 + 30
+        days = [day for day in range(40) if self.shoppers_on(day)]
+        self.assertTrue(days)
+        self.v.flood = dict(now=dict(day=1), past=[])
+        self.assertFalse(any(self.shoppers_on(day) for day in days))
+
+    def shoppers_on(self, day):
+        self.v.minute = (self.day + day) * DAY + 7 * 60 + 30
+        return traffic.shoppers(self.v)
+
     def test_the_timetable(self):
         before = self.v.dumps()
         rows = {row["kind"]: row for row in traffic.page(self.v)["rows"]}

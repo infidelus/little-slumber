@@ -111,7 +111,7 @@ def on_the_map(village):
     gone, flying = lost(village), []
     if village.sky() == "wind" and not village.is_dark():
         today = village.today()
-        keen = [p for p in village.living() if p.place == "green" and (5 <= p.age(today) < 15 or set(p.traits) & {"daring", "dreamy", "kind"} and p.age(today) >= 15)]
+        keen = [p for p in village.living() if p.place == "green" and p.activity != "in town, on the bus" and (5 <= p.age(today) < 15 or set(p.traits) & {"daring", "dreamy", "kind"} and p.age(today) >= 15)]
         flying = [p.id for p in sorted(keen, key=lambda p: (p.age(today), p.id))[:FLYERS]]
     return dict(roof=gone["place"] if gone else "", look=_book(village)["look"] if gone else None, flying=flying)
 

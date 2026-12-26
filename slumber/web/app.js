@@ -528,6 +528,7 @@ function drawFigure(f, time) {
   if (f.hat === "no hat at all") { pen.fillStyle = f.age > 62 ? "#dcdad4" : f.hair; pen.beginPath(); pen.arc(0, -14.6, 3, Math.PI, 0); pen.fill(); }
   else if (f.hat === "a bobble hat") { pen.fillStyle = "#c4553f"; pen.beginPath(); pen.arc(0, -14.6, 3.1, Math.PI, 0); pen.fill(); pen.fillStyle = "#fff"; pen.beginPath(); pen.arc(0, -18.2, 1.3, 0, 7); pen.fill(); }
   else { pen.fillStyle = f.hat === "a flat cap" ? "#5c5548" : "#dcb964"; pen.fillRect(-2.5, -18, 5, 3.4); pen.fillRect(f.hat === "a flat cap" ? -3.2 : -4.8, -15.6, f.hat === "a flat cap" ? 7 : 9.6, 1.5); }
+  carrying(pen, f);
   pen.restore();
   if (f.dog) animal(f.x + 10, f.y + 1.5, ["#8a5a35", "#e6dccb", "#3b3532"][Math.floor(f.seed * 3)], 1.15, time + f.seed * 999, f.moving);
 }
@@ -879,7 +880,7 @@ async function update() {
   if (curtain && s.panto === "on" && tab === "panto" && !chosen) drawPanto().catch(() => {});
   if (rose && tab === "churchyard" && !chosen) drawChurchyard().catch(() => {});
   if (s.people.some(p => !names.has(p[0])) || (s.lines.some(l => l.kind === "romance"))) for (const p of await get("people")) names.set(p.id, p.name);
-  const present = new Set(), gone = new Set(s.seaside ? s.seaside.away : []);
+  const present = new Set(), gone = new Set([...s.seaside ? s.seaside.away : [], ...s.town]);
   for (const [id, name, x, y, place, activity, coat, hat, height, age, dog] of s.people) {
     present.add(id);
     let f = figures.get(id);
