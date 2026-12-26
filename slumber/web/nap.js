@@ -23,6 +23,8 @@ function offerNap() {
   get("nap").then(d => {
     if (tab !== here || content.firstElementChild !== first || content.querySelector(".cannotwait")) return;
     const until = YEARLY().includes(here) ? here : d.waiting[here], c = d.choices.find(one => one.key === until); if (!c) return;
+    // Anybody who would sooner sit and wait finds that the page changes by itself when the time comes.
+    if (c.until) { const look = setInterval(() => { if (tab !== here || chosen || content.firstElementChild !== first) clearInterval(look); else if (state.t >= c.until && !state.nap) { clearInterval(look); render(); } }, 400); }
     const nap = (text) => el("button", { className: "action", onclick: () => lieDown(until) }, text), day = until === here && bigDays().find(b => b[3] === here), far = c.days === null || c.days > 14;
     const box = NAPS[until] ? el("div", { className: "row gap" }, nap(until === "morning" ? "Sleep until the morning" : `Have a nap until ${c.at}`))
       : el("div", { className: "cannotwait" }, el("h3", {}, c.days === null || c.days > 1 ? "If you can’t wait" : "In the meantime"), el("p", {}, c.days === null ? `It comes round ${c.date.replace("One", "one")}. You could have a nap, and wake up when it happens.` : c.days === 0 ? "You could have a nap until it is time." : `The next one is on ${c.date}. You could have a nap, and somebody will wake you in time. The village will carry on for ${napDays(c.days)} without you.`.replace("on Tomorrow", "tomorrow")),

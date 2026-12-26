@@ -15,20 +15,21 @@ LONGEST = 400                  # days, and then you wake up whatever happens
 MORNING, EVENING = 9 * 60, 19 * 60 + 30
 
 # How many days early to be woken, because there is something to get ready, and at what time.
+# It has to be late enough for there to be something to do when you get there.
 WAKE = {
-    "wassail": (0, 16 * 60), "pancakes": (0, 10 * 60), "eggs": (0, 9 * 60), "jumble": (0, 13 * 60 + 50), "maypole": (0, 9 * 60), "bounds": (0, 9 * 60 + 50),
-    "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 20), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "seaside": (0, 8 * 60 + 40),
-    "bakeoff": (5, 8 * 60), "callers": (0, 15 * 60 + 55), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15),
+    "wassail": (0, 16 * 60), "pancakes": (0, 10 * 60), "eggs": (0, 9 * 60), "jumble": (0, 14 * 60), "maypole": (0, 9 * 60), "bounds": (0, 10 * 60),
+    "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 30), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "seaside": (0, 16 * 60),
+    "bakeoff": (5, 8 * 60), "callers": (0, 16 * 60), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15),
 }
 # Nobody knows when these will be, so you just wake up when it happens.
 SECRET = {"flood": lambda v: flood.is_open(v), "powercut": lambda v: powercut.is_out(v), "tune": lambda v: tune.current(v), "beast": lambda v: beast.current(v)}
 
 WOKE = {
     "wassail": "Somebody is going past with a saucepan and a lantern.", "pancakes": "You can smell batter.", "eggs": "There are small voices outside, and one of them has found something.",
-    "jumble": "There is already a queue outside the hall, and it has elbows.", "maypole": "Somebody is untangling ribbons.", "bounds": "People are choosing sticks.",
-    "bestkept": "There is a judge coming in nine days, and the village looks as if it has been asleep as well.", "sportsday": "Somebody is testing a whistle.", "fete": "They are putting up the bunting, and it is putting up a fight.",
-    "raft": "There is a barn door outside the pub, and a sheet of paper for names.", "scarecrows": "There is somebody standing in every garden, and they are not moving.", "seaside": "There is a coach outside, with its engine running.",
-    "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and somebody is coming up the path.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
+    "jumble": "The doors of the hall have just opened, and the queue has elbows.", "maypole": "Somebody is untangling ribbons.", "bounds": "Somebody has handed you a stick.",
+    "bestkept": "There is a judge coming in nine days, and the village looks as if it has been asleep as well.", "sportsday": "Somebody has handed you a whistle.", "fete": "They are putting up the bunting, and it is putting up a fight.",
+    "raft": "There is a barn door outside the pub, and a sheet of paper for names.", "scarecrows": "There is somebody standing in every garden, and they are not moving.", "seaside": "There is sand in your shoes, and everybody is getting back on the coach. Nearly everybody.",
+    "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and that was the doorbell.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
     "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "panto": "Everybody is going to the hall. Oh yes, they are.",
     "flood": "There is a noise like a bath. It is the river.", "powercut": "Something has stopped humming, and you hadn’t noticed that it was humming.", "tune": "Somebody went past just now, and they were humming.",
     "beast": "There was a noise outside. It was probably nothing.", "morning": "It is morning, and somebody has put the kettle on.", "evening": "The lights are on in the pub.", "": "You woke up by yourself.",
@@ -81,7 +82,7 @@ def page(village):
     for key, until in choices(village).items():
         days = None if until is None else until // DAY - village.minute // DAY
         when = "" if until is None else village.clock(until % DAY)
-        rows.append(dict(key=key, days=days, at=when, date=cards[key]["date"] if key in cards else ""))
+        rows.append(dict(key=key, days=days, at=when, until=until, date=cards[key]["date"] if key in cards else ""))
     return dict(choices=rows, waiting=_worth_waiting(village))
 
 

@@ -5981,6 +5981,17 @@ class HavingANap(unittest.TestCase):
         self.sleep(v, "evening")
         self.assertEqual(v.minute % DAY, 19 * 60 + 30)
 
+    def test_there_is_something_to_do_when_you_get_there(self):
+        open_now = {"jumble": jumble.is_open, "bounds": bounds.is_open, "sportsday": sportsday.is_open, "seaside": lambda v: seaside.page(v)["on"], "callers": callers.here, "bonfire": bonfire.on_the_map,
+                    "bakeoff": bakeoff.is_open, "raft": raft.is_open, "pancakes": lambda v: any(e["key"] == "pancake" for e in v.events), "eggs": eggs.on_the_map, "maypole": maypole.is_today, "fete": fete.current}
+        v = Village(4, date(2027, 5, 12), warm_up=1)
+        for key, is_open in open_now.items():
+            again, until = Village.from_dict(json.loads(v.dumps())), nap.choices(v)[key]
+            if until > v.minute + DAY:                                           # begin the day before, because only the end of it matters here
+                again = Village(4, v.date_of(until) - timedelta(days=1), warm_up=1)
+            self.sleep(again, key)
+            self.assertTrue(is_open(again), key)
+
     def test_looking_at_the_page_changes_nothing(self):
         v = Village(4, date(2027, 5, 12), warm_up=1)
         v.run(120)
