@@ -879,3 +879,15 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .points button:hover:not(:disabled), .points button:focus-visible { background: #ffffff4d; outline: 2px solid var(--brass); }
 .points .leave { border: 1.5px dashed #33241a99; background: #fffaf088; }
 .points button:disabled { cursor: default; }
+
+/* The scrapbook */
+.scraps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; margin: 18px 0; padding: 20px 14px; background: #cbb68c; border-radius: 4px; box-shadow: inset 0 0 0 1px #0002, 0 3px 12px #0006; }
+.scrap { position: relative; display: grid; gap: 5px; align-content: start; justify-items: center; padding: 14px 10px 11px; font: 16px/1.25 Fell, Georgia, serif; text-align: center; color: #33241a; background: #fbf5e4; border: 0; border-radius: 1px; box-shadow: 0 2px 6px #0005; cursor: pointer; }
+.scrap::before { content: ""; position: absolute; top: -8px; left: 50%; width: 56px; height: 17px; translate: -50%; rotate: -3deg; background: #f0dfa0b8; box-shadow: 0 1px 2px #0002; }
+.scrap canvas { width: 100px; height: 76px; }
+.scrap .goldstar { position: absolute; top: 5px; right: 6px; width: 28px; height: 28px; }
+.scrap small { font: italic 13.5px/1.25 Alegreya, Georgia, serif; color: #6b5a44; }
+.scraps.blanks { background: #d9c8a2; }
+.blanks .scrap { background: none; border: 1.5px dashed #6b4a2f77; box-shadow: none; }
+.blanks .scrap::before { display: none; }
+.blanks .scrap canvas { opacity: .2; }

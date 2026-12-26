@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5943,6 +5943,68 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class TheScrapbook(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 17), warm_up=1)
+
+    def has(self, key):
+        return next(p for p in scrapbook.page(self.v)["pages"] if p["page"] == key)
+
+    def test_it_starts_empty(self):
+        before = self.v.dumps()
+        book = scrapbook.page(self.v)
+        self.assertEqual((book["stuck"], book["stars"], book["whose"], self.v.dumps()), (0, 0, "", before))
+        self.assertEqual({p["text"] for p in book["pages"]}, {""})
+        self.assertEqual(len({p["page"] for p in book["pages"]}), len(book["pages"]))
+
+    def test_there_is_a_picture_of_each_and_somewhere_to_go(self):
+        web = Path(server.__file__).parent / "web"
+        art, board = (web / "scrapbook.js").read_text(encoding="utf-8"), (web / "board.js").read_text(encoding="utf-8")
+        for page in scrapbook.page(self.v)["pages"]:
+            self.assertIn(f"\n  {page['page']}(c", art)
+            self.assertTrue(page["page"] in ("case", "stranger") or f'["{page["page"]}", ' in board, page["page"])
+
+    def test_things_get_stuck_in(self):
+        v = self.v
+        for n in range(3):
+            while not railway._now(v)["done"]:
+                railway.move(v, n, *railway._solve(railway._now(v))[0])
+            railway.send(v, n)
+            self.assertEqual((self.has("railway")["text"], self.has("railway")["star"]), (("Sent out one train", "Sent out two trains", "Sent out three trains")[n], n == 2))
+        knitting.knit(v, 0, "".join(knitting.rows_of("heart")).replace("#", "1").replace(".", "0"))
+        self.assertEqual(self.has("knitting")["text"], "")                       # it isn't finished until somebody is wearing it
+        knitting.give(v, next(p.id for p in v.living()))
+        self.assertEqual((self.has("knitting")["text"], self.has("knitting")["star"]), ("Knitted one jumper", False))
+        kite.finish(v, kite.CLOUDS, False) if kite.is_open(v) else None
+        self.assertGreaterEqual(scrapbook.page(v)["stuck"], 2)
+
+    def test_the_older_books(self):
+        v = self.v
+        v.sheep = dict(day=-1, goes=0, best=0, seconds=0, record=40, days=2, rosettes=dict(red=0, blue=2, yellow=1), told=-99)
+        self.assertEqual((self.has("sheep")["text"], self.has("sheep")["star"]), ("Won two blue rosettes and one yellow rosette with the sheepdog", False))
+        v.sheep["rosettes"]["red"] = 1
+        self.assertTrue(self.has("sheep")["star"])
+        v.baking = dict(past=[dict(place=0), dict(place=4), dict(place=2)], now=None)
+        self.assertEqual((self.has("bakeoff")["text"], self.has("bakeoff")["star"]), ("Second in the bake-off", False))
+        v.baking["past"] = [dict(place=0)]
+        self.assertEqual(self.has("bakeoff")["text"], "")
+        v.crib = dict(number=4, day=-1, slate={"p1": [0, 3], "p2": [2, 0]}, game=None)
+        self.assertEqual((self.has("crib")["text"], self.has("crib")["star"]), ("Won two games of cribbage", False))
+        v.bells = dict(best=dict(rounds=44, hunt=300), times=2, told=-1)
+        self.assertEqual((self.has("bells")["text"], self.has("bells")["star"]), ("Rang the church bells, to within 0.04 of a second", True))
+
+    def test_being_right_about_the_stranger(self):
+        v = self.v
+        stranger.arrive(v)
+        visit = stranger.current(v)
+        stranger.guess(v, visit["secret"])
+        self.assertEqual(self.has("stranger")["text"], "")                       # and it isn't given away beforehand
+        visit["status"] = "known"
+        self.assertEqual(self.has("stranger")["text"], "Knew who one stranger at the pub really was")
+        visit["guess"] = next(k for k in words.SECRETS if k != visit["secret"])
+        self.assertEqual(self.has("stranger")["text"], "")
+
+
 class TheModelRailway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -6617,7 +6679,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -1,0 +1,84 @@
+"""
+The scrapbook: everything that you have to show for being here, stuck in with glue.
+
+Nothing is kept in this file. Every game, puzzle and good deed remembers how you got on with it,
+and all this does is to go round and ask each of them. That means that the scrapbook is right
+from the first time that it is opened, even in a village that is years old.
+"""
+from . import counter, favours, kite, leaks, words
+
+
+def _many(n, one, more=""):
+    return f"{words.NUMBERS[n] if n < len(words.NUMBERS) else n} {one if n == 1 else more or one + 's'}"
+
+
+def _wins(book):
+    """How many people have been beaten on this slate, and how many games it took."""
+    slate = (book or {}).get("slate", {})
+    return sum(won for won, _ in slate.values()), sum(won > 0 for won, _ in slate.values())
+
+
+def _rosettes(v):
+    got = {k: n for k, n in ((v.sheep or {}).get("rosettes") or {}).items() if n > 0}
+    return got and "Won " + " and ".join(_many(got[c], f"{c} rosette") for c in ("red", "blue", "yellow") if c in got) + " with the sheepdog", got.get("red", 0) > 0
+
+
+def _bells(v):
+    best = (v.bells or {}).get("best") or {}
+    return best and f"Rang the church bells, to within {min(best.values()) / 1000:.2f} of a second", bool(best) and min(best.values()) <= words.BELL_LEVELS[0]
+
+
+def _placed(past, key, what):
+    """The best that was managed in something that comes round once a year."""
+    best = min((p[key] for p in past if p.get(key)), default=0)
+    return best and f"{('First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth')[best - 1] if best <= 8 else 'Nearly last'} {what}", best == 1
+
+
+def _said(n, text, star):
+    return n and text, bool(n) and star
+
+
+def entries(v):
+    """Every page of it, as (which page of the game it belongs to, what it says, whether it has earned a gold star, how to earn one, and a hint for while it is blank)."""
+    knit, trains, roof, fogged, kites, dart, desk, wall, ask, marsh = (getattr(v, name) or {} for name in ("needles", "trains", "roof", "fog", "kite", "darts", "desk", "walling", "asking", "marsh"))
+    crib, dominoes = _wins(v.crib), _wins(v.dominoes)
+    figures, fish = len((v.stars or {}).get("found", [])), sum(k in words.FISH for k in (v.angling or {}).get("book", {}))
+    guessed = sum(g.get("status") == "known" and bool(g.get("guess")) and g["guess"] == g.get("secret") for g in v.visits)
+    jumpers, tunes, served = knit.get("number", 0), len(roof.get("heard", [])), (v.counter or {}).get("best", 0)
+    gifts, dug, right = len((v.favours or {}).get("shelf", [])), (v.treasure or {}).get("past", []), (v.quiz or {}).get("best", 0)
+    spotted, settled, drawn = len(v.notebook), len(v.at_rest), len(v.gallery)
+    return [
+        ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
+        ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
+        ("knitting", *_said(jumpers, f"Knitted {_many(jumpers, 'jumper')}", jumpers >= 10), "for ten jumpers", "Something woolly."),
+        ("railway", *_said(trains.get("sent"), f"Sent out {_many(trains.get('sent', 0), 'train')}", trains.get("neat", 0) >= 3), "for three trains in the fewest moves", "The 4.15 is late."),
+        ("counter", *_said(served, f"Scored {served} out of {counter.MOST} behind the counter of the shop", served == counter.MOST), "for a perfect day in the shop", "Somebody wants serving."),
+        ("quiz", *_said(right, f"Got {_many(right, 'question')} right in the quiz", right >= 5), "for five right answers", "How well do you know them?"),
+        ("fishing", *_said(fish, f"Caught {_many(fish, 'kind')} of fish", fish >= 7), "for seven kinds of fish", "Something slippery."),
+        ("notebook", *_said(spotted, f"Spotted {_many(spotted, 'kind')} of creature", spotted >= 12), "for twelve kinds of creature", "Something with fur or feathers."),
+        ("stars", *_said(figures, f"Joined up {_many(figures, 'figure')} in the stars", figures >= 10), "for ten figures", "Look up, when it’s dark."),
+        ("kite", *_said(kites.get("record"), f"Flew a kite through {_many(kites.get('record', 0), 'cloud')}", kites.get("record", 0) >= kite.CLOUDS), "for all seven clouds", "It needs a breeze."),
+        ("sheep", *_rosettes(v), "for a red rosette", "Come by. Away."),
+        ("darts", *_said(dart.get("won"), f"Won {_many(dart.get('won', 0), 'game')} of darts", dart.get("won", 0) >= 5), "for five wins", "Mind the clock."),
+        ("crib", *_said(crib[0], f"Won {_many(crib[0], 'game')} of cribbage", crib[1] >= 3), "for beating three different people", "Fifteen two, fifteen four."),
+        ("dominoes", *_said(dominoes[0], f"Won {_many(dominoes[0], 'game')} of dominoes", dominoes[1] >= 3), "for beating three different people", "Fives and threes."),
+        ("bells", *_bells(v), "for ringing like one person with six arms", "Something with a rope."),
+        ("desk", *_said(desk.get("issues"), f"Edited the Gazette {_many(desk.get('issues', 0), 'time')}", desk.get("beaten", 0) >= 1), "for selling more than the cat does", "Hold the front page."),
+        ("walling", *_said(wall.get("built"), f"Mended {_many(wall.get('built', 0), 'gap')} in the wall", wall.get("perfect", 0) >= 1), "for a perfect one", "They did all fit once."),
+        ("asking", *_said(ask.get("found"), f"Sent {_many(ask.get('found', 0), 'driver')} to the right place", ask.get("first", 0) >= 5), "for five who got there first time", "Somebody is lost."),
+        ("marsh", *_said(marsh.get("walks"), f"Crossed the marsh {_many(marsh.get('walks', 0), 'time')}, for {_many(marsh.get('boots', 0), 'boot') if marsh.get('boots') else 'no boots at all'}", marsh.get("dry", 0) >= 1), "for getting over with dry feet", "Mind your boots."),
+        ("fog", *_said(fogged.get("total"), f"Found {_many(fogged.get('total', 0), 'person', 'people')} in the fog", fogged.get("clean", 0) >= 3), "for three without knocking on the wrong door", "When you can’t see it."),
+        ("leaks", *_said(tunes, f"Got {_many(tunes, 'tune')} out of the hall roof", tunes >= len(leaks.TUNES)), "for every tune that it knows", "When it rains."),
+        ("treasure", *_said(len(dug), f"Dug up {dug[-1]['name'][0].lower() + dug[-1]['name'][1:]}" if dug else "", any(p.get("holes") == 1 for p in dug)), "for digging only one hole", "You will need a spade."),
+        ("drawing", *_said(drawn, f"Drew {_many(drawn, 'portrait')}, more or less", drawn >= 5), "for five portraits", "Sit still, please."),
+        ("favours", *_said(gifts, f"Was given {_many(gifts, 'present')} for being kind", gifts >= len(favours.GIFTS) // 2), f"for {words.NUMBERS[len(favours.GIFTS) // 2]} on the mantelpiece", "You would have to live here."),
+        ("churchyard", *_said(settled, f"Settled the business of {_many(settled, 'ghost')}", settled >= 3), "for three ghosts", "Only one night a year."),
+        ("bakeoff", *_placed((v.baking or {}).get("past", []), "place", "in the bake-off"), "for coming first", "In October, with an apron on."),
+        ("raft", *_placed((v.raft or {}).get("past", []), "mine", "in the raft race"), "for coming first", "In July. Bring a towel."),
+    ]
+
+
+def page(village):
+    pages = [dict(page=key, text=text or "", star=bool(text and star), wants=wants, hint=hint) for key, text, star, wants, hint in entries(village)]
+    you = village.people.get(village.you["id"]) if village.you else None
+    return dict(whose=you.first if you else "", pages=pages, stuck=sum(bool(p["text"]) for p in pages), stars=sum(p["star"] for p in pages))
