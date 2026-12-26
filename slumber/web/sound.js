@@ -94,6 +94,7 @@ class Soundscape {
   /* Called several times a second with the latest news from the village. */
   update(state) {
     if (!this.on || !this.audio) return;
+    if (state.nap) { this.lastMinute = null; for (const gain of [this.rain, this.wind]) gain.gain.setTargetAtTime(0, this.audio.currentTime, .5); return; }      // shh
     const now = this.audio.currentTime, wet = { drizzle: .035, rain: .09, storm: .15 }[state.sky] || 0;
     this.rain.gain.setTargetAtTime(wet, now, 1); this.wind.gain.setTargetAtTime({ wind: .3, storm: .4, snow: .16 }[state.sky] || .1, now, 1);
     // An hour goes by every thirty seconds, so the clock keeps quiet. The bells are saved for noon, for church

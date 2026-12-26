@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -5945,6 +5945,78 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class HavingANap(unittest.TestCase):
+    def test_there_is_something_to_wake_up_for(self):
+        self.assertEqual(set(nap.WAKE) | set(nap.SECRET), set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows"})
+        self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | {"morning", "evening", ""})
+        v = Village(4, date(2027, 5, 12), warm_up=1)
+        for day in range(0, 365, 9):
+            v.minute = day * DAY + 700
+            found = nap.choices(v)
+            self.assertLessEqual({"morning", "evening"}, set(found))
+            for key, until in found.items():
+                self.assertTrue(until is None and key in nap.SECRET or v.minute < until < v.minute + 380 * DAY, (day, key))
+            times = [until for until in found.values() if until is not None]
+            self.assertEqual(times, sorted(times))
+
+    def sleep(self, v, key):
+        asleep = nap.begin(v, key)
+        while not nap.over(v, asleep):
+            v.run(1)
+        self.assertEqual(nap.woken(v, asleep, False)["why"], nap.WOKE[key])
+
+    def test_you_wake_up_in_time(self):
+        v = Village(4, date(2027, 6, 20), warm_up=1)
+        self.sleep(v, "fete")
+        self.assertEqual((v.today(), v.minute % DAY), (date(2027, 7, 10), 720))
+        self.sleep(v, "raft")                                                    # with five days to build it in
+        self.assertTrue(raft.is_open(v))
+        self.sleep(v, "scarecrows")
+        self.assertTrue(straw.on_the_map(v))
+        self.sleep(v, "beast")
+        self.assertEqual(len(beast.current(v)["seen"]), 1)
+        self.sleep(v, "flood")
+        self.assertTrue(flood.is_open(v))
+        self.assertNotIn("flood", nap.choices(v))                                # there is something to do there already
+        self.sleep(v, "evening")
+        self.assertEqual(v.minute % DAY, 19 * 60 + 30)
+
+    def test_looking_at_the_page_changes_nothing(self):
+        v = Village(4, date(2027, 5, 12), warm_up=1)
+        v.run(120)
+        before, d = v.dumps(), nap.page(v)
+        self.assertEqual(v.dumps(), before)
+        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening"))
+        for wrong in ("christmas", "", None, 3, ["fete"], {}):
+            with self.assertRaises(ValueError):
+                nap.begin(v, wrong)
+
+    def test_the_keeper(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keeper = Keeper(Path(folder) / "village.json", new=True, seed=4, day=date(2027, 5, 11))
+            straight = Village.from_dict(json.loads(keeper.village.dumps()))
+            keeper.speed, began = 0, keeper.village.minute
+            self.assertFalse(server.forty_winks(keeper, dict(do="sleep", until="christmas"))["ok"])
+            self.assertTrue(server.forty_winks(keeper, dict(do="sleep", until="bestkept"))["ok"])
+            self.assertEqual(server.state(keeper, {})["nap"]["key"], "bestkept")
+            while keeper.nap:
+                keeper._sleep_on()
+            v = keeper.village
+            self.assertEqual((v.today(), v.minute % DAY, keeper.speed), (date(2027, 5, 31), 540, 2))
+            straight.run(v.minute - began)
+            self.assertEqual(straight.dumps(), v.dumps())                        # and it makes no difference to anybody
+            away = server.welcome(keeper, {})
+            self.assertEqual((away["nap"]["key"], away["since"]), ("bestkept", "Tuesday 11 May"))
+            self.assertTrue(away["lines"])
+            self.assertIsNone(server.state(keeper, {})["nap"])
+            server.forty_winks(keeper, dict(do="sleep", until="fete"))
+            keeper._sleep_on()
+            server.forty_winks(keeper, dict(do="wake"))
+            self.assertEqual((keeper.nap, server.welcome(keeper, {})["nap"]["why"]), (None, nap.WOKE[""]))
+            server.forty_winks(keeper, dict(do="wake"))                          # twice does no harm
+            self.assertIsNone(server.welcome(keeper, {}))
+
+
 class TheDawnChorus(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 5, 12), warm_up=1)
@@ -7327,7 +7399,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

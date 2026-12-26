@@ -59,9 +59,3 @@ function newVillage() {
     el("button", { className: "action plain", onclick: () => box.close() }, "Stay here"));
   box.showModal(); box.scrollTop = 0;
 }
-
-/* At the bottom of a page about something that is months away. */
-function cannotWait(key, date) {
-  const day = bigDays().find(d => d[3] === key); if (!day) return null;
-  return el("div", { className: "cannotwait" }, el("h3", {}, "If you can’t wait"), el("p", {}, /^One /.test(date) ? `It comes round ${date.replace("One", "one")}. ` : `The next one is on ${date}. `, `You could begin another village just in time for it. ${world.names.village} would be put away safely, and you can come back to it from the bottom of the News page.`), el("button", { className: "action", onclick: () => foundVillage(day[1], day[2], day[4]) }, "Begin another village"));
-}

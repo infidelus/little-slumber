@@ -921,3 +921,12 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .birds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tape { margin: 6px 0 8px; }
 .lot.gap { margin-top: 18px; }
+
+/* Having a nap */
+.asleep { width: min(420px, calc(100vw - 24px)); padding: 0 0 20px; text-align: center; overflow-x: hidden; }
+.asleep::backdrop { background: #0d1a18f2; }
+.asleep canvas { display: block; width: 100%; height: auto; }
+.asleep .when { margin: 14px 20px 10px; font-size: 19px; }
+.asleep progress { width: calc(100% - 40px); height: 6px; accent-color: var(--brass); }
+.asleep .news { min-height: 4.6em; margin: 12px 20px 0; opacity: .8; }
+.asleep .action { margin-top: 8px; }

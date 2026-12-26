@@ -48,6 +48,8 @@ Or just watch.
 
 - **Watch.** Drag to move, scroll to zoom, click on anybody to follow them. *Gallop* gets
   through a day in sixteen seconds.
+- **Have a nap.** The best days, such as the fete and the pantomime, come once a year. Go to sleep,
+  and somebody will wake you in time.
 - **Look in at the window.** Click on any building to see who is in there, and what they are up to.
 - **Listen in.** Click on a speech bubble. The gossip in it is the real gossip, and if somebody
   has got it wrong you will be told what they actually heard.

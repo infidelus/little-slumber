@@ -1,0 +1,110 @@
+"""
+Having a nap.
+
+Most of the best days in the village come once a year, and nobody can be expected to sit up for them.
+So you can go to sleep, and be woken in time for whichever one you like. Everything else happens
+while you are asleep, just as it would have done, and somebody will tell you about it.
+
+The village itself never knows that you are asleep. The Keeper, in server.py, does the winding.
+"""
+
+from . import beast, crib, darts, dominoes, flood, marsh, powercut, sheep, tune, walling, yearahead
+
+DAY = 1440
+LONGEST = 400                  # days, and then you wake up whatever happens
+MORNING, EVENING = 9 * 60, 19 * 60 + 30
+
+# How many days early to be woken, because there is something to get ready, and at what time.
+WAKE = {
+    "wassail": (0, 16 * 60), "pancakes": (0, 10 * 60), "eggs": (0, 9 * 60), "jumble": (0, 13 * 60 + 50), "maypole": (0, 9 * 60), "bounds": (0, 9 * 60 + 50),
+    "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 20), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "seaside": (0, 8 * 60 + 40),
+    "bakeoff": (5, 8 * 60), "callers": (0, 15 * 60 + 55), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15),
+}
+# Nobody knows when these will be, so you just wake up when it happens.
+SECRET = {"flood": lambda v: flood.is_open(v), "powercut": lambda v: powercut.is_out(v), "tune": lambda v: tune.current(v), "beast": lambda v: beast.current(v)}
+
+WOKE = {
+    "wassail": "Somebody is going past with a saucepan and a lantern.", "pancakes": "You can smell batter.", "eggs": "There are small voices outside, and one of them has found something.",
+    "jumble": "There is already a queue outside the hall, and it has elbows.", "maypole": "Somebody is untangling ribbons.", "bounds": "People are choosing sticks.",
+    "bestkept": "There is a judge coming in nine days, and the village looks as if it has been asleep as well.", "sportsday": "Somebody is testing a whistle.", "fete": "They are putting up the bunting, and it is putting up a fight.",
+    "raft": "There is a barn door outside the pub, and a sheet of paper for names.", "scarecrows": "There is somebody standing in every garden, and they are not moving.", "seaside": "There is a coach outside, with its engine running.",
+    "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and somebody is coming up the path.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
+    "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "panto": "Everybody is going to the hall. Oh yes, they are.",
+    "flood": "There is a noise like a bath. It is the river.", "powercut": "Something has stopped humming, and you hadn’t noticed that it was humming.", "tune": "Somebody went past just now, and they were humming.",
+    "beast": "There was a noise outside. It was probably nothing.", "morning": "It is morning, and somebody has put the kettle on.", "evening": "The lights are on in the pub.", "": "You woke up by yourself.",
+}
+
+
+def _next(village, at):
+    """The next time that the clock says that."""
+    now = village.minute % DAY
+    return village.minute - now + at + (DAY if now >= at else 0)
+
+
+def choices(village):
+    """Everything that you could be woken for, soonest first: {what it is: the minute, or none if nobody knows}."""
+    found = {"morning": _next(village, MORNING), "evening": _next(village, EVENING)}
+    today = village.minute // DAY
+    for card in yearahead.coming(village):
+        page = card["key"]
+        if page in SECRET:
+            if not SECRET[page](village):
+                found[page] = None
+        else:
+            early, at = WAKE[page]
+            until = (today + card["away"] - early) * DAY + at
+            if until > village.minute:             # otherwise there is something to do there already
+                found[page] = until
+    return dict(sorted(found.items(), key=lambda one: (one[1] is None, one[1] or 0)))
+
+
+def _worth_waiting(village):
+    """The pages that are only shut because of the time of day: {page: when to be woken}."""
+    now, pages = village.minute % DAY, {}
+    if now >= 21 * 60 or now < MORNING:
+        pages.update({page: "morning" for page, why in (("marsh", marsh._why_not(village)), ("walling", walling._why_not(village)), ("sheep", not sheep.is_open(village))) if why})
+    if dominoes._why_not(village) and not darts._stolen(village):
+        pages["darts"] = "evening"
+    if dominoes._why_not(village):
+        pages.update(dominoes="evening", crib="evening")
+    return {page: when for page, when in pages.items() if not (page in ("dominoes", "crib") and _playing(village, page))}
+
+
+def _playing(village, page):
+    game = (dominoes if page == "dominoes" else crib).current(village)
+    return bool(game and not game["done"])
+
+
+def page(village):
+    cards = {card["key"]: card for card in yearahead.coming(village)}
+    rows = []
+    for key, until in choices(village).items():
+        days = None if until is None else until // DAY - village.minute // DAY
+        when = "" if until is None else village.clock(until % DAY)
+        rows.append(dict(key=key, days=days, at=when, date=cards[key]["date"] if key in cards else ""))
+    return dict(choices=rows, waiting=_worth_waiting(village))
+
+
+def begin(village, key):
+    """What the Keeper has to remember while you are asleep."""
+    found = choices(village)
+    if type(key) is not str or key not in found:
+        raise ValueError("there is nothing to be woken for")
+    until = found[key]
+    return dict(key=key, began=village.minute, line=village.counters.get("line", 0), secret=until is None,
+                until=until if until is not None else village.minute + LONGEST * DAY)
+
+
+def over(village, nap):
+    return village.minute >= nap["until"] or bool(nap["secret"] and SECRET[nap["key"]](village))
+
+
+def woken(village, nap, early):
+    """What to say about it afterwards."""
+    return dict(key="" if early else nap["key"], why=WOKE["" if early or nap["secret"] and village.minute >= nap["until"] else nap["key"]], at=village.clock(village.minute))
+
+
+def on_the_page(village, nap):
+    """For the picture: how far through it you are."""
+    whole = nap["until"] - nap["began"]
+    return dict(key=nap["key"], days=(village.minute // DAY) - nap["began"] // DAY, part=None if nap["secret"] else round((village.minute - nap["began"]) / whole, 3))

@@ -41,6 +41,7 @@ const NOTICES = [
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
     ["quiz", "The quiz", "Every question is about the people who live here.", () => drawQuiz()],
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
+    ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
     ["you", "Move in yourself", "Take a cottage, get a dog, and be talked about.", () => drawYou()],
   ]],
   ["Things to read, or overhear", [
@@ -134,7 +135,7 @@ async function drawBoard(back = false) {
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
-    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can't wait, ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on whichever day you like. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date, away }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, away > 14 ? async () => { await it[3](); if (fromTheBoard && !chosen && tab !== "board") content.append(...[cannotWait(key, date)].filter(Boolean)); } : it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))) : null);
+    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(key, it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)); }).filter(Boolean))) : null);
   jump.append(...sections.filter(([title]) => !/^Good|^Only/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }
