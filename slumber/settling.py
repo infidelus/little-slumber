@@ -28,7 +28,7 @@ THINGS = {
     "favour": ("Do somebody a good turn, when they come to the door.", "Look at your mantelpiece", "favours", "That will be all round the village."),
     "post": ("Write to somebody, and read what comes back.", "Write a letter", "letters", "A proper letter, too."),
     "event": ("Turn up to something. There is generally something on, and generally a raffle.", "Go to the hall", "go hall", "You were counted."),
-    "friend": ("Make one friend. That is all that anybody really has time for.", "", "", "There. It wasn’t so hard."),
+    "friend": ("Make one friend. That is all that anybody really has time for.", "Ask somebody to tea", "company", "There. It wasn’t so hard."),
 }
 PRESENTS = ["a marrow", "half a fruit cake", "a jar of something that has set", "a cushion with a duck on it", "a map of the parish, with their own house in the middle"]
 

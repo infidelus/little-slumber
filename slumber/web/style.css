@@ -1017,3 +1017,9 @@ button.sheepcard { cursor: pointer; }
 .samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
 .samples button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 6px 4px; font: inherit; font-size: 14.5px; line-height: 1.15; color: inherit; text-align: center; background: var(--enamel-light); border: 0; border-radius: 6px; cursor: pointer; } .samples canvas { width: 100%; max-width: 74px; height: auto; border-radius: 3px; }
 .samples [aria-pressed=true] { background: var(--brass); color: var(--enamel-deep); }
+
+/* Somebody to tea */
+.manners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.manners .action { margin: 0; padding: 7px 10px; font-size: 16px; line-height: 1.2; text-align: left; }
+.parlour + .answer, .parlour ~ .noted { margin: 10px 0; }
+.line.asked { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

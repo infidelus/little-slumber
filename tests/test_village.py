@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,109 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class SomebodyToTea(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(77, date(2027, 5, 3), warm_up=1)
+        self.v.run((11 * 60 - self.v.minute) % DAY)
+
+    def asked(self):
+        """You, with whoever comes first on the list in the chair opposite."""
+        me = resident.move_in(self.v, MovingIn.FORM)
+        guest = company.about(self.v)[0]
+        company.invite(self.v, guest.id)
+        return self.v, me, guest
+
+    def test_nobody_home(self):
+        v = self.v
+        self.assertEqual((company.page(v), company.wanted(v)), (dict(here=False, away=False), False))
+        for wrong in (lambda: company.invite(v, "p1"), lambda: company.do(v, "cake")):
+            with self.assertRaises(ValueError):
+                wrong()
+
+    def test_eyes(self):
+        """They look at one thing three times, and at nothing else as often, and never twice running, even going round again."""
+        v, me, guest = self.asked()
+        for day in range(150):
+            game = dict(v.company, day=day)
+            for want in company.THINGS:
+                game["wants"] = [want]
+                looks = company.glances(v, game)
+                self.assertEqual([thing for thing in company.THINGS if looks.count(thing) >= 3], [want])
+                self.assertEqual(len(looks), 7)
+                self.assertTrue(all(a != b for a, b in zip(looks, looks[1:] + looks[:1])))
+
+    def test_perfect_manners(self):
+        v, me, guest = self.asked()
+        before, saved = guest.relations.get(me.id, 0), v.dumps()
+        page = company.page(v)
+        self.assertEqual(v.dumps(), saved)                                       # looking changes nothing
+        self.assertNotIn("wants", json.dumps(page))
+        self.assertEqual(company.page(Village.from_dict(json.loads(saved))), page)
+        self.assertEqual({guest.activity, me.activity}, {"having a cup of tea"})
+        with self.assertRaises(ValueError):
+            company.invite(v, company.about(v)[0].id)                            # there is only the one chair
+        turns = 0
+        while company.page(v)["on"]:
+            looks = company.page(v)["game"]["looks"]
+            self.assertTrue(company.do(v, max(looks, key=looks.count)))
+            turns += 1
+        done = company.page(v)
+        self.assertTrue(company.SHORTEST <= turns <= company.LONGEST)
+        self.assertEqual((done["over"], done["right"], done["wrong"], done["came"], done["well"], v.company["best"]), ("left", turns, 0, 1, 1, True))
+        self.assertTrue(done["tale"]["text"])
+        if done["tale"]["about"]:
+            self.assertGreaterEqual(abs(guest.relations[done["tale"]["about"]]), 25)
+        self.assertEqual(guest.relations[me.id], min(100, before + 14))
+        with self.assertRaises(ValueError):
+            company.invite(v, guest.id)
+        v.run(DAY)
+        self.assertEqual((company.page(v)["on"], company.page(v)["over"]), (False, ""))
+        self.assertNotEqual(company.about(v)[0].id, guest.id)                    # it is somebody else's turn
+
+    def test_showing_them_the_door(self):
+        v, me, guest = self.asked()
+        company.do(v, company.HOME)
+        page = company.page(v)
+        self.assertEqual((page["over"], page["tale"], page["well"], page["came"]), ("pushed", None, 0, 1))
+        with self.assertRaises(ValueError):
+            company.do(v, "cake")
+
+    def test_they_cannot_get_away(self):
+        v, me, guest = self.asked()
+        while v.company["wants"][0] != company.HOME:
+            company.do(v, v.company["wants"][0])
+        for i in range(company.PATIENCE):
+            self.assertTrue(company.page(v)["on"])
+            company.do(v, "cake")
+        self.assertEqual(company.page(v)["over"], "gave up")
+
+    def test_not_at_midnight(self):
+        v = self.v
+        resident.move_in(v, MovingIn.FORM)
+        for wrong in (None, 3, "nobody", ["p1"], v.you["id"], next(p.id for p in v.living() if not v.is_adult(p))):
+            with self.assertRaises(ValueError):
+                company.invite(v, wrong)
+        guest = company.about(v)[0]
+        v.run(14 * 60)
+        self.assertTrue(company.page(v)["why"])
+        with self.assertRaises(ValueError):
+            company.invite(v, guest.id)
+        self.assertIsNone(v.company)
+
+    def test_everything_has_its_words(self):
+        some = set(company.THINGS) - {company.HOME}
+        self.assertEqual((set(company.POLITE), set(company.BLUNT), set(company.RIGHT), set(company.WRONG)), (set(company.THINGS), set(company.THINGS), some, some))
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "company.js").read_text(encoding="utf-8")
+        where = re.search(r"LOOKED_AT = \{(.*?)\};", script).group(1)
+        self.assertEqual(set(re.findall(r"(\w+): \[", where)), set(company.THINGS))
+        self.v = Village(5, date(2027, 6, 2), warm_up=1)
+        self.v.run((11 * 60 - self.v.minute) % DAY)
+        v, me, guest = self.asked()
+        for wrong in (None, 1, ["cake"], "scone"):
+            with self.assertRaises(ValueError):
+                company.do(v, wrong)
+
+
 class YourCottage(unittest.TestCase):
     def setUp(self):
         self.v = Village(77, date(2027, 5, 3), warm_up=1)
@@ -6247,7 +6350,7 @@ class SettlingIn(unittest.TestCase):
             if goes.startswith("go "):
                 self.assertIn(goes[3:], resident.OUTINGS)
             else:
-                self.assertIn(goes, ("", "people", "favours", "letters"))
+                self.assertIn(goes, ("", "people", "favours", "letters", "company"))
 
 
 class TheExchange(unittest.TestCase):
@@ -8366,7 +8469,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
