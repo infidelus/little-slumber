@@ -14,6 +14,7 @@ async function drawDiaries(id) {
     el("article", { className: "letter-paper" }, b.pages.flatMap(p => [el("p", { className: "diary-date" }, p.date), el("p", {}, p.text)])));
   fill(back, el("h2", { className: "gap" }, "Other people's diaries"), el("p", {}, d.books.length ? "These are private. You happen to know where they are kept." : "Nobody has written anything yet. They do it last thing at night."),
     said ? el("p", { className: "answer", role: "status" }, said) : null,
-    d.books.map(o => el("div", { className: "line" }, link(o), `, ${o.where}. `, o.hidden ? "It has been moved." : el("button", { className: "link", onclick: () => drawDiaries(o.id).catch(() => {}) }, "Have a look"), o.risky ? " They are getting suspicious." : "")),
+    el("div", { className: "diaries" }, d.books.map(o => { const n = Number(o.id.slice(1)), book = el("button", { className: "diary", disabled: o.hidden, "aria-label": o.hidden ? `${o.name}'s diary has been moved` : `Have a look at ${o.name}'s diary`, onclick: () => drawDiaries(o.id).catch(() => {}) }, el("b", {}, o.name.split(" ")[0]), el("i", {}, ["Private", "Keep out", "My diary", "Not a diary", "Accounts"][n % 5]));
+      book.style.background = ["#7d3b34", "#3d6690", "#5d4a7a", "#8a6a2c", "#39684f", "#6b3f55"][Math.floor(scatter(n, 8) * 6)]; return el("div", {}, book, link(o), el("small", {}, o.hidden ? "It has been moved." : `${o.where[0].toUpperCase()}${o.where.slice(1)}.${o.risky ? " They are getting suspicious." : ""}`)); })),
     d.books.length ? el("p", { className: "quiet" }, "They will notice. Look at the same one on three days in a week, and it will be moved.") : null);
 }

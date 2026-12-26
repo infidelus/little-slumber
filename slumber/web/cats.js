@@ -31,7 +31,7 @@ async function drawCats(number) {
   const choose = cats.map((c, i) => i === number ? null : el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name));
   if (!cat) return fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The cats"),
     el("p", {}, "There are five cats in the village. If you add up everybody who owns one, there are rather more."),
-    cats.map((c, i) => el("div", { className: "weighin" }, el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name), el("b", {}, `${c.dinners} dinner${c.dinners === 1 ? "" : "s"} since yesterday`))));
+    el("div", { className: "catshow" }, cats.map((c, i) => el("button", { onclick: () => drawCats(i).catch(() => {}) }, catPortrait(c), el("b", {}, c.name), el("small", {}, `${c.dinners || "no"} dinner${c.dinners === 1 ? "" : "s"} since yesterday`)))));
   const others = cat.homes.slice(1);
   fill(el("button", { className: "link", onclick: () => drawCats().catch(() => {}) }, "All the cats"), el("h2", { className: "gap" }, cat.name), catPortrait(cat),
     el("p", {}, `Officially of ${cat.homes[0].place}. ${cat.build} ${cat.text}`),

@@ -29,7 +29,17 @@ const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(
 const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };
 
 /* ---- the panel ----------------------------------------------------------- */
-function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); }
+function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); }
+
+/* When there is nothing on a page but a sentence about why there is nothing on it, say what else is going on. */
+function meanwhile() {
+  const back = content.firstElementChild; if (!back || back.textContent !== "Back" || content.textContent.length > 520 || content.querySelector("canvas, svg, select, input, textarea, .action, .line, .grave")) return;
+  const box = el("div", { className: "meanwhile", hidden: true }), here = tab; content.append(box);
+  get("today").then(list => {
+    if (!box.isConnected) return; const some = list.filter(t => t.page !== here).slice(0, 3); box.hidden = false;
+    box.append(el("h3", {}, "Meanwhile"), ...some.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => openSuggestion(t) }, t.see))), el("p", { className: "quiet" }, "Or there is always ", el("button", { className: "link", onclick: () => drawBoard().catch(() => {}) }, "the noticeboard"), "."));
+  }).catch(() => box.remove());
+}
 
 function openTab(name) {
   fromTheBoard = false; tab = name; chosen = null;
@@ -65,12 +75,14 @@ function drawFleeting() {
   const some = passing().filter(([, open]) => !suggested.includes(String(open)));
   fleeting.replaceChildren(...(some.length ? [el("div", { className: "also" }, el("span", {}, "Only for now"), some.map(([name, open]) => el("button", { className: "link", onclick: () => open().catch(() => {}) }, name)))] : []));
 }
+const suggestedPages = () => ({ callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), walling: () => drawWalling(), desk: () => drawDesk(), sheep: () => drawSheepdog(), darts: () => drawDarts(), beast: () => drawBeastPage(), raft: () => drawRaftPage(), tune: () => drawTune(), seaside: () => drawSeaside(), favours: () => drawFavours(), kite: () => drawKitePage(), leaks: () => drawLeaks(), fog: () => drawFog(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw(), stranger: () => toTheStranger() });
+const openSuggestion = (t) => { const page = suggestedPages()[t.page]; return page ? page().catch(() => {}) : anyNotice(t.page) ? anyNotice(t.page)[3]().catch(() => {}) : openTab(t.page); };
 let todaySaid = "";
 async function drawToday() {
   const list = await get("today").catch(() => null), said = JSON.stringify(list); if (!list || said === todaySaid || todays.contains(document.activeElement)) return; todaySaid = said;
-  const pages = { callers: () => drawCallers(), concert: () => drawConcert(), drawing: () => drawDrawing(), crib: () => drawCrib(), breakfast: () => drawBreakfast(), bestkept: () => drawBestKept(), powercut: () => drawPowercut(), pig: () => drawPigPage(), bakeoff: () => drawBakeoff(), treasure: () => drawTreasure(), flood: () => drawFlood(), sportsday: () => drawSportsDay(), jumble: () => drawJumble(), bounds: () => drawBounds(), scarecrows: () => drawScarecrows(), asking: () => drawAsking(), walling: () => drawWalling(), desk: () => drawDesk(), sheep: () => drawSheepdog(), darts: () => drawDarts(), beast: () => drawBeastPage(), raft: () => drawRaftPage(), tune: () => drawTune(), seaside: () => drawSeaside(), favours: () => drawFavours(), kite: () => drawKitePage(), leaks: () => drawLeaks(), fog: () => drawFog(), supper: () => drawSupper(), stars: () => drawStars(), wireless: () => drawWireless(), dominoes: () => drawDominoes(), crossword: () => drawCrossword(), maypole: () => drawMaypole(), bonfire: () => drawBonfire(), hopes: () => drawHopes(), marsh: () => drawMarsh(), counter: () => drawCounter(), wassail: () => drawWassail(), football: () => drawFootball(), dinner: async () => { const at = Object.keys(state.dinner); if (at.length) showPlace(world.places[at[Math.floor(Math.random() * at.length)]]); }, churchyard: drawChurchyard, panto: drawPanto, council: drawCouncil, allotments: drawAllotments, presents: drawPresents, quiz: drawQuiz, fishing: drawFishing, letters: () => drawLetters(), snowman: () => drawSnowman(), skating: () => drawSkating(), fete: () => drawFete(), eggs: () => drawEggs(), pancakes: () => drawPancakes(), jigsaw: () => drawJigsaw(), stranger: () => toTheStranger() };
+  const pages = suggestedPages();
   suggested = list.map(t => String(pages[t.page])); drawFleeting();
-  todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => pages[t.page] ? pages[t.page]().catch(() => {}) : anyNotice(t.page) ? anyNotice(t.page)[3]().catch(() => {}) : openTab(t.page) }, t.see))));
+  todays.replaceChildren(...(list.length ? [el("h2", {}, "Worth doing today")] : []), ...list.map(t => el("div", { className: "todo" }, t.text, " ", el("button", { className: "link", onclick: () => openSuggestion(t) }, t.see))));
 }
 
 function drawNews() {
@@ -303,16 +315,17 @@ async function drawChurchyard(who, answer) {
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The churchyard"),
     el("p", { className: "quiet" }, yard.tonight ? "Some of them are up. Each wants one sort of villager: look people up under People to see what they are like, then come back and bring somebody." : "Mostly quiet. They say it is different on Hallowe'en."),
     answer ? el("p", { className: "answer" }, answer) : null,
-    stones.map(s => {
+    el("div", { className: "graves" }, stones.map(s => {
       const pick = s.up ? el("select", { "aria-label": `Somebody for ${s.name}` }, el("option", { value: "" }, "Who should come?"), people.filter(p => !p.guest).map(p => el("option", { value: p.id }, p.name))) : null;
-      return el("div", { className: "grave" + (s.up ? " up" : "") }, el("h3", {}, s.name), el("div", { className: "quiet" }, s.years), el("div", {}, `\u201c${s.epitaph}.\u201d`),
+      const n = Number(s.id.slice(5)) || 0;
+      return el("div", { className: "grave" + (s.up ? " up" : "") }, el("div", { className: `headstone shape${n % 3}`, style: `rotate: ${(scatter(n, 4) - .5) * 3}deg` }, el("h3", {}, s.name), el("div", { className: "years" }, s.years), el("div", { className: "epitaph" }, `${s.epitaph}.`)),
         s.rest ? el("div", { className: "quiet" }, s.rest) : null,
         s.up ? [el("p", { className: "says" }, `\u201c${s.says}\u201d`), pick, el("div", { className: "row" }, el("button", { className: "action", onclick: async () => {
           if (!pick.value) return pick.focus();
           const r = await post("bring", { stone: s.id, id: pick.value }).catch(() => ({ text: "They had already gone." }));
           drawChurchyard(s.id, r.text).catch(() => {});
         } }, "Bring them"), el("span", { className: "quiet" }, `${s.tries} ${s.tries === 1 ? "try" : "tries"} left`))] : null);
-    }));
+    })));
   content.scrollTop = 0;
 }
 

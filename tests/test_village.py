@@ -5943,6 +5943,18 @@ class NotInTheSameWords(unittest.TestCase):
         self.assertTrue(all(t[0] == t[0].upper() and t[-1] in ".?!”" for texts in said.values() for t in texts))
 
 
+class NothingToSeeHere(unittest.TestCase):
+    def test_a_closed_page_says_what_else_there_is(self):
+        web = Path(server.__file__).parent / "web"
+        app = (web / "app.js").read_text(encoding="utf-8")
+        filling = next(line for line in app.split("\n") if line.startswith("function fill("))
+        self.assertIn("meanwhile()", filling)
+        self.assertEqual(app.count("openSuggestion(t)"), 2)
+        style = (web / "style.css").read_text(encoding="utf-8")
+        for name in ("meanwhile", "headstone", "catshow", "diary"):
+            self.assertIn(f".{name} ", style)
+
+
 class LostInTheFog(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -6268,7 +6280,7 @@ class WorthDoing(unittest.TestCase):
     def test_something_different_tomorrow(self):
         v, lately = Village(5, date(2026, 6, 10), warm_up=2), []
         web = Path(server.__file__).parent / "web"
-        opens = next(line for line in (web / "app.js").read_text(encoding="utf-8").split("\n") if line.startswith("  const pages = {"))
+        opens = next(line for line in (web / "app.js").read_text(encoding="utf-8").split("\n") if line.startswith("const suggestedPages = () => ({"))
         board = (web / "board.js").read_text(encoding="utf-8")
         for _, _, page in today.ANY_DAY:
             self.assertTrue(re.search(rf"[ ,]{page}: ", opens) or f'["{page}", ' in board, page)        # each of them has to lead somewhere
