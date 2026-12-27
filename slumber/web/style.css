@@ -1106,3 +1106,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 
 /* On the noticeboard: a star for whatever you have one for, and whatever is half done */
 .notice em { position: absolute; top: 3px; right: 7px; font-style: normal; font-size: 19px; line-height: 1; color: #c98a12; text-shadow: 0 1px 0 #fff9; } .notice.begun { background: #dfe9d2; }
+
+/* Cricket */
+.wicketscore { display: flex; align-items: baseline; gap: 14px; margin: 8px 0; } .wicketscore p { margin: 0; } .wicketscore .wicketruns { font: 700 1.35rem/1 system-ui, sans-serif; color: var(--brass); white-space: nowrap; }
+.strokes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; } .strokes button { padding-left: 4px; padding-right: 4px; text-align: center; } .overlog { font: 600 1rem/1.4 system-ui, sans-serif; letter-spacing: .08em; white-space: pre-wrap; }

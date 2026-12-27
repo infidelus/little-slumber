@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play cricket,** on the green from May to September, and in the hall with a bucket the rest of the year. You bat for three overs. Watch where the ball bounces, choose a
+  stroke, and hit it where nobody is standing. There’s a ring that shows you when, if you want one.
 - **Go behind the barrels.** There is a draught in the pub cellar. Follow it, pick things up, and use them on other things, until you get to the end. It’s different in every
   village. If you’re stuck, “Have a think” tells you what to try next.
 - **Play skittles,** in the shed behind the pub. Nine pins, three balls, and a floor that leans the same way every time, so you can learn it. You can practise by

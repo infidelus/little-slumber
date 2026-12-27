@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6138,6 +6138,87 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class AtTheWicket(unittest.TestCase):
+    WHERE = [1, 2, 3]
+
+    def village(self, seed=5, day=date(2027, 6, 1)):
+        v = Village(seed, day, warm_up=0)
+        v.run(20)
+        return v
+
+    def many(self, ball, stroke, late, times=400):
+        dice = random.Random(1)
+        return collections.Counter(batting.result(dict(length=ball[0], ends=ball[1]), self.WHERE, stroke, late, dice) for _ in range(times))
+
+    def test_what_comes_of_it(self):
+        self.assertEqual(set(self.many(("full", 1), None, 0)), {("bowled", 0)})
+        self.assertEqual(set(self.many(("short", 1), None, 0)) | set(self.many(("full", 0), None, 0)), {("left", 0)})
+        self.assertEqual({how for how, _ in self.many(("good", 1), "block", 60)}, {"blocked", "ran"})
+        self.assertEqual(set(self.many(("full", 1), "drive", 500)), {("bowled", 0)})     # much too late
+        self.assertEqual(set(self.many(("full", 0), "drive", -500)), {("missed", 0)})    # much too early, but it was going wide
+        runs = lambda got: sum(n * times for (_, n), times in got.items()) / 400
+        outs = lambda got: sum(times for (how, _), times in got.items() if how in ("bowled", "caught", "edged")) / 400
+        for ball, right, wrong in ((("full", 0), "drive", "pull"), (("short", 0), "cut", "drive"), (("short", 2), "pull", "cut")):
+            self.assertGreater(runs(self.many(ball, right, 0)), 1.5)
+            self.assertLess(runs(self.many(ball, wrong, 0)), 1)
+            self.assertGreater(runs(self.many(ball, right, 20)), runs(self.many(ball, right, 150)))
+            self.assertEqual(self.many(ball, right, 150), self.many(ball, right, -150))
+        self.assertEqual(outs(self.many(("full", 1), "drive", 0)), 0)
+        self.assertGreater(outs(self.many(("full", 1), "drive", 170)), .1)
+
+    def test_a_game(self):
+        v, won, inside = self.village(), 0, set()
+        before = v.dumps()
+        self.assertIsNone(batting.page(v)["game"])
+        self.assertEqual(v.dumps(), before)
+        for number in range(12):
+            if number == 6:
+                v = self.village(6, date(2027, 1, 10))
+                won = 0
+            batting.start(v)
+            with self.assertRaises(ValueError):
+                batting.start(v)
+            game = batting.current(v)
+            inside.add(game["inside"])
+            self.assertEqual(len(set(game["bowlers"] + game["fielders"])), 9)
+            while batting.current(v):
+                page = batting.page(v)["game"]
+                self.assertEqual(sorted(page["field"]), [1, 2, 3])
+                self.assertTrue(700 < page["ball"]["takes"] < 1600)
+                good = max(batting.WHERE, key=lambda s: batting.SUITS[s][page["ball"]["length"]][page["ball"]["ends"]])
+                stroke = (good if batting.SUITS[good][page["ball"]["length"]][page["ball"]["ends"]] > .7 else "block") if number % 3 else None
+                again = Village.from_dict(json.loads(v.dumps()))
+                got = batting.play(v, page["n"], stroke, 25)
+                self.assertEqual(batting.play(again, page["n"], stroke, 25), got)
+                self.assertNotIn("{", got["said"])
+            self.assertEqual((sum(int(b) for b in game["log"] if b != "W"), game["log"].count("W"), len(game["log"])), (game["runs"], game["out"], game["n"]))
+            self.assertEqual(game["won"], game["runs"] >= game["need"])
+            self.assertTrue(game["won"] or game["out"] == 3 or game["n"] == 18)
+            self.assertNotIn("{", game["end"])
+            won += game["won"]
+            self.assertEqual(batting.tally(v), (won, won >= 3))
+            self.assertIsNone(batting.page(v)["game"]["ball"])
+            self.assertTrue(number % 3 or not game["won"])                      # standing there won't do it
+        self.assertGreater(won, 1)
+        self.assertEqual(inside, {True, False})
+
+    def test_that_is_not_cricket(self):
+        v = self.village()
+        for bad in (lambda: batting.play(v, 0, "drive", 0), lambda: batting.stop(v)):
+            with self.assertRaises(ValueError):
+                bad()
+        batting.start(v)
+        saved = v.dumps()
+        for n, stroke, late in ((1, "drive", 0), (0, "swipe", 0), (0, ["drive"], 0), (0, "", 0), (0, "drive", 601), (0, "drive", 1.5), (0, "drive", None), (False, "drive", 0), (0, "drive", True)):
+            with self.assertRaises(ValueError):
+                batting.play(v, n, stroke, late)
+        self.assertEqual(v.dumps(), saved)
+        self.assertIn("more to win", dict(unfinished.everything(v))["batting"])
+        self.assertTrue(any(s["page"] == "batting" for _, s in today.everything(v)))
+        batting.stop(v)
+        self.assertIsNone(batting.current(v))
+
+
 class WhereYouLeftOff(unittest.TestCase):
     def test_nothing_until_you_start(self):
         v = Village(5, date(2027, 3, 5), warm_up=0)
@@ -10221,7 +10302,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

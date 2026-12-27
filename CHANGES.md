@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.9 (27 December 2026)
+
+- **Cricket.** You bat, and three people from the village bowl at you. It is on the green in summer, and in the hall
+  in winter, with a bucket for a wicket.
+
 ## 1.8 (27 December 2026)
 
 - The noticeboard shows **where you left off**: every game and puzzle that you have started and not finished.

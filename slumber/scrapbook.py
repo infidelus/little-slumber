@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("batting", *_said(batting.tally(v)[0], f"Won {_many(batting.tally(v)[0], 'game')} of cricket", batting.tally(v)[1]), "for winning three games of cricket", "A grass stain, in the shape of a knee"),
         ("passage", *_said(passage.tally(v)[0], "Found out what was behind the barrels", passage.tally(v)[1]), "for getting to the end of the passage", "A drip, and a bit of spider’s web"),
         ("skittles", *_said(skittles.tally(v)[0], f"Won {_many(skittles.tally(v)[0], 'game')} of skittles", skittles.tally(v)[1]), "for winning three games of skittles", "A splinter, taped down, with a date"),
         ("flags", *_said(flags.tally(v)[0], f"Read {_many(flags.tally(v)[0], 'message')} from the church tower", flags.tally(v)[1]), "for reading five messages in semaphore", "Two holes, where somebody has pinned a card up"),
