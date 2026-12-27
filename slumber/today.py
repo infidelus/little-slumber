@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import forecast, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import forecast, guessing, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -122,6 +122,10 @@ def everything(village):
 
     if resolutions.is_open(village) and not village.resolve["now"]["guess"]:
         add(94, "Six people have made New Year’s resolutions, and pinned them to the door of the hall. One of them won’t last the week.", "Say which", "resolutions")
+
+    game = guessing.current(village)
+    if game and not game["done"]:
+        add(58, f"{game['first']} is still holding a card, and waiting for you to ask something.", "Carry on", "guessing")
 
     if spy.is_open(village):
         left = sum(not one["got"] for one in village.spying["page"])
