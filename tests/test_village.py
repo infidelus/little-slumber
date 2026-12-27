@@ -21,12 +21,14 @@ import types
 import unittest
 import urllib.error
 import urllib.request
+import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6130,6 +6132,84 @@ class ValentinesDay(unittest.TestCase):
         sent = valentines.page(self.copy(v))["sent"]
         self.assertEqual(sent["verse"], ["Turnips are round,", "and I’ve got the flu.", "I’m not very good at it,", "and I thought about you."])
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
+
+
+class ANewerVersion(unittest.TestCase):
+    """village.py --update. It is allowed to change the program, and nothing else."""
+    NEW = {"village.py": "print('new')\n", "slumber/sim.py": "NEW = 1\n", "slumber/server.py": "", "slumber/web/index.html": "<p>New", "my_village.py": "THEIRS = 1\n", "docs/a.jpg": "x"}
+
+    def zipped(self, files=None, top="little-slumber-main/"):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as box:
+            for name, text in (self.NEW if files is None else files).items():
+                box.writestr(top + name, text)
+        return data.getvalue()
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.here = Path(folder.name)
+        for name, text in {"village.py": "print('old')\n", "slumber/sim.py": "OLD = 1\n", "slumber/gone.py": "", "my_village.py": "MINE = 1\n", "saves/village.json": "{}", "shopping.txt": "eggs"}.items():
+            (self.here / name).parent.mkdir(exist_ok=True)
+            (self.here / name).write_bytes(text.encode())
+
+    def everything(self):
+        return {path.relative_to(self.here).as_posix(): path.read_text() for path in self.here.rglob("*") if path.is_file()}
+
+    def test_it_changes_the_program_and_nothing_else(self):
+        self.assertTrue(update.install(self.here, self.zipped()))
+        now = self.everything()
+        self.assertEqual((now["village.py"], now["slumber/sim.py"], now["docs/a.jpg"]), ("print('new')\n", "NEW = 1\n", "x"))
+        self.assertEqual((now["my_village.py"], now["saves/village.json"], now["shopping.txt"]), ("MINE = 1\n", "{}", "eggs"))
+        self.assertNotIn("slumber/gone.py", now)
+        self.assertEqual(now["old-version/village.py"], "print('old')\n")
+        self.assertIn("old-version/slumber/gone.py", now)
+        self.assertFalse((self.here / "new-version").exists())
+        self.assertFalse(update.install(self.here, self.zipped()))               # nothing newer, so what was kept is still kept
+        self.assertEqual(self.everything(), now)
+        self.assertTrue(update.install(self.here, self.zipped({**self.NEW, "village.py": "print('newer')\n"})))
+        self.assertEqual(self.everything()["old-version/village.py"], "print('new')\n")
+
+    def test_nothing_changes_if_it_is_no_good(self):
+        before = self.everything()
+        for data in (b"", b"<html>Not found", self.zipped()[:-40], self.zipped({"hello.txt": "hello"}), self.zipped({**self.NEW, "../../outside.py": ""}), self.zipped(top="/etc/"), self.zipped({**self.NEW, "C:/x.py": ""}), self.zipped({**self.NEW, "slumber/sim.py": "match = = 1"})):
+            with self.assertRaises(update.NoGood):
+                update.install(self.here, data)
+            self.assertEqual(self.everything(), before)
+        (self.here / ".git").mkdir()
+        with self.assertRaisesRegex(update.NoGood, "git pull"):
+            update.install(self.here, self.zipped())
+        self.assertEqual(self.everything(), before)
+
+    def test_it_goes_back_if_it_gets_stuck(self):
+        before, rename = self.everything(), Path.rename
+        for stuck in range(1, 8):
+            tries = itertools.count(1)
+
+            def sticky(path, to, stuck=stuck, tries=tries):
+                if next(tries) == stuck:
+                    raise PermissionError("somebody is using it")
+                return rename(path, to)
+            with mock.patch.object(Path, "rename", sticky):
+                try:
+                    update.install(self.here, self.zipped())
+                except update.NoGood:
+                    pass
+                else:
+                    break
+            self.assertEqual(self.everything(), before, stuck)
+        self.assertGreater(stuck, 4)
+
+    def test_no_answer(self):
+        with self.assertRaisesRegex(update.NoGood, "online"):
+            update.fetch("http://127.0.0.1:9/")
+
+    def test_the_new_things_are_on_the_board(self):
+        board = (Path(update.__file__).parent / "web" / "board.js").read_text(encoding="utf-8")
+        newest = json.loads(re.search(r"const NEWEST = (\[.*?\]);", board).group(1))
+        for key in newest:
+            self.assertIn(f'["{key}", "', board)
+        self.assertEqual(len(set(newest)), len(newest))
 
 
 class TheMilkFloat(unittest.TestCase):

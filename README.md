@@ -37,6 +37,7 @@ village is saved in the `saves` folder, so keep the folder somewhere permanent.
 | `python3 village.py --new` | Found a different village (the old one is put away, not lost) |
 | `python3 village.py --seed 1066` | Found a particular village; the same number on the same day makes the same place |
 | `python3 village.py --date 2026-10-31` | Found a village on a particular day |
+| `python3 village.py --update` | Get the newest version, and keep your village |
 | `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games |
 | `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
 
@@ -102,8 +103,19 @@ GitHub also runs these tests on Linux and Windows whenever something changes.
 
 ## Getting a newer version
 
-Download the ZIP again. Then copy your old `saves` folder into the new one, and
-`my_village.py` too if you have changed it. Older villages open in newer versions.
+Stop the village first, with `Ctrl+C`. Then, in the same folder, type:
+
+```bash
+python3 village.py --update
+```
+
+It fetches the newest version from GitHub. Your villages, and `my_village.py`, stay just as they are,
+and the version that you had is kept in a folder called `old-version`. The village never does this
+by itself.
+
+If it says that it doesn't know what `--update` is, then your copy is from before there was one. Just this once,
+download the ZIP again, and copy your old `saves` folder into the new one (and `my_village.py` too, if
+you have changed it). Older villages open in newer versions.
 
 ## Where it came from
 

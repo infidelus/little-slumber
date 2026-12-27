@@ -7,6 +7,7 @@ Little Slumber - a small English village that lives on your computer.
     python3 village.py --seed 1066  found a particular village; the same number always
                                     makes the same place
     python3 village.py --mine       check your own additions, in my_village.py
+    python3 village.py --update     get the newest version, and keep your village
     python3 village.py --menu       add the village to your Linux applications menu
     python3 village.py --days 30    no window: run for 30 days and print the news
 
@@ -27,7 +28,7 @@ from pathlib import Path
 if sys.version_info < (3, 9):
     sys.exit("Little Slumber needs Python 3.9 or newer.")
 
-from slumber import mine
+from slumber import mine, update
 from slumber.server import Keeper, open_server
 from slumber.sim import Village
 
@@ -51,6 +52,7 @@ def main():
     parser.add_argument("--seed", type=int, help="found the village with this number")
     parser.add_argument("--date", type=a_date, help="found the village on this day, such as 2026-10-31")
     parser.add_argument("--days", type=int, help="run for this many days, print the news, and stop")
+    parser.add_argument("--update", action="store_true", help="get the newest version from GitHub, and keep your village")
     parser.add_argument("--menu", action="store_true", help="add the village to your Linux applications menu")
     parser.add_argument("--mine", action="store_true", help="check my_village.py, and show what it adds")
     parser.add_argument("--port", type=int, default=8642, help="where to listen (default 8642)")
@@ -70,6 +72,9 @@ def main():
 
     if choices.menu:
         return add_to_menu()
+
+    if choices.update:
+        return get_the_newest(f"http://127.0.0.1:{choices.port}/", choices.save)
 
     new = choices.new or choices.seed is not None or choices.date is not None
     address = f"http://127.0.0.1:{choices.port}/"
@@ -115,6 +120,20 @@ def already_open(address, save_file):
             return json.load(reply).get("save") == str(save_file.resolve())
     except (OSError, ValueError):
         return False
+
+
+def get_the_newest(address, save_file):
+    """Fetch the newest version. Nothing is changed unless all of it has arrived, and it looks right."""
+    if already_open(address, save_file):
+        sys.exit("Your village is open in another terminal. Stop that one first (Ctrl+C), then try again.")
+    print("Asking GitHub for the newest version...")
+    try:
+        changed = update.install(Path(__file__).resolve().parent, update.fetch())
+    except update.NoGood as problem:
+        sys.exit(f"{problem}\nNothing has been changed.")
+    if not changed:
+        return print("You have the newest version already.")
+    print(f"Done. Your villages are just as you left them, and so is my_village.py.\nThe version that you had is in the folder called {update.BEFORE}, in case you want it back.\nStart the village in the usual way, and look for what is new on the noticeboard.")
 
 
 def add_to_menu():

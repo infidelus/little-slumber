@@ -117,6 +117,9 @@ const ANNUALS = [
   ["flood", "When the river comes up", "Three lanes, and only just enough sandbags.", () => drawFlood()],
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
+/* What has gone up most recently, with the newest first. Put anything new at the front. */
+const NEWEST = ["milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
+const newThings = () => NEWEST.filter(key => !noticed.tried.has(key)).map(anyNotice);
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
   ["Something quick", "None of these will take you five minutes.", ["conkers", "guessing", "spy", "snails", "forecast", "bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
@@ -202,10 +205,11 @@ async function drawBoard(back = false) {
     box, moods, results, rest);
   rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
+    !starters.length && newThings().length ? section("New on the board", el("div", { className: "cork" }, newThings().slice(0, 4).map(card))) : null,
     habits.length ? section("What you keep coming back to", el("div", { className: "cork" }, habits.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
     coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); find();
-  jump.append(...sections.filter(([title]) => !/^Good|^Only|^What/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
+  jump.append(...sections.filter(([title]) => !/^Good|^Only|^What|^New/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }
