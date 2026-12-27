@@ -62,4 +62,4 @@
 | ![Six ways of telling whether it will rain](forecast.jpg) | ![The snail race, with slime](snails.jpg) |
 | ![The I-Spy book, with two things in it already](ispy.jpg) | ![The guessing game, with half the cards down](guessing.jpg) |
 | ![Your front garden, in April](garden.jpg) | ![Conkers, under the horse chestnut](conkers.jpg) |
-| ![The milk float that drives itself, and its instructions](milk.jpg) | |
+| ![The milk float that drives itself, and its instructions](milk.jpg) | ![Nine Men’s Morris, on the bench in the church porch](morris.jpg) |

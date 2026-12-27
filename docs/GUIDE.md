@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play Nine Men’s Morris,** on the bench in the church porch. Some people are still learning, and some are good. You can take back
+  one move in each game, and there is a pigeon that will give you a hint. After ten at night you can play nobody, who is very good.
 - **Teach the milk float.** It drives itself, and you write the instructions, in real Python. There are twelve rounds, and the early ones explain one new word at a
   time, so you don’t need to know any to begin with. There is a hint for every round, and an answer if you want one.
 - **Play conkers,** from 20 September until the middle of November. Small, dull and flat is better than big and shiny, and a good one sinks. If yours beats a

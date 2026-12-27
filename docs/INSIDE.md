@@ -41,6 +41,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `slumber/update.py` | Fetches the newest version, and keeps its hands off your village |
+| `slumber/morris.py` | Nine Men’s Morris: the rules, how well people play it, and nobody |
 | `slumber/milk.py` | The milk float: twelve rounds, and a very small Python that is safe to let anybody write |
 | `slumber/conkers.py` | Conkers: which are hard, who has got one, and what is left of them |
 | `slumber/garden.py` | Your front garden: twelve plants, when they come out, and who gets a bunch |

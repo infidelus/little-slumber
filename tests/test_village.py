@@ -28,7 +28,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6134,6 +6134,181 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class NineMensMorris(unittest.TestCase):
+    def village(self, hour=14):
+        v = Village(8, date(2027, 5, 4), warm_up=0)
+        v.run((hour * 60 - v.minute) % DAY)
+        return v
+
+    def lay(self, yours, theirs):
+        return [1 if n in yours else -1 if n in theirs else 0 for n in range(24)]
+
+    def game(self, v, yours, theirs, hand=(0, 0), **more):
+        """A game against somebody easy, with the pebbles where they are wanted."""
+        morris.start(v, morris.here(v)[0].id)
+        v.morris["game"].update(board=morris._write(self.lay(yours, theirs)), hand=list(hand), **more)
+        return v.morris["game"]
+
+    def test_the_board(self):
+        self.assertEqual((len(morris.MILLS), len({tuple(sorted(mill)) for mill in morris.MILLS})), (16, 16))
+        self.assertEqual({len(through) for through in morris.THROUGH}, {2})
+        self.assertEqual(sum(len(near) for near in morris.NEXT), 64)
+        self.assertTrue(all(a in morris.NEXT[b] for a in range(24) for b in morris.NEXT[a]))
+        self.assertTrue(all(b in morris.NEXT[a] for a, b, _ in morris.MILLS))
+
+    def test_the_rules(self):
+        self.assertEqual(len(morris.moves(self.lay([], []), 1, 9)), 24)
+        # Closing a mill takes one, and not out of a mill, unless they are all in one
+        found = morris.moves(self.lay([0, 1], [16, 17, 18, 22]), 1, 5)
+        self.assertEqual([m for m in found if m[1] == 2], [(-1, 2, 22)])
+        self.assertEqual({m[2] for m in morris.moves(self.lay([0, 1], [16, 17, 18]), 1, 5) if m[1] == 2}, {16, 17, 18})
+        # Along the lines, and no further
+        self.assertEqual(set(morris.moves(self.lay([0, 9, 12, 20], [8]), 1, 0)), {(0, 1, -1), (0, 7, -1), (9, 1, -1), (9, 10, -1), (9, 17, -1), (12, 11, -1), (12, 13, -1), (20, 19, -1), (20, 21, -1)})
+        # Three of them can go anywhere, but sliding along your own mill isn't a new one
+        self.assertEqual(len(morris.moves(self.lay([0, 9, 12], [8, 5, 6, 22]), 1, 0)), 3 * 17)
+        self.assertEqual({m[2] for m in morris.moves(self.lay([0, 1, 2, 12], [20]), 1, 0) if m[0] == 2}, {-1})
+
+    def test_moves_can_be_undone(self):
+        dice, board, hand, side = random.Random(4), [0] * 24, [9, 9], 1
+        for _ in range(120):
+            mine = 0 if side == 1 else 1
+            found = morris.moves(board, side, hand[mine])
+            if not found or not hand[mine] and board.count(side) < 3:
+                break
+            for move in found:
+                was = board[:]
+                morris._do(board, side, move)
+                self.assertEqual(board.count(-side), was.count(-side) - (move[2] >= 0))
+                morris._undo(board, side, move)
+                self.assertEqual(board, was)
+            morris._do(board, side, dice.choice(found))
+            hand[mine] -= hand[mine] > 0
+            side = -side
+
+    def test_they_see_what_is_in_front_of_them(self):
+        for level in (2, 3, 4):
+            for seed in range(4):
+                move = morris.choose(self.lay([16, 5, 9], [0, 1, 3, 12]), -1, 0, 0, level, random.Random(seed))
+                self.assertEqual(move[:2], (3, 2), level)                          # it wins the game
+        for level in (3, 4):                                                     # and what is about to happen to them
+            self.assertEqual(morris.choose(self.lay([0, 1, 13], [16, 12]), -1, 5, 5, level, random.Random(1))[1], 2)
+
+    def test_some_are_better_than_others(self):
+        def match(levels, seed):
+            dice, board, hand, side = random.Random(seed), [0] * 24, [9, 9], 1
+            for _ in range(160):
+                mine = 0 if side == 1 else 1
+                if not morris.moves(board, side, hand[mine]) or not hand[mine] and board.count(side) < 3:
+                    return -side
+                morris._do(board, side, morris.choose(board, side, hand[mine], hand[1 - mine], levels[mine], dice))
+                hand[mine] -= hand[mine] > 0
+                side = -side
+            return 0
+        self.assertGreater(sum(match((2, 1), n) for n in range(6)), 1)
+        self.assertGreater(sum(match((3, 1), n) for n in range(4)), 1)
+
+    def test_there_is_always_somebody(self):
+        for hour in range(24):
+            v = self.village(hour)
+            before = v.dumps()
+            page = morris.page(v)
+            self.assertEqual(v.dumps(), before)
+            self.assertTrue(page["here"], hour)
+            self.assertEqual(page["here"][0]["id"] == morris.NOBODY, hour >= 22 or hour < 5)
+            self.assertEqual(sorted(p["level"] for p in page["here"] if p["level"] < 4), [p["level"] for p in page["here"] if p["level"] < 4])
+        with self.assertRaises(ValueError):
+            morris.start(self.village(), morris.NOBODY)
+
+    def test_whole_games(self):
+        dice, ends = random.Random(7), collections.Counter()
+        for hour in (14, 23):
+            v = self.village(hour)
+            for n in range(8):
+                who = morris.NOBODY if hour == 23 and n < 1 else morris.here(v)[n % len(morris.here(v))].id
+                rng = v.rng.getstate()
+                morris.start(v, who)
+                game = morris.current(v)
+                for _ in range(300):
+                    seen = morris.page(v)["game"]
+                    if seen["over"]:
+                        break
+                    self.assertTrue(seen["said"][0].isupper() or seen["said"][0] in "“", seen["said"])
+                    self.assertNotIn("{", seen["said"])
+                    self.assertEqual(seen["board"].count("y") <= 9 - seen["hand"][0], True)
+                    good = [m for m in seen["moves"] if m[2] >= 0]
+                    steps = morris.play(v, seen["turn"], *dice.choice(good or seen["moves"]))["steps"]
+                    self.assertEqual(steps[-1]["board"], game["board"])
+                ends[game["over"]] += 1
+                self.assertTrue(game["over"])
+                self.assertEqual(v.rng.getstate(), rng)
+                with self.assertRaises(ValueError):
+                    morris.play(v, game["turn"], -1, 0, -1)
+                morris.stop(v)
+                v = Village.from_dict(json.loads(v.dumps()))
+            self.assertEqual(sum(map(sum, v.morris["slate"].values())), 8)
+        self.assertGreater(ends["won"], 0)
+        self.assertGreater(ends["lost"], 0)
+
+    def test_how_it_ends(self):
+        v = self.village()
+        game = self.game(v, [0, 1, 11, 20], [16, 18, 22])
+        self.assertIn((11, 3, -1), morris.moves(morris._board(game), 1, 0))
+        game["board"] = morris._write(self.lay([0, 1, 3, 20], [16, 18, 22]))
+        morris.play(v, game["turn"], 3, 2, 18)
+        self.assertEqual((game["over"], morris.tally(v)), ("won", (1, False)))
+        morris.stop(v)
+        game = self.game(v, [1, 7, 9, 15, 12, 5], [0, 8, 6, 14])                # nowhere to go, once the door is shut
+        morris.play(v, game["turn"], 12, 13, -1)
+        self.assertEqual((game["over"], morris.moves(morris._board(game), -1, 0)), ("won", []))
+        morris.stop(v)
+        game = self.game(v, [0, 2, 12, 20], [16, 4, 22, 14], still=morris.LONG - 1)
+        morris.play(v, game["turn"], 0, 7, -1)
+        self.assertEqual(game["over"], "draw")
+        morris.stop(v)
+        with self.assertRaises(ValueError):
+            morris.stop(v)
+
+    def test_second_thoughts(self):
+        v = self.village()
+        morris.start(v, morris.here(v)[0].id)
+        game = morris.current(v)
+        with self.assertRaises(ValueError):
+            morris.take_back(v, 0)
+        morris.play(v, 0, -1, 4, -1)
+        self.assertTrue(morris.page(v)["game"]["back"])
+        morris.take_back(v, 1)
+        self.assertEqual((game["board"], game["hand"]), (" " * 24, [9, 9]))
+        morris.play(v, 2, -1, 9, -1)
+        self.assertFalse(morris.page(v)["game"]["back"])
+        with self.assertRaises(ValueError):
+            morris.take_back(v, 3)
+        for left in (2, 1, 0):
+            self.assertIn(tuple(morris.ask(v, 3)["hint"]), morris.moves(morris._board(game), 1, game["hand"][0]))
+            self.assertEqual(game["hints"], left)
+        for wrong in (lambda: morris.ask(v, 3), lambda: morris.play(v, 2, -1, 0, -1), lambda: morris.play(v, 3, -1, 9, -1), lambda: morris.play(v, 3, -1, True, -1), lambda: morris.play(v, 3, "a", None, []), lambda: morris.play(v, 3, -1, 99, -1), lambda: morris.start(v, morris.here(v)[1].id)):
+            with self.assertRaises(ValueError):
+                wrong()
+        morris.stop(v)
+        for wrong in ("p99", None, 3, []):
+            with self.assertRaises(ValueError):
+                morris.start(v, wrong)
+
+    def test_the_star(self):
+        v = self.village()
+        for person in morris.here(v)[:3]:
+            self.assertFalse(morris.tally(v)[1])
+            morris.start(v, person.id)
+            morris._finish(v, morris.current(v), "won")
+            morris.stop(v)
+        self.assertEqual(morris.tally(v), (3, True))
+        self.assertEqual(sum("three different people" in line["text"] for line in v.chronicle), 1)
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "morris")["star"])
+        v = self.village(23)
+        morris.start(v, morris.NOBODY)
+        morris._finish(v, morris.current(v), "stuck")
+        self.assertIn("nobody lost", v.chronicle[-1]["text"])
+
+
 class ANewerVersion(unittest.TestCase):
     """village.py --update. It is allowed to change the program, and nothing else."""
     NEW = {"village.py": "print('new')\n", "slumber/sim.py": "NEW = 1\n", "slumber/server.py": "", "slumber/web/index.html": "<p>New", "my_village.py": "THEIRS = 1\n", "docs/a.jpg": "x"}
@@ -9265,7 +9440,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
