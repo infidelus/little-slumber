@@ -17,7 +17,7 @@ async function drawNap() {
 }
 
 /* Some pages are about something that is months away, or shut until the morning. Offer to sleep until then. */
-const YEARLY = () => ANNUALS.map(([key]) => key), SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny"];
+const YEARLY = () => ANNUALS.map(([key]) => key), SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny", "forecast"];
 function offerNap() {
   const here = tab, first = content.firstElementChild; if (chosen || !first || !(YEARLY().includes(here) || SHUT_AT_NIGHT.includes(here))) return;
   get("nap").then(d => {
@@ -29,7 +29,7 @@ function offerNap() {
     const box = NAPS[until] ? el("div", { className: "row gap" }, nap(until === "morning" ? "Sleep until the morning" : `Have a nap until ${c.at}`))
       : el("div", { className: "cannotwait" }, el("h3", {}, c.days === null || c.days > 1 ? "If you can’t wait" : "In the meantime"), el("p", {}, c.days === null ? `It comes round ${c.date.replace("One", "one")}. You could have a nap, and wake up when it happens.` : c.days === 0 ? "You could have a nap until it is time." : `The next one is on ${c.date}. You could have a nap, and somebody will wake you in time. The village will carry on for ${napDays(c.days)} without you.`.replace("on Tomorrow", "tomorrow")),
         el("div", { className: "row gap" }, nap("Have a nap until then")), far && day ? el("p", { className: "quiet gap" }, `Or ${world.names.village} can be put away safely, and you can `, el("button", { className: "link", onclick: () => foundVillage(day[1], day[2], day[4]) }, "begin another village"), " just in time for it.") : null);
-    const meanwhileBox = content.querySelector(".meanwhile"); if (meanwhileBox) meanwhileBox.before(box); else content.append(box);
+    const meanwhileBox = content.querySelector(".belownap, .meanwhile"); if (meanwhileBox) meanwhileBox.before(box); else content.append(box);
   }).catch(() => {});
 }
 

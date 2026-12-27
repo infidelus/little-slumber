@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,70 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class WillItRain(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(8, date(2027, 4, 5), warm_up=0)
+        self.v.run((19 * 60 - self.v.minute) % DAY)
+
+    def test_the_signs_are_what_they_are(self):
+        """Over a long time each is right as often as it should be, and the one that always says rain always does."""
+        for seed in (1, 2, 3):
+            v = types.SimpleNamespace(seed=seed)
+            nature, dice = forecast._nature(v, 2027), random.Random(seed)
+            self.assertEqual(sorted(nature.values(), key=str), sorted(forecast.SORTS, key=str))
+            tries = [(wet, forecast._says(v, 2027, wet, dice)) for wet in [True, False] * 1500]
+            for sign, sort in nature.items():
+                if sort is None:
+                    self.assertTrue(all(says[sign] for _, says in tries))
+                else:
+                    self.assertAlmostEqual(sum(says[sign] == wet for wet, says in tries) / 30, sort, delta=4)
+
+    def test_a_week_of_it(self):
+        v = self.v
+        saved, page = v.dumps(), forecast.page(v)
+        self.assertEqual((v.dumps(), forecast.page(Village.from_dict(json.loads(saved)))), (saved, page))
+        self.assertNotIn("sort", json.dumps(page))
+        self.assertEqual((page["open"], len(page["rows"]), {len(r["marks"]) for r in page["rows"]}), (True, 6, {forecast.KEPT}))
+        for day in range(forecast.GOOD):
+            will = forecast._is_wet(v.tomorrow)
+            self.assertTrue(forecast.say(v, will))
+            with self.assertRaises(ValueError):
+                forecast.say(v, will)
+            v.run(DAY)
+            page = forecast.page(v)
+            self.assertEqual((page["was"][-1], page["yours"][-1], page["run"]), (will, True, day + 1))
+            self.assertTrue(page["last"])
+        self.assertIn("days running", " ".join(line["text"] for line in v.chronicle))
+        entry = next(p for p in scrapbook.page(v)["pages"] if p["page"] == "forecast")
+        self.assertEqual((entry["text"], entry["star"]), ("Was right about the weather seven times", True))
+        forecast.say(v, not forecast._is_wet(v.tomorrow))
+        v.run(DAY)
+        page = forecast.page(v)
+        self.assertEqual((page["run"], page["best"], page["right"], page["wrong"]), (0, 7, 7, 1))
+        v.run(3 * DAY)                                                           # and if you say nothing, nothing is held against you
+        self.assertEqual((forecast.page(v)["right"], forecast.page(v)["wrong"], forecast.page(v)["yours"][-1]), (7, 1, None))
+
+    def test_nonsense(self):
+        for wrong in (None, 1, 0, "wet", [True]):
+            with self.assertRaises(ValueError):
+                forecast.say(self.v, wrong)
+        self.v.run(20 * 60)                                                     # too early in the day
+        with self.assertRaises(ValueError):
+            forecast.say(self.v, True)
+
+    def test_a_new_year(self):
+        v = Village(8, date(2027, 12, 30), warm_up=0)
+        v.run((19 * 60 - v.minute) % DAY)
+        self.assertEqual(forecast.page(v)["old"], [])
+        v.run(DAY)
+        v.run(DAY)
+        self.assertEqual((len(forecast.page(v)["old"]), v.signs["year"], len(v.signs["log"])), (6, 2028, forecast.KEPT))
+        self.assertEqual(set(forecast.TRUSTS), set(forecast.SORTS))
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "forecast.js").read_text(encoding="utf-8")
+        for sign in forecast.SIGNS:
+            self.assertEqual(len(re.findall(rf"^  {sign}\(c, wet, s\)", script, re.M)), 1)
+
+
 class NewYearsResolutions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -7209,7 +7273,7 @@ class HavingANap(unittest.TestCase):
         v.run(120)
         before, d = v.dumps(), nap.page(v)
         self.assertEqual(v.dumps(), before)
-        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening", hapenny="evening"))
+        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening", hapenny="evening", forecast="evening"))
         for wrong in ("christmas", "", None, 3, ["fete"], {}):
             with self.assertRaises(ValueError):
                 nap.begin(v, wrong)
@@ -8632,7 +8696,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

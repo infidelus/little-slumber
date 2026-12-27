@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Say whether it will rain.** There are six signs, and a book of how often each of them has been right lately. One is hardly ever wrong, and one hardly ever
+  isn’t. Everybody will do as you say about the washing.
 - **Tell the bees.** Every morning there are three pieces of news to take to the hive at the allotments, and only one of them is true. In the other two,
   it was somebody else. The News page has the answer. Five true things fill a jar with honey, which tastes of whatever you told them.
 - **Find the mole.** From late January to the end of April there is another molehill on the green every morning. Push a stick into the grass, listen
