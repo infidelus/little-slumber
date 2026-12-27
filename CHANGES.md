@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.16 (28 December 2026)
+
+- **The village sign.** There is one by the crossroads now, and you can paint a better one: a shape, two colours, up to
+  three things on it, and some words underneath. It stays up, and people have opinions.
+
 ## 1.15 (27 December 2026)
 
 - **Teach a dog.** Your own, or one that somebody will lend you. There are six tricks, and it learns from whatever it was

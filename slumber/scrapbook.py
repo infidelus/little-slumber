@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, batting, pulpit, dresser, patience, training, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, pulpit, dresser, patience, training, villagesign, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("villagesign", *_said(villagesign.tally(v)[0], f"Painted {_many(villagesign.tally(v)[0], 'village sign')}", villagesign.tally(v)[1]), "for putting up a new village sign", "A dab of paint, still not dry"),
         ("training", *_said(training.tally(v)[0], f"Taught a dog {_many(training.tally(v)[0], 'trick')}", training.tally(v)[1]), "for teaching one dog all six tricks", "The last biscuit"),
         ("patience", *_said(patience.tally(v)[0], f"Had the patience come out {_many(patience.tally(v)[0], 'time')}", patience.tally(v)[1]), "for having it come out three times", "One card, face up"),
         ("dresser", *_said(dresser.tally(v)[0], f"Went through {_many(dresser.tally(v)[0], 'pair')} of photographs", dresser.tally(v)[1]), "for finding everything in three pairs of photographs", "A clean patch on a dusty shelf"),

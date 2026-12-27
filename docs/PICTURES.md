@@ -68,3 +68,4 @@
 | ![The passage behind the barrels](passage.jpg) | ![Cricket on the green](batting.jpg) |
 | ![The word that the vicar left out](pulpit.jpg) | ![A dresser, before and after](dresser.jpg) |
 | ![Patience, by the window](patience.jpg) | ![Teaching a dog](training.jpg) |
+| ![Painting the village sign](villagesign.jpg) | |

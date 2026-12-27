@@ -42,6 +42,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
+| `slumber/villagesign.py` | The village sign, and what people think of it |
 | `slumber/training.py` | A dog, and what it makes of biscuits |
 | `slumber/patience.py` | Patience, with a pack that always can come out, and somebody who can see how |
 | `slumber/dresser.py` | Two photographs of a dresser, and what is different |

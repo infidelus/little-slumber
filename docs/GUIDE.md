@@ -70,6 +70,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Paint the village sign,** which stands by the crossroads. Choose a shape, two colours, up to three things to go on it and
+  some words. It stays up, everybody has an opinion, and the old ones are kept behind the hall.
 - **Teach a dog some tricks,** either your own or a borrowed one. Say something, see what it does, and decide whether that
   was worth a biscuit. It really does learn from them, so it can also be taught that “sit” means rolling over.
 - **Play patience.** Every pack has been checked, so it can always come out. Press on a card to move it, or pull it about
