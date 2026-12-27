@@ -13,23 +13,29 @@ async function drawNap() {
     return el("div", { className: "line dated" }, el("button", { className: "link", onclick: () => lieDown(key) }, NAPS[key] || card[1]), el("span", { className: "quiet" }, when)); };
   const soon = d.choices.filter(c => NAPS[c.key]), rest = d.choices.filter(c => !NAPS[c.key] && c.days !== null), secret = d.choices.filter(c => c.days === null);
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Have a nap"), el("p", {}, "Nobody expects you to sit up for the fete. Say when you would like to be woken, and somebody will see to it. The village will carry on without you, and you can get up early if you like."),
-    el("h3", { className: "gap" }, "Wake me"), soon.map(row), el("h3", { className: "gap" }, "Wake me in time for"), rest.map(row), secret.length ? [el("h3", { className: "gap" }, "Wake me when it happens"), el("p", { className: "quiet" }, "Nobody knows what day these will be."), secret.map(row)] : null);
+    el("h3", { className: "gap" }, "Wake me"), soon.map(row), el("h3", { className: "gap" }, "Wake me in time for"), rest.map(row), secret.length ? [el("h3", { className: "gap" }, "Wake me when it happens"), el("p", { className: "quiet" }, "Nobody knows what day these will be."), secret.map(row)] : null,
+    d.shut.length ? [el("h3", { className: "gap" }, "Wake me when I can have a go at"), el("p", { className: "quiet" }, "These aren’t open at the moment. It says on the right when they might be."), d.shut.map(({ key, when }) => el("div", { className: "line dated" }, el("button", { className: "link", onclick: () => lieDown(key) }, anyNotice(key)[1]), el("span", { className: "quiet" }, when)))] : null);
 }
 
 /* Some pages are about something that is months away, or shut until the morning. Offer to sleep until then. */
-const YEARLY = () => ANNUALS.map(([key]) => key), SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny", "forecast"];
+const YEARLY = () => ANNUALS.map(([key]) => key);
+/* The same ones as in nap.py: some only shut at night, and some come and go. */
+const SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny", "forecast"], COME_AND_GO = ["conkers", "snails", "sweeping", "mole", "rainbow", "fog", "leaks", "kite", "sticks", "stars", "bells", "desk", "counter", "spy", "marking", "bees", "exchange"];
+function putOffer(box) { const below = content.querySelector(".belownap, .meanwhile"); if (below) below.before(box); else content.append(box); }
 function offerNap() {
-  const here = tab, first = content.firstElementChild; if (chosen || !first || !(YEARLY().includes(here) || SHUT_AT_NIGHT.includes(here))) return;
+  const here = tab, first = content.firstElementChild; if (chosen || !first || !(YEARLY().includes(here) || SHUT_AT_NIGHT.includes(here) || COME_AND_GO.includes(here))) return;
   get("nap").then(d => {
     if (tab !== here || content.firstElementChild !== first || content.querySelector(".cannotwait")) return;
-    const until = YEARLY().includes(here) ? here : d.waiting[here], c = d.choices.find(one => one.key === until); if (!c) return;
+    const until = YEARLY().includes(here) ? here : d.waiting[here], c = d.choices.find(one => one.key === until), back = d.shut.find(one => one.key === until);
+    if (back) return putOffer(el("div", { className: "cannotwait" }, el("h3", {}, "If you can’t wait"), el("p", {}, "You could have a nap, and somebody will wake you as soon as there is something to do here. ", el("span", { className: "quiet" }, `The card on the noticeboard says “${back.when}”.`)), el("div", { className: "row gap" }, el("button", { className: "action", onclick: () => lieDown(until) }, "Have a nap until then"))));
+    if (!c) return;
     // Anybody who would sooner sit and wait finds that the page changes by itself when the time comes.
     if (c.until) { const look = setInterval(() => { if (tab !== here || chosen || content.firstElementChild !== first) clearInterval(look); else if (state.t >= c.until && !state.nap) { clearInterval(look); render(); } }, 400); }
     const nap = (text) => el("button", { className: "action", onclick: () => lieDown(until) }, text), day = until === here && bigDays().find(b => b[3] === here), far = c.days === null || c.days > 14;
     const box = NAPS[until] ? el("div", { className: "row gap" }, nap(until === "morning" ? "Sleep until the morning" : `Have a nap until ${c.at}`))
       : el("div", { className: "cannotwait" }, el("h3", {}, c.days === null || c.days > 1 ? "If you can’t wait" : "In the meantime"), el("p", {}, c.days === null ? `It comes round ${c.date.replace("One", "one")}. You could have a nap, and wake up when it happens.` : c.days === 0 ? "You could have a nap until it is time." : `The next one is on ${c.date}. You could have a nap, and somebody will wake you in time. The village will carry on for ${napDays(c.days)} without you.`.replace("on Tomorrow", "tomorrow")),
         el("div", { className: "row gap" }, nap("Have a nap until then")), far && day ? el("p", { className: "quiet gap" }, `Or ${world.names.village} can be put away safely, and you can `, el("button", { className: "link", onclick: () => foundVillage(day[1], day[2], day[4]) }, "begin another village"), " just in time for it.") : null);
-    const meanwhileBox = content.querySelector(".belownap, .meanwhile"); if (meanwhileBox) meanwhileBox.before(box); else content.append(box);
+    putOffer(box);
   }).catch(() => {});
 }
 

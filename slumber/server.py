@@ -167,6 +167,8 @@ class Keeper:
                 return
             # Even a short one takes a couple of seconds, because it is meant to be restful.
             pace = max(1, min(DAY, (asleep["until"] - asleep["began"]) // 100))
+            if asleep["key"] in nap.WAITS:           # this one could be over at any moment, so go gently to begin with
+                pace = min(DAY, 2 + (self.village.minute - asleep["began"]) // 150)
             for _ in range(pace):
                 if nap.over(self.village, asleep):
                     return self.get_up()

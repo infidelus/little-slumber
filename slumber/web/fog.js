@@ -71,7 +71,7 @@ async function drawFog(said = "") {
   // Go mostly the way that you are pointing, and round things if you can.
   const towards = () => { const [px, py] = pressed; if (Math.hypot(px, py) < 16) return; const a = [Math.sign(px), 0], b = [0, Math.sign(py)], [one, two] = Math.abs(px) > Math.abs(py) ? [a, b] : [b, a], open = ([x, y]) => (x || y) && UNDERFOOT[groundAt(g.x + x, g.y + y)], slant = Math.min(Math.abs(px), Math.abs(py)) > 24; if (!open(one) && slant && open(two)) step(...two); else step(...one); };
   pic.onpointerdown = (e) => { e.preventDefault(); pic.focus({ preventScroll: true }); pic.setPointerCapture(e.pointerId); point(e); towards(); last = performance.now(); }; pic.onpointermove = (e) => { if (pressed) point(e); }; pic.onpointerup = pic.onpointercancel = () => { pressed = null; };
-  fill(head, el("p", {}, `You have found ${d.who}, who wants ${d.place}. You know where that is on the map. What you don’t know is where you are.`), pic, says, el("div", { className: "row gap" }, knocker), count, ears,
+  fill(head, el("p", {}, `You have found ${d.who}. They want ${d.place}. You know where that is on the map. What you don’t know is where you are.`), pic, says, el("div", { className: "row gap" }, knocker), count, ears,
     el("details", { className: "gap", open: false }, el("summary", {}, "How to find your way"), el("p", {}, "Hold down an arrow key, or press on the fog in the direction that you want to go. The top of the picture is the top of the map. Listen for things that you can find on the map, and work out where you must be. If you come to a door, you can knock, and they will tell you where it is. It’s better not to have to.")), tally);
   listen_();
 

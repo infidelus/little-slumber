@@ -88,6 +88,8 @@ There are [pictures](PICTURES.md) as well.
   the wrong doors and see what happens. You can write one of your own, too.
 - **Sort out the lambs.** They are born in March, and on the first Wednesday in April they get under the fence. Each takes after its mother in
   everything but one thing. Work out whose is whose, and you can name them. Then go and look at Far Field in the early evening.
+- **Sleep until something is back.** If you open a thing that is out of season, or shut, or needs some rain, then there is a button on the page for sleeping until
+  it isn’t. It works for rainbows as well.
 - **Have a nap.** The best days come once a year, so go to sleep and be woken in time for whichever one you like. Even one that is
   months away takes less than a minute, and you are told what happened in the meantime. The button is on the page for each of them, and on the noticeboard.
   You will have a dream as well, about somebody you know. There are sixteen sorts, and you can go round afterwards and tell them.

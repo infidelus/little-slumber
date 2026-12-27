@@ -51,26 +51,58 @@ def coming(village):
     return [dict(key=page, date=text, away=n) for page, (n, text) in sorted(found.items(), key=lambda item: (item[1][0], item[0]))]
 
 
+def _light(shut):
+    return lambda v: shut(v) and "When it is light"
+
+
+def _pub(game):
+    """There has to be somebody to play, unless you are in the middle of a game already."""
+    return lambda v: dominoes._why_not(v) and not _going(game.current(v)) and "When somebody is in"
+
+
+def _going(game):
+    return bool(game and not game["done"])
+
+
+def _at_home(village):
+    return not village.you and "When you live here"
+
+
+# Whether each card can't be done at this very moment, and when it can: a few words, or nothing if it's open.
+SHUT = {
+    "mole": lambda v: not mole.is_open(v) and ("When the ground is softer" if mole.season(v) else "From late January"),
+    "sweeping": lambda v: not sweeping.season(v) and "In the autumn",
+    "rainbow": lambda v: not rainbow.is_out(v) and "When the rain stops",
+    "fog": lambda v: not fog.is_open(v) and "When it’s foggy",
+    "leaks": lambda v: not leaks.is_open(v) and "When it rains",
+    "kite": lambda v: not kite.is_open(v) and ("On a roof" if kite.lost(v) else "When it is dry, and light"),
+    "sticks": lambda v: not sticks.is_open(v) and "When it is light, and wet",
+    "stars": lambda v: not stars.is_dark(v) and "After dark",
+    "desk": lambda v: not desk.is_open(v) and "Back on Thursday",
+    "counter": lambda v: counter._why_not(v) and "When the shop is open",
+    "marsh": _light(marsh._why_not),
+    "walling": _light(walling._why_not),
+    "sheep": _light(lambda v: not sheep.is_open(v)),
+    "bells": lambda v: bells._why_not(v) and "Not just now",
+    "dominoes": _pub(dominoes),
+    "crib": _pub(crib),
+    "hapenny": _pub(hapenny),
+    "spy": lambda v: not spy.is_open(v) and "On Monday",
+    "snails": lambda v: not snails.is_open(v) and ("Tomorrow, from nine" if snails.in_season(v.today()) else "In March"),
+    "conkers": lambda v: not conkers.is_open(v) and ("Tomorrow, from nine" if conkers.in_season(v.today()) else "In September"),
+    "forecast": lambda v: not forecast.is_open(v) and "From six in the evening",
+    "bees": lambda v: not bees.is_open(v) and "Tomorrow, from seven",
+    "exchange": lambda v: not exchange.is_open(v) and "Tomorrow, from seven",
+    "marking": lambda v: not marking.is_open(v) and "On Monday",
+    "favours": _at_home,
+    "cottage": _at_home,
+    "garden": _at_home,
+    "company": _at_home,
+    "darts": lambda v: "Stolen" if darts._stolen(v) else _pub(darts)(v),
+}
+
+
 def shut(village):
     """The cards that can't be done at this very moment, and when they can."""
-    def going(game):
-        return bool(game and not game["done"])
-
-    quiet = bool(dominoes._why_not(village))
-    checks = (("mole", not mole.is_open(village), "When the ground is softer" if mole.season(village) else "From late January"), ("sweeping", not sweeping.season(village), "In the autumn"), ("rainbow", not rainbow.is_out(village), "When the rain stops"), ("fog", not fog.is_open(village), "When it’s foggy"), ("leaks", not leaks.is_open(village), "When it rains"), ("kite", not kite.is_open(village), "On a roof" if kite.lost(village) else "When it is dry, and light"), ("sticks", not sticks.is_open(village), "When it is light, and wet"), ("stars", not stars.is_dark(village), "After dark"), ("desk", not desk.is_open(village), "Back on Thursday"), ("counter", bool(counter._why_not(village)), "When the shop is open"),
-              ("marsh", bool(marsh._why_not(village)), "When it is light"), ("walling", bool(walling._why_not(village)), "When it is light"), ("sheep", not sheep.is_open(village), "When it is light"),
-              ("bells", bool(bells._why_not(village)), "Not just now"), ("dominoes", quiet and not going(dominoes.current(village)), "When somebody is in"), ("crib", quiet and not going(crib.current(village)), "When somebody is in"),
-              ("hapenny", quiet and not going(hapenny.current(village)), "When somebody is in"),
-              ("spy", not spy.is_open(village), "On Monday"),
-              ("snails", not snails.is_open(village), "In March" if not snails.in_season(village.today()) else "Tomorrow, from nine"),
-              ("forecast", not forecast.is_open(village), "From six in the evening"),
-              ("bees", not bees.is_open(village), "Tomorrow, from seven"),
-              ("exchange", not exchange.is_open(village), "Tomorrow, from seven"),
-              ("marking", not marking.is_open(village), "On Monday"),
-              ("favours", not village.you, "When you live here"),
-              ("cottage", not village.you, "When you live here"),
-              ("garden", not village.you, "When you live here"),
-              ("conkers", not conkers.is_open(village), "In September" if not conkers.in_season(village.today()) else "Tomorrow, from nine"),
-              ("company", not village.you, "When you live here"),
-              ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
-    return {page: when for page, is_shut, when in checks if is_shut}
+    found = {page: why(village) for page, why in SHUT.items()}
+    return {page: when for page, when in found.items() if when}

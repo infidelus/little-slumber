@@ -7589,7 +7589,7 @@ class Dreams(unittest.TestCase):
 class HavingANap(unittest.TestCase):
     def test_there_is_something_to_wake_up_for(self):
         self.assertEqual(set(nap.WAKE) | set(nap.SECRET), set(yearahead.DAYS) | set(yearahead.VAGUE) | {"bestkept", "scarecrows", "lambs", "valentines", "resolutions"})
-        self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | {"morning", "evening", "tin", ""})
+        self.assertEqual(set(nap.WOKE), set(nap.WAKE) | set(nap.SECRET) | set(nap.WAITS) | {"morning", "evening", "tin", ""})
         v = Village(4, date(2027, 5, 12), warm_up=1)
         for day in range(0, 365, 9):
             v.minute = day * DAY + 700
@@ -7633,12 +7633,51 @@ class HavingANap(unittest.TestCase):
             self.sleep(again, key)
             self.assertTrue(is_open(again), key)
 
+    def test_everything_that_comes_and_goes(self):
+        """Whatever it is, you can sleep until there is some of it, and it isn't the middle of the night."""
+        self.assertLessEqual(set(nap.WAITS), set(yearahead.SHUT))
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "nap.js").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'"(\w+)"', re.search(r"COME_AND_GO = \[(.*?)\]", script)[1]), list(nap.WAITS))
+        near = {"conkers": date(2027, 9, 18), "snails": date(2027, 3, 13), "sweeping": date(2027, 9, 25), "mole": date(2027, 1, 18)}
+        for key in nap.WAITS:
+            v = Village(4, near.get(key, date(2027, 4, 14)), warm_up=0)
+            v.run((3 * 60 - v.minute) % DAY)
+            v.run(8 * 60)
+            for book, rows, done in ((v.spying, "page", "got"), (v.marking, "books", "marked")):
+                for one in book[rows]:
+                    one[done] = True                                             # these are only shut when you have done them
+            v.exchange["calls"] = []
+            for _ in range(DAY * 12 // 10):                                      # until it is shut, which most of them are sooner or later
+                if key in nap.still_shut(v):
+                    break
+                v.run(10)
+            self.assertIn(key, nap.still_shut(v))
+            self.sleep(v, key)
+            self.assertNotIn(key, yearahead.shut(v))
+            self.assertTrue(key == "stars" or 8 * 60 <= v.minute % DAY < 21 * 60, key)
+            with self.assertRaises(ValueError):                                  # because it's here
+                nap.begin(v, key)
+
+    def test_something_that_never_comes(self):
+        """There are no news books without any children, and nobody wants to sleep for a year because of that."""
+        v = Village(4, date(2027, 5, 12), warm_up=0)
+        v.marking = None
+        asleep = nap.begin(v, "marking")
+        self.assertEqual(asleep["until"], v.minute + 28 * DAY)
+        self.assertEqual(nap.begin(v, "conkers")["until"], v.minute + nap.LONGEST * DAY)
+        v.minute = asleep["until"]
+        self.assertTrue(nap.over(v, asleep))
+        self.assertEqual(nap.woken(v, asleep, False)["why"], nap.WOKE[""])
+
     def test_looking_at_the_page_changes_nothing(self):
         v = Village(4, date(2027, 5, 12), warm_up=1)
         v.run(120)
         before, d = v.dumps(), nap.page(v)
         self.assertEqual(v.dumps(), before)
-        self.assertEqual(d["waiting"], dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening", hapenny="evening", forecast="evening"))
+        night = dict(marsh="morning", walling="morning", sheep="morning", darts="evening", dominoes="evening", crib="evening", hapenny="evening", forecast="evening")
+        self.assertEqual(d["waiting"], {**{row["key"]: row["key"] for row in d["shut"]}, **night})
+        self.assertIn(dict(key="conkers", when="In September"), d["shut"])
+        self.assertFalse({"cottage", "darts"} & {row["key"] for row in d["shut"]})
         for wrong in ("christmas", "", None, 3, ["fete"], {}):
             with self.assertRaises(ValueError):
                 nap.begin(v, wrong)
