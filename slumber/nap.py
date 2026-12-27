@@ -9,7 +9,7 @@ You will have a dream, too (see dreams.py), and that is all that the village eve
 The Keeper, in server.py, does the winding.
 """
 
-from . import dreams, beast, crib, darts, dominoes, flood, forecast, hapenny, marsh, powercut, sheep, tin, tune, walling, yearahead
+from . import firstfoot, dreams, beast, crib, darts, dominoes, flood, forecast, hapenny, marsh, powercut, sheep, tin, tune, walling, yearahead
 
 DAY = 1440
 LONGEST = 400                  # days, and then you wake up whatever happens
@@ -21,7 +21,7 @@ MORNING, EVENING = 9 * 60, 19 * 60 + 30
 WAKE = {
     "wassail": (0, 16 * 60), "pancakes": (0, 10 * 60), "eggs": (0, 9 * 60), "jumble": (0, 14 * 60), "maypole": (0, 9 * 60), "bounds": (0, 10 * 60),
     "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 30), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "lambs": (0, 8 * 60 + 10), "valentines": (0, 8 * 60 + 10), "resolutions": (0, 8 * 60 + 10), "seaside": (0, 16 * 60),
-    "bakeoff": (5, 8 * 60), "callers": (0, 16 * 60), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15),
+    "bakeoff": (5, 8 * 60), "callers": (0, 16 * 60), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15), "firstfoot": (0, 20 * 60),
 }
 # Nobody knows when these will be, so you just wake up when it happens.
 # These come and go, and there is no telling when some of them will be back, so somebody goes and looks.
@@ -36,7 +36,7 @@ WOKE = {
     "bestkept": "There is a judge coming in nine days, and the village looks as if it has been asleep as well.", "sportsday": "Somebody has handed you a whistle.", "fete": "They are putting up the bunting, and it is putting up a fight.",
     "raft": "There is a barn door outside the pub, and a sheet of paper for names.", "scarecrows": "There is somebody standing in every garden, and they are not moving.", "seaside": "There is sand in your shoes, and everybody is getting back on the coach. Nearly everybody.",
     "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and that was the doorbell.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
-    "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "panto": "Everybody is going to the hall. Oh yes, they are.",
+    "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "firstfoot": "It’s New Year’s Eve, and there are six people in the pub, all wondering whose door to go to.", "panto": "Everybody is going to the hall. Oh yes, they are.",
     "resolutions": "Somebody is pinning something to the door of the hall, and somebody else is reading it out.",
     "valentines": "The postie is at the door, holding six pink envelopes a long way away.",
     "tin": "Somebody is stood outside with a spade, looking at a watch.",
@@ -68,7 +68,7 @@ def choices(village):
         if page in SECRET:
             if not SECRET[page](village):
                 found[page] = None
-        else:
+        elif page != "firstfoot" or not firstfoot.is_open(village):
             early, at = WAKE[page]
             until = (today + card["away"] - early) * DAY + at
             if until > village.minute:             # otherwise there is something to do there already

@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("firstfoot", *_said(firstfoot.tally(v)[0], f"Had the right person on {_many(firstfoot.tally(v)[0], 'doorstep')} at New Year", firstfoot.tally(v)[1]), "for all six doors, at New Year", "There is some coal dust on this page"),
         ("morris", *_said(morris.tally(v)[0], f"Beat {_many(morris.tally(v)[0], 'person', 'people')} at Nine Men’s Morris", morris.tally(v)[1]), "for beating three different people at Nine Men’s Morris", "Three pebbles go here, in a row"),
         ("milk", *_said(milk.tally(v)[0], f"Taught the milk float {_many(milk.tally(v)[0], 'round')}", milk.tally(v)[1]), "for teaching the milk float all twelve rounds", "There is a ring here, the size of a milk bottle"),
         ("conkers", *_said(conkers.tally(v)[0], f"Had {conkers.called(conkers.tally(v)[0])}, at conkers", conkers.tally(v)[1]), "for having a ten-er, at conkers", "A piece of string has been through here"),

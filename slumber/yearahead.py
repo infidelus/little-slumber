@@ -8,11 +8,11 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import bees, conkers, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import firstfoot, bees, conkers, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
-        "bakeoff": "bakeoff", "callers": "halloween", "bonfire": "bonfire", "football": "boxing", "panto": "panto"}
+        "bakeoff": "bakeoff", "callers": "halloween", "bonfire": "bonfire", "football": "boxing", "panto": "panto", "firstfoot": "nye"}
 VAGUE = {"tune": ((3, 1), (3, 18), "One morning in March"), "beast": ((9, 24), (10, 6), "One night in the autumn"), "flood": ((11, 8), (11, 30), "One day in November"), "powercut": ((1, 8), (3, 14), "One evening in the winter")}
 
 
@@ -35,6 +35,8 @@ def coming(village):
             # Something that finished this morning is a year away.
             if page and page not in found and not (n == 0 and village.minute % 1440 >= event["end"]):
                 found[page] = (n, _said(day, today))
+        if n == 0 and firstfoot.is_open(village):
+            found["firstfoot"] = (0, "Now")
         if "bestkept" not in found and day == bestkept.judging(day.year):
             found["bestkept"] = (n, _said(day, today))
         if "valentines" not in found and (day.month, day.day) == (2, 14):

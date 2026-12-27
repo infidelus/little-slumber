@@ -39,7 +39,8 @@ function bigDays() {
     ["Christmas Day, as dinner is served", `${year}-12-25`, 12.75, ""],
     ["Boxing Day, before the football", `${year}-12-26`, 10, "football"],
     ["The night of the pantomime", `${year}-12-29`, 18.25, "panto"],
-    ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6, ""],
+    ["New Year's Eve, with six doorsteps to see to", `${year}-12-31`, 20, "firstfoot"],
+    ["New Year's Eve, just before midnight", `${year}-12-31`, 23.6, "firstfoot"],
   ];
 }
 

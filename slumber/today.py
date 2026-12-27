@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import morris, milk, conkers, forecast, garden, guessing, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import firstfoot, morris, milk, conkers, forecast, garden, guessing, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -122,6 +122,9 @@ def everything(village):
 
     if resolutions.is_open(village) and not village.resolve["now"]["guess"]:
         add(94, "Six people have made New Year’s resolutions, and pinned them to the door of the hall. One of them won’t last the week.", "Say which", "resolutions")
+
+    if firstfoot.is_open(village):
+        add(98, "Six people are waiting to be told whose doorstep to go over first, once it’s the New Year. It matters more than you would think.", "Tell them", "firstfoot")
 
     game = morris.current(village)
     if game and not game["over"]:
