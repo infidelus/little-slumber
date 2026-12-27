@@ -1,0 +1,109 @@
+"""What you have left half done.
+
+Most things here will wait for you, and there are a lot of them, so this is where the noticeboard finds out which. It only
+looks. Something counts if you have started it, and it can still be finished: not the shop's queue from yesterday, or a game
+against somebody who isn't here any more.
+"""
+
+from . import company, crossword, exchange, flags, milk, passage, window
+
+DAY = 1440
+
+
+def _against(village, name):
+    """A game with somebody, or by yourself, that isn't over."""
+    game = (getattr(village, name) or {}).get("game")
+    if not game or game["done"]:
+        return None
+    them = village.people.get(game.get("who", ""))
+    if game.get("who") in village.people and not them.alive:
+        return None
+    return them.first if them else "nobody"
+
+
+def _game(name, what):
+    def look(village):
+        who = _against(village, name)
+        return "" if who is None else f"{what} is still going on" + (f", against {who}." if who != "nobody" else ".")
+    return look
+
+
+def _guessing(village):
+    game = (village.guessing or {}).get("game")
+    return f"You’re half way through a game with {game['first']}." if game and not game["done"] else ""
+
+
+def _crossword(village):
+    puzzle = village.crossword
+    if not puzzle or puzzle["done"] or puzzle["week"] != crossword._week(village):
+        return ""
+    empty = len(crossword._answers(puzzle)) - sum(letter != "." for letter in puzzle["letters"])
+    return "" if empty == len(crossword._answers(puzzle)) else f"There {'is one square' if empty == 1 else f'are {empty} squares'} still empty." if empty else "It’s full, but it isn’t right."
+
+
+def _knitting(village):
+    now = village.needles
+    return "It’s still on the needles." if now and not now["done"] and set(now["grid"]) != {"0"} else ""
+
+
+def _railway(village):
+    now = village.trains
+    return "The train is only half made up." if now and not now["done"] and now["moves"] else ""
+
+
+def _window(village):
+    now = (village.window or {}).get("now")
+    empty = now["glass"].count(0) if now and not now["day"] else 0
+    return ("There is one pane to go." if empty == 1 else f"There are {empty} panes to go.") if empty else "It’s full, but it isn’t right." if now and not now["day"] else ""
+
+
+def _flags(village):
+    now = (village.flags or {}).get("now")
+    return "They’re still waving, and you haven’t said what it means." if now and not now["day"] else ""
+
+
+def _exchange(village):
+    book = village.exchange
+    if not book or book["day"] != (village.minute - exchange.MORNING) // DAY or not book["calls"] or not any(call["tries"] for call in book["calls"]):
+        return ""
+    left = len(book["calls"]) - exchange._at(book)
+    return f"There {'is one more caller' if left == 1 else f'are {left} more callers'} to put through." if left else ""
+
+
+def _marking(village):
+    books = (village.marking or {}).get("books", [])
+    left = sum(not one["marked"] for one in books)
+    return f"You’ve marked {len(books) - left}, and there {'is' if left == 1 else 'are'} {left} to go." if 0 < left < len(books) else ""
+
+
+def _counter(village):
+    shop = village.counter
+    if not shop or shop["day"] != village.minute // DAY or not (shop["at"] or shop["queue"] and shop["queue"][0]["tries"]):
+        return ""
+    left = len(shop["queue"]) - shop["at"]
+    return f"There {'is one person' if left == 1 else f'are {left} people'} still in the queue." if left else ""
+
+
+def _milk(village):
+    book = village.milk
+    tried = [n for n in range(len(milk.ROUNDS)) if book and book["code"].get(str(n)) and str(n) not in book["done"]]
+    return f"You haven’t got the round called “{milk.ROUNDS[tried[0]]['name']}” to work yet." if tried else ""
+
+
+def _company(village):
+    game = company.current(village)
+    return f"{village.people[game['who']].first} is sitting in your front room." if game and not game["over"] else ""
+
+
+LOOK = {
+    "company": _company,
+    "passage": lambda v: f"You’re in {passage.ROOMS[passage.current(v)['room']][0][0].lower() + passage.ROOMS[passage.current(v)['room']][0][1:]}, under the village." if passage.is_waiting(v) else "",
+    "skittles": _game("skittles", "Your game"), "morris": _game("morris", "Your game"), "hapenny": _game("hapenny", "Your game"), "dominoes": _game("dominoes", "Your game"), "crib": _game("crib", "Your game"), "darts": _game("darts", "Your game"),
+    "guessing": _guessing, "crossword": _crossword, "window": _window, "flags": _flags, "knitting": _knitting, "railway": _railway, "milk": _milk, "exchange": _exchange, "marking": _marking, "counter": _counter,
+}
+
+
+def everything(village):
+    """All of it: (which page, how far you had got)."""
+    found = [(page, look(village)) for page, look in LOOK.items()]
+    return [(page, text) for page, text in found if text]

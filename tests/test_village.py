@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6136,6 +6136,63 @@ class ValentinesDay(unittest.TestCase):
         sent = valentines.page(self.copy(v))["sent"]
         self.assertEqual(sent["verse"], ["Turnips are round,", "and I’ve got the flu.", "I’m not very good at it,", "and I thought about you."])
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
+
+
+class WhereYouLeftOff(unittest.TestCase):
+    def test_nothing_until_you_start(self):
+        v = Village(5, date(2027, 3, 5), warm_up=0)
+        v.run(20 * 60 - v.minute % DAY)
+        before = v.dumps()
+        self.assertEqual(unfinished.everything(v), [])
+        for name in ("page", "knitting", "railway", "milk", "crossword"):        # only having looked at them doesn't count
+            module = dict(page=passage, knitting=knitting, railway=railway, milk=milk, crossword=crossword)[name]
+            module.page(v)
+        self.assertEqual(unfinished.everything(v), [])
+        v = Village.from_dict(json.loads(before))
+        passage.begin(v)
+        window.begin(v)
+        flags.begin(v)
+        there = dominoes.here(v)
+        for one in (skittles, hapenny, dominoes, crib, darts):
+            one.start(v, there[0].id)
+        crossword.current(v)
+        at = min(crossword._answers(v.crossword))
+        v.crossword["letters"] = v.crossword["letters"][:at] + "A" + v.crossword["letters"][at + 1:]
+        saved = v.dumps()
+        found = dict(unfinished.everything(v))
+        self.assertEqual(set(found), {"passage", "window", "flags", "skittles", "hapenny", "dominoes", "crib", "darts", "crossword"})
+        self.assertEqual(v.dumps(), saved)                                       # it only looks
+        self.assertIn(there[0].first, found["skittles"])
+        self.assertIn("the pub cellar", found["passage"])
+        self.assertTrue(all(text.endswith((".", "”")) and "{" not in text for text in found.values()))
+        self.assertEqual(dict(unfinished.everything(Village.from_dict(json.loads(saved)))), found)
+        for one in (skittles, hapenny, darts):
+            one.stop(v)
+        v.people[there[0].id].alive = False                                      # nobody can finish these now
+        v.minute += 7 * DAY                                                      # and it's a new crossword
+        self.assertEqual({page for page, _ in unfinished.everything(v)}, {"passage", "window", "flags"})
+
+    def test_work(self):
+        """Things that last for a day or a week, and that somebody might wander off from."""
+        v = Village(5, date(2027, 3, 1), warm_up=1)
+        v.run((11 * 60 - v.minute) % DAY)
+        self.assertEqual(unfinished.everything(v), [])
+        v.exchange["calls"][0]["tries"] = [v.exchange["calls"][0]["wants"]]
+        v.marking["books"][0]["marked"] = True
+        counter.current(v)["at"] = 1
+        v.milk = dict(done={}, code={"0": "drive()"}, told=-99)
+        v.needles = dict(knitting._now(v), grid="1" + "0" * 24)
+        v.trains = dict(railway._now(v), moves=2)
+        found = dict(unfinished.everything(v))
+        self.assertEqual(set(found), {"exchange", "marking", "counter", "milk", "knitting", "railway"})
+        self.assertIn(f"{len(v.exchange['calls']) - 1} more callers", found["exchange"])
+        v.run(DAY)
+        self.assertEqual({"exchange", "counter"} & set(dict(unfinished.everything(v))), set())
+
+    def test_every_one_is_a_card(self):
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "board.js").read_text(encoding="utf-8")
+        for page in unfinished.LOOK:
+            self.assertIn(f'    ["{page}", ', script)
 
 
 class BehindTheBarrels(unittest.TestCase):

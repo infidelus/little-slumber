@@ -46,7 +46,7 @@ A spare copy is made every day or so, and is used if the first one is ever damag
 ## What to do there
 
 Not sure where to start? The *News* page begins with a few things worth doing at that moment,
-and has a noticeboard with everything else on it, which remembers what you haven't tried yet.
+and has a noticeboard with everything else on it, which remembers what you haven't tried yet, and what you've left half done.
 Or just watch.
 
 - **Watch.** Drag to move, scroll to zoom, click on anybody to follow them. *Gallop* gets

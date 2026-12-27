@@ -136,6 +136,8 @@ const MOODS = [
   ["Something to listen to", "You will want the sound on.", ["wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
   ["Hardly anything at all", "Sit down. It will all go on without you.", ["spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
 ];
+/* And one more, which is only for whatever there is still a star for. */
+const FOR_A_STAR = "A gold star";
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
   passage: "tunnel secret smugglers explore adventure crypt cellar underground cave lantern pub", skittles: "bowling ninepins game pub alley ball throw", flags: "semaphore code cipher secret message signal alphabet scouts", window: "stained glass colour color puzzle logic lead four", firstfoot: "new year eve midnight coal luck puzzle logic", morris: "board game draughts chess strategy mill pebbles merels ghost", milk: "python code coding computer program programming robot learn", conkers: "horse chestnut autumn string game fight", garden: "flowers plants gardening roses daffodils home decorate", guessing: "guess who people cards faces names", spy: "eye spy find map look search", snails: "racing bet animals gambling", forecast: "weather forecast umbrella sun", resolutions: "january new year promise bet", bees: "honey hive beehive swarm jar", company: "invite guest visitor cake friend friends", cottage: "house home decorate furniture room paint rug colour", you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
@@ -179,12 +181,12 @@ let lookingFor = "";                // what is in the box at the top of it
 let moodFor = "";                  // which of the moods you are in, if you have said
 let boardWas = 0;                  // how far down it you were
 async function drawBoard(back = false) {
-  const { coming, shut } = await get("yearahead").catch(() => ({ coming: [], shut: {} }));
+  const { coming, shut, begun, stars, wants } = await get("yearahead").catch(() => ({ coming: [], shut: {}, begun: {}, stars: [], wants: {} }));
   if (back !== true && tab !== "board") lookingFor = moodFor = "";
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
-  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, about), shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null); };
+  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, stars.includes(key) ? el("em", { title: "You have a gold star for this", role: "img", "aria-label": "Gold star" }, "★") : null, el("b", {}, noticeName([key, name])), el("span", {}, about), moodFor === FOR_A_STAR && wants[key] ? el("i", { className: "shut" }, `A star ${wants[key]}.`) : null, shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null); };
   const now = passing(), some = left < everyNotice().length, open = everyNotice().filter(([key]) => !shut[key]), sections = [];
   // Something that can be done this minute, and that you haven't done before if there is any of that left.
   const surprise = (among) => { const open = among, fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
@@ -195,9 +197,10 @@ async function drawBoard(back = false) {
   const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
   const when = Object.fromEntries(coming.map(({ key, date }) => [key, date])), results = el("div", { "aria-live": "polite" }), rest = el("div");
   const box = el("input", { type: "search", maxLength: 40, placeholder: "Look for something: dog, puzzle, music…", value: lookingFor, oninput: () => { lookingFor = box.value; if (lookingFor.trim()) moodFor = ""; find(); } }); box.setAttribute("aria-label", "Look for something on the noticeboard");
-  const moods = el("div", { className: "moods" }, el("p", { id: "moodask" }, "Or say what you are in the mood for:"), el("div", { role: "group" }, MOODS.map(([name]) => el("button", { className: "action plain small", onclick: () => { moodFor = moodFor === name ? "" : name; lookingFor = box.value = ""; find(); } }, name)))); moods.lastChild.setAttribute("aria-labelledby", "moodask");
+  const moods = el("div", { className: "moods" }, el("p", { id: "moodask" }, "Or say what you are in the mood for:"), el("div", { role: "group" }, [...MOODS, [FOR_A_STAR]].map(([name]) => el("button", { className: "action plain small", onclick: () => { moodFor = moodFor === name ? "" : name; lookingFor = box.value = ""; find(); } }, name)))); moods.lastChild.setAttribute("aria-labelledby", "moodask");
+  const toWin = everyNotice().map(([key]) => key).filter(key => wants[key]), left_off = Object.keys(begun).map(anyNotice).filter(Boolean);
   const find = () => {
-    const wanted = lookingFor.trim(), found = lookFor(lookingFor), mood = !wanted && MOODS.find(([name]) => name === moodFor); rest.hidden = Boolean(wanted || mood);
+    const wanted = lookingFor.trim(), found = lookFor(lookingFor), mood = !wanted && [...MOODS, [FOR_A_STAR, toWin.length ? `You have ${stars.length === 1 ? "one gold star" : `${stars.length || "no"} gold stars`}. These are still to be won, and some of them will take a while.` : "You have every one that there is to get.", toWin]].find(([name]) => name === moodFor); rest.hidden = Boolean(wanted || mood);
     for (const b of moods.querySelectorAll("button")) b.setAttribute("aria-pressed", String(!wanted && b.textContent === moodFor));
     if (mood) {
       // Whatever you haven't tried comes first, and whatever is shut comes last.
@@ -211,12 +214,13 @@ async function drawBoard(back = false) {
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
     box, moods, results, rest);
   rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump,
+    left_off.length ? section("Where you left off", el("div", { className: "cork" }, left_off.map(([key, name, , open], n) => el("button", { className: `notice begun lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, begun[key]))))) : null,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
     !starters.length && newThings().length ? section("New on the board", el("div", { className: "cork" }, newThings().slice(0, 4).map(card))) : null,
     habits.length ? section("What you keep coming back to", el("div", { className: "cork" }, habits.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
     coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); find();
-  jump.append(...sections.filter(([title]) => !/^Good|^Only|^What|^New/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
+  jump.append(...sections.filter(([title]) => !/^Good|^Only|^What|^New|^Where/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }

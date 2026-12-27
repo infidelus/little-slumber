@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.8 (27 December 2026)
+
+- The noticeboard shows **where you left off**: every game and puzzle that you have started and not finished.
+- Anything that you have a gold star for has a star on its card, and there is a new button, “A gold star”, for whatever
+  there is still one to be won.
+
 ## 1.7 (27 December 2026)
 
 - **Behind the barrels:** there is something under the pub. Find a light, and go and explore it.
