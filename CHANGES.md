@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.14 (27 December 2026)
+
+- **Patience.** Every pack can come out, because it has been checked first. You can take back as many moves as you like,
+  and there is somebody behind you who would love to be asked.
+
 ## 1.13 (27 December 2026)
 
 - **The dresser.** Two photographs of the same shelves, from before a visitor and after, and five things that are

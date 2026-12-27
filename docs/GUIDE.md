@@ -70,6 +70,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play patience.** Every pack has been checked, so it can always come out. Press on a card to move it, or pull it about
+  with a mouse. You can take back as many moves as you like, and somebody is standing behind you, hoping to be asked.
 - **Look at two photographs of a dresser,** from before somebody came round and after. Five things are different: turned
   round, swapped, or gone altogether. You can be wrong three times, and after that they are put away.
 - **Find the vicar’s missing word.** There is a new notice outside the church every morning, with a five-letter word

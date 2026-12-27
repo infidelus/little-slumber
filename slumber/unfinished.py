@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import batting, company, crossword, dresser, exchange, flags, milk, passage, pulpit, window
+from . import batting, company, crossword, dresser, exchange, flags, milk, passage, patience, pulpit, window
 
 DAY = 1440
 
@@ -111,7 +111,16 @@ def _dresser(village):
     return f"You have found {('none', 'one', 'two', 'three', 'four')[len(game['found'])]} of the five things on {game['whose']}’s dresser." if game else ""
 
 
+def _patience(village):
+    game = patience.current(village)
+    if not game:
+        return ""
+    up = sum(patience.table(game).home)
+    return f"Your game of patience is still on the table, with {up or 'none'} of the fifty-two up at the top."
+
+
 LOOK = {
+    "patience": _patience,
     "dresser": _dresser,
     "pulpit": _pulpit,
     "batting": _batting,
