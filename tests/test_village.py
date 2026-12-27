@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,68 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class YourFrontGarden(unittest.TestCase):
+    ALL_YEAR = ["rose", "dahlia", "nerine", "hellebore", "crocus", "tulip"]
+
+    def setUp(self):
+        self.v = Village(77, date(2027, 3, 1), warm_up=0)
+
+    def test_nobody_home(self):
+        v = self.v
+        self.assertEqual((garden.page(v), garden.on_the_map(v), garden.tally(v)), (dict(here=False, away=False), None, (0, False)))
+        with self.assertRaises((ValueError, KeyError)):
+            garden.plant(v, 0, "rose")
+
+    def test_it_can_be_done(self):
+        """There is more than one way of having something out all year, and there aren't many."""
+        ways = [six for six in itertools.combinations(garden.PLANTS, garden.BEDS) if len({m for key in six for m in garden.PLANTS[key][1]}) == 12]
+        self.assertGreaterEqual(len(ways), 3)
+        self.assertLess(len(ways), 924 / 8)
+        self.assertIn(set(self.ALL_YEAR), [set(way) for way in ways])
+
+    def test_a_year_of_it(self):
+        v = self.v
+        me = resident.move_in(v, MovingIn.FORM)
+        before, page = v.dumps(), garden.page(v)
+        self.assertEqual((v.dumps(), page["place"], page["beds"], garden.on_the_map(v)), (before, me.home, [None] * 6, None))
+        for wrong in ((6, "rose"), (-1, "rose"), (True, "rose"), ("0", "rose"), (0, "triffid"), (0, ["rose"]), (0, None)):
+            with self.assertRaises(ValueError):
+                garden.plant(v, *wrong)
+        for n, key in enumerate(self.ALL_YEAR):
+            garden.plant(v, n, key)
+        with self.assertRaises(ValueError):
+            garden.plant(v, 0, "rose")
+        self.assertEqual({bed["stage"] for bed in garden.page(v)["beds"]}, {"new"})
+        self.assertTrue(all(garden.page(v)["months"]))
+        p = next(p for p in v.living() if p is not me and v.is_adult(p) and not p.visiting)
+        with self.assertRaises(ValueError):                                      # it's only leaves
+            garden.cut(v, 5, p.id)
+        v.run(45 * DAY)                                                          # the middle of April
+        page = garden.page(Village.from_dict(json.loads(v.dumps())))
+        self.assertEqual(([bed["stage"] for bed in page["beds"]], page["cut"]), (["green"] * 5 + ["out"], [5]))
+        self.assertIn(["tulip", "out"], garden.on_the_map(v)["beds"])
+        self.assertIn("tulips are out", " ".join(line["text"] for line in v.chronicle))
+        for wrong in (me.id, "nobody", None, 3):
+            with self.assertRaises(ValueError):
+                garden.cut(v, 5, wrong)
+        before = p.relations.get(me.id, 0)
+        self.assertIn(p.name, garden.cut(v, 5, p.id))
+        self.assertGreater(p.relations.get(me.id, 0), before)
+        with self.assertRaises(ValueError):                                      # leave some for the garden
+            garden.cut(v, 5, p.id)
+        v.run(360 * DAY)
+        if v.you and me.alive:
+            self.assertEqual(garden.tally(v), (14, True))
+            self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "garden")["star"])
+            self.assertIn("dug up the tulips", garden.plant(v, 5, None))
+
+    def test_pictures(self):
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "garden.js").read_text(encoding="utf-8")
+        for key in garden.PLANTS:
+            self.assertEqual(len(re.findall(rf"^  {key}: \{{ stems", script, re.M)), 1)
+        self.assertEqual(set(garden.LIKED), set(words.TRAITS))
+
+
 class TheGuessingGame(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 5, 5), warm_up=0)
@@ -8885,7 +8947,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Plant your front garden,** if you live there. There are six spaces, and twelve things that flower when they would in England. Choose six that take turns, and
+  there will be something out all year. You can take a bunch round to somebody, too.
 - **Play the guessing game.** Twenty people from the village, on twenty cards. Somebody has chosen one, and so have you. Ask about coats, hats and dogs until
   you know who it is. It’s the quickest way to learn who everybody is.
 - **Fill in the I-Spy book.** Six things a week, all of them in your own village: a certain coat, somebody’s front door, something with wheels. Open the book, and

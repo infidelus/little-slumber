@@ -69,6 +69,7 @@ def shut(village):
               ("marking", not marking.is_open(village), "On Monday"),
               ("favours", not village.you, "When you live here"),
               ("cottage", not village.you, "When you live here"),
+              ("garden", not village.you, "When you live here"),
               ("company", not village.you, "When you live here"),
               ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
     return {page: when for page, is_shut, when in checks if is_shut}

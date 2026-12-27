@@ -5,6 +5,11 @@
  */
 "use strict";
 
+/* The outside of a cottage: what it is made of, and the colour of the door. The front garden (garden.js) needs to know as well. */
+function homeLooks(p) {
+  const s = p.style, pick = (list, n) => list[Math.floor(s / n) % list.length], thatch = s % 7 < 3;
+  return { wall: pick(["#efe3c8", "#e8c9b4", "#d9d0bd", "#c98d6d", "#dfe0d0", "#ecd59a"], 1), thatch, roof: thatch ? "#b99a5b" : pick(["#a85d42", "#6d6f78", "#8c5a48", "#77706a"], 6), beams: s % 5 === 0, door: pick(["#3f6b63", "#a3412f", "#33507a", "#7b4a6b", "#c08a2d", "#4b6a3a"], 4) };
+}
 const CELL = 16;                      // size of one map square, in painting units
 const SHARP = 2.5;                    // extra detail, so that zooming in stays crisp
 const INK = "#38322c";
@@ -352,13 +357,12 @@ class Painter {
     const s = p.style, pick = (list, n) => list[Math.floor(s / n) % list.length];
     c.fillStyle = "rgba(40,40,60,.22)"; c.beginPath(); c.moveTo(x, base); c.lineTo(x + w, base); c.lineTo(x + w + 11, base - 7); c.lineTo(x + w + 11, y + 16); c.lineTo(x + w, y + 8); c.fill();
     if (p.kind === "home") {
-      const wall = pick(["#efe3c8", "#e8c9b4", "#d9d0bd", "#c98d6d", "#dfe0d0", "#ecd59a"], 1);
-      const thatch = s % 7 < 3, roof = thatch ? "#b99a5b" : pick(["#a85d42", "#6d6f78", "#8c5a48", "#77706a"], 6);
+      const { wall, thatch, roof, beams, door } = homeLooks(p);
       this.chimney(p, s % 2 ? x + 6 : x + w - 13, y - 5);
       this.box(x + 1, base - 21, w - 2, 21, wall);
-      if (s % 5 === 0) { c.strokeStyle = "#54412f"; c.lineWidth = 2; c.beginPath(); for (const d of [14, 34]) { c.moveTo(x + d, base - 21); c.lineTo(x + d, base); } c.moveTo(x + 1, base - 11); c.lineTo(x + w - 1, base - 11); c.stroke(); }
+      if (beams) { c.strokeStyle = "#54412f"; c.lineWidth = 2; c.beginPath(); for (const d of [14, 34]) { c.moveTo(x + d, base - 21); c.lineTo(x + d, base); } c.moveTo(x + 1, base - 11); c.lineTo(x + w - 1, base - 11); c.stroke(); }
       this.roof(x, y + 1, w, h - 20, thatch ? 9 : 5, roof, thatch ? "thatch" : "tile");
-      this.door(mid, base, pick(["#3f6b63", "#a3412f", "#33507a", "#7b4a6b", "#c08a2d", "#4b6a3a"], 4));
+      this.door(mid, base, door);
       this.window(p, x + 6, base - 14); this.window(p, x + w - 13, base - 14);
     } else if (p.kind === "church") {
       const stone = "#c9c2ae";

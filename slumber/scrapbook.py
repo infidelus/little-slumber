@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, counter, dreams, favours, forecast, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("garden", *_said(garden.tally(v)[0], f"Had something out in the front garden for {_many(garden.tally(v)[0], 'month')} running", garden.tally(v)[1]), "for having something out for twelve months running", "Somebody has left a trowel here"),
         ("guessing", *_said((v.guessing or {"won": 0})["won"], f"Won the guessing game {_many((v.guessing or {'won': 0})['won'], 'time')}", (v.guessing or {"won": 0})["won"] >= guessing.STAR), "for winning it five times", "Has it got a hat?"),
         ("spy", *_said((v.spying or {"spied": 0})["spied"], f"Spied {_many((v.spying or {'spied': 0})['spied'], 'thing')}, with your little eye", (v.spying or {"full": 0})["full"] >= spy.STAR), "for three full pages of the I-Spy book", "Something beginning with I"),
         ("snails", *_said(snails.tally(v)[0], f"Backed the winning snail {_many(snails.tally(v)[0], 'time')}", snails.tally(v)[1]), "for backing the winner five times", "Something went past here, slowly"),

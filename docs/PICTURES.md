@@ -61,3 +61,4 @@
 | ![Telling the bees](bees.jpg) | ![New Year’s resolutions, on the door of the hall](resolutions.jpg) |
 | ![Six ways of telling whether it will rain](forecast.jpg) | ![The snail race, with slime](snails.jpg) |
 | ![The I-Spy book, with two things in it already](ispy.jpg) | ![The guessing game, with half the cards down](guessing.jpg) |
+| ![Your front garden, in April](garden.jpg) | |
