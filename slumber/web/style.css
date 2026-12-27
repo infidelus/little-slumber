@@ -1133,3 +1133,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .snapshot .hotspots .found, .snapshot .hotspots .found:disabled { box-shadow: inset 0 0 0 3px #1f6b48, inset 0 0 0 5px #fffaf0; border-radius: 40%; } .snapshot .hotspots .missed, .snapshot .hotspots .missed:disabled { border: 3px dashed #a5291f; border-radius: 40%; }
 .snapshot .hotspots .same::after { content: "×"; position: absolute; right: 1px; top: 0; width: 19px; height: 19px; font: 700 18px/18px system-ui, sans-serif; text-align: center; color: #fff; background: #5b534a; border-radius: 50%; }
 @media (max-width: 800px) { .snapshot { margin: 6px 0; padding: 5px 5px 0; } .snapshot figcaption { padding: 2px 0; font-size: 15px; } }
+
+/* Teaching a dog */
+.sayings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 8px 0 12px; } .sayings .action { width: 100%; } .sayings p { margin: 4px 2px 0; font-size: 15px; line-height: 1.3; } .sayings .knows { color: var(--brass); }
+@media (max-width: 900px) { .bench.lesson:not(.room, .print) { max-height: 21vh; margin-bottom: 8px; } .bench.lesson ~ .answer { margin: 6px 0; padding-block: 6px; } .bench.lesson ~ h3 { margin: 8px 0 0; } .sayings { gap: 5px 10px; margin: 5px 0; } .sayings p { margin-top: 1px; font-size: 14px; } }

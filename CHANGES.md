@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.15 (27 December 2026)
+
+- **Teach a dog.** Your own, or one that somebody will lend you. There are six tricks, and it learns from whatever it was
+  doing when you gave it a biscuit, so mind what you give them for.
+
 ## 1.14 (27 December 2026)
 
 - **Patience.** Every pack can come out, because it has been checked first. You can take back as many moves as you like,
