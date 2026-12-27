@@ -1030,3 +1030,7 @@ button.sheepcard { cursor: pointer; }
 button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #content .rumour p { margin: 0; color: inherit; } #content .rumour .quiet { margin-top: 4px; color: #6d5f49; font-size: .92em; } .rumour.told { outline: 2px solid var(--brass); }
 .honeyed { display: flex; align-items: center; gap: 12px; } .honeyed canvas { flex: none; width: 44px; height: 52px; }
+
+/* What you are in the mood for */
+.moods p { margin: 12px 0 7px; } .moods [role=group] { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; } .moods .action { margin: 0; }
+.moods [aria-pressed=true], .moods [aria-pressed=true]:hover { background: var(--brass); color: var(--enamel-deep); } .moods + div > .quiet { margin-bottom: 9px; }

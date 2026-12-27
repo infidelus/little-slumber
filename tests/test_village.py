@@ -6132,6 +6132,26 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class WhatMoodAreYouIn(unittest.TestCase):
+    def test_everything_suits_somebody(self):
+        """Every card for any day is under one of the moods, and there is nothing under any of them that isn't a card."""
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "board.js").read_text(encoding="utf-8")
+        cards = script[script.index("const NOTICES"):script.index("const ANNUALS")]
+        cards = re.findall(r'^    \["(\w+)", ', cards, re.M)
+        lists = re.findall(r'^  \["[^"]+", "[^"]+", \[([^\]]+)\]\],$', script[script.index("const MOODS"):script.index("const ALSO_KNOWN_AS")], re.M)
+        self.assertEqual(len(lists), 7)
+        found = [re.findall(r'"(\w+)"', one) for one in lists]
+        self.assertEqual({key for one in found for key in one}, set(cards))
+        for one in found:
+            self.assertEqual(len(one), len(set(one)))
+
+    def test_not_until_you_live_here(self):
+        village = Village(5, date(2027, 6, 2), warm_up=0)
+        self.assertLessEqual({"cottage", "company", "favours"}, set(yearahead.shut(village)))
+        resident.move_in(village, MovingIn.FORM)
+        self.assertFalse({"cottage", "company", "favours"} & set(yearahead.shut(village)))
+
+
 class TellingTheBees(unittest.TestCase):
     def setUp(self):
         self.v = Village(4, date(2027, 5, 3), warm_up=6)

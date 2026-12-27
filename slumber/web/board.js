@@ -109,6 +109,16 @@ const ANNUALS = [
   ["flood", "When the river comes up", "Three lanes, and only just enough sandbags.", () => drawFlood()],
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
+/* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
+const MOODS = [
+  ["Something quick", "None of these will take you five minutes.", ["bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
+  ["A good puzzle", "You may want a pencil.", ["crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
+  ["Somebody to play", "They are all in the pub, and one or two of them can’t count.", ["dominoes", "crib", "hapenny", "darts"]],
+  ["Making something", "It stays made.", ["cottage", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
+  ["Other people’s business", "It is only taking an interest.", ["diaries", "listening", "company", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
+  ["Something to listen to", "You will want the sound on.", ["wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
+  ["Hardly anything at all", "Sit down. It will all go on without you.", ["nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
+];
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
   bees: "honey hive beehive swarm jar", company: "invite guest visitor cake friend friends", cottage: "house home decorate furniture room paint rug colour", you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
@@ -148,30 +158,38 @@ const passing = () => [state.valentines && ["There are six valentines to deliver
   state.football && ["The Boxing Day football", () => drawFootball()], state.pancakes && ["The Pancake Race", () => drawPancakes()], state.eggs.length && ["The Easter egg hunt", () => drawEggs()], state.fete && ["The Village Fete", () => drawFete()], state.frozen && ["Skating", () => drawSkating()], state.snowman && ["The snowman", () => drawSnowman()]].filter(Boolean);
 
 let lookingFor = "";                // what is in the box at the top of it
+let moodFor = "";                  // which of the moods you are in, if you have said
 let boardWas = 0;                  // how far down it you were
 async function drawBoard(back = false) {
   const { coming, shut } = await get("yearahead").catch(() => ({ coming: [], shut: {} }));
-  if (back !== true && tab !== "board") lookingFor = "";
+  if (back !== true && tab !== "board") lookingFor = moodFor = "";
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
   const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, about), shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null); };
   const now = passing(), some = left < everyNotice().length, open = everyNotice().filter(([key]) => !shut[key]), sections = [];
   // Something that can be done this minute, and that you haven't done before if there is any of that left.
-  const surprise = () => { const fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
+  const surprise = (among) => { const open = among, fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
   const starters = everyNotice().length - left < 4 ? FIRST.filter(key => !shut[key] && !noticed.tried.has(key)).slice(0, 4).map(anyNotice) : [];
   const section = (title, ...rest) => { const head = el("h3", { tabIndex: -1 }, title); sections.push([title, head]); return [head, ...rest]; };
   const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
   const when = Object.fromEntries(coming.map(({ key, date }) => [key, date])), results = el("div", { "aria-live": "polite" }), rest = el("div");
-  const box = el("input", { type: "search", maxLength: 40, placeholder: "Look for something: dog, puzzle, music…", value: lookingFor, oninput: () => { lookingFor = box.value; find(); } }); box.setAttribute("aria-label", "Look for something on the noticeboard");
+  const box = el("input", { type: "search", maxLength: 40, placeholder: "Look for something: dog, puzzle, music…", value: lookingFor, oninput: () => { lookingFor = box.value; if (lookingFor.trim()) moodFor = ""; find(); } }); box.setAttribute("aria-label", "Look for something on the noticeboard");
+  const moods = el("div", { className: "moods" }, el("p", { id: "moodask" }, "Or say what you are in the mood for:"), el("div", { role: "group" }, MOODS.map(([name]) => el("button", { className: "action plain small", onclick: () => { moodFor = moodFor === name ? "" : name; lookingFor = box.value = ""; find(); } }, name)))); moods.lastChild.setAttribute("aria-labelledby", "moodask");
   const find = () => {
-    const wanted = lookingFor.trim(), found = lookFor(lookingFor); rest.hidden = Boolean(wanted);
+    const wanted = lookingFor.trim(), found = lookFor(lookingFor), mood = !wanted && MOODS.find(([name]) => name === moodFor); rest.hidden = Boolean(wanted || mood);
+    for (const b of moods.querySelectorAll("button")) b.setAttribute("aria-pressed", String(!wanted && b.textContent === moodFor));
+    if (mood) {
+      // Whatever you haven't tried comes first, and whatever is shut comes last.
+      const rank = ([key]) => (shut[key] ? 2 : 0) + (noticed.tried.has(key) ? 1 : 0), list = mood[2].map(anyNotice).sort((a, b) => rank(a) - rank(b)), able = list.filter(([key]) => !shut[key]);
+      return results.replaceChildren(el("p", { className: "quiet" }, mood[1]), ...(able.length > 1 ? [el("button", { className: "action", onclick: () => surprise(able) }, "Choose one for me")] : []), el("div", { className: "cork gap" }, list.map(card)), el("button", { className: "link", onclick: () => { moodFor = ""; find(); moods.querySelector("button").focus(); } }, "Show me everything"));
+    }
     results.replaceChildren(...(!wanted ? [] : found.length ? [el("div", { className: "cork" }, found.map((it, n) => when[it[0]] ? yearly(it, when[it[0]], n) : card(it, n)))] : [el("p", {}, "There is nothing about that on here. Somebody may have taken it down. Try one word, or a shorter one.")]));
   };
   const yearly = (it, date, n) => el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(it[0], it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date));
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
-    box, results, rest);
-  rest.append(...[el("button", { className: "action gap", onclick: surprise }, "Choose for me"), jump,
+    box, moods, results, rest);
+  rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
