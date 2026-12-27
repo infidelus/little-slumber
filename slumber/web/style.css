@@ -1099,3 +1099,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* Skittles */
 .alley { touch-action: none; cursor: crosshair; } .alley:focus-visible { outline: 2px solid var(--brass); } .stances { margin: 8px 0; } .stances button[aria-pressed="true"] { outline: 2px solid var(--brass); }
 .alleyscore { width: 100%; margin: 10px 0; border-collapse: collapse; } .alleyscore th { text-align: left; font-weight: 600; } .alleyscore th, .alleyscore td { padding: 5px 6px; border-bottom: 1px solid var(--enamel-light); } .alleyscore td { width: 13%; text-align: center; } .alleyscore .total { color: var(--brass); font-weight: 700; }
+
+/* Behind the barrels */
+.passageview { position: relative; } .hotspots button { position: absolute; padding: 0; background: none; border: 0; border-radius: 6px; cursor: pointer; } .hotspots button:hover { box-shadow: inset 0 0 0 2px #fff3c480; }
+.passagethings { flex-wrap: wrap; gap: 8px; } .passagethings button[aria-pressed="true"], .passagewheels .plain:focus-visible { outline: 2px solid var(--brass); } .passagewheels { margin: 12px 0; } .passagewheels .plain { min-width: 46px; font: 700 1.2rem system-ui, sans-serif; text-align: center; }

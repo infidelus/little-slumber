@@ -65,3 +65,4 @@
 | ![The milk float that drives itself, and its instructions](milk.jpg) | ![Nine Men’s Morris, on the bench in the church porch](morris.jpg) |
 | ![First footing, with coal, a loaf and a sixpence](firstfoot.jpg) | ![The church window, half mended](window.jpg) |
 | ![Semaphore, from the top of the church tower](flags.jpg) | ![Skittles, in the shed behind the pub](skittles.jpg) |
+| ![The passage behind the barrels](passage.jpg) | |
