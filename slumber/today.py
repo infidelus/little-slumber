@@ -11,7 +11,7 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
@@ -119,6 +119,9 @@ def everything(village):
     if settling.is_open(village):
         n = len(settling.THINGS) - len(settling.ticked(village))
         add(63 if village.minute - village.you["since"] < 3 * DAY else 45, f"There is a list on your doormat, of how things are done here. There {'is one thing' if n == 1 else f'are {words.NUMBERS[n]} things'} left on it.", "Read the list", "you")
+
+    if resolutions.is_open(village) and not village.resolve["now"]["guess"]:
+        add(94, "Six people have made New Year’s resolutions, and pinned them to the door of the hall. One of them won’t last the week.", "Say which", "resolutions")
 
     if bees.is_open(village):
         add(46, ["Something has happened, and nobody has told the bees.", "The bees at the allotments would like to know what is going on. They can tell if you are making it up.", "There is news, and there is a hive that hasn’t heard it."][village.minute // DAY % 3], "Tell the bees", "bees")

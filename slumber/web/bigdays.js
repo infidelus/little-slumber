@@ -9,6 +9,7 @@ function bigDays() {
   const year = Number(state.date.split(" ").pop()), easter = (days) => new Date(Date.parse(state.easter) + days * 864e5).toISOString().slice(0, 10);
   return [
     ["Twelfth Night, at dusk", `${year + 1}-01-05`, 16, "wassail"],
+    ["New Year's Day, with the resolutions going up", `${year + 1}-01-01`, 8.3, "resolutions"],
     ["A winter evening, just before the lights go out", `${year + 1}-02-01`, 18.75, "powercut", "dark"],
     ["Pancake Day, before the race", easter(-47), 10, "pancakes"],
     ["March, with a tune going round", `${year}-03-11`, 10, "tune"],

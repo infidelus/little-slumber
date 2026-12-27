@@ -20,7 +20,7 @@ MORNING, EVENING = 9 * 60, 19 * 60 + 30
 # It has to be late enough for there to be something to do when you get there.
 WAKE = {
     "wassail": (0, 16 * 60), "pancakes": (0, 10 * 60), "eggs": (0, 9 * 60), "jumble": (0, 14 * 60), "maypole": (0, 9 * 60), "bounds": (0, 10 * 60),
-    "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 30), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "lambs": (0, 8 * 60 + 10), "valentines": (0, 8 * 60 + 10), "seaside": (0, 16 * 60),
+    "bestkept": (9, 9 * 60), "sportsday": (0, 13 * 60 + 30), "fete": (0, 12 * 60), "raft": (5, 9 * 60 + 10), "scarecrows": (0, 8 * 60 + 10), "lambs": (0, 8 * 60 + 10), "valentines": (0, 8 * 60 + 10), "resolutions": (0, 8 * 60 + 10), "seaside": (0, 16 * 60),
     "bakeoff": (5, 8 * 60), "callers": (0, 16 * 60), "bonfire": (7, 9 * 60), "football": (0, 10 * 60), "panto": (0, 18 * 60 + 15),
 }
 # Nobody knows when these will be, so you just wake up when it happens.
@@ -33,6 +33,7 @@ WOKE = {
     "raft": "There is a barn door outside the pub, and a sheet of paper for names.", "scarecrows": "There is somebody standing in every garden, and they are not moving.", "seaside": "There is sand in your shoes, and everybody is getting back on the coach. Nearly everybody.",
     "bakeoff": "Somebody has found a recipe, and somebody has spilt something on it.", "callers": "It is Hallowe’en, and that was the doorbell.", "bonfire": "There is a guy outside the shop. He hasn’t got a face yet.",
     "football": "It is Boxing Day, and somebody is pumping up a ball, slowly, after all that dinner.", "panto": "Everybody is going to the hall. Oh yes, they are.",
+    "resolutions": "Somebody is pinning something to the door of the hall, and somebody else is reading it out.",
     "valentines": "The postie is at the door, holding six pink envelopes a long way away.",
     "tin": "Somebody is stood outside with a spade, looking at a watch.",
     "lambs": "You can hear six sheep, all shouting for somebody different.",

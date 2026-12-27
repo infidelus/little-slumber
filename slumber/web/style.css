@@ -1034,3 +1034,11 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* What you are in the mood for */
 .moods p { margin: 12px 0 7px; } .moods [role=group] { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; } .moods .action { margin: 0; }
 .moods [aria-pressed=true], .moods [aria-pressed=true]:hover { background: var(--brass); color: var(--enamel-deep); } .moods + div > .quiet { margin-bottom: 9px; }
+
+/* New Year's resolutions, on the door of the hall */
+.halldoor { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 11px; margin: 12px 0; padding: 16px 12px; background: repeating-linear-gradient(90deg, #3f6b57 0 56px, #355b4a 56px 59px); border: 4px solid #26201c; border-radius: 5px; }
+.promise { position: relative; display: flex; gap: 5px; padding: 13px 8px 9px; color: #2b2622; background: #fbf4e0; box-shadow: 1px 3px 5px #0005; } .promise:nth-child(odd) { transform: rotate(-.8deg); } .promise:nth-child(3n) { transform: rotate(.9deg); }
+.promise::before { content: ""; position: absolute; top: 3px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #c4453a; }
+.promise canvas { flex: none; width: 34px; height: 40px; margin-left: -3px; } .promise > div { flex: 1; min-width: 0; } #content .promise .link, #content .promise a { font-size: 14.5px; line-height: 1.1; color: #6b2e20; }
+.promise q { display: block; margin: 4px 0; font: italic 17.5px/1.15 Fell, Georgia, serif; } .promise i, .promise em { display: block; font-size: 14px; color: #a5311f; } .promise em { color: #3d6690; } .promise.cracked q { text-decoration: line-through 1.6px #a5311f; }
+.backers { display: grid; gap: 4px; margin-top: 6px; } .backers button { padding: 3px 6px; font: inherit; font-size: 14px; color: #2b2622; background: #ece0c0; border: 1px solid #b9a77c; border-radius: 4px; cursor: pointer; } .backers [aria-pressed=true] { color: #fff; background: #3d6690; border-color: #3d6690; } .promise.mine { grid-column: 1 / -1; }

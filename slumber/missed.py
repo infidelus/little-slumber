@@ -24,6 +24,8 @@ LINES = {
               "The farmer did it. One of them was put down as “spare”, and turned out to be a dog."],
     "valentines": ["The postie put them all on the noticeboard, and by lunch they had gone.", "They were all given to the vicar, who was very touched.", "Nobody was in to sort them out, so they went back to the people who sent them, which was worse.",
                    "The postie guessed. Nothing has been quite the same in two of the houses.", "They were left in the bus shelter, and were collected, one at a time, by people whistling."],
+    "resolutions": ["Nobody said who it would be, and afterwards everybody said that they had.", "They all gave up, except for one, who had forgotten about it.", "The door was painted in February, with four of them still on it.",
+                    "They were taken down one at a time, at night, by the people who had put them up.", "Everybody had known all along, and nobody had liked to say."],
     "beast": ["Nobody ever found out what it was.", "It was never seen again, and several people miss it.", "Nobody found out what it was, though eleven people had always known.", "It stopped as soon as somebody bought a camera.", "Nobody ever got to the bottom of it. A saucer of milk was found by the hedge, and it was empty.",
               "It was put down to the light, and then to the cider.", "Nobody found out. A cat has been looking pleased with itself, but they do that.", "The newspaper rang up about it, and by then nobody had seen anything."],
 }

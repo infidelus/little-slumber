@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import bees, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import bees, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -39,6 +39,8 @@ def coming(village):
             found["bestkept"] = (n, _said(day, today))
         if "valentines" not in found and (day.month, day.day) == (2, 14):
             found["valentines"] = (n, _said(day, today))
+        if "resolutions" not in found and ((day.month, day.day) == (1, 1) or n == 0 and resolutions.is_open(village)):
+            found["resolutions"] = (n, _said(day, today) if (day.month, day.day) == (1, 1) else "This week")
         if "lambs" not in found and (day == lambs.muddle(day.year) or n == 0 and lambs.is_open(village)):
             found["lambs"] = (n, _said(day, today) if day == lambs.muddle(day.year) else "This week")
         if "scarecrows" not in found and straw.is_week(day) and (day.weekday() == 0 or n == 0) and not (n == 0 and day.weekday() == 5 and village.minute % 1440 >= straw.JUDGED):
