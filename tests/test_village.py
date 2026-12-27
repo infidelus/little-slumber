@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,120 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class Conkers(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(8, date(2027, 10, 4), warm_up=0)
+        self.v.run((10 * 60 - self.v.minute) % DAY)
+
+    def test_looks_are_a_clue(self):
+        """Small dull flat ones are harder than big shiny round ones, but not always."""
+        good, bad = [], []
+        for seed in range(400):
+            for one in conkers._under_the_tree(SimpleNamespace(seed=seed), 1):
+                self.assertIn(one["hard"], range(1, 6))
+                if (one["size"], one["hole"]) == (0, False) and one["shine"] < 2 and one["shape"] == "flat":
+                    good.append(one["hard"])
+                if one["size"] == 2 and one["shine"] == 2:
+                    bad.append(one["hard"])
+        self.assertGreater(sum(good) / len(good), sum(bad) / len(bad) + 1.5)
+        self.assertGreater(max(bad), min(good))
+
+    def test_names(self):
+        self.assertEqual([conkers.called(n) for n in (0, 1, 8, 11, 18, 20, 21, 80, 100)], ["a none-er", "a one-er", "an eight-er", "an eleven-er", "an eighteen-er", "a twenty-er", "a 21-er", "an 80-er", "a 100-er"])
+
+    def test_a_match(self):
+        v = self.v
+        saved, page = v.dumps(), conkers.page(v)
+        self.assertEqual((v.dumps(), conkers.page(Village.from_dict(json.loads(saved)))), (saved, page))
+        self.assertEqual((page["up"], page["mine"], len(page["found"]), len(page["others"]), page["dips"]), (True, None, 5, 3, 2))
+        self.assertNotIn("hard", json.dumps(page["found"] + page["others"]))
+        who = page["others"][0]["id"]
+        for wrong in (lambda: conkers.take(v, 5), lambda: conkers.take(v, True), lambda: conkers.take(v, "0"), lambda: conkers.dip(v, -1), lambda: conkers.soak(v), lambda: conkers.challenge(v, who), lambda: conkers.hit(v, 50)):
+            with self.assertRaises(ValueError):
+                wrong()
+        self.assertEqual(v.dumps(), saved)
+        conkers.dip(v, 0)
+        conkers.dip(v, 1)
+        for n in (0, 2):
+            with self.assertRaises(ValueError):
+                conkers.dip(v, n)
+        self.assertEqual([one["sinks"] is None for one in conkers.page(v)["found"]], [False, False, True, True, True])
+        conkers.take(v, 0)
+        v.conkers["mine"]["hard"] = 5
+        for wrong in ("nobody", None, 7, [who]):
+            with self.assertRaises(ValueError):
+                conkers.challenge(v, wrong)
+        conkers.challenge(v, who)
+        for wrong in (-1, 101, 50.0, True, "50", None):
+            with self.assertRaises(ValueError):
+                conkers.hit(v, wrong)
+        for wrong in (lambda: conkers.take(v, 1), lambda: conkers.soak(v), lambda: conkers.challenge(v, page["others"][1]["id"])):
+            with self.assertRaises(ValueError):
+                wrong()
+        got = conkers.hit(v, 100)
+        v = Village.from_dict(json.loads(v.dumps()))
+        for _ in range(conkers.ROUNDS):
+            if got["over"]:
+                break
+            self.assertEqual(got["blows"][-1]["theirs"], conkers.page(v)["match"]["whole"])
+            got = conkers.hit(v, 100)
+        self.assertEqual((got["over"], v.conkers["mine"]["score"], conkers.page(v)["match"]), ("won", 1 + page["others"][0]["score"], None))
+        with self.assertRaises(ValueError):                                      # they have gone in
+            conkers.challenge(v, who)
+
+    def test_the_end_of_it(self):
+        """It breaks in the end, or it's time for tea."""
+        ends = collections.Counter()
+        for seed in range(12):
+            v = Village(seed, date(2027, 10, 4), warm_up=0)
+            v.run((10 * 60 - v.minute) % DAY)
+            conkers.take(v, 0)
+            v.conkers["mine"].update(score=7, hard=1 if seed % 2 else 6)
+            conkers.challenge(v, conkers.page(v)["others"][2 if seed % 2 else 0]["id"])
+            for n in range(conkers.ROUNDS):
+                got = conkers.hit(v, 0)
+                if got["over"]:
+                    break
+            ends[got["over"]] += 1
+            self.assertTrue(got["said"])
+            if got["over"] == "lost":
+                self.assertIsNone(conkers.page(v)["mine"])
+                self.assertIn("a piece of string", " ".join(line["text"] for line in v.chronicle))
+        self.assertGreater(ends["lost"], 0)
+        self.assertEqual(ends["won"], 0)
+
+    def test_vinegar(self):
+        """It works, and about one person in four can smell it."""
+        caught = tries = 0
+        for seed in range(14):
+            v = Village(seed, date(2027, 10, 4), warm_up=0)
+            v.run((10 * 60 - v.minute) % DAY)
+            for one in conkers.page(v)["others"]:
+                v.conkers.update(match=None, mine=dict(size=1, shine=1, shape="flat", hard=3, score=0, whole=100, soaked=False, old=False))
+                conkers.soak(v)
+                self.assertEqual(v.conkers["mine"]["hard"], 4)
+                with self.assertRaises(ValueError):
+                    conkers.soak(v)
+                conkers.challenge(v, one["id"])
+                tries, caught = tries + 1, caught + (v.conkers["mine"] is None)
+        self.assertTrue(.08 < caught / tries < .5, (caught, tries))
+
+    def test_the_drawer(self):
+        v = self.v
+        conkers.take(v, 0)
+        v.conkers["mine"].update(hard=4, score=10)
+        v.conkers["best"] = 10
+        v.run(50 * DAY)
+        page = conkers.page(v)
+        self.assertEqual((page["up"], page["season"], page["mine"]["score"]), (False, False, 10))
+        with self.assertRaises(ValueError):
+            conkers.take(v, 1)
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "conkers")["star"])
+        v.run(320 * DAY)
+        self.assertEqual((v.conkers["mine"]["hard"], conkers.page(v)["mine"]["old"], conkers.is_open(v)), (5, True, True))
+        self.assertIn("first conker of the year", " ".join(line["text"] for line in v.chronicle))
+
+
 class YourFrontGarden(unittest.TestCase):
     ALL_YEAR = ["rose", "dahlia", "nerine", "hellebore", "crocus", "tulip"]
 
@@ -8947,7 +9061,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

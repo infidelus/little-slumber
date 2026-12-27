@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import bees, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import bees, conkers, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -70,6 +70,7 @@ def shut(village):
               ("favours", not village.you, "When you live here"),
               ("cottage", not village.you, "When you live here"),
               ("garden", not village.you, "When you live here"),
+              ("conkers", not conkers.is_open(village), "In September" if not conkers.in_season(village.today()) else "Tomorrow, from nine"),
               ("company", not village.you, "When you live here"),
               ("darts", darts._stolen(village) or quiet and not going(darts.current(village)), "Stolen" if darts._stolen(village) else "When somebody is in"))
     return {page: when for page, is_shut, when in checks if is_shut}

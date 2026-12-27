@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play conkers,** from 20 September until the middle of November. Small, dull and flat is better than big and shiny, and a good one sinks. If yours beats a
+  six-er, it gets those six as well, but the cracks don’t mend.
 - **Plant your front garden,** if you live there. There are six spaces, and twelve things that flower when they would in England. Choose six that take turns, and
   there will be something out all year. You can take a bunch round to somebody, too.
 - **Play the guessing game.** Twenty people from the village, on twenty cards. Somebody has chosen one, and so have you. Ask about coats, hats and dogs until
