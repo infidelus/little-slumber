@@ -104,17 +104,20 @@ GitHub also runs these tests on Linux and Windows whenever something changes.
 
 ## Getting a newer version
 
-Stop the village first, with `Ctrl+C`. Then, in the same folder, type:
+On the News page, near the top, press **Look for a newer version**. It asks GitHub, tells you what is new,
+and changes nothing unless you press **Update now**. Then it starts itself again, and the page comes back.
+
+Your villages, and `my_village.py`, stay just as they are. The new version is tried on a copy of your village
+first, and if it doesn't work, you keep the one that you have. The version that you had is kept in a folder
+called `old-version`, and there is a button for going back to it. The village never does any of this by itself.
+
+You can also do it from the terminal. Stop the village first, with `Ctrl+C`. Then, in the same folder, type:
 
 ```bash
 python3 village.py --update
 ```
 
-It fetches the newest version from GitHub. Your villages, and `my_village.py`, stay just as they are,
-and the version that you had is kept in a folder called `old-version`. The village never does this
-by itself.
-
-If it says that it doesn't know what `--update` is, then your copy is from before there was one. Just this once,
+If there is no button yet, do it that way once. If it says that it doesn't know what `--update` is, then your copy is from before there was one. Just this once,
 download the ZIP again, and copy your old `saves` folder into the new one (and `my_village.py` too, if
 you have changed it). Older villages open in newer versions.
 

@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import signal
+import subprocess
 import sys
 import threading
 import urllib.request
@@ -102,6 +103,13 @@ def main():
     for name in ("SIGINT", "SIGTERM", "SIGHUP"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
+    again = []
+
+    def start_again():
+        """The program has been changed over, so stop, and start the new one in the same place."""
+        again.append(True)
+        server.shutdown()
+    keeper.updater.restart = start_again
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -113,7 +121,25 @@ def main():
             keeper.save()
         except OSError as problem:
             sys.exit(f"\nThe village could not be saved ({problem}). It is as it was when it was last saved.")
-        print("\nSaved. The village will carry on without you.")
+        if not again:
+            print("\nSaved. The village will carry on without you.")
+    if again:
+        server.server_close()
+        print("\nThe program has been changed. Starting again...", flush=True)
+        begin_again(["--no-browser", "--port", str(server.server_port), "--save", str(choices.save.resolve())])
+
+
+def begin_again(words):
+    """Turn into a new copy of this program. Whatever was asked for the first time, such as a new village, is not asked for again."""
+    command = [sys.executable, str(Path(__file__).resolve()), *words]
+    if os.name != "nt":
+        os.execv(sys.executable, command)
+    child = subprocess.Popen(command)                                            # Windows can't do that, so wait here until it has finished
+    while True:
+        try:
+            sys.exit(child.wait())
+        except KeyboardInterrupt:
+            continue                                                             # it was meant for the other one
 
 
 def already_open(address, save_file):
@@ -129,14 +155,25 @@ def get_the_newest(address, save_file):
     """Fetch the newest version. Nothing is changed unless all of it has arrived, and it looks right."""
     if already_open(address, save_file):
         sys.exit("Your village is open in another terminal. Stop that one first (Ctrl+C), then try again.")
+    here = Path(__file__).resolve().parent
     print("Asking GitHub for the newest version...")
     try:
-        changed = update.install(Path(__file__).resolve().parent, update.fetch())
+        found = update.look(here)
+        if not found["version"]:
+            return print("You have the newest version already.")
+        print("What is new:" if found["known"] else "The latest things:")
+        for title in found["news"]:
+            print(f"  - {title}")
+        if found["more"]:
+            print(f"  and {found['more']} more")
+        if not update.get(here, found["version"], lambda: save_file.exists() and update.trial(here, save_file)):
+            return print("You have the newest version already.")
     except update.NoGood as problem:
         sys.exit(f"{problem}\nNothing has been changed.")
-    if not changed:
-        return print("You have the newest version already.")
-    print(f"Done. Your villages are just as you left them, and so is my_village.py.\nThe version that you had is in the folder called {update.BEFORE}, in case you want it back.\nStart the village in the usual way, and look for what is new on the noticeboard.")
+    print("Done. Your villages are just as you left them, and so is my_village.py.")
+    if update.can_go_back(here):
+        print(f"The version that you had is in the folder called {update.BEFORE}, in case you want it back.")
+    print("Start the village in the usual way, and look for what is new on the noticeboard.")
 
 
 def add_to_menu():

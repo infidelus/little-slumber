@@ -1,21 +1,36 @@
 """Getting a newer version, without losing the village.
 
-This only ever happens when somebody types "village.py --update". It fetches the ZIP from GitHub, has a look at it,
-and changes the program over. The saves folder and my_village.py stay exactly where they are. The version that you had
-is put in a folder called old-version, in case the new one is no good.
+It only ever happens when somebody asks for it, either on the page called "A newer version" or by typing
+"village.py --update". It looks at GitHub, says what is new, and changes the program over. The saves folder and
+my_village.py stay exactly where they are. The version that you had is put in a folder called old-version, and there is
+a button for going back to it.
+
+A copy that came from git is brought up to date by git instead. Nothing here is asked for until a button is pressed.
 """
 
 import io
+import json
+import os
+import re
 import shutil
 import stat
+import subprocess
+import sys
+import threading
+import traceback
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-NEWEST = "https://github.com/infidelus/little-slumber/archive/refs/heads/main.zip"
+HOME = "infidelus/little-slumber"
+NEWEST = f"https://github.com/{HOME}/archive/refs/heads/main.zip"
+ONE = f"https://github.com/{HOME}/archive/{{0}}.zip"
+CHANGES = f"https://api.github.com/repos/{HOME}/commits?sha=main&per_page=100"
+PASSED = f"https://api.github.com/repos/{HOME}/actions/runs?branch=main&status=success&per_page=1"
 BIGGEST = 300 * 1024 * 1024
 YOURS = {"saves", "my_village.py"}               # these belong to whoever lives here
 BEFORE, AFTER = "old-version", "new-version"     # the folders that it uses. The second is only there for a moment
+MOST_NEWS = 12                                   # things to say about what is new
 NEEDED = {"village.py", "slumber/sim.py", "slumber/server.py", "slumber/web/index.html"}
 
 
@@ -100,3 +115,203 @@ def install(here, data):
     finally:
         shutil.rmtree(new, ignore_errors=True)
     return True
+
+
+# -- what is new ------------------------------------------------------------------
+def version(here):
+    """Which one this is, and the day it was made. GitHub writes that in the file when it makes the ZIP. Otherwise nobody knows."""
+    try:
+        found = re.match(r"([0-9a-f]{40}) (\d{4}-\d\d-\d\d)", (Path(here) / "slumber" / "version.txt").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        found = None
+    return found.groups() if found else ("", "")
+
+
+def _titles(messages):
+    """The first line of each, newest first, and how many there wasn't room for."""
+    titles = [message.strip().split("\n")[0][:140] for message in messages if message.strip()]
+    return dict(news=titles[:MOST_NEWS], more=max(0, len(titles) - MOST_NEWS))
+
+
+def look(here):
+    """What there is to be had: dict(version, news, more). There is no version if this is the newest already."""
+    if from_git(here):
+        _git(here, "fetch", "--quiet")
+        newest = _git(here, "rev-parse", "@{upstream}").strip()
+        news = _git(here, "log", "--format=%s", f"-{100}", "HEAD..@{upstream}").splitlines()
+        return dict(version=newest if news else "", known=True, **_titles(news))
+    try:
+        changes = [(one["sha"], one["commit"]["message"]) for one in json.loads(fetch(CHANGES))]
+        order = [sha for sha, _ in changes]
+        if not order or not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in order) or not all(isinstance(message, str) for _, message in changes):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        raise NoGood("GitHub said something that didn't make sense. Try again later.") from None
+    try:                                         # the newest one may still be having its tests run, and might not pass
+        good = json.loads(fetch(PASSED))["workflow_runs"][0]["head_sha"]
+    except (NoGood, ValueError, KeyError, TypeError, IndexError):
+        good = order[0]
+    at, mine = order.index(good) if good in order else 0, version(here)[0]
+    if mine in order and order.index(mine) <= at:
+        return dict(version="", known=True, news=[], more=0)
+    new = changes[at:order.index(mine)] if mine in order else changes[at:at + 6]
+    return dict(version=order[at], known=mine in order, **_titles([message for _, message in new]))
+
+
+# -- a copy that came from git ---------------------------------------------------------
+def from_git(here):
+    return (Path(here) / ".git").exists()
+
+
+def _git(here, *words):
+    quiet = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMode=yes", LC_ALL="C")
+    try:
+        done = subprocess.run(["git", *words], cwd=str(here), env=quiet, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
+    except FileNotFoundError:
+        raise NoGood("This copy came from git, and git isn't on this computer any more.") from None
+    except (OSError, subprocess.TimeoutExpired):
+        raise NoGood("Git isn't answering. Is this computer online?") from None
+    if done.returncode:
+        why = done.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise NoGood(f"Git wouldn't do it ({why[0][:200] if why else 'and would not say why'}).")
+    return done.stdout.decode("utf-8", "replace")
+
+
+# -- changing over, and changing back ---------------------------------------------------
+def get(here, which, try_it=lambda: None):
+    """Change to this one, and try it. If it doesn't work, change back. Returns False if it was the same all along."""
+    here = Path(here)
+    if from_git(here):
+        was = _git(here, "rev-parse", "HEAD").strip()
+        _git(here, "merge", "--ff-only", "--quiet", which)
+        undo = lambda: _git(here, "reset", "--keep", "--quiet", was)
+    else:
+        if not install(here, fetch(ONE.format(which))):
+            return False
+
+        def undo():
+            _swap(here)
+            shutil.rmtree(here / BEFORE, ignore_errors=True)                     # that is the one that didn't work
+    _or_else(try_it, undo)
+    return True
+
+
+def _or_else(try_it, undo):
+    try:
+        try_it()
+    except NoGood:
+        undo()
+        raise
+
+
+def can_go_back(here):
+    old = Path(here) / BEFORE
+    return not from_git(here) and all((old / name).is_file() for name in NEEDED)
+
+
+def go_back(here, try_it=lambda: None):
+    """Change places with the version in old-version. So doing it twice does nothing, slowly."""
+    here = Path(here)
+    if not can_go_back(here):
+        raise NoGood("There isn't an older version to go back to.")
+    _swap(here)
+    _or_else(try_it, lambda: _swap(here))
+
+
+def _swap(here):
+    """Change what is in old-version with what is here, whatever it is."""
+    old, aside, done = here / BEFORE, here / AFTER, []
+    try:
+        shutil.rmtree(aside, ignore_errors=True)
+        aside.mkdir()
+        for top in sorted(path.name for path in old.iterdir() if path.name not in YOURS):
+            if (here / top).exists():
+                (here / top).rename(aside / top)
+                done.append((aside / top, here / top))
+            (old / top).rename(here / top)
+            done.append((here / top, old / top))
+        for path in list(old.iterdir()):         # there shouldn't be anything, but it might be somebody's
+            path.rename(aside / path.name)
+            done.append((aside / path.name, path))
+        old.rmdir()
+        aside.rename(old)
+    except OSError as problem:
+        old.mkdir(exist_ok=True)
+        for now, was in reversed(done):
+            now.rename(was)
+        raise NoGood(f"This computer wouldn't let the files be changed ({problem}). Everything has been put back.") from None
+
+
+TRIAL = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import slumber.server
+from slumber.sim import Village
+with open(sys.argv[2], encoding="utf-8") as file:
+    village = Village.from_dict(json.load(file)["village"])
+village.run(1440)
+json.dumps(village.to_dict())
+"""
+
+
+def trial(here, save_file):
+    """See whether what is in the folder now can open this village, and get through a day of it. Nothing is saved."""
+    try:
+        done = subprocess.run([sys.executable, "-c", TRIAL, str(here), str(Path(save_file).resolve())], cwd=str(here), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+    except (OSError, subprocess.TimeoutExpired):
+        done = None
+    if not done or done.returncode:
+        raise NoGood("That version couldn't open your village, so you still have the one that you had.")
+
+
+class Updater:
+    """Does it in the background, so that the page can ask how it is getting on. The village carries on meanwhile."""
+
+    def __init__(self, here, save_file, save):
+        self.here, self.save_file, self.save = Path(here), save_file, save
+        self.restart = None                      # what to call when it is time to start again. village.py sets this
+        self.doing = self.said = ""
+        self.found = None
+        self.started = f"{os.getpid()} {id(self)} {os.urandom(4).hex()}"       # so that the page can tell when it has been changed over
+        self.lock = threading.Lock()
+
+    def page(self):
+        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=version(self.here)[1], back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
+
+    def begin(self, do, which=""):
+        """Look for a newer version, get the one that was found, or go back to the one before."""
+        if do not in ("look", "get", "back"):
+            raise KeyError(do)
+        if do != "look" and not self.restart:
+            raise ValueError("this village can’t start itself again, so you will have to do it from the terminal")
+        if do == "get" and (type(which) is not str or not self.found or not which or which != self.found["version"]):
+            raise ValueError("have a look first, to see what there is")
+        with self.lock:
+            if self.doing:
+                raise ValueError("one thing at a time")
+            self.doing, self.said = do, ""
+        worker = threading.Thread(target=self._work, args=(do, which), daemon=True)
+        worker.start()
+        return worker
+
+    def _work(self, do, which):
+        try:
+            if do == "look":
+                self.found = look(self.here)
+            else:
+                self.save()
+                try_it = lambda: trial(self.here, self.save_file)
+                if do == "get" and not get(self.here, which, try_it):
+                    self.found = dict(version="", known=True, news=[], more=0)
+                else:
+                    if do == "back":
+                        go_back(self.here, try_it)
+                    self.doing = "restart"
+                    return self.restart()
+        except NoGood as problem:
+            self.said = str(problem)
+            self.found = None                    # there may be a better one by the time that anybody looks again
+        except Exception:
+            traceback.print_exc()
+            self.said = "Something went wrong, and the details are in the terminal."
+        self.doing = ""

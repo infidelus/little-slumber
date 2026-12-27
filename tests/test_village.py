@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import shutil
 import random
 import subprocess
 import sys
@@ -6468,6 +6469,173 @@ class ANewerVersion(unittest.TestCase):
                     break
             self.assertEqual(self.everything(), before, stuck)
         self.assertGreater(stuck, 4)
+
+    def github(self, order, good=None, files=None):
+        """Something that answers like GitHub. The newest is first."""
+        def fetch(address=update.NEWEST):
+            if address == update.CHANGES:
+                return json.dumps([dict(sha=sha, commit=dict(message=f"Change {sha[0]}\n\nMore about it")) for sha in order]).encode()
+            if address == update.PASSED:
+                if good is None:
+                    raise update.NoGood("too many questions")
+                return json.dumps(dict(workflow_runs=[dict(head_sha=good)])).encode()
+            self.asked = address
+            return self.zipped(files)
+        return mock.patch.object(update, "fetch", fetch)
+
+    def is_now(self, sha):
+        (self.here / "slumber" / "version.txt").write_text(f"{sha} 2026-12-01\n")
+
+    def test_looking(self):
+        a, b, c, d = (letter * 40 for letter in "abcd")
+        before = self.everything()
+        with self.github([a, b, c]):
+            found = update.look(self.here)                                       # nobody knows how old this one is
+            self.assertEqual((found["version"], found["known"], found["news"]), (a, False, ["Change a", "Change b", "Change c"]))
+            self.assertEqual(self.everything(), before)
+            self.is_now(c)
+            self.assertEqual(update.look(self.here), dict(version=a, known=True, news=["Change a", "Change b"], more=0))
+            self.is_now(a)
+            self.assertEqual(update.look(self.here)["version"], "")
+        with self.github([a, b, c, d], good=b):                                  # the newest hasn't been tested yet
+            self.assertEqual(update.look(self.here)["version"], "")
+            self.is_now(b)
+            self.assertEqual(update.look(self.here)["version"], "")
+            self.is_now(d)
+            self.assertEqual((update.look(self.here)["version"], update.look(self.here)["news"]), (b, ["Change b", "Change c"]))
+        for odd in (b"[]", b"{}", b"<html>", b'[{"sha": "../../x", "commit": {"message": "x"}}]', b'[{"sha": 4}]'):
+            with mock.patch.object(update, "fetch", lambda address, odd=odd: odd), self.assertRaises(update.NoGood):
+                update.look(self.here)
+        self.assertEqual(update.version(Path(update.__file__).parent.parent)[0][:1] in "0123456789abcdef", True)
+
+    def test_there_and_back(self):
+        before, a = self.everything(), "a" * 40
+        self.assertFalse(update.can_go_back(self.here))
+        with self.assertRaises(update.NoGood):
+            update.go_back(self.here)
+        (self.here / "slumber" / "server.py").write_text("")
+        (self.here / "slumber" / "web").mkdir()
+        (self.here / "slumber" / "web" / "index.html").write_text("<p>Old")
+        before = self.everything()
+
+        def doesnt_work():
+            raise update.NoGood("no")
+        with self.github([a]):
+            with self.assertRaises(update.NoGood):
+                update.get(self.here, a, doesnt_work)
+            left = self.everything()
+            self.assertEqual({name: text for name, text in left.items() if name in before}, before)
+            self.assertFalse((self.here / "old-version").exists())
+            self.assertTrue(update.get(self.here, a))
+        self.assertIn(a, self.asked)
+        after = self.everything()
+        self.assertTrue(update.can_go_back(self.here))
+        with self.assertRaises(update.NoGood):
+            update.go_back(self.here, doesnt_work)
+        self.assertEqual(self.everything(), after)
+        update.go_back(self.here)
+        now = self.everything()
+        self.assertEqual({name: now[name] for name in before}, before)
+        self.assertEqual(now["old-version/village.py"], "print('new')\n")
+        update.go_back(self.here)
+        self.assertEqual(self.everything(), after)
+
+    def test_going_back_gets_stuck(self):
+        with self.github(["a" * 40]):
+            update.get(self.here, "a" * 40)
+        for name in update.NEEDED:
+            (self.here / "old-version" / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.here / "old-version" / name).write_text("old")
+        before, rename = self.everything(), Path.rename
+        for stuck in range(1, 20):
+            tries = itertools.count(1)
+
+            def sticky(path, to, stuck=stuck, tries=tries):
+                if next(tries) == stuck:
+                    raise PermissionError("somebody is using it")
+                return rename(path, to)
+            with mock.patch.object(Path, "rename", sticky):
+                try:
+                    update.go_back(self.here)
+                except update.NoGood:
+                    pass
+                else:
+                    break
+            shutil.rmtree(self.here / "new-version", ignore_errors=True)
+            self.assertEqual(self.everything(), before, stuck)
+        self.assertGreater(stuck, 4)
+
+    def test_nothing_happens_without_asking(self):
+        saved, started = [], []
+        one = update.Updater(self.here, self.here / "saves" / "village.json", lambda: saved.append(1))
+        a = "a" * 40
+        with mock.patch.object(update, "fetch", side_effect=AssertionError("nobody asked")):
+            self.assertEqual((one.page()["found"], one.page()["doing"], one.page()["able"]), (None, "", False))
+            for do, which in (("get", a), ("get", ""), ("back", "")):
+                with self.assertRaises(ValueError):                              # it can't start itself again yet
+                    one.begin(do, which)
+            one.restart = lambda: started.append(1)
+            for which in (a, "", None, 3, ["x"]):
+                with self.assertRaises(ValueError):                              # and nobody has looked
+                    one.begin("get", which)
+            with self.assertRaises(KeyError):
+                one.begin("everything")
+        before = self.everything()
+        with self.github([a]):
+            one.begin("look").join()
+            self.assertEqual((one.page()["found"]["version"], one.page()["doing"], self.everything()), (a, "", before))
+            with self.assertRaises(ValueError):
+                one.begin("get", "b" * 40)
+            one.begin("get", a).join()                                           # the new one here is only pretending, so it can't open a village
+        self.assertIn("couldn't open", one.page()["said"])
+        self.assertEqual((one.page()["doing"], started, saved, self.everything()["village.py"]), ("", [], [1], before["village.py"]))
+        self.assertIsNone(one.page()["found"])                                   # so it has to look again, in case there is a better one
+        with self.github([a]), mock.patch.object(update, "trial", lambda *_: None):
+            one.begin("look").join()
+            one.begin("get", a).join()
+        self.assertEqual((one.page()["doing"], started, self.everything()["village.py"]), ("restart", [1], "print('new')\n"))
+        with self.assertRaises(ValueError):
+            one.begin("look")                                                    # it's busy
+
+    def test_the_trial(self):
+        here, save = Path(update.__file__).resolve().parent.parent, self.here / "saves" / "village.json"
+        save.write_text(json.dumps(dict(saved_at=0, village=Village(3, date(2027, 3, 1), warm_up=0).to_dict())))
+        before = save.read_bytes()
+        update.trial(here, save)
+        self.assertEqual(save.read_bytes(), before)
+        save.write_text(json.dumps(dict(saved_at=0, village=dict(version=-1))))
+        with self.assertRaises(update.NoGood):
+            update.trial(here, save)
+
+    @unittest.skipUnless(shutil.which("git"), "there is no git here")
+    def test_a_copy_from_git(self):
+        def git(where, *words):
+            return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *words], cwd=where, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        far, near = self.here / "far", self.here / "near"
+        far.mkdir()
+        git(far, "init", "-q")
+        (far / "village.py").write_text("old")
+        git(far, "add", ".")
+        git(far, "commit", "-q", "-m", "First")
+        git(self.here, "clone", "-q", str(far), str(near))
+        self.assertEqual(update.look(near)["version"], "")
+        (far / "village.py").write_text("new")
+        git(far, "commit", "-q", "-a", "-m", "A snail\n\nIt is slow")
+        found = update.look(near)
+        self.assertEqual((found["news"], (near / "village.py").read_text()), (["A snail"], "old"))
+
+        def doesnt_work():
+            raise update.NoGood("no")
+        with self.assertRaises(update.NoGood):
+            update.get(near, found["version"], doesnt_work)
+        self.assertEqual((near / "village.py").read_text(), "old")
+        (near / "village.py").write_text("mine")                                 # it won't tread on what somebody has written
+        with self.assertRaises(update.NoGood):
+            update.get(near, found["version"])
+        self.assertEqual((near / "village.py").read_text(), "mine")
+        (near / "village.py").write_text("old")
+        self.assertTrue(update.get(near, found["version"]))
+        self.assertEqual(((near / "village.py").read_text(), update.can_go_back(near)), ("new", False))
 
     def test_no_answer(self):
         with self.assertRaisesRegex(update.NoGood, "online"):

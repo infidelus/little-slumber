@@ -40,7 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
-| `slumber/update.py` | Fetches the newest version, and keeps its hands off your village |
+| `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
 | `slumber/firstfoot.py` | New Year’s Eve: six doorsteps, and who ought to be first over each |
 | `slumber/morris.py` | Nine Men’s Morris: the rules, how well people play it, and nobody |
 | `slumber/milk.py` | The milk float: twelve rounds, and a very small Python that is safe to let anybody write |
