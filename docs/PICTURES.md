@@ -60,3 +60,4 @@
 | ![Your own front room](cottage.jpg) | ![Somebody to tea](company.jpg) |
 | ![Telling the bees](bees.jpg) | ![New Year’s resolutions, on the door of the hall](resolutions.jpg) |
 | ![Six ways of telling whether it will rain](forecast.jpg) | ![The snail race, with slime](snails.jpg) |
+| ![The I-Spy book, with two things in it already](ispy.jpg) | |

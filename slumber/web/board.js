@@ -13,6 +13,7 @@ const NOTICES = [
     ["crossword", "The crossword", "A new one every week, and some of it is about the village.", () => drawCrossword()],
   ]],
   ["Out of doors", [
+    ["spy", "The I-Spy book", "Six things to find on the map this week. Click when you see one.", () => drawSpy()],
     ["fog", "Lost in the fog", "Three strangers, and two feet of village. You will have to go by ear.", () => drawFog()],
     ["stars", "The night sky", "Join up the stars, and earn the telescope.", () => drawStars()],
     ["treasure", "The treasure map", "It was behind a picture in the museum. You will need a spade.", () => drawTreasure()],
@@ -114,17 +115,17 @@ const ANNUALS = [
 ];
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
-  ["Something quick", "None of these will take you five minutes.", ["snails", "forecast", "bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
+  ["Something quick", "None of these will take you five minutes.", ["spy", "snails", "forecast", "bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
   ["A good puzzle", "You may want a pencil.", ["forecast", "crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
   ["Somebody to play", "They are all in the pub, and one or two of them can’t count.", ["dominoes", "crib", "hapenny", "darts"]],
   ["Making something", "It stays made.", ["cottage", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
   ["Other people’s business", "It is only taking an interest.", ["diaries", "listening", "company", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
   ["Something to listen to", "You will want the sound on.", ["wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
-  ["Hardly anything at all", "Sit down. It will all go on without you.", ["nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
+  ["Hardly anything at all", "Sit down. It will all go on without you.", ["spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
 ];
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
-  snails: "racing bet animals gambling", forecast: "weather forecast umbrella sun", resolutions: "january new year promise bet", bees: "honey hive beehive swarm jar", company: "invite guest visitor cake friend friends", cottage: "house home decorate furniture room paint rug colour", you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
+  spy: "eye spy find map look search", snails: "racing bet animals gambling", forecast: "weather forecast umbrella sun", resolutions: "january new year promise bet", bees: "honey hive beehive swarm jar", company: "invite guest visitor cake friend friends", cottage: "house home decorate furniture room paint rug colour", you: "list doormat talk settle live join resident house home character player dog pet", favours: "errands jobs help door", nap: "sleep skip time wait faster", dreams: "sleep", knitting: "wool jumper", crossword: "puzzle words", exchange: "telephone phone switchboard calls", marking: "school spelling teacher children", counter: "shop shopkeeper", desk: "newspaper gazette editor",
   leaks: "rain drips music", council: "vote build politics", supper: "dinner seating table", breakfast: "marriage cake speech", band: "music tune compose", bells: "church ringing", drawing: "art picture portrait paint", quiz: "questions trivia", railway: "trains puzzle", fog: "sound hearing", stars: "telescope constellations astronomy sky moon planets", treasure: "dig spade",
   asking: "directions drivers car lost", kite: "wind fly", sheep: "dog farm", walling: "stones puzzle", marsh: "bog minesweeper", chorus: "birds song", ride: "bus memory", tin: "time capsule bury", mole: "dig green", sweeping: "autumn hedgehog broom", rainbow: "gold weather", washing: "clothes laundry", sticks: "bridge river race", fishing: "river fish", allotments: "garden vegetables grow",
   darts: "game", hapenny: "game coins halfpenny shove", dominoes: "game", crib: "cards game cribbage", jigsaw: "puzzle", wireless: "radio", horoscope: "fortune zodiac", hopes: "wishes church", letters: "mail write", listening: "gossip eavesdrop", diaries: "secrets", museum: "history", churchyard: "graves ghosts headstones", visits: "friend share twin", traffic: "bus times",
@@ -137,7 +138,7 @@ function lookFor(text) {
     .filter(([, , all]) => words.every(w => all.includes(` ${w}`))).sort((a, b) => words.every(w => b[1].includes(` ${w}`)) - words.every(w => a[1].includes(` ${w}`))).map(([n]) => n);
 }
 const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `.replace(/^ +$/, "");
-const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4) }; } catch { return { tried: new Set(), lately: [] }; } })();
+const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4), visits: was.visits || {} }; } catch { return { tried: new Set(), lately: [], visits: {} }; } })();
 let fromTheBoard = false;          // which way Back goes
 
 const everyNotice = () => NOTICES.flatMap(([, list]) => list), notTried = () => everyNotice().filter(([key]) => !noticed.tried.has(key));
@@ -148,8 +149,9 @@ const noticeName = ([key, name]) => key === "you" && state.you ? "Your life here
 /* Called whenever a page is open. Nothing leaves your own browser. */
 function beenTo(key) {
   if (!anyNotice(key) || noticed.lately[0] === key && noticed.tried.has(key)) return;
+  if (noticed.lately[0] !== key) noticed.visits[key] = (noticed.visits[key] || 0) + 1;
   noticed.tried.add(key); noticed.lately = [key, ...noticed.lately.filter(k => k !== key)].slice(0, 4);
-  try { localStorage.setItem("noticeboard", JSON.stringify({ tried: [...noticed.tried], lately: noticed.lately })); } catch { /* it will have to rely on its memory */ }
+  try { localStorage.setItem("noticeboard", JSON.stringify({ tried: [...noticed.tried], lately: noticed.lately, visits: noticed.visits })); } catch { /* it will have to rely on its memory */ }
 }
 setInterval(() => { if (!chosen) { beenTo(tab); temptation(tab); } }, 1000);
 
@@ -174,6 +176,8 @@ async function drawBoard(back = false) {
   // Something that can be done this minute, and that you haven't done before if there is any of that left.
   const surprise = (among) => { const open = among, fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
   const starters = everyNotice().length - left < 4 ? FIRST.filter(key => !shut[key] && !noticed.tried.has(key)).slice(0, 4).map(anyNotice) : [];
+  // Three times is a habit.
+  const habits = everyNotice().filter(([key]) => (noticed.visits[key] || 0) > 2).sort((a, b) => noticed.visits[b[0]] - noticed.visits[a[0]]).slice(0, 4);
   const section = (title, ...rest) => { const head = el("h3", { tabIndex: -1 }, title); sections.push([title, head]); return [head, ...rest]; };
   const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
   const when = Object.fromEntries(coming.map(({ key, date }) => [key, date])), results = el("div", { "aria-live": "polite" }), rest = el("div");
@@ -194,9 +198,10 @@ async function drawBoard(back = false) {
     box, moods, results, rest);
   rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
+    habits.length ? section("What you keep coming back to", el("div", { className: "cork" }, habits.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
     coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); find();
-  jump.append(...sections.filter(([title]) => !/^Good|^Only/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
+  jump.append(...sections.filter(([title]) => !/^Good|^Only|^What/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }

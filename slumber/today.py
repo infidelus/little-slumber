@@ -11,13 +11,13 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import forecast, snails, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import forecast, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "bees", "forecast", "snails", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "bees", "forecast", "snails", "spy", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -122,6 +122,10 @@ def everything(village):
 
     if resolutions.is_open(village) and not village.resolve["now"]["guess"]:
         add(94, "Six people have made New Year’s resolutions, and pinned them to the door of the hall. One of them won’t last the week.", "Say which", "resolutions")
+
+    if spy.is_open(village):
+        left = sum(not one["got"] for one in village.spying["page"])
+        add(40, "There is a new page in the I-Spy book, with six things on it to look for." if left == len(village.spying["page"]) else f"There {'is one thing' if left == 1 else f'are {left} things'} still to find in the I-Spy book.", "Open the book", "spy")
 
     if snails.is_open(village):
         add(46, ["Six snails are waiting on a damp cloth. One of them has started without the others.", "The snails are on the table outside the pub, and somebody has to say go.", "There is a snail race today. It will be over by lunch, or by tea."][village.minute // DAY % 3], "Back a snail", "snails")
