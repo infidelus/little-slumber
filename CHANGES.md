@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.2 (27 December 2026)
+
+- A copy that came from git is only offered versions that have passed their tests, the same as one from the ZIP.
+- The page for updating says what is new in the version that you have.
+
 ## 1.1 (27 December 2026)
 
 - Versions have numbers. The number is on the News page, and in the terminal when the village starts.

@@ -6520,6 +6520,9 @@ class ANewerVersion(unittest.TestCase):
         self.assertEqual(numbers[0], slumber.VERSION, "CHANGES.md has to say what is in this version")
         self.assertEqual(numbers, sorted(set(numbers), key=lambda one: [int(part) for part in one.split(".")], reverse=True))
         self.assertEqual(update.number("nothing"), "")
+        self.assertTrue(update.whats_in(root))
+        self.assertTrue(all(line[-1] == "." and "*" not in line and "\n" not in line for line in update.whats_in(root)))
+        self.assertEqual(update.whats_in(self.here), [])
         said = update.about(self.here)
         self.assertTrue(said.startswith(f"Little Slumber {slumber.VERSION}, from the ZIP. Python 3."), said)
         self.is_now("abcdef0" + "1" * 33)
@@ -6681,6 +6684,24 @@ class ANewerVersion(unittest.TestCase):
                 time.sleep(0.5)
 
     @unittest.skipUnless(shutil.which("git"), "there is no git here")
+    def test_git_waits_for_the_tests(self):
+        def git(where, *words):
+            return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *words], cwd=where, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode().strip()
+        far, near, made = self.here / "far", self.here / "near", []
+        far.mkdir()
+        git(far, "init", "-q")
+        for name in ("First", "Second", "Third", "Fourth"):
+            git(far, "commit", "-q", "--allow-empty", "-m", name)
+            made.append(git(far, "rev-parse", "HEAD"))
+        git(self.here, "clone", "-q", str(far), str(near))
+        git(near, "reset", "-q", "--hard", made[1])
+        for good, version, news in ((made[3], made[3], ["Fourth", "Third"]), (made[2], made[2], ["Third"]), (made[1], "", []), (made[0], "", []), (None, made[3], ["Fourth", "Third"]), ("f" * 40, made[3], ["Fourth", "Third"]), ("--output=x", made[3], ["Fourth", "Third"])):
+            with self.github(["a" * 40], good=good):
+                found = update.look(near)
+            self.assertEqual((found["version"], found["news"]), (version, news), good)
+
+    @unittest.skipUnless(shutil.which("git"), "there is no git here")
+    @mock.patch.object(update, "_passed", lambda: "")
     def test_a_copy_from_git(self):
         def git(where, *words):
             return subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *words], cwd=where, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)

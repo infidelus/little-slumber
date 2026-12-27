@@ -164,13 +164,43 @@ def _titles(messages):
     return dict(news=titles[:MOST_NEWS], more=max(0, len(titles) - MOST_NEWS))
 
 
+def _passed():
+    """The last one that passed all of its tests, if GitHub will say. The newest one may still be having them run, and might not pass."""
+    try:
+        good = json.loads(fetch(PASSED))["workflow_runs"][0]["head_sha"]
+        return good if re.fullmatch("[0-9a-f]{40}", good) else ""
+    except (NoGood, ValueError, KeyError, TypeError, IndexError):
+        return ""
+
+
+def _has(here, which):
+    """Whether a copy from git has got this one in it already."""
+    try:
+        return bool(which) and _git(here, "merge-base", "--is-ancestor", which, "HEAD") == ""
+    except NoGood:
+        return False
+
+
+def whats_in(here):
+    """What CHANGES.md says about the version that this is."""
+    try:
+        text = (Path(here) / "CHANGES.md").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return []
+    part = re.search(rf"^## {re.escape(VERSION)} .*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return [" ".join(re.sub(r"[*`]", "", line).split()) for line in re.split(r"^- ", part.group(1), flags=re.M)[1:]] if part else []
+
+
 def look(here):
     """What there is to be had: dict(version, news, more). There is no version if this is the newest already."""
     if from_git(here):
         _git(here, "fetch", "--quiet")
-        newest = _git(here, "rev-parse", "@{upstream}").strip()
-        news = _git(here, "log", "--format=%s", f"-{100}", "HEAD..@{upstream}").splitlines()
-        return dict(version=newest if news else "", number=_number_of(here, newest) if news else "", known=True, **_titles(news))
+        newer, good = _git(here, "rev-list", "HEAD..@{upstream}").split(), _passed()
+        newest = good if good in newer else newer[0] if newer else ""
+        if newest and newest != good and _has(here, good):                       # this one has passed, and whatever comes after it hasn't yet
+            newest = ""
+        news = _git(here, "log", "--format=%s", f"HEAD..{newest}").splitlines() if newest else []
+        return dict(version=newest, number=_number_of(here, newest) if newest else "", known=True, **_titles(news))
     try:
         changes = [(one["sha"], one["commit"]["message"]) for one in json.loads(fetch(CHANGES))]
         order = [sha for sha, _ in changes]
@@ -178,10 +208,7 @@ def look(here):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         raise NoGood("GitHub said something that didn't make sense. Try again later.") from None
-    try:                                         # the newest one may still be having its tests run, and might not pass
-        good = json.loads(fetch(PASSED))["workflow_runs"][0]["head_sha"]
-    except (NoGood, ValueError, KeyError, TypeError, IndexError):
-        good = order[0]
+    good = _passed()
     at, mine = order.index(good) if good in order else 0, version(here)[0]
     if mine in order and order.index(mine) <= at:
         return dict(version="", number="", known=True, news=[], more=0)
@@ -305,10 +332,10 @@ class Updater:
         self.found = None
         self.started = f"{os.getpid()} {id(self)} {os.urandom(4).hex()}"       # so that the page can tell when it has been changed over
         self.lock = threading.Lock()
-        self.about, self.made = about(self.here), version(self.here)[1]          # it can't change without starting again
+        self.about, self.made, self.whats_in = about(self.here), version(self.here)[1], whats_in(self.here)          # it can't change without starting again
 
     def page(self):
-        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=self.made, number=VERSION, about=self.about, back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
+        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=self.made, number=VERSION, about=self.about, whats_in=self.whats_in, back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
 
     def begin(self, do, which=""):
         """Look for a newer version, get the one that was found, or go back to the one before."""
