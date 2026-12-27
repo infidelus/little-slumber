@@ -58,3 +58,4 @@
 | ![Shove ha’penny, in the pub](hapenny.jpg) | ![The news books, being marked](marking.jpg) |
 | ![The telephone exchange](exchange.jpg) | ![The list on your doormat, when you have just moved in](settling.jpg) |
 | ![Your own front room](cottage.jpg) | ![Somebody to tea](company.jpg) |
+| ![Telling the bees](bees.jpg) | |

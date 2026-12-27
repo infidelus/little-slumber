@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,76 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TellingTheBees(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(4, date(2027, 5, 3), warm_up=6)
+        self.v.run((8 * 60 - self.v.minute) % DAY)
+
+    def test_one_of_them_is_true(self):
+        """And the truth can be found in the news, and the other two can't."""
+        v, days = self.v, 0
+        for day in range(20):
+            if bees.is_open(v):
+                days += 1
+                news = v.bees["news"]
+                self.assertEqual([one["true"] for one in news].count(True), 1)
+                self.assertEqual(len({one["text"] for one in news}), 3)
+                for one in news:
+                    self.assertEqual(any(line["text"].startswith(one["text"]) for line in v.chronicle), one["true"], one)
+                    self.assertTrue(one["true"] or one["blamed"] in one["text"] and any(line["text"].startswith(one["real"]) for line in v.chronicle))
+                self.assertNotIn("true", json.dumps(bees.page(v)["news"]))      # not until you have said something
+                bees.tell(v, 0)
+            v.run(DAY)
+        self.assertGreater(days, 14)
+
+    def test_a_jar_of_honey(self):
+        v = self.v
+        saved = v.dumps()
+        self.assertEqual(bees.page(v), bees.page(Village.from_dict(json.loads(saved))))
+        self.assertEqual(v.dumps(), saved)
+        told = []
+        for day in range(30):
+            if bees.is_open(v):
+                told.append(v.bees["line"])
+                n = [one["true"] for one in v.bees["news"]].index(True)
+                self.assertTrue(bees.tell(v, n))
+                self.assertTrue(bees.page(v)["sort"])
+                with self.assertRaises(ValueError):
+                    bees.tell(v, n)
+            if v.bees["made"]:
+                break
+            v.run(DAY)
+        page = bees.page(v)
+        self.assertEqual((page["made"], page["spoons"], len(page["jars"]), v.bees["star"], page["filled"]), (1, [], 1, True, True))
+        self.assertEqual(len(told), len(set(told)))                              # nobody tells them the same thing twice
+        self.assertEqual(len(page["jars"][0]["spoons"]), bees.JAR)
+
+    def test_a_lie(self):
+        v = self.v
+        n = [one["true"] for one in v.bees["news"]].index(False)
+        self.assertIn(v.bees["news"][n]["blamed"], bees.tell(v, n))
+        page = bees.page(v)
+        self.assertEqual((page["wrong"], page["right"], page["spoons"], page["sort"], page["open"], v.bees["clean"]), (1, 0, [], "", False, False))
+
+    def test_nonsense(self):
+        v = self.v
+        for wrong in (None, "0", True, -1, 3, 1.0, [0]):
+            with self.assertRaises(ValueError):
+                bees.tell(v, wrong)
+        v.run(15 * 60)
+        self.assertTrue(bees.page(v)["asleep"])
+        with self.assertRaises(ValueError):
+            bees.tell(v, 0)
+
+    def test_labels(self):
+        self.assertEqual(bees.label(["love"] * 5), "rose honey")
+        self.assertEqual(bees.label(["sad", "daft", "daft", "sad", "daft"]), "clover honey, with a little heather in it")
+        self.assertEqual(set(bees.SORTS.values()), set(bees.TASTES))
+        script = (Path(__file__).parent.parent / "slumber" / "web" / "bees.js").read_text(encoding="utf-8")
+        for sort in bees.TASTES:
+            self.assertEqual(len(re.findall(rf"^  {sort}: ", script, re.M)), 1)
+
+
 class SomebodyToTea(unittest.TestCase):
     def setUp(self):
         self.v = Village(77, date(2027, 5, 3), warm_up=1)
@@ -8469,7 +8539,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

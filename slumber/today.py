@@ -11,13 +11,13 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "bees", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
@@ -119,6 +119,9 @@ def everything(village):
     if settling.is_open(village):
         n = len(settling.THINGS) - len(settling.ticked(village))
         add(63 if village.minute - village.you["since"] < 3 * DAY else 45, f"There is a list on your doormat, of how things are done here. There {'is one thing' if n == 1 else f'are {words.NUMBERS[n]} things'} left on it.", "Read the list", "you")
+
+    if bees.is_open(village):
+        add(46, ["Something has happened, and nobody has told the bees.", "The bees at the allotments would like to know what is going on. They can tell if you are making it up.", "There is news, and there is a hive that hasn’t heard it."][village.minute // DAY % 3], "Tell the bees", "bees")
 
     if company.wanted(village):
         add(44, ["You have a front room, and nobody in it.", "Somebody would come to tea, if you asked. You would then have to get them to go home.", "There is cake, and somebody ought to be told that there isn’t enough of it."][village.minute // DAY % 3], "Ask somebody to tea", "company")
