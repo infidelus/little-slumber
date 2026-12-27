@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6138,6 +6138,72 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class FlagsOnTheTower(unittest.TestCase):
+    def test_the_alphabet(self):
+        self.assertEqual("".join(sorted(flags.ARMS)), "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        self.assertEqual(len({frozenset(arms) for arms in flags.ARMS.values()}), 26)
+        self.assertTrue(all(0 <= arm < 8 and a != b for a, b in flags.ARMS.values() for arm in (a, b)))
+        # Some that anybody who was in the Scouts would know: both out sideways, both up, both low, and one straight up
+        self.assertEqual([set(flags.ARMS[letter]) for letter in "RUND"], [{2, 6}, {3, 5}, {1, 7}, {4, 0}])
+
+    def test_what_they_say(self):
+        for seed in range(1, 9):
+            v = Village(seed, date(2027, 3, 1), warm_up=0)
+            seen = set()
+            for number in range(25):
+                now = flags.make(v, number)
+                self.assertEqual(now, flags.make(v, number))
+                self.assertRegex(now["words"], "^[A-Z]+( [A-Z]+)*$")
+                self.assertNotIn("{", now["after"])
+                self.assertEqual(len(set(now["lost"])), flags.SMUDGED[min(number, 5)])
+                self.assertNotEqual(now["who"], now["far"])
+                if number < len(flags.NEWS):
+                    seen.add(now["after"])
+            self.assertEqual(len(seen), len(flags.NEWS))
+
+    def test_reading_and_waving_back(self):
+        v = Village(5, date(2027, 3, 1), warm_up=0)
+        v.run(20)
+        before = v.dumps()
+        self.assertIsNone(flags.page(v)["now"])
+        self.assertEqual(v.dumps(), before)
+        for early in (lambda: flags.read(v, 0, "A"), lambda: flags.send(v, "HELLO")):
+            with self.assertRaises(ValueError):
+                early()
+        for count in range(1, 7):
+            flags.begin(v)
+            with self.assertRaises(ValueError):
+                flags.begin(v)
+            with self.assertRaises(ValueError):
+                flags.send(v, "HELLO")
+            now, page = v.flags["now"], flags.page(v)
+            self.assertFalse(set(page["now"]["lost"]) & set(page["arms"]))
+            self.assertEqual((page["now"]["words"], len(page["arms"])), ("", 26 - len(now["lost"])))
+            right = now["words"].replace(" ", "")
+            for number, letters in ((count, right), (count - 1, right[1:]), (count - 1, right.lower()), (count - 1, list(right)), (count - 1, None), (float(count - 1), right), (count - 1, "1" * len(right))):
+                with self.assertRaises(ValueError):
+                    flags.read(v, number, letters)
+            wrong = ("B" if right[0] == "A" else "A") + right[1:]
+            self.assertEqual(flags.read(v, count - 1, wrong)["wrong"], [0])
+            self.assertEqual(flags.read(v, count - 1, right)["wrong"], [])
+            self.assertEqual(flags.tally(v), (count, count >= 5))
+            with self.assertRaises(ValueError):
+                flags.begin(v)
+            v = Village.from_dict(json.loads(v.dumps()))
+            v.run(DAY)
+            self.assertTrue(any(s["page"] == "flags" for _, s in today.everything(v)))
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "flags")["star"])
+        for odd in ("", "   ", "NO. 12", "é", None, 4, ["A"], "A" * 25):
+            with self.assertRaises(ValueError):
+                flags.send(v, odd)
+        self.assertEqual(flags.send(v, " more   cake ")["text"], "MORE CAKE")
+        somebody = next(p for p in v.living() if flags._plain(p.first))
+        self.assertIn(somebody.first, flags.send(v, somebody.first)["said"])
+        for n in range(9):
+            flags.send(v, "ABCDEFGHI"[n])
+        self.assertEqual([one["text"] for one in flags.page(v)["sent"]], ["I", "H", "G", "F", "E"])
+
+
 class TheChurchWindow(unittest.TestCase):
     def test_there_is_only_one_way(self):
         for seed in range(1, 9):
@@ -9873,7 +9939,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

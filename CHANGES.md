@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.4 (27 December 2026)
+
+- **Flags on the church tower**, under Things to read, or overhear. Work out what somebody is saying in semaphore, from a
+  card that has been out in the rain, and then wave something back.
+
 ## 1.3 (27 December 2026)
 
 - **The church window**, under Lending a hand on the noticeboard. Something has gone through it. Put the glass back, so that
