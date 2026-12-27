@@ -9,7 +9,9 @@
 </head>
 <body>
 <main id="stage">
-  <canvas id="map" aria-label="Map of the village"></canvas>
+  <canvas id="map" tabindex="0" role="application" aria-label="Map of the village. The arrow keys move a ring, Enter clicks on what is in it, and plus and minus make the map bigger and smaller."></canvas>
+  <div id="ring" hidden aria-hidden="true"></div>
+  <div id="ringsays" class="hush" role="status"></div>
   <header id="sign">
     <h1 id="village-name">&nbsp;</h1>
     <p><span id="clock"></span> <span id="date"></span></p>
@@ -152,5 +154,6 @@
 <script src="bigdays.js"></script>
 <script src="board.js"></script>
 <script src="app.js"></script>
+<script src="keys.js"></script>
 </body>
 </html>

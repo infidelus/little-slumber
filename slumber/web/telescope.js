@@ -31,8 +31,8 @@ function lightMoon(face, lit, growing) {
 }
 
 function telescopePart(sky) {
-  const N = EYEPIECE, pic = el("canvas", { width: N * 2, height: N * 2, className: "bench eyepiece", role: "img", "aria-label": "What you can see through the telescope" }), c = pic.getContext("2d"), says = el("p", { className: "answer", role: "status" }), row = el("div", { className: "row" }), tools = el("div", { className: "row" }), notes = el("div"), box = el("div"), lent = el("div", {}, pic, says, row, tools, notes), refused = el("p", { className: "quiet" });
-  let what = "", strong = false, named = false, pan = [0, 0], grip = null, moonKey = "", moonPic = null, marked = null, key = "", noted = "", spot = 0;
+  const N = EYEPIECE, pic = el("canvas", { width: N * 2, height: N * 2, className: "bench eyepiece", role: "img", tabIndex: 0, "aria-label": "What you can see through the telescope. On the Moon, the arrow keys move a ring, and Enter says what is in it." }), c = pic.getContext("2d"), says = el("p", { className: "answer", role: "status" }), row = el("div", { className: "row" }), tools = el("div", { className: "row" }), notes = el("div"), box = el("div"), lent = el("div", {}, pic, says, row, tools, notes), refused = el("p", { className: "quiet" });
+  let what = "", strong = false, named = false, pan = [0, 0], grip = null, moonKey = "", moonPic = null, marked = null, key = "", noted = "", spot = 0, ring = null;
   box.append(el("h3", {}, "The telescope"), refused, lent);
   const its = () => sky.data().scope.things.find(t => t.key === what), stay = (n) => Math.max(-1, Math.min(1, n)), R = () => strong ? 340 : 124;
   const choose = async (k) => { what = k; strong = !["moon", "sun", "jupiter", "orion", "cluster", "mizar", "andromeda"].includes(k); marked = null; pan = [0, 0]; says.textContent = its().text; update(true); await sky.send({ do: "point", key: k }); const said = sky.data().scope.said; if (said) says.textContent = its().text + " " + said; };
@@ -80,17 +80,25 @@ function telescopePart(sky) {
   function paint(t) {
     const it = what && its(); if (!it || !it.up || t - spot < 45) return; const at = pic.getBoundingClientRect(); if (at.bottom < 0 || at.top > innerHeight) return; spot = t;
     const up = sky.up(), v = what === "moon" ? sky.moon() : what === "sun" ? sky.sun() : apply(up, arrow(...it.at)), eye = headTurned(bearingOf(v), heightOf(v)), tip = (pole) => { const [x, y] = apply(eye, apply(up, pole)); return Math.atan2(x, y); }, [sx, sy] = apply(eye, sky.sun());
-    c.setTransform(2, 0, 0, 2, N, N); c.fillStyle = "#070a18"; c.fillRect(-N, -N, N * 2, N * 2); c.save(); c.beginPath(); c.arc(0, 0, N / 2 - 4, 0, 7); c.clip(); const steady = calm ? 0 : 1; c.save(); c.translate(Math.sin(t / 310) * .5 * steady, Math.sin(t / 230) * .5 * steady); if (sky.data().sky === "cloud") c.globalAlpha = .8; views[what](tip, Math.atan2(-sy, sx), eye); c.restore(); c.restore();
+    c.setTransform(2, 0, 0, 2, N, N); c.fillStyle = "#070a18"; c.fillRect(-N, -N, N * 2, N * 2); c.save(); c.beginPath(); c.arc(0, 0, N / 2 - 4, 0, 7); c.clip(); const steady = calm ? 0 : 1; c.save(); c.translate(Math.sin(t / 310) * .5 * steady, Math.sin(t / 230) * .5 * steady); if (sky.data().sky === "cloud") c.globalAlpha = .8; views[what](tip, Math.atan2(-sy, sx), eye); c.restore(); if (ring && what === "moon") for (const [colour, wide] of [["#0b1020", 5], ["#e7c069", 2.4]]) { c.strokeStyle = colour; c.lineWidth = wide; c.beginPath(); c.arc(...ring, 9, 0, 7); c.stroke(); } c.restore();
     c.fillStyle = "#03040a"; c.beginPath(); c.rect(-N, -N, N * 2, N * 2); c.arc(0, 0, N / 2 - 4, 0, Math.PI * 2, true); c.fill("evenodd");
   }
 
   /* -- finding your way about on the Moon -- */
   const inside = (e) => { const b = pic.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * N - N / 2, (e.clientY - b.top) / b.height * N - N / 2]; };
-  pic.onpointerdown = (e) => { if (e.button || what !== "moon") return; const [x, y] = inside(e); grip = { x, y, moved: false }; pic.setPointerCapture(e.pointerId); };
+  pic.onpointerdown = (e) => { ring = null; if (e.button || what !== "moon") return; const [x, y] = inside(e); grip = { x, y, moved: false }; pic.setPointerCapture(e.pointerId); };
   pic.onpointermove = (e) => { if (!grip) return; const [x, y] = inside(e); if (!grip.moved && Math.hypot(x - grip.x, y - grip.y) < 6) return; grip.moved = true; if (strong) pan = [stay(pan[0] - (x - grip.x) / R()), stay(pan[1] + (y - grip.y) / R())]; grip.x = x; grip.y = y; };
   pic.onpointercancel = () => { grip = null; };
-  pic.onpointerup = (e) => { const g = grip; grip = null; if (!g || g.moved || !moonface) return; const up = sky.up(), eye = headTurned(bearingOf(sky.moon()), heightOf(sky.moon())), [px, py] = apply(eye, apply(up, arrow(270, 66.56))), turn = Math.atan2(px, py), r = R(), [mx, my] = inside(e), X = mx / r + (strong ? pan[0] : 0), Y = my / r - (strong ? pan[1] : 0), x = X * Math.cos(turn) + Y * Math.sin(turn), y = X * Math.sin(turn) - Y * Math.cos(turn); if (Math.hypot(x, y) > 1) return;
+  pic.onpointerup = (e) => { const g = grip; grip = null; if (g && !g.moved) nameIt(inside(e)); };
+  const nameIt = ([mx, my]) => { if (!moonface) return; const up = sky.up(), eye = headTurned(bearingOf(sky.moon()), heightOf(sky.moon())), [px, py] = apply(eye, apply(up, arrow(270, 66.56))), turn = Math.atan2(px, py), r = R(), X = mx / r + (strong ? pan[0] : 0), Y = my / r - (strong ? pan[1] : 0), x = X * Math.cos(turn) + Y * Math.sin(turn), y = X * Math.sin(turn) - Y * Math.cos(turn); if (Math.hypot(x, y) > 1) return;
     const place = ([name, lat, along, km, text], sea) => { const p = moonface.put(lat, along), size = km / 1737 / (sea ? 1 : 2); return { name, text, sea, x: p[0], y: p[1], r: size, far: Math.hypot(p[0] - x, p[1] - y) }; }, near = sky.chart.craters.map(k => place(k)).filter(k => k.far < k.r + 7 / r).sort((a, b) => a.far - b.far)[0] || sky.chart.seas.map(k => place(k, true)).filter(k => k.far < k.r).sort((a, b) => a.far / a.r - b.far / b.r)[0];
     marked = near && !near.sea ? near : null; const m = sky.data().moon, round = Math.acos(2 * m[3] - 1), day = x * Math.sin(round) * (m[4] ? 1 : -1) + Math.sqrt(Math.max(0, 1 - x * x - y * y)) * Math.cos(round) > 0; says.textContent = !day ? "It is night there. You will have to come back in a few days." : near ? `${near.name}. ${near.text}` : "It is a crater. There are more of them than anybody has got round to naming."; };
+  // Without a mouse, a ring goes about on it. With the strong eyepiece, the Moon moves instead when the ring is near the edge.
+  pic.onkeydown = (e) => {
+    if (what !== "moon" || e.ctrlKey || e.metaKey || e.altKey) return; const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], first = !ring;
+    if (way) { e.preventDefault(); if (first) { ring = [0, 0]; return; } const far = e.shiftKey ? 20 : 5, to = ring.map((n, i) => n + way[i] * far); if (Math.hypot(...to) < 118) { ring = to; return; } if (strong) pan = [stay(pan[0] + way[0] * far / R()), stay(pan[1] - way[1] * far / R())]; }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (first) ring = [0, 0]; else nameIt(ring); }
+  };
+  pic.onblur = () => { ring = null; };
   return { box, update, paint };
 }

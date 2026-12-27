@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.10 (27 December 2026)
+
+- **You can use the map without a mouse.** Press Tab until the map has a gold edge. The arrow keys move a ring, Enter
+  clicks on whatever is in it, and plus and minus make the map bigger and smaller. It works for the I-Spy book as well.
+- You can look for craters on the Moon in the same way, through the telescope.
+
 ## 1.9 (27 December 2026)
 
 - **Cricket.** You bat, and three people from the village bowl at you. It is on the green in summer, and in the hall

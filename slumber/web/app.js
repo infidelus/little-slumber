@@ -845,6 +845,10 @@ canvas.addEventListener("pointermove", e => {
     if (drag.moved) { view.x = drag.vx - dx / view.zoom; view.y = drag.vy - dy / view.zoom; clampView(); }
     return;
   }
+  explain(e);
+});
+/* Says what is under the pointer, or under the ring in keys.js. */
+function explain(e) {
   const hit = under(toMap(e)), tip = $("#tip"); canvas.classList.toggle("pointing", !!hit); tip.hidden = !hit;
   if (!hit) return;
   if (hit.chat) tip.replaceChildren(el("b", {}, [hit.chat.a, hit.chat.b].map(i => (names.get(i) || "Somebody").split(" ")[0]).join(" and ")), " are talking. Click to listen in");
@@ -880,11 +884,15 @@ canvas.addEventListener("pointermove", e => {
   else { const n = [...figures.values()].filter(f => f.inside === hit.place.id).length; tip.replaceChildren(el("b", {}, hit.place.name[0].toUpperCase() + hit.place.name.slice(1)), n ? `, ${n} inside` : ", nobody in"); }
   const r = $("#stage").getBoundingClientRect(), half = tip.offsetWidth / 2;
   tip.style.left = Math.max(half + 4, Math.min(r.width - half - 4, e.clientX - r.left)) + "px"; tip.style.top = Math.max(34, e.clientY - r.top - 14) + "px";
-});
+}
 function lift(e) {
   touches.delete(e.pointerId); canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.type === "pointerup" && world) { const hit = under(toMap(e)); if (tab === "spy" && !chosen) thereItIs(toMap(e)).catch(() => {}); else if (hit && hit.tin) drawTin().catch(() => {}); else if (hit && hit.molehill) drawMole().catch(() => {}); else if (hit && hit.hive) drawBees().catch(() => {}); else if (hit && hit.lamb) drawLambs().catch(() => {}); else if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.rainbow) toTheEnd().catch(() => {}); else if (hit && hit.heap) drawSweeping().catch(() => {}); else if (hit && hit.wheels) drawTraffic().catch(() => {}); else if (hit && hit.line) drawWashing().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place); }
+  if (drag && !drag.moved && e.type === "pointerup" && world) pick(e);
   drag = null;
+}
+/* Whatever is there has been clicked on. */
+function pick(e) {
+  const hit = under(toMap(e)); if (tab === "spy" && !chosen) thereItIs(toMap(e)).catch(() => {}); else if (hit && hit.tin) drawTin().catch(() => {}); else if (hit && hit.molehill) drawMole().catch(() => {}); else if (hit && hit.hive) drawBees().catch(() => {}); else if (hit && hit.lamb) drawLambs().catch(() => {}); else if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.rainbow) toTheEnd().catch(() => {}); else if (hit && hit.heap) drawSweeping().catch(() => {}); else if (hit && hit.wheels) drawTraffic().catch(() => {}); else if (hit && hit.line) drawWashing().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place);
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("pointerleave", () => { $("#tip").hidden = true; });

@@ -8,6 +8,8 @@ There are [pictures](PICTURES.md) as well.
 
 - **Watch.** Drag to move, scroll to zoom, click on anybody to follow them. *Gallop* gets
   through a day in sixteen seconds.
+- **Do without a mouse.** Press Tab until the map has a gold edge. The arrow keys move a ring (hold Shift to go
+  faster), Enter clicks on whatever is in it, and plus and minus zoom in and out.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
   what they are doing. Try the hall during the pantomime, and the church during a wedding.
 - **Listen.** *Turn sound on*, under the map, for birds, weather and an owl, and church bells
