@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6138,6 +6138,81 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TheChurchWindow(unittest.TestCase):
+    def test_there_is_only_one_way(self):
+        for seed in range(1, 9):
+            v = Village(seed, date(2027, 3, 1), warm_up=0)
+            for number in range(7):
+                now = window.make(v, number)
+                self.assertEqual(now, window.make(v, number))
+                pairs, centre = window.SIZES[min(number, 5)]
+                self.assertEqual({len(now[key]) for key in ("panes", "touch", "answer", "fixed", "glass")}, {2 * pairs + centre})
+                self.assertEqual(window._answers(now["touch"], now["glass"][:], 2), [now["answer"]])
+                self.assertGreater(now["glass"].count(0), 4)
+                if number < 2:
+                    self.assertTrue(window._plain(now["touch"], now["glass"]))
+                for n, near in enumerate(now["touch"]):
+                    for m in near:
+                        self.assertIn(n, now["touch"][m])
+                        self.assertNotEqual(now["answer"][n], now["answer"][m])
+                area = sum(abs(sum(a * d - c * b for (a, b), (c, d) in zip(pane, pane[1:] + pane[:1]))) / 2 for pane in now["panes"])
+                whole = [(x, y) for x, y in window.outline()]
+                self.assertAlmostEqual(area, abs(sum(a * d - c * b for (a, b), (c, d) in zip(whole, whole[1:] + whole[:1]))) / 2, delta=80)
+                self.assertNotIn("{", now["broke"] + now["about"])
+
+    def test_mending_them(self):
+        v = Village(5, date(2027, 3, 1), warm_up=0)
+        v.run(20)
+        before = v.dumps()
+        self.assertIsNone(window.page(v)["now"])
+        self.assertEqual(v.dumps(), before)
+        with self.assertRaises(ValueError):
+            window.put(v, 0, 0, 1)
+        window.begin(v)
+        with self.assertRaises(ValueError):
+            window.begin(v)
+        now = v.window["now"]
+        self.assertNotIn("answer", window.page(v)["now"])
+        empty, still = now["glass"].index(0), now["fixed"].index(True)
+        for number, pane, glass in ((1, empty, 1), (0, still, 1), (0, still, 0), (0, -1, 1), (0, 99, 1), (0, empty, 5), (0, empty, -1), (0, True, 1), (0, empty, True), (0, "1", 1), (None, empty, 1), (0, empty, 1.0)):
+            with self.assertRaises(ValueError):
+                window.put(v, number, pane, glass)
+        window.put(v, 0, empty, now["answer"][empty] % 4 + 1)
+        self.assertIn("wasn’t right", window.help_me(v))
+        self.assertEqual(v.window["now"]["glass"][empty], 0)
+        self.assertIn("one of the empty ones", window.help_me(v))
+        window.clear(v)
+        self.assertEqual([bool(colour) for colour in now["glass"]], now["fixed"])
+        self.assertTrue(any(s["page"] == "window" for _, s in today.everything(v)))
+        for count in range(1, 9):
+            v = Village.from_dict(json.loads(v.dumps()))
+            now = v.window["now"]
+            for n, colour in enumerate(now["answer"]):
+                if not now["fixed"][n]:
+                    said = window.put(v, now["number"], n, colour)
+            self.assertIn("the last one", said)
+            self.assertEqual(window.mended(v), (count, count >= 3))
+            page = window.page(v)
+            self.assertEqual((page["now"]["done"], page["broken"], len(page["kept"])), (True, False, min(count, 6) - 1))
+            with self.assertRaises(ValueError):
+                window.put(v, now["number"], 0, 1)
+            with self.assertRaises(ValueError):                                  # not until tomorrow
+                window.begin(v)
+            v.run(DAY)
+            window.begin(v)
+        self.assertTrue(any("three church windows" in line["text"] for line in v.chronicle))
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "window")["star"])
+
+    def test_the_vicar_can_do_all_of_it(self):
+        v = Village(6, date(2027, 3, 1), warm_up=0)
+        window.begin(v)
+        for _ in range(40):
+            if v.window["now"]["day"]:
+                break
+            window.help_me(v)
+        self.assertEqual(window.mended(v), (1, False))
+
+
 class FirstFooting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -9798,7 +9873,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

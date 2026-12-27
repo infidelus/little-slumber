@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.3 (27 December 2026)
+
+- **The church window**, under Lending a hand on the noticeboard. Something has gone through it. Put the glass back, so that
+  no two panes that touch are the same colour.
+
 ## 1.2 (27 December 2026)
 
 - A copy that came from git is only offered versions that have passed their tests, the same as one from the ZIP.

@@ -63,4 +63,4 @@
 | ![The I-Spy book, with two things in it already](ispy.jpg) | ![The guessing game, with half the cards down](guessing.jpg) |
 | ![Your front garden, in April](garden.jpg) | ![Conkers, under the horse chestnut](conkers.jpg) |
 | ![The milk float that drives itself, and its instructions](milk.jpg) | ![Nine Men’s Morris, on the bench in the church porch](morris.jpg) |
-| ![First footing, with coal, a loaf and a sixpence](firstfoot.jpg) | |
+| ![First footing, with coal, a loaf and a sixpence](firstfoot.jpg) | ![The church window, half mended](window.jpg) |

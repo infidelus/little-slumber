@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Mend the church window.** Most of the glass has fallen out. There are four colours, and no two panes that touch can be the same. There is only one way of doing
+  it, and the windows get bigger. The ones that you’ve mended are kept.
 - **Play Nine Men’s Morris,** on the bench in the church porch. Some people are still learning, and some are good. You can take back
   one move in each game, and there is a pigeon that will give you a hint. After ten at night you can play nobody, who is very good.
 - **Teach the milk float.** It drives itself, and you write the instructions, in real Python. There are twelve rounds, and the early ones explain one new word at a

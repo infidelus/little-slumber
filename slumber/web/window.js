@@ -1,0 +1,55 @@
+/* The church window. Which panes there are, and what touches what, is worked out in slumber/window.py. */
+"use strict";
+
+let glassNow = 1;                                   // the colour that you are holding
+const GLASSES = [["", "#d5dfe6"], ["Ruby", "#b52b34"], ["Blue", "#2a5cae"], ["Green", "#2c7f4c"], ["Gold", "#e3a92b"]];
+/* The window, at x, y. It is 200 by 300 before it is made any smaller. Each colour has its own scratches, for anybody who can't tell them apart. */
+function drawPanes(c, w, { x = 0, y = 0, k = 1, night = false, marks = true, wrong = [], at = -1 } = {}) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = c.lineCap = "round"; const trace = (p) => { c.beginPath(); p.forEach(([a, b], i) => c[i ? "lineTo" : "moveTo"](a, b)); c.closePath(); };
+  w.panes.forEach((p, n) => {
+    const g = w.glass[n], ys = p.map(q => q[1]), xs = p.map(q => q[0]), top = Math.min(...ys), low = Math.max(...ys), left = Math.min(...xs), right = Math.max(...xs); trace(p); c.fillStyle = GLASSES[g][1]; c.fill();
+    c.save(); trace(p); c.clip(); if (g) { const shine = c.createLinearGradient(left, top, right, low); shine.addColorStop(0, "#ffffff55"); shine.addColorStop(.5, "#ffffff08"); shine.addColorStop(1, "#0000003d"); c.fillStyle = shine; c.fillRect(left, top, right - left, low - top); for (let i = 0; i < 4; i++) { c.fillStyle = "#ffffff30"; c.beginPath(); c.arc(left + scatter(n, i) * (right - left), top + scatter(i, n + 9) * (low - top), .8 + scatter(n + i, 4) * 1.4, 0, 7); c.fill(); } }
+    else { c.fillStyle = "#ffffff80"; c.beginPath(); c.ellipse((left + right) / 2 + scatter(n, 1) * 16 - 8, (top + low) / 2, 15, 4, 0, 0, 7); c.fill(); }
+    if (g && marks) { const [mx, my] = paneMiddle(p); c.strokeStyle = g === 4 ? "#6b4a0c99" : "#ffffff8c"; c.fillStyle = c.strokeStyle; c.lineWidth = 1.4; c.beginPath(); if (g === 1) { c.moveTo(mx, my - 5); c.lineTo(mx + 5, my); c.lineTo(mx, my + 5); c.lineTo(mx - 5, my); c.closePath(); } if (g === 2) for (const d of [-3, 3]) { c.moveTo(mx - 6, my + d); c.quadraticCurveTo(mx - 3, my + d - 4, mx, my + d); c.quadraticCurveTo(mx + 3, my + d + 4, mx + 6, my + d); } if (g === 3) { c.moveTo(mx, my + 6); c.lineTo(mx, my - 5); c.moveTo(mx - 5, my - 2); c.lineTo(mx, my + 3); c.lineTo(mx + 5, my - 2); } if (g === 4) { c.arc(mx, my, 4.5, 0, 7); } c.stroke(); }
+    c.restore();
+  });
+  c.strokeStyle = "#22242b"; c.lineWidth = 4.6; for (const p of w.panes) { trace(p); c.stroke(); } c.strokeStyle = "#767c88"; c.lineWidth = 1; for (const p of w.panes) { trace(p); c.stroke(); }
+  if (wrong.length) { c.strokeStyle = "#fff"; c.lineWidth = 6.5; for (const [a, b] of wrong) { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } c.strokeStyle = "#e02b2b"; c.lineWidth = 4; c.setLineDash([5, 6]); for (const [a, b] of wrong) { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } c.setLineDash([]); }
+  if (at >= 0) { trace(w.panes[at]); c.strokeStyle = "#ffe9a8"; c.lineWidth = 3; c.stroke(); } c.restore();
+}
+function paneMiddle(p) { let area = 0, x = 0, y = 0; p.forEach(([a, b], i) => { const [e, f] = p[(i + 1) % p.length], bit = a * f - e * b; area += bit; x += (a + e) * bit; y += (b + f) * bit; }); return [x / (3 * area), y / (3 * area)]; }
+/* The edge that two panes share: the two ends of it. */
+function paneEdge(p, q) { const near = p.filter(([a, b]) => q.some((_, i) => { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length], l = Math.hypot(x2 - x1, y2 - y1) || 1, t = ((a - x1) * (x2 - x1) + (b - y1) * (y2 - y1)) / l; return t > -.6 && t < l + .6 && Math.abs((a - x1) * (y2 - y1) - (b - y1) * (x2 - x1)) / l < .6; })); return near.length > 1 ? [near[0], near[near.length - 1]] : null; }
+/* The wall that it is in, and once it's done, the colours on the floor. */
+function drawInTheWall(c, w, how = {}) {
+  c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = "#8d8778"; c.fillRect(0, 0, 372, 440); c.lineWidth = 1.2; for (let r = 0; r < 12; r++) for (let i = -1; i < 7; i++) { const x = i * 62 + (r % 2) * 31, y = r * 32; c.fillStyle = scatter(r, i + 3) > .5 ? "#958f80" : "#878172"; c.fillRect(x + 1, y + 1, 60, 30); c.strokeStyle = "#756f62"; c.strokeRect(x, y, 62, 32); }
+  c.fillStyle = "#6a6458"; c.fillRect(0, 384, 372, 56); c.strokeStyle = "#575146"; for (const x of [40, 140, 240, 340]) { c.beginPath(); c.moveTo(186 + (x - 186) * .9, 384); c.lineTo(186 + (x - 186) * 1.35, 440); c.stroke(); }
+  c.save(); c.translate(66, 14); c.scale(1.2, 1.2); c.beginPath(); c.moveTo(-6, 302); c.lineTo(-6, 130); c.quadraticCurveTo(0, 40, 100, -8); c.quadraticCurveTo(200, 40, 206, 130); c.lineTo(206, 302); c.closePath(); c.fillStyle = "#c9c2ae"; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); c.restore();
+  drawPanes(c, w, { x: 66, y: 14, k: 1.2, ...how });
+  if (w.done) { c.save(); c.beginPath(); c.rect(0, 384, 372, 56); c.clip(); c.globalAlpha = .55; c.transform(1.25, 0, -.35, -.2, 90, 444); for (const [n, p] of w.panes.entries()) { c.beginPath(); p.forEach(([a, b], i) => c[i ? "lineTo" : "moveTo"](a, b)); c.closePath(); c.fillStyle = GLASSES[w.glass[n]][1]; c.fill(); } c.restore(); }
+}
+
+async function drawWindow(said = "") {
+  const d = await get("window"), entering = tab !== "window"; tab = "window"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const send = async (body) => { const got = await post("window", body).catch(() => ({ ok: false, said: "It won’t go in. Try again." })); if (tab === "window") await drawWindow(got.said); return got; };
+  const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The church window")], w = d.now, answer = said ? el("p", { className: "answer", role: "status" }, said) : null;
+  const next = d.broken ? el("div", { className: "row gap" }, el("button", { className: "action", onclick: () => send({ do: "begin" }) }, d.mended ? "Look at the next one" : "Go and look")) : el("p", { className: "quiet" }, "Nothing has gone through any of the others yet. Give it until tomorrow.");
+  const kept = d.kept.length ? [el("h3", { className: "gap" }, "The others that you’ve mended"), el("div", { className: "panesdone" }, d.kept.map(old => { const pic = el("canvas", { width: 200, height: 304, role: "img", "aria-label": old.about }), c = pic.getContext("2d"); c.scale(2, 2); drawPanes(c, old, { x: 1, y: 1, k: .49, marks: false }); pic.title = old.about; return pic; }))] : null;
+  const so = el("p", { className: "quiet gap" }, d.star ? `You have mended ${d.mended} of them, and there is a gold star for it.` : d.mended ? `You have mended ${d.mended === 1 ? "one" : "two"}. Three gets you a gold star.` : "Three of them gets you a gold star.");
+  if (!w) return fill(head, answer, el("p", {}, "Something has gone through one of the windows in the church, and most of the glass is on the floor. The lead is still there, and so are some of the panes. ", el("b", {}, "Put it back, so that no two panes that touch are the same colour.")), next, so);
+  const pic = el("canvas", { width: 744, height: 880, className: "bench", role: "img", "aria-label": w.done ? `The window, mended. ${w.about}` : "The window. Every pane is a button." }), c = pic.getContext("2d"), says = el("p", { className: "quiet panenow", role: "status" });
+  if (w.done) { drawInTheWall(c, w); return fill(head, answer, pic, el("p", {}, w.about, w.helped ? ` The vicar’s photograph came out ${w.helped === 1 ? "once" : `${w.helped} times`}.` : " You did it without any help."), next, kept, so); }
+  const wrong = () => { const all = []; w.touch.forEach((near, n) => near.forEach(m => { if (m > n && w.glass[n] && w.glass[n] === w.glass[m]) { const e = paneEdge(w.panes[n], w.panes[m]); if (e) all.push(e); } })); return all; };
+  let at = -1, busy = false; const spots = el("div", { className: "points panes" }), named = (n) => `Pane ${n + 1}, ${w.glass[n] ? GLASSES[w.glass[n]][0].toLowerCase() : "empty"}${w.fixed[n] ? ", which never fell out" : ""}. It touches ${w.touch[n].map(m => `${m + 1}${w.glass[m] ? ` (${GLASSES[w.glass[m]][0].toLowerCase()})` : ""}`).join(", ")}`;
+  const show = () => { const bad = wrong(), empty = w.glass.filter(g => !g).length; drawInTheWall(c, w, { wrong: bad, at }); [...spots.children].forEach((b, n) => b.setAttribute("aria-label", named(n))); says.textContent = bad.length ? `${bad.length === 1 ? "Two panes that touch are" : "Some panes that touch are"} the same colour, where the red line is.` : empty ? `${empty} ${empty === 1 ? "pane" : "panes"} still to go.` : "Nearly."; };
+  const place = async (n) => {
+    if (busy) return; if (w.fixed[n]) { says.textContent = "That one never fell out, so it must be right."; return; } const glass = w.glass[n] === glassNow ? 0 : glassNow; busy = true; const got = await post("window", { do: "put", window: w.number, pane: n, glass }).catch(() => ({ ok: false, said: "It won’t go in. Try again." })); busy = false; if (tab !== "window" || !pic.isConnected) return;
+    if (!got.ok || got.said) { if (got.ok && sound.on && sound.audio) sound.crowd(); return drawWindow(got.said); } w.glass[n] = glass; show(); if (sound.on && sound.audio) sound.clack();
+  };
+  w.panes.forEach((p, n) => { const [x, y] = paneMiddle(p); spots.append(el("button", { style: `left:${(66 + x * 1.2) / 3.72}%;top:${(14 + y * 1.2) / 4.4}%`, onclick: (e) => { e.stopPropagation(); place(n); }, onfocus: () => { at = n; show(); }, onblur: () => { at = -1; show(); } })); });
+  // Anywhere in a pane will do, and not only the middle of it
+  pic.onclick = (e) => { const box = pic.getBoundingClientRect(), x = ((e.clientX - box.left) / box.width * 372 - 66) / 1.2, y = ((e.clientY - box.top) / box.height * 440 - 14) / 1.2; const n = w.panes.findIndex(p => p.every(([a, b], i) => { const [e2, f] = p[(i + 1) % p.length]; return (e2 - a) * (y - b) - (f - b) * (x - a) >= -1; })); if (n >= 0) place(n); };
+  const colours = el("div", { className: "row glasses", role: "group", "aria-label": "Which glass to use" }, GLASSES.map(([name, colour], g) => { if (!g) return null; const b = el("button", { className: "action plain", onclick: () => { glassNow = g; for (const o of colours.children) o.setAttribute("aria-pressed", String(o === b)); } }, el("i", { style: `background:${colour}` }), name); b.setAttribute("aria-pressed", String(g === glassNow)); return b; }).filter(Boolean));
+  fill(head, answer, el("p", {}, w.broke, " ", el("b", {}, "Put the glass back, so that no two panes that touch are the same colour.")), colours, el("div", { className: "railway" }, pic, spots), says, el("p", { className: "quiet" }, "Choose a colour, and then a pane. Do it again to take the glass out. Only touching at a corner doesn’t count. There is only one way of doing it, so look for a pane with three different colours round it."),
+    el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: () => send({ do: "help" }) }, "Ask the vicar"), el("button", { className: "action plain", onclick: () => send({ do: "clear" }) }, "Take mine out")), kept, so); show();
+}

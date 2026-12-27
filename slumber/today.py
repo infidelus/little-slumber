@@ -11,20 +11,20 @@ can be done on any day at all, and it is a different one tomorrow.
 import random
 from datetime import date
 
-from . import firstfoot, morris, milk, conkers, forecast, garden, guessing, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
+from . import firstfoot, window, morris, milk, conkers, forecast, garden, guessing, snails, spy, resolutions, bees, company, exchange, resident, settling, lambs, marking, hapenny, mole, tin, valentines, sweeping, favours, fog, kite, leaks, raft, tune, seaside, allotments, almanac, bakeoff, beast, bestkept, breakfast, christmas, council, dinner, dominoes, eclipses, supper, callers, concert, crib, drawing, eggs, fete, football, ghosts, letters, mystery, pancakes, pig, powercut, skating, stranger, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, theatre, words, jigsaw, wassail, marsh, hopes, bonfire, maypole, wireless, stars
 
 DAY = 1440
 ENOUGH = 4                     # any more than this and it starts to feel like work
 PRESSING = 80                  # anything that matters as much as this is said every time
 OFTEN_RESTING = {"treasure": .82, "drawing": .7, "allotments": .6}       # and these are there for months, so they rest for longer. The others have half of their days off
-PATIENT = ("case", "bees", "forecast", "snails", "spy", "garden", "conkers", "milk", "morris", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
+PATIENT = ("case", "bees", "forecast", "snails", "spy", "garden", "conkers", "milk", "morris", "window", "company", "kite", "leaks", "darts", "hapenny", "marking", "exchange", "you", "sheep", "treasure", "stranger", "asking", "walling", "allotments", "drawing", "jigsaw", "council", "wireless", "quiz", "fishing", "crib", "dominoes")
 ANY_DAY = [                    # what it says, what the button says, and the page
     ("The village band will play anything that you write, within reason.", "Write a tune", "band"), ("There is a spare rope in the church tower.", "Ring the bells", "bells"),
     ("There is a short way to the pub, if you don't mind losing a boot.", "Go across the marsh", "marsh"), ("Somebody has to mind the shop, and nobody will say what they came in for.", "Go behind the counter", "counter"),
     ("There is a jar in the church porch, with people's wishes in it.", "Read a few", "hopes"), ("Two people are talking, and there is a tree that you could be looking at.", "Listen in", "listening"),
     ("About one person in three here keeps a diary, and they don't hide them very well.", "Be ashamed of yourself", "diaries"), ("The museum is open. It is a cabinet.", "Go round it", "museum"),
     ("Every cat in the village has more than one name.", "Find out where they go", "cats"), ("Somebody here can see the future, although only as far as Sunday.", "Read your stars", "horoscope"),
-    ("There is a game scratched into the bench in the church porch, and it’s older than the bench.", "Play Nine Men’s Morris", "morris"), ("Somebody has got twenty little cards out, and you are on none of them.", "Play the guessing game", "guessing"), ("There is a photograph album, and there is a thumb in most of it.", "Turn the pages", "album"), ("There are seventeen sorts of creature about, and one of them does not exist.", "Open the notebook", "notebook"),
+    ("Most of the church window is on the floor of the church, and the vicar is standing in it.", "Put it back", "window"), ("There is a game scratched into the bench in the church porch, and it’s older than the bench.", "Play Nine Men’s Morris", "morris"), ("Somebody has got twenty little cards out, and you are on none of them.", "Play the guessing game", "guessing"), ("There is a photograph album, and there is a thumb in most of it.", "Turn the pages", "album"), ("There are seventeen sorts of creature about, and one of them does not exist.", "Open the notebook", "notebook"),
     ("The churchyard is full of people with something to say.", "Read the headstones", "churchyard"), ("There is a crossword in the Gazette, and some of it is about the neighbours.", "Find a pencil", "crossword"),
     ("You could have a cottage here, and a hat.", "Move in", "you"), ("Somebody has stood a mug of tea on the knitting pattern.", "Work out what it was", "knitting"), ("There is a railway on somebody’s dining table, and the next train isn’t ready.", "Go and shunt something", "railway"), ("There is a scrapbook with your name on the front, and somebody has got the glue out.", "See what is in it", "scrapbook"), ("There is somebody on the bridge with two sticks, and one of them is for you.", "Go and drop it", "sticks"), ("All the washing blew down in the night, and nobody had put their name in anything.", "See whose it is", "washing"), ("There is a tape recorder on the windowsill, with five birds on it.", "Listen to the dawn chorus", "chorus"), ("The number 12 goes all the way round and comes back, and the conductor asks questions.", "Get on the bus", "ride"), ("Somebody at the bus stop says that it will be along in a minute.", "Look at the timetable", "traffic"),
 ]
@@ -125,6 +125,10 @@ def everything(village):
 
     if firstfoot.is_open(village):
         add(98, "Six people are waiting to be told whose doorstep to go over first, once it’s the New Year. It matters more than you would think.", "Tell them", "firstfoot")
+
+    if village.window and window.is_broken(village):
+        going = not village.window["now"]["day"]
+        add(45 if going else 41, "There is still some glass on the floor of the church, and a draught." if going else "Something else has gone through the church window.", "Put it back", "window")
 
     game = morris.current(village)
     if game and not game["over"]:

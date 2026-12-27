@@ -42,6 +42,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
+| `slumber/window.py` | The church window: how to make one up, and be sure that there is only one answer |
 | `slumber/firstfoot.py` | New Year’s Eve: six doorsteps, and who ought to be first over each |
 | `slumber/morris.py` | Nine Men’s Morris: the rules, how well people play it, and nobody |
 | `slumber/milk.py` | The milk float: twelve rounds, and a very small Python that is safe to let anybody write |
