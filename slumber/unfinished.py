@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import batting, company, crossword, exchange, flags, milk, passage, window
+from . import batting, company, crossword, exchange, flags, milk, passage, pulpit, window
 
 DAY = 1440
 
@@ -100,7 +100,14 @@ def _batting(village):
     return f"You want {game['need'] - game['runs']} more to win, and {village.people[game['bowlers'][game['n'] // batting.OVER]].first} has the ball." if game else ""
 
 
+def _pulpit(village):
+    book = pulpit.current(village)
+    left = pulpit.GOES - len(book["goes"]) if book else 0
+    return f"The vicar is still a word short, and you have {left} go{'' if left == 1 else 'es'} left." if book else ""
+
+
 LOOK = {
+    "pulpit": _pulpit,
     "batting": _batting,
     "company": _company,
     "passage": lambda v: f"You’re in {passage.ROOMS[passage.current(v)['room']][0][0].lower() + passage.ROOMS[passage.current(v)['room']][0][1:]}, under the village." if passage.is_waiting(v) else "",

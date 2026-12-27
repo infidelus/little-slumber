@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.12 (27 December 2026)
+
+- **The vicar’s missing word.** There is a new notice outside the church every morning, with a five-letter word left out,
+  and you have six goes at it.
+
 ## 1.11 (27 December 2026)
 
 - **The clock waits for you** while you are in the middle of a game or a puzzle, so there is no need to press Pause. It

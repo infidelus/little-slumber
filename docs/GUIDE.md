@@ -70,6 +70,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Find the vicar’s missing word.** There is a new notice outside the church every morning, with a five-letter word
+  left out. You have six goes, and are told which letters are right. After three, you can see the rest of the notice.
 - **Play cricket,** on the green from May to September, and in the hall with a bucket the rest of the year. You bat for three overs. Watch where the ball bounces, choose a
   stroke, and hit it where nobody is standing. There’s a ring that shows you when, if you want one.
 - **Go behind the barrels.** There is a draught in the pub cellar. Follow it, pick things up, and use them on other things, until you get to the end. It’s different in every
