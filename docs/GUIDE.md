@@ -66,6 +66,8 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play skittles,** in the shed behind the pub. Nine pins, three balls, and a floor that leans the same way every time, so you can learn it. You can practise by
+  yourself at any hour, or play whoever is in.
 - **Read the flags on the church tower.** Two people have been talking to each other in semaphore, and there is a card that says what it means. The rain has had
   some of the letters off it, so you’ll have to work those out. It’s the real alphabet, and you can wave something back.
 - **Mend the church window.** Most of the glass has fallen out. There are four colours, and no two panes that touch can be the same. There is only one way of doing

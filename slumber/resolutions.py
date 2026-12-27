@@ -40,7 +40,7 @@ KEPT = "It is the end of January, and {a} has kept a resolution for the whole of
 MINE = {
     "diaries": ("I will not read other people’s diaries.", ["diaries"], "It was open already, you say."),
     "listening": ("I will not listen to other people’s conversations.", ["listening"], "Both of the people that you were listening to have stopped talking, and are looking at you."),
-    "pub": ("I will stay out of the pub.", ["darts", "hapenny", "dominoes", "crib", "jigsaw"], "Everybody in there cheered. It made it worse."),
+    "pub": ("I will stay out of the pub.", ["darts", "skittles", "hapenny", "dominoes", "crib", "jigsaw"], "Everybody in there cheered. It made it worse."),
     "stars": ("I will not try to find out what is going to happen.", ["horoscope"], "You had to see whether it said that you would."),
 }
 

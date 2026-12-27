@@ -1095,3 +1095,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 
 /* Whether it may look for newer versions by itself */
 .byitself { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 6px; line-height: 1.35; cursor: pointer; } .byitself input { flex: none; width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--brass); }
+
+/* Skittles */
+.alley { touch-action: none; cursor: crosshair; } .alley:focus-visible { outline: 2px solid var(--brass); } .stances { margin: 8px 0; } .stances button[aria-pressed="true"] { outline: 2px solid var(--brass); }
+.alleyscore { width: 100%; margin: 10px 0; border-collapse: collapse; } .alleyscore th { text-align: left; font-weight: 600; } .alleyscore th, .alleyscore td { padding: 5px 6px; border-bottom: 1px solid var(--enamel-light); } .alleyscore td { width: 13%; text-align: center; } .alleyscore .total { color: var(--brass); font-weight: 700; }

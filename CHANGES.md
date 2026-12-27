@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.6 (27 December 2026)
+
+- **Skittles**, in the pub. Nine pins, three balls and five goes. The floor leans, but always the same way.
+
 ## 1.5 (27 December 2026)
 
 - The village can look for newer versions when it starts and once a day, and tell you when there is one. It doesn't unless you tick the
