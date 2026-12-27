@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
+| `slumber/milk.py` | The milk float: twelve rounds, and a very small Python that is safe to let anybody write |
 | `slumber/conkers.py` | Conkers: which are hard, who has got one, and what is left of them |
 | `slumber/garden.py` | Your front garden: twelve plants, when they come out, and who gets a bunch |
 | `slumber/guessing.py` | The guessing game: twenty cards, eighteen questions, and how sharp the other side is |

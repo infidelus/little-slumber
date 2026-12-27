@@ -6,6 +6,7 @@ const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
   you(c, b, l) { b("#e9d9b8", () => c.rect(-15, -20, 30, 40)); b("#3f6a99", () => c.rect(-8, -9, 16, 29)); b("#e0a83c", () => c.arc(4, 6, 1.8, 0, 7)); b("#a8763f", () => c.rect(-13, 17, 26, 6)); },
+  milk(c, b, l) { milkBottle(c, -11, 22, 2.3, true); milkBottle(c, 11, 22, 2.3, true); },
   conkers(c, b, l) { l(2, "#e9dcbc", () => { c.moveTo(0, -30); c.lineTo(0, 0); }); drawConker(c, 0, 8, 17, { shape: "round", shine: 2, size: 1 }, 60); },
   garden(c, b, l) { c.save(); c.translate(-9, 22); c.scale(1.5, 1.5); plantOn(c, "tulip", "out"); c.translate(13, 0); plantOn(c, "daffodil", "out"); c.restore(); },
   guessing(c, b, l) { b("#1b332d", () => c.rect(-22, -16, 24, 34)); b("#f7eed9", () => c.rect(-6, -20, 27, 38)); b("#b8412f", () => { c.moveTo(-1, 13); c.lineTo(3, -1); c.lineTo(12, -1); c.lineTo(16, 13); c.closePath(); }); b("#e8bd95", () => c.arc(7.5, -6, 5.5, 0, 7)); },

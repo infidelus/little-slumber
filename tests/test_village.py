@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6132,6 +6132,91 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class TheMilkFloat(unittest.TestCase):
+    def said(self, code, n=0, morning=0):
+        """What it says about these instructions, and the line."""
+        try:
+            tree = milk._read(code)
+        except milk.Trouble as trouble:
+            return trouble.said, trouble.line
+        trouble = milk.drive(milk.ROUNDS[n]["mornings"][morning], tree)[1]
+        return (trouble.said, trouble.line) if trouble else ("", None)
+
+    def test_every_round_can_be_done(self):
+        known = set()
+        for n, one in enumerate(milk.ROUNDS):
+            tree = milk._read(one["answer"])
+            self.assertLessEqual(one["best"], milk.count(tree), one["name"])
+            self.assertLessEqual(milk.count(tree), one["best"] + 1, one["name"])
+            known |= set(one["new"])
+            for morning in one["mornings"]:
+                self.assertEqual(len({len(row) for row in morning}), 1, one["name"])
+                self.assertEqual(len(morning), len(one["mornings"][0]))
+                film, trouble = milk.drive(morning, tree)
+                self.assertIsNone(trouble, one["name"])
+                self.assertEqual(sum(step[0] == "bottle" for step in film), milk.Driver(morning).bottles())
+            # Nothing in the answer that hasn't been explained by then
+            used = {word for word in list(milk.WORDS) + list(milk.MEANS) if re.search(rf"\\b{word}\\b", one["answer"])}
+            self.assertLessEqual(used - {"else"}, known, one["name"])
+        self.assertEqual(known, set(milk.WORDS) | set(milk.MEANS))
+        for n, one in enumerate(milk.ROUNDS):                                    # one answer won't do for all the mornings unless it looks
+            if len(one["mornings"]) > 1:
+                self.assertNotEqual(self.said("while clear():\n    forward()\n    deliver()", n), ("", None))
+
+    def test_it_says_what_is_wrong(self):
+        for code, wanted, line in (("forward", "needs its brackets", 1), ("forwad()", "Did you mean forward?", 1), ("for n in range(3)\n    forward()", "a colon", 1), ("for n in range(3):\nforward()", "pushed in underneath", 2),
+                                   ("forward()\n  forward()", "spaces at the beginning", 2), ("forward(", "bracket missing", 1), ("if wanted() = 1:\n    left()", "it takes two: ==", 1), ("forward()\nforward()\nforward()\nforward()\nforward()", "hedge", 4),
+                                   ("deliver()", "nobody wanted one", 1), ("while True:\n    left()", "gone flat", 2), ("forward()", "still on it", None), ("forward(3)", "nothing to put in the brackets", 1), ("import os", "real Python, but", 1), ("x = 'a'", "whole numbers", 1),
+                                   ("x += 1", "doesn’t know what “x” is", 1), ("forward = 1", "already means something", 1), ("break", "inside a “for”", 1), ("def go():\n    go()\ngo()", "never have come back", 2), ("x = 1 // 0", "between nobody", 1), ("x = 2 ** 9", "draws the line", 1),
+                                   ("x = 1000000\nx = x * x", "too big", 2), ("for n in [1]:\n    left()", "one sort of “for”", 1), ("for n in range(0, 5, 0):\n    left()", "steps of nothing", 1), ("def go(a):\n    left()\ngo()", "wants 1 in its brackets, and it got nothing", 3),
+                                   ("__import__('os')", "doesn’t know how to", 1), ("(1).real", "can’t work that out", 1), ("left().x()", "doesn’t understand that", 1), ("lambda: 1", "can’t work that out", 1)):
+            said, at = self.said(code)
+            self.assertIn(wanted, said, code)
+            self.assertEqual(at, line, code)
+
+    def test_a_small_corner_of_python(self):
+        """What it does know, it does as Python would."""
+        code = "# a note\n'another'\ntotal = 0\nfor n in range(1, 6, 2):\n    if n == 3:\n        continue\n    total += n\ndef on(many):\n    for i in range(many):\n        forward()\nwhile not total < 6 and True:\n    total -= 1\n    if total % 5 == 0 or total // 5 > 7:\n        break\non(total - 2)\ndeliver()"
+        self.assertEqual(self.said(code), ("", None))
+
+    def test_rubbish(self):
+        """Whatever is typed, it's only ever a remark."""
+        v, dice = Village(8, date(2027, 5, 5), warm_up=0), random.Random(5)
+        for code in ("(" * 1900, "-" * 1900 + "1", "not " * 480 + "1", "[" * 300 + "]" * 300, "x=" * 900 + "1", "\0", "\ud800", "é()", "if 1:\n" * 200, "1+" * 900 + "1", "while clear" + "()" * 900 + ": left()"):
+            got = milk.go(v, 0, code)
+            self.assertTrue(got["said"] and not got["won"], code[:20])
+        bits = ["for n in range(9):", "while clear():", "if wanted():", "else:", "def go():", "go()", "forward()", "left()", "right()", "deliver()", "n = n + 1", "break", "(", ")", ":", "clear_left() and", "not", "pass", "while True:", "@", "'"]
+        for _ in range(300):
+            code = "\n".join("    " * dice.randrange(4) + dice.choice(bits) for _ in range(dice.randrange(1, 12)))
+            got = milk.go(v, dice.randrange(12), code)
+            self.assertTrue(got["said"])
+            self.assertLessEqual(max((len(film) for film in got["films"]), default=0), milk.BATTERY)
+        json.dumps(server.off_it_goes(SimpleNamespace(village=v), dict(round=0, code="forward()")))
+
+    def test_the_village_hears(self):
+        v = Village(8, date(2027, 5, 5), warm_up=0)
+        saved, page = v.dumps(), milk.page(v)
+        self.assertEqual((v.dumps(), [one["done"] for one in page["rounds"]]), (saved, [None] * 12))
+        for wrong in ((12, "left()"), (-1, "left()"), (True, "left()"), ("0", "left()"), (0, ""), (0, "  \n"), (0, None), (0, "#" * 2001)):
+            with self.assertRaises(ValueError):
+                milk.go(v, *wrong)
+        self.assertEqual(v.dumps(), saved)
+        for _ in range(3):
+            self.assertFalse(milk.go(v, 0, "left()\nforward()")["won"])
+        self.assertEqual(sum("in a hedge" in line["text"] for line in v.chronicle), 1)
+        for n, one in enumerate(milk.ROUNDS):
+            self.assertEqual(milk.tally(v), (n, False))
+            got = milk.go(v, n, one["answer"] + "\npass")
+            self.assertTrue(got["won"], got["said"])
+            self.assertTrue(milk.go(v, n, one["answer"])["won"])
+        v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(milk.tally(v), (12, True))
+        self.assertEqual([one["code"] for one in milk.page(v)["rounds"]], [one["answer"] for one in milk.ROUNDS])
+        self.assertEqual(milk.page(v)["rounds"][0]["done"], 4)
+        self.assertEqual(sum("every round in the parish" in line["text"] for line in v.chronicle), 1)
+        self.assertTrue(next(p for p in scrapbook.page(v)["pages"] if p["page"] == "milk")["star"])
+
+
 class Conkers(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 10, 4), warm_up=0)
@@ -9100,7 +9185,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
