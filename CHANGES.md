@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.11 (27 December 2026)
+
+- **The clock waits for you** while you are in the middle of a game or a puzzle, so there is no need to press Pause. It
+  starts again when you leave the page, or if you press one of the speeds.
+- **Time goes gently when you are not looking.** It used to carry on at full speed if you closed the browser and left the
+  village running.
+- **You can change all of it,** and have longer days, from *How time passes* on the News page.
+
 ## 1.10 (27 December 2026)
 
 - **You can use the map without a mouse.** Press Tab until the map has a gold edge. The arrow keys move a ring, Enter

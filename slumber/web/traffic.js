@@ -41,7 +41,7 @@ function onTheRoad(time) {
   if (state !== heardFrom) { heardFrom = state; heardAt = time; const about = new Set(state.traffic.map(t => t.kind + t.way)); for (const key of trips.keys()) if (!about.has(key)) trips.delete(key); }
   if (state.speed > 12 || !throughRoad().length) return [];
   return state.traffic.flatMap(t => {
-    const key = t.kind + t.way, target = t.along + t.pace * state.speed * Math.min(3, (time - heardAt) / 1000), was = trips.has(key) ? trips.get(key) : target, gone = was + t.pace * state.speed * dt, now = Math.abs(target - was) > .16 ? target : Math.max(was, gone + (target - gone) * Math.min(1, dt * 1.3)); trips.set(key, now);
+    const key = t.kind + t.way, target = t.along + t.pace * state.rate * Math.min(3, (time - heardAt) / 1000), was = trips.has(key) ? trips.get(key) : target, gone = was + t.pace * state.rate * dt, now = Math.abs(target - was) > .16 ? target : Math.max(was, gone + (target - gone) * Math.min(1, dt * 1.3)); trips.set(key, now);
     const place = (along) => roadAt(t.way > 0 ? along : 1 - along), [x, y] = place(now), found = [{ kind: t.kind, way: t.way, x, y, moving: t.pace > 0 && state.speed > 0, late: t.late }];
     if (t.kind === "tractor") { const [a, b] = place(Math.max(0, now - .03)); found.push({ kind: "car", way: t.way, x: a, y: b, moving: state.speed > 0, late: 0 }); } return found; });
 }

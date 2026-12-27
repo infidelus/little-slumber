@@ -12,7 +12,8 @@ Little Slumber - a small English village that lives on your computer.
     python3 village.py --days 30    no window: run for 30 days and print the news
 
 Press Ctrl+C in the terminal to stop. The village is saved, and carries on in
-your absence at one village day for every real hour.
+your absence at one village day for every real hour, unless you have chosen
+something else on the page called "How time passes".
 """
 import argparse
 import json
@@ -128,7 +129,7 @@ def main():
         except OSError as problem:
             sys.exit(f"\nThe village could not be saved ({problem}). It is as it was when it was last saved.")
         if not again:
-            print("\nSaved. The village will carry on without you.")
+            print("\nSaved. The village will " + ("wait for you." if keeper.hours.chosen["away"] == "never" else "carry on without you."))
     if again:
         server.server_close()
         print("\nThe program has been changed. Starting again...", flush=True)

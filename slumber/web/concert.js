@@ -22,7 +22,7 @@ function concertUpdate(s, now) {
   if (drifting.day !== s.date) { drifting.day = s.date; drifting.d = null; drifting.turn = 0; get("concert").then(d => { drifting.d = d; }).catch(() => { drifting.day = ""; }); }
   const d = drifting.d; if (!d || now < drifting.until) return;
   if (drifting.stand) { drifting.stand.stop(); drifting.stand = null; }
-  const p = d.programme[drifting.turn % d.programme.length], beat = d.paces[p.pace].beat, once = beat * 32, left = s.concert.left / s.speed - 1, rounds = left > once * 2 ? 2 : left > once ? 1 : 0; if (!rounds) return;
+  const p = d.programme[drifting.turn % d.programme.length], beat = d.paces[p.pace].beat, once = beat * 32, left = s.concert.left / s.rate - 1, rounds = left > once * 2 ? 2 : left > once ? 1 : 0; if (!rounds) return;
   const stand = drifting.stand = new Bandstand(); stand.out.gain.value = .4;
   for (let i = 0; i < 32 * rounds; i++) for (const n of bandStep(d, [...p.tune], i % 32, Math.floor(i / 32))) stand.note(n, now + .1 + i * beat, beat);
   drifting.until = now + once * rounds + 2; drifting.turn++;

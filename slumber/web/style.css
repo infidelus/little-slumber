@@ -313,7 +313,7 @@ div.option.wrong { text-decoration: line-through; }
 .why p { margin: 6px 0; }
 .poll.drawn span, .poll.drawn b { color: var(--brass); }
 .poll:not(.drawn) b { font-weight: 400; }
-#twins { color: var(--quiet); font-style: italic; }
+#waits { pointer-events: auto; } #twins { color: var(--quiet); font-style: italic; }
 
 /* The allotments */
 .bench { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 6px; }
@@ -1096,6 +1096,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 @media (max-width: 800px) { .flagview canvas { height: 150px; object-fit: contain; background: none; } }
 
 /* Whether it may look for newer versions by itself */
+.timing { margin: 20px 0 0; padding: 0; border: 0; } .timing legend { padding: 0; font: 400 21px/1.2 Fell, Georgia, serif; color: var(--brass); } .timing p { margin: 4px 0 0; } .timing .byitself { margin: 9px 0 0; }
 .byitself { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 6px; line-height: 1.35; cursor: pointer; } .byitself input { flex: none; width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--brass); }
 
 /* Skittles */

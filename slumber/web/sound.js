@@ -109,7 +109,7 @@ class Soundscape {
     concertUpdate(state, now);
     if (state.speed === 0) return;
     const singing = state.events.find(e => e.on && ["carols", "midnight", "christmas"].includes(e.key));
-    if (!singing) this.sung = []; else if (now > this.singing && state.speed <= 12) this.carol(singing.left / state.speed + 1);
+    if (!singing) this.sung = []; else if (now > this.singing && state.speed <= 12) this.carol(singing.left / state.rate + 1);
     const day = state.now > state.rise - 40 && state.now < state.down;
     if (day && !wet && state.sky !== "snow" && Math.random() < (state.season === "winter" ? .03 : .06)) {
       const base = 2400 + Math.random() * 1700;

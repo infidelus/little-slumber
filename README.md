@@ -10,7 +10,8 @@ other. Nobody tells them what to do: it all comes from a few simple rules, a
 clock, and their personalities.
 
 It starts on today's date, with today's season. And when you close it, the
-village carries on without you: one village day for every hour you are away.
+village carries on without you: one village day for every hour you are away. You can
+change that, or have it wait for you, from *How time passes* on the News page.
 
 ## Starting it
 

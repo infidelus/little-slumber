@@ -157,7 +157,7 @@ async function drawStars() {
   const fromTo = (a, b) => { const n = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], m = headTurned(bearingOf(a), heightOf(a)), [x, y] = apply(m, n), s = put(a), u = put(middle([a.map((k, i) => k + m[1][i] * .02)])), turn = s && u ? Math.atan2(u[0] - s[0], s[1] - u[1]) : 0; return [x * Math.cos(turn) + y * Math.sin(turn), x * Math.sin(turn) - y * Math.cos(turn)]; };     // how far, and which way on the screen
   const paint = (t) => {
     if (!pic.isConnected && t - began > 1000) return; requestAnimationFrame(paint); const dt = Math.min(200, t - last); last = t; if (document.hidden) return;
-    clock += dt * state.speed / 1000; const lag = state.t - clock; clock = Math.abs(lag) > 240 ? state.t : clock + lag * Math.min(1, dt / 1200);
+    clock += dt * state.rate / 1000; const lag = state.t - clock; clock = Math.abs(lag) > 240 ? state.t : clock + lag * Math.min(1, dt / 1200);
     up = overhead(d.days + (clock - d.t) / 1440, d.latitude, d.longitude); if (gaze.to) { const by = ((gaze.to.az - gaze.az + 540) % 360) - 180, k = Math.min(1, dt / 200); gaze.az = (gaze.az + by * k + 360) % 360; gaze.alt += (gaze.to.alt - gaze.alt) * k; if (Math.abs(by) < .1 && Math.abs(gaze.to.alt - gaze.alt) < .1) gaze.to = null; } look();
     if (t - fetched > (state.speed > 2 ? 1200 : 2600)) { fetched = t; refresh(); }
     const part = Math.max(0, Math.min(2, (clock - d.t) / 60)), between = (a, b) => { const p = arrow(a[0], a[1]), q = arrow(b[0], b[1]); return apply(up, middle([p.map((n, i) => n + (q[i] - n) * part)])); };

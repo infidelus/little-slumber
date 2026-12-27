@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -363,6 +363,7 @@ class Mishaps(unittest.TestCase):
     def test_one_bad_minute_does_not_stop_the_clock(self):
         with tempfile.TemporaryDirectory() as folder:
             keeper = Keeper(Path(folder) / "village.json", new=True, seed=3, day=date(2026, 5, 11))
+            keeper.hours.heard_from("somebody")                  # it only goes this fast if there is anybody to see it
             keeper.speed, honest, faults = 90, keeper.village.tick, []
 
             def tick():
@@ -6138,6 +6139,88 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class HowTimePasses(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.save, self.at = Path(self.folder.name) / "village.json", 100.0
+
+    def hours(self):
+        return hours.Hours(self.save, lambda: self.at)
+
+    def test_who_is_looking(self):
+        h = self.hours()
+        self.assertAlmostEqual(h.pace(2) * 3600, DAY)                             # nobody is, so it is a day in an hour, whatever is pressed
+        self.assertEqual(h.pace(90), h.pace(2))
+        self.assertEqual(h.pace(0), 0)
+        h.heard_from("a")
+        self.assertEqual([h.pace(speed) for speed in (0, 2, 12, 90)], [0, 2, 12, 90])
+        h.heard_from("b", busy=True)
+        self.assertEqual((h.waiting(), h.pace(90)), (True, 0))
+        h.heard_from("a")
+        self.assertTrue(h.waiting())                                              # one of them is still busy
+        h.heard_from("b", looking=False)
+        self.assertEqual((h.waiting(), h.pace(2)), (False, 2))
+        self.at += hours.GONE + 1
+        self.assertFalse(h.anybody())
+        for n in range(500):
+            h.heard_from(f"{n}" * 50)
+        self.assertLessEqual(len(h.lookers), hours.MOST)
+
+    def test_choosing(self):
+        self.hours().choose(48, "never", False)
+        h = self.hours()
+        self.assertEqual((h.chosen, h.pace(2), h.days_away(1000)), (dict(stroll=48, away="never", waits=False), 0, 0))
+        h.heard_from("a", busy=True)
+        self.assertEqual((h.waiting(), h.pace(2), h.pace(12)), (False, .5, 12))
+        for bad in ((13, "hour", True), (12.0, "hour", True), (True, "hour", True), ("12", "hour", True), (12, "week", True), (12, None, True), (12, ["hour"], True), (12, "hour", 1), ([], {}, "")):
+            with self.assertRaises(ValueError):
+                h.choose(*bad)
+        self.assertEqual(self.hours().chosen["away"], "never")
+        for spoilt in ("", "[]", "{", "null", '{"stroll": 12}', '{"stroll": 0, "away": "hour", "waits": true}', "[" * 5000):
+            h.file.write_text(spoilt, encoding="utf-8")
+            self.assertEqual(self.hours().chosen, hours.USUAL)
+
+    def test_being_away(self):
+        """The same thing happens whether it was the browser that was closed, or the whole program."""
+        Keeper(self.save, new=True, seed=5, day=date(2026, 5, 11)).save()
+        data = json.loads(self.save.read_text(encoding="utf-8"))
+        data["saved_at"] = time.time() - 12 * 3600
+        for away, days in (("hour", 12), ("quarter", 2), ("day", .5), ("never", 0)):
+            self.save.write_text(json.dumps(data), encoding="utf-8")
+            self.hours().choose(12, away, True)
+            keeper = Keeper(self.save)
+            self.assertAlmostEqual((keeper.village.minute - data["village"]["minute"]) / DAY, days, delta=.01)
+            self.assertEqual(bool(keeper.away), days > 0)
+
+    def test_the_page_is_told(self):
+        keeper = Keeper(self.save, new=True, seed=5, day=date(2026, 5, 11))
+        keeper.away = None
+        ask = lambda **query: server.state(keeper, {key: [value] for key, value in query.items()})
+        s = ask(since="5", who="a", busy="1")
+        self.assertEqual((s["speed"], s["pressed"], s["waits"], s["rate"]), (0, 2, True, 0))
+        s = ask(since="5", who="a")
+        self.assertEqual((s["speed"], s["pressed"], s["waits"], s["rate"]), (2, 2, False, 2))
+        keeper.speed = 0
+        self.assertFalse(ask(since="5", who="a", busy="1")["waits"])              # it has been paused, which is different
+        keeper.left = (keeper.village.minute, keeper.village.counters.get("line", 0))
+        keeper.village.run(DAY)
+        ask(since="5", who="a", away="1")
+        self.assertTrue(keeper.left)
+        ask(since="0", who="b")
+        self.assertEqual((keeper.away["days"], keeper.left), (1, None))           # and there is something to tell them
+        self.assertTrue(server.set_the_clock(keeper, dict(stroll=24, away="day", waits=True))["ok"])
+        self.assertFalse(server.set_the_clock(keeper, dict(stroll=25, away="day", waits=True))["ok"])
+        self.assertEqual(server.how_time_passes(keeper, {}), dict(stroll=24, away="day", waits=True))
+
+    def test_the_pages_that_wait_are_pages(self):
+        web = Path(__file__).resolve().parent.parent / "slumber" / "web"
+        named = re.findall(r'"(\w+)"', re.search(r"TAKE_YOUR_TIME = new Set\(\[(.*?)\]", (web / "hours.js").read_text(encoding="utf-8"))[1])
+        pages = set(re.findall(r'\btab = "(\w+)"', "".join(f.read_text(encoding="utf-8") for f in web.glob("*.js"))))
+        self.assertEqual((set(named) - pages, len(named)), (set(), len(set(named))))
+        self.assertFalse({"stars", "spy", "rainbow", "nap", "news"} & set(named))
+
+
 class AtTheWicket(unittest.TestCase):
     WHERE = [1, 2, 3]
 
@@ -10302,7 +10385,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
