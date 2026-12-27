@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.13 (27 December 2026)
+
+- **The dresser.** Two photographs of the same shelves, from before a visitor and after, and five things that are
+  different. They would like to know what has been going on.
+
 ## 1.12 (27 December 2026)
 
 - **The vicar’s missing word.** There is a new notice outside the church every morning, with a five-letter word left out,

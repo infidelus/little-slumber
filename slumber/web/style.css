@@ -1126,3 +1126,10 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .closekey { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--quiet); } .closekey span { display: grid; place-items: center; width: 28px; height: 28px; font-weight: 700; border-radius: 5px; } .closekey span + span { margin-left: 10px; }
 .howmany div { display: grid; grid-template-columns: 116px 1fr 24px; align-items: center; gap: 8px; margin: 4px 0; } .howmany i { height: 12px; min-width: 2px; background: var(--brass); border-radius: 2px; } .howmany b { font: 600 15px/1 system-ui, sans-serif; text-align: right; }
 @media (max-width: 800px) { .boardhead, .wordrow.later { display: none; } .churchboard { padding: 8px 8px; border-width: 6px; } .wordrow { margin-bottom: 4px; } .wordrow span { width: 32px; height: 32px; font-size: 19px; } #content .wayside { margin: 6px 2px; font-size: 18px; line-height: 1.2; } .letterkeys { margin-top: 6px; } .churchboard .letterkey { height: 34px; } }
+
+/* Two photographs of a dresser */
+.snapshot { margin: 12px 0; padding: 8px 8px 4px; color: #38322c; background: #fffaf0; border-radius: 3px; box-shadow: 0 3px 10px #0006; } .snapshot .bench { margin: 0; border-radius: 2px; } .snapshot figcaption { padding: 5px 0 2px; font: italic 400 17px/1.2 Fell, Georgia, serif; text-align: center; }
+.snapshot .hotspots button:disabled { cursor: default; opacity: 1; box-shadow: none; } .snapshot .hotspots button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 5px #182e2a; }
+.snapshot .hotspots .found, .snapshot .hotspots .found:disabled { box-shadow: inset 0 0 0 3px #1f6b48, inset 0 0 0 5px #fffaf0; border-radius: 40%; } .snapshot .hotspots .missed, .snapshot .hotspots .missed:disabled { border: 3px dashed #a5291f; border-radius: 40%; }
+.snapshot .hotspots .same::after { content: "×"; position: absolute; right: 1px; top: 0; width: 19px; height: 19px; font: 700 18px/18px system-ui, sans-serif; text-align: center; color: #fff; background: #5b534a; border-radius: 50%; }
+@media (max-width: 800px) { .snapshot { margin: 6px 0; padding: 5px 5px 0; } .snapshot figcaption { padding: 2px 0; font-size: 15px; } }

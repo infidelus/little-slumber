@@ -99,7 +99,7 @@ Everything else is described in [What is in each file](docs/INSIDE.md).
 To check that everything still works after a change:
 
 ```bash
-python3 -m unittest
+python3 -m tests
 ```
 
 GitHub also runs these tests on Linux and Windows whenever something changes.
