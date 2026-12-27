@@ -12,6 +12,8 @@ import math
 import os
 import re
 import shutil
+import signal
+import socket
 import random
 import subprocess
 import sys
@@ -6606,6 +6608,61 @@ class ANewerVersion(unittest.TestCase):
         save.write_text(json.dumps(dict(saved_at=0, village=dict(version=-1))))
         with self.assertRaises(update.NoGood):
             update.trial(here, save)
+
+    def test_it_really_starts_again(self):
+        """Run a real one, change it over while it is running, and wait for it to come back. Windows does this differently from everybody else."""
+        real, home = Path(update.__file__).resolve().parent.parent, self.here / "home"
+        for where in (home, home / "old-version"):
+            shutil.copytree(real / "slumber", where / "slumber", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copy(real / "village.py", where / "village.py")
+        (home / "old-version" / "slumber" / "web" / "which.txt").write_text("the other one")
+        save = home / "saves" / "village.json"
+        save.parent.mkdir()
+        save.write_text(json.dumps(dict(saved_at=time.time(), village=Village(3, date(2027, 3, 1), warm_up=0).to_dict())))
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            address = f"http://127.0.0.1:{free.getsockname()[1]}"
+
+        def ask(path, body=None):
+            question = urllib.request.Request(address + path, None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(question, timeout=10) as reply:
+                return json.loads(reply.read())
+
+        def once(ready, give_up=90):
+            """What the page says, as soon as it says what is wanted."""
+            until = time.monotonic() + give_up
+            while time.monotonic() < until:
+                try:
+                    page = ask("/api/update")
+                    if ready(page):
+                        return page
+                except (OSError, ValueError):
+                    pass
+                time.sleep(0.2)
+            log.seek(0)
+            self.fail("It never came back. It said: " + log.read().decode("utf-8", "replace"))
+        pids = set()
+        with tempfile.TemporaryFile() as log:
+            process = subprocess.Popen([sys.executable, str(home / "village.py"), "--no-browser", "--port", address.rsplit(":", 1)[1], "--save", str(save)], cwd=str(home), stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+            try:
+                first = once(lambda page: page["able"])
+                pids.add(int(first["started"].split()[0]))
+                name = ask("/api/world")["names"]["village"]
+                self.assertTrue(ask("/api/update", dict(do="back"))["ok"])
+                second = once(lambda page: page["said"] or page["started"] != first["started"] and page["able"])
+                pids.add(int(second["started"].split()[0]))
+                self.assertEqual(second["said"], "")
+                self.assertNotEqual(second["started"], first["started"])
+                with urllib.request.urlopen(address + "/which.txt", timeout=10) as reply:
+                    self.assertEqual(reply.read(), b"the other one")
+                self.assertEqual(ask("/api/world")["names"]["village"], name)
+                self.assertTrue(second["back"])
+            finally:
+                for pid in pids | {process.pid}:                                 # on Windows the new one isn't the same program as the old one
+                    with contextlib.suppress(OSError):
+                        os.kill(pid, signal.SIGTERM)
+                process.wait(30)
+                time.sleep(0.5)
 
     @unittest.skipUnless(shutil.which("git"), "there is no git here")
     def test_a_copy_from_git(self):
