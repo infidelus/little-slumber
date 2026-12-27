@@ -30,6 +30,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
 from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
@@ -6481,6 +6482,8 @@ class ANewerVersion(unittest.TestCase):
                 if good is None:
                     raise update.NoGood("too many questions")
                 return json.dumps(dict(workflow_runs=[dict(head_sha=good)])).encode()
+            if address.startswith("https://raw."):
+                return b'"""Words."""\n\nVERSION = "1.7"      # words\n'
             self.asked = address
             return self.zipped(files)
         return mock.patch.object(update, "fetch", fetch)
@@ -6496,7 +6499,7 @@ class ANewerVersion(unittest.TestCase):
             self.assertEqual((found["version"], found["known"], found["news"]), (a, False, ["Change a", "Change b", "Change c"]))
             self.assertEqual(self.everything(), before)
             self.is_now(c)
-            self.assertEqual(update.look(self.here), dict(version=a, known=True, news=["Change a", "Change b"], more=0))
+            self.assertEqual(update.look(self.here), dict(version=a, number="1.7", known=True, news=["Change a", "Change b"], more=0))
             self.is_now(a)
             self.assertEqual(update.look(self.here)["version"], "")
         with self.github([a, b, c, d], good=b):                                  # the newest hasn't been tested yet
@@ -6509,6 +6512,19 @@ class ANewerVersion(unittest.TestCase):
             with mock.patch.object(update, "fetch", lambda address, odd=odd: odd), self.assertRaises(update.NoGood):
                 update.look(self.here)
         self.assertEqual(update.version(Path(update.__file__).parent.parent)[0][:1] in "0123456789abcdef", True)
+
+    def test_the_number(self):
+        root = Path(update.__file__).resolve().parent.parent
+        self.assertEqual(update.number((root / "slumber" / "__init__.py").read_text(encoding="utf-8")), slumber.VERSION)
+        numbers = re.findall(r"^## (\d+\.\d+(?:\.\d+)?) \(\d+ \w+ \d{4}\)$", (root / "CHANGES.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(numbers[0], slumber.VERSION, "CHANGES.md has to say what is in this version")
+        self.assertEqual(numbers, sorted(set(numbers), key=lambda one: [int(part) for part in one.split(".")], reverse=True))
+        self.assertEqual(update.number("nothing"), "")
+        said = update.about(self.here)
+        self.assertTrue(said.startswith(f"Little Slumber {slumber.VERSION}, from the ZIP. Python 3."), said)
+        self.is_now("abcdef0" + "1" * 33)
+        self.assertIn("(abcdef0, 2026-12-01)", update.about(self.here))
+        self.assertNotIn(str(self.here), update.about(self.here))
 
     def test_there_and_back(self):
         before, a = self.everything(), "a" * 40
@@ -6679,6 +6695,8 @@ class ANewerVersion(unittest.TestCase):
         (far / "village.py").write_text("new")
         git(far, "commit", "-q", "-a", "-m", "A snail\n\nIt is slow")
         found = update.look(near)
+        self.assertIn("from git", update.about(near))
+        self.assertEqual(len(update.version(near)[0]), 40)
         self.assertEqual((found["news"], (near / "village.py").read_text()), (["A snail"], "old"))
 
         def doesnt_work():

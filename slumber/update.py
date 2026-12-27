@@ -11,6 +11,7 @@ A copy that came from git is brought up to date by git instead. Nothing here is 
 import io
 import json
 import os
+import platform
 import re
 import shutil
 import stat
@@ -22,8 +23,11 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from . import VERSION
+
 HOME = "infidelus/little-slumber"
 NEWEST = f"https://github.com/{HOME}/archive/refs/heads/main.zip"
+NUMBER = f"https://raw.githubusercontent.com/{HOME}/{{0}}/slumber/__init__.py"
 ONE = f"https://github.com/{HOME}/archive/{{0}}.zip"
 CHANGES = f"https://api.github.com/repos/{HOME}/commits?sha=main&per_page=100"
 PASSED = f"https://api.github.com/repos/{HOME}/actions/runs?branch=main&status=success&per_page=1"
@@ -119,12 +123,39 @@ def install(here, data):
 
 # -- what is new ------------------------------------------------------------------
 def version(here):
-    """Which one this is, and the day it was made. GitHub writes that in the file when it makes the ZIP. Otherwise nobody knows."""
+    """Which one this is, and the day it was made. Git knows, or GitHub writes it in the file when it makes the ZIP. Otherwise nobody knows."""
+    if from_git(here):
+        try:
+            return tuple(_git(here, "log", "-1", "--format=%H %cs").split()[:2])
+        except NoGood:
+            return "", ""
     try:
         found = re.match(r"([0-9a-f]{40}) (\d{4}-\d\d-\d\d)", (Path(here) / "slumber" / "version.txt").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         found = None
     return found.groups() if found else ("", "")
+
+
+def number(text):
+    """The number of a version, from the file that it is written in. There isn't one in the oldest."""
+    found = re.search(r'^VERSION = "(\d+(?:\.\d+){1,3})"', text, re.M)
+    return found.group(1) if found else ""
+
+
+def _number_of(here, which):
+    """The number of one that hasn't been fetched yet. It's nice to know, but nothing depends on it."""
+    try:
+        return number(_git(here, "show", f"{which}:slumber/__init__.py") if from_git(here) else fetch(NUMBER.format(which)).decode("utf-8", "replace"))
+    except NoGood:
+        return ""
+
+
+def about(here):
+    """Everything about this copy that would help somebody to find out what is wrong with it. There is nothing private in it."""
+    sha, made = version(here)
+    exactly = ", ".join(part for part in (sha[:7], made) if part)
+    kind = "from git" if from_git(here) else "from the ZIP"
+    return f"Little Slumber {VERSION}{f' ({exactly})' if exactly else ''}, {kind}. Python {platform.python_version()}, on {platform.system() or 'something'} {platform.release()}".strip() + "."
 
 
 def _titles(messages):
@@ -139,7 +170,7 @@ def look(here):
         _git(here, "fetch", "--quiet")
         newest = _git(here, "rev-parse", "@{upstream}").strip()
         news = _git(here, "log", "--format=%s", f"-{100}", "HEAD..@{upstream}").splitlines()
-        return dict(version=newest if news else "", known=True, **_titles(news))
+        return dict(version=newest if news else "", number=_number_of(here, newest) if news else "", known=True, **_titles(news))
     try:
         changes = [(one["sha"], one["commit"]["message"]) for one in json.loads(fetch(CHANGES))]
         order = [sha for sha, _ in changes]
@@ -153,9 +184,9 @@ def look(here):
         good = order[0]
     at, mine = order.index(good) if good in order else 0, version(here)[0]
     if mine in order and order.index(mine) <= at:
-        return dict(version="", known=True, news=[], more=0)
+        return dict(version="", number="", known=True, news=[], more=0)
     new = changes[at:order.index(mine)] if mine in order else changes[at:at + 6]
-    return dict(version=order[at], known=mine in order, **_titles([message for _, message in new]))
+    return dict(version=order[at], number=_number_of(here, order[at]), known=mine in order, **_titles([message for _, message in new]))
 
 
 # -- a copy that came from git ---------------------------------------------------------
@@ -274,9 +305,10 @@ class Updater:
         self.found = None
         self.started = f"{os.getpid()} {id(self)} {os.urandom(4).hex()}"       # so that the page can tell when it has been changed over
         self.lock = threading.Lock()
+        self.about, self.made = about(self.here), version(self.here)[1]          # it can't change without starting again
 
     def page(self):
-        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=version(self.here)[1], back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
+        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=self.made, number=VERSION, about=self.about, back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
 
     def begin(self, do, which=""):
         """Look for a newer version, get the one that was found, or go back to the one before."""
@@ -302,7 +334,7 @@ class Updater:
                 self.save()
                 try_it = lambda: trial(self.here, self.save_file)
                 if do == "get" and not get(self.here, which, try_it):
-                    self.found = dict(version="", known=True, news=[], more=0)
+                    self.found = dict(version="", number="", known=True, news=[], more=0)
                 else:
                     if do == "back":
                         go_back(self.here, try_it)

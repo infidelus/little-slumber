@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from . import VERSION
 from . import album, allotments, almanac, annual, families, bakeoff, busride, chorus, nap, dreams, firstfoot, milk, morris, conkers, garden, guessing, spy, snails, forecast, resolutions, bees, company, cottage, exchange, settling, marking, hapenny, mole, tin, lambs, valentines, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, rainbow, scrapbook, sticks, sweeping, traffic, washing, yearahead, band, bells, bestkept, bonfire, breakfast, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, pig, powercut, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, update, visiting, wildlife, wireless, words, wassail
 from .sim import DAY, Village
 
@@ -322,7 +323,7 @@ def when(village, minute):
 # ---------------------------------------------------------------------------
 def world(keeper, query):
     v = keeper.village
-    return dict(names=v.names, seed=v.seed, flock=sheep.flock(v), ewes=lambs.ewes(v), map=v.map.rows(), places=v.map.places, coats=words.COATS,
+    return dict(version=VERSION, names=v.names, seed=v.seed, flock=sheep.flock(v), ewes=lambs.ewes(v), map=v.map.rows(), places=v.map.places, coats=words.COATS,
                 speeds=SPEEDS, others=len(keeper.put_away()), save=str(keeper.save_file.resolve()))
 
 

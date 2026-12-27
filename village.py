@@ -29,6 +29,7 @@ from pathlib import Path
 if sys.version_info < (3, 9):
     sys.exit("Little Slumber needs Python 3.9 or newer.")
 
+from slumber import VERSION
 from slumber import mine, update
 from slumber.server import Keeper, open_server
 from slumber.sim import Village
@@ -54,12 +55,15 @@ def main():
     parser.add_argument("--date", type=a_date, help="found the village on this day, such as 2026-10-31")
     parser.add_argument("--days", type=int, help="run for this many days, print the news, and stop")
     parser.add_argument("--update", action="store_true", help="get the newest version from GitHub, and keep your village")
+    parser.add_argument("--version", action="store_true", help="say which version this is")
     parser.add_argument("--menu", action="store_true", help="add the village to your Linux applications menu")
     parser.add_argument("--mine", action="store_true", help="check my_village.py, and show what it adds")
     parser.add_argument("--port", type=int, default=8642, help="where to listen (default 8642)")
     parser.add_argument("--save", type=Path, default=SAVE_FILE, help="where to keep the village")
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     choices = parser.parse_args()
+    if choices.version:
+        return print(update.about(Path(__file__).resolve().parent))
 
     added, wrong = mine.load(MY_VILLAGE)
     for problem in wrong:
@@ -89,6 +93,7 @@ def main():
         return
     if new and choices.save.exists():
         print("Your last village has been put away. You can go back to it from the bottom of the News page.")
+    print(f"Little Slumber {VERSION}")
     print("Waking the village...")
     keeper = Keeper(choices.save, new=new, seed=choices.seed, day=choices.date)
     server = open_server(keeper, choices.port)
@@ -161,6 +166,8 @@ def get_the_newest(address, save_file):
         found = update.look(here)
         if not found["version"]:
             return print("You have the newest version already.")
+        if found["number"]:
+            print(f"There is a newer version: {found['number']}. You have {VERSION}.")
         print("What is new:" if found["known"] else "The latest things:")
         for title in found["news"]:
             print(f"  - {title}")

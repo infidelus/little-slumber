@@ -38,6 +38,7 @@ A spare copy is made every day or so, and is used if the first one is ever damag
 | `python3 village.py --new` | Found a different village (the old one is put away, not lost) |
 | `python3 village.py --seed 1066` | Found a particular village; the same number on the same day makes the same place |
 | `python3 village.py --date 2026-10-31` | Found a village on a particular day |
+| `python3 village.py --version` | Say which version you have, which helps if something goes wrong |
 | `python3 village.py --update` | Get the newest version, and keep your village |
 | `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games |
 | `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
@@ -117,7 +118,9 @@ You can also do it from the terminal. Stop the village first, with `Ctrl+C`. The
 python3 village.py --update
 ```
 
-If there is no button yet, do it that way once. If it says that it doesn't know what `--update` is, then your copy is from before there was one. Just this once,
+What is in each version is in [CHANGES.md](CHANGES.md).
+
+If there is no button yet, do it that way once. If that tells you to use `git pull`, then type `git pull`, and there will be a button from then on. If it says that it doesn't know what `--update` is, then your copy is from before there was one. Just this once,
 download the ZIP again, and copy your old `saves` folder into the new one (and `my_village.py` too, if
 you have changed it). Older villages open in newer versions.
 
