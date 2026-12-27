@@ -111,6 +111,7 @@ and changes nothing unless you press **Update now**. Then it starts itself again
 Your villages, and `my_village.py`, stay just as they are. The new version is tried on a copy of your village
 first, and if it doesn't work, you keep the one that you have. The version that you had is kept in a folder
 called `old-version`, and there is a button for going back to it. The village never does any of this by itself.
+If you tick the box on that page, it will look when it starts, and once a day, and tell you when there is something newer, but that is all it does.
 
 You can also do it from the terminal. Stop the village first, with `Ctrl+C`. Then, in the same folder, type:
 

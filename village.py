@@ -115,6 +115,7 @@ def main():
         again.append(True)
         server.shutdown()
     keeper.updater.restart = start_again
+    threading.Thread(target=keeper.updater.keep_looking, args=(threading.Event(),), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

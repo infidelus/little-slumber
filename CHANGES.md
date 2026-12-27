@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.5 (27 December 2026)
+
+- The village can look for newer versions when it starts and once a day, and tell you when there is one. It doesn't unless you tick the
+  box, on the same page as before, and it never changes anything without asking.
+
 ## 1.4 (27 December 2026)
 
 - **Flags on the church tower**, under Things to read, or overhear. Work out what somebody is saying in semaphore, from a

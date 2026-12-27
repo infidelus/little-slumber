@@ -5,7 +5,8 @@ It only ever happens when somebody asks for it, either on the page called "A new
 my_village.py stay exactly where they are. The version that you had is put in a folder called old-version, and there is
 a button for going back to it.
 
-A copy that came from git is brought up to date by git instead. Nothing here is asked for until a button is pressed.
+A copy that came from git is brought up to date by git instead. Nothing here is asked for until a button is pressed, or
+until somebody has ticked the box that says that it may look by itself, when it starts and once a day. Even then it only ever looks.
 """
 
 import io
@@ -18,6 +19,7 @@ import stat
 import subprocess
 import sys
 import threading
+import time
 import traceback
 import urllib.request
 import zipfile
@@ -34,6 +36,7 @@ PASSED = f"https://api.github.com/repos/{HOME}/actions/runs?branch=main&status=s
 BIGGEST = 300 * 1024 * 1024
 YOURS = {"saves", "my_village.py"}               # these belong to whoever lives here
 BEFORE, AFTER = "old-version", "new-version"     # the folders that it uses. The second is only there for a moment
+EVERY = 24 * 60 * 60                             # seconds between one look and the next, if it has been told to look by itself
 MOST_NEWS = 12                                   # things to say about what is new
 NEEDED = {"village.py", "slumber/sim.py", "slumber/server.py", "slumber/web/index.html"}
 
@@ -332,12 +335,48 @@ class Updater:
         self.found = None
         self.started = f"{os.getpid()} {id(self)} {os.urandom(4).hex()}"       # so that the page can tell when it has been changed over
         self.lock = threading.Lock()
+        self.note = Path(save_file).parent / "looking.txt"                      # if this is there, it may look by itself
+        self.looked = None                       # when it last did, since the village was started
         self.about, self.made, self.whats_in = about(self.here), version(self.here)[1], whats_in(self.here)          # it can't change without starting again
 
     def page(self):
-        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=self.made, number=VERSION, about=self.about, whats_in=self.whats_in, back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
+        return dict(doing=self.doing, said=self.said, found=self.found, git=from_git(self.here), made=self.made, number=VERSION, about=self.about, whats_in=self.whats_in, by_itself=self.may_look(), back=can_go_back(self.here), before=version(self.here / BEFORE)[1], able=bool(self.restart), started=self.started)
 
-    def begin(self, do, which=""):
+    def may_look(self):
+        return self.note.exists()
+
+    def let_it(self, yes):
+        """Whether it may look by itself. It may not, until somebody says so."""
+        if type(yes) is not bool:
+            raise ValueError("yes or no")
+        try:
+            if yes and not self.may_look():
+                self.note.parent.mkdir(parents=True, exist_ok=True)
+                self.note.write_text("Little Slumber looks for a newer version when it starts, and then once a day, because somebody ticked the box.\nTake this file away, and it won't.\n", encoding="utf-8")
+            elif not yes and self.may_look():
+                self.note.unlink()
+        except OSError:
+            raise ValueError("this computer wouldn’t let that be written down") from None
+        if yes:
+            self.look_if_it_is_time()
+
+    def look_if_it_is_time(self):
+        """Have a look, if it has been told to, and it hasn't for a day. If it can't, it says nothing, and tries again tomorrow."""
+        if not self.may_look() or self.doing or self.looked is not None and time.monotonic() - self.looked < EVERY:
+            return None
+        try:
+            worker = self.begin("look", quietly=True)
+        except ValueError:                       # somebody pressed the button just then
+            return None
+        self.looked = time.monotonic()
+        return worker
+
+    def keep_looking(self, stop):
+        """This goes on for as long as the village does."""
+        while not stop.wait(8 if self.looked is None else 600):
+            self.look_if_it_is_time()
+
+    def begin(self, do, which="", quietly=False):
         """Look for a newer version, get the one that was found, or go back to the one before."""
         if do not in ("look", "get", "back"):
             raise KeyError(do)
@@ -349,11 +388,11 @@ class Updater:
             if self.doing:
                 raise ValueError("one thing at a time")
             self.doing, self.said = do, ""
-        worker = threading.Thread(target=self._work, args=(do, which), daemon=True)
+        worker = threading.Thread(target=self._work, args=(do, which, quietly), daemon=True)
         worker.start()
         return worker
 
-    def _work(self, do, which):
+    def _work(self, do, which, quietly=False):
         try:
             if do == "look":
                 self.found = look(self.here)
@@ -368,7 +407,7 @@ class Updater:
                     self.doing = "restart"
                     return self.restart()
         except NoGood as problem:
-            self.said = str(problem)
+            self.said = "" if quietly else str(problem)
             self.found = None                    # there may be a better one by the time that anybody looks again
         except Exception:
             traceback.print_exc()

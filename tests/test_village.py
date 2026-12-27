@@ -6143,6 +6143,9 @@ class FlagsOnTheTower(unittest.TestCase):
         self.assertEqual("".join(sorted(flags.ARMS)), "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         self.assertEqual(len({frozenset(arms) for arms in flags.ARMS.values()}), 26)
         self.assertTrue(all(0 <= arm < 8 and a != b for a, b in flags.ARMS.values() for arm in (a, b)))
+        # It is taught in circles. One arm stays where it is, and the other goes on round from there. J came late, and had to go in a gap.
+        letters = iter("ABCDEFG" "HIKLMN" "OPQRS" "TUY-" "#JV" "WX" "Z")
+        self.assertEqual({letter: {still, moving} for still in range(7) for moving, letter in zip(range(still + 1, 8), letters) if letter.isalpha()}, {letter: set(arms) for letter, arms in flags.ARMS.items()})
         # Some that anybody who was in the Scouts would know: both out sideways, both up, both low, and one straight up
         self.assertEqual([set(flags.ARMS[letter]) for letter in "RUND"], [{2, 6}, {3, 5}, {1, 7}, {4, 0}])
 
@@ -6758,6 +6761,42 @@ class ANewerVersion(unittest.TestCase):
         self.assertEqual((one.page()["doing"], started, self.everything()["village.py"]), ("restart", [1], "print('new')\n"))
         with self.assertRaises(ValueError):
             one.begin("look")                                                    # it's busy
+
+    def test_it_only_looks_by_itself_if_it_may(self):
+        one, a = update.Updater(self.here, self.here / "saves" / "village.json", lambda: None), "a" * 40
+        with mock.patch.object(update, "look", side_effect=AssertionError("nobody said that it could")):
+            self.assertFalse(one.page()["by_itself"])
+            self.assertIsNone(one.look_if_it_is_time())
+            for odd in (1, "yes", None):
+                with self.assertRaises(ValueError):
+                    one.let_it(odd)
+            one.let_it(False)
+        looked = []
+        with mock.patch.object(update, "look", lambda here: looked.append(1) or dict(version=a, number="9.9", known=True, news=[], more=0)), mock.patch.object(update, "get", side_effect=AssertionError("it may only look")):
+            before = {name: text for name, text in self.everything().items()}
+            one.let_it(True)
+            until = time.monotonic() + 10
+            while one.doing and time.monotonic() < until:
+                time.sleep(0.01)
+            self.assertEqual((looked, one.page()["by_itself"], one.found["version"]), ([1], True, a))
+            self.assertIsNone(one.look_if_it_is_time())                          # not twice in a day
+            two = update.Updater(self.here, self.here / "saves" / "village.json", lambda: None)
+            self.assertTrue(two.may_look())                                      # it remembers
+            two.look_if_it_is_time().join()                                      # but not what it found, so it has to look when it starts
+            self.assertIsNone(two.look_if_it_is_time())
+            with mock.patch.object(update.time, "monotonic", lambda now=time.monotonic(): now + update.EVERY + 5):
+                two.look_if_it_is_time().join()
+            self.assertEqual(len(looked), 3)
+            after = self.everything()
+            after.pop("saves/looking.txt")
+            self.assertEqual(after, before)
+        one.looked = None
+        with mock.patch.object(update, "look", side_effect=update.NoGood("not online")):
+            one.look_if_it_is_time().join()
+        self.assertEqual((one.said, one.doing), ("", ""))                        # it doesn't make a fuss
+        one.let_it(False)
+        self.assertFalse(one.page()["by_itself"])
+        self.assertFalse(one.note.exists())
 
     def test_the_trial(self):
         here, save = Path(update.__file__).resolve().parent.parent, self.here / "saves" / "village.json"
