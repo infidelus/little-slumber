@@ -109,7 +109,10 @@ def main():
     finally:
         keeper.running = False
         clock.join(2)
-        keeper.save()
+        try:
+            keeper.save()
+        except OSError as problem:
+            sys.exit(f"\nThe village could not be saved ({problem}). It is as it was when it was last saved.")
         print("\nSaved. The village will carry on without you.")
 
 

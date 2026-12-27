@@ -8,6 +8,7 @@ answer the browser's questions.
 import json
 import os
 import random
+import shutil
 import threading
 import sys
 import time
@@ -26,6 +27,12 @@ KINDS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 SPEEDS = [0, 2, 12, 90]              # village minutes per real second
 MOST_DAYS_AWAY = 45
+SPARES = 3                      # copies of the village, a day or so apart, in case the file is ever damaged
+SPARE_AFTER = 20 * 3600         # real seconds
+
+
+# What can come of reading a file that something else has been at.
+UNREADABLE = (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError, RecursionError)
 
 
 class Keeper:
@@ -40,6 +47,7 @@ class Keeper:
         self.running = True
         self.owed = 0.0
         self.problems = 0
+        self.unsaved = ""                            # why the village can't be saved, while it can't
         self.village = None
         if not new and self.save_file.exists():
             self._load()
@@ -87,6 +95,7 @@ class Keeper:
             # Begin at a civilised hour rather than midnight.
             self.village.run(int(hour * 60))
             self.away = introduction(self.village)
+            self._drop_spares()                      # they were of the last one, which has been put away whole
             self.save()
 
     def go_back(self, name):
@@ -96,6 +105,7 @@ class Keeper:
             if not chosen:
                 raise ValueError("there is no such village")
             self.save()
+            self._drop_spares()
             self._put_away(self.save_file)
             chosen.replace(self.save_file)
             self.away = self.nap = None
@@ -103,23 +113,69 @@ class Keeper:
             self.save()
 
     def _load(self):
+        mended = False
         try:
-            data = json.loads(self.save_file.read_text(encoding="utf-8"))
-            village = Village.from_dict(data["village"])
-        except (ValueError, KeyError, TypeError) as problem:
-            # Never throw a village away: put the file to one side and start afresh.
-            spare = self.save_file.with_suffix(f".{int(time.time())}.old.json")
-            self.save_file.rename(spare)
-            print(f"I could not read the saved village ({problem}). I have kept it as {spare.name}.")
-            return
+            data, village = self._read(self.save_file)
+        except UNREADABLE as problem:
+            # Never throw a village away: put the file to one side, and use the newest copy that is any good.
+            aside = self._set_aside(self.save_file)
+            print(f"I could not read the saved village ({problem}). I have kept it as {aside.name}.")
+            for spare in self._spares():
+                try:
+                    data, village = self._read(spare)
+                except (OSError, *UNREADABLE):
+                    continue
+                print(f"There was a spare copy from {time.ctime(data['saved_at'])}, so I have used that.")
+                mended = True
+                break
+            else:
+                for spare in self._spares():         # none of them is any use today, but that isn't a reason to lose them
+                    if spare.exists():
+                        self._set_aside(spare)
+                return
         # One real hour away is one village day.
         hours = max(0, time.time() - data["saved_at"]) / 3600
         minutes = int(min(hours, MOST_DAYS_AWAY) * DAY)
         before, line = village.minute, village.counters.get("line", 0)
         village.run(minutes)
-        if minutes >= DAY / 4:
-            self.away = summary(village, before, line)
+        if minutes >= DAY / 4 or mended:
+            self.away = dict(summary(village, before, line), mended=mended)
         self.village = village
+
+    @staticmethod
+    def _set_aside(file):
+        """Keep something that can't be read, under a name that nothing else has."""
+        number = int(time.time())
+        while (home := file.with_suffix(f".{number}.old.json")).exists():
+            number += 1
+        file.rename(home)
+        return home
+
+    @staticmethod
+    def _read(file):
+        data = json.loads(file.read_text(encoding="utf-8"))
+        return dict(saved_at=float(data["saved_at"])), Village.from_dict(data["village"])
+
+    def _spares(self):
+        """The copies, whether they are there or not, with the newest first."""
+        return [self.save_file.with_name(f"{self.save_file.stem}-spare-{n + 1}.json") for n in range(SPARES)]
+
+    def _drop_spares(self):
+        for spare in self._spares():
+            if spare.exists():
+                spare.unlink()
+
+    def _keep_a_spare(self):
+        """Every day or so, copy what has just been saved. The oldest copy makes room for it."""
+        spares = self._spares()
+        if spares[0].exists() and 0 <= time.time() - spares[0].stat().st_mtime < SPARE_AFTER:
+            return
+        for newer, older in reversed(list(zip(spares, spares[1:]))):
+            if newer.exists():
+                os.replace(newer, older)
+        temporary = self.save_file.with_suffix(".tmp")
+        shutil.copyfile(self.save_file, temporary)
+        os.replace(temporary, spares[0])
 
     def save(self):
         """Write to a temporary file first, so that a power cut cannot spoil the real one."""
@@ -127,8 +183,22 @@ class Keeper:
             text = json.dumps(dict(saved_at=time.time(), village=self.village.to_dict()))
         self.save_file.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.save_file.with_suffix(".tmp")
-        temporary.write_text(text, encoding="utf-8")
+        with temporary.open("w", encoding="utf-8") as file:
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())                  # really on the disk, and not only on its way there
         os.replace(temporary, self.save_file)
+        self.unsaved = ""
+        self._keep_a_spare()
+
+    def _try_to_save(self):
+        """For the clock, which has to carry on whatever happens. It tries again a minute later."""
+        try:
+            self.save()
+        except OSError as problem:
+            if not self.unsaved:
+                print(f"I can't save the village ({problem}). Is the disk full? I'll keep trying.")
+            self.unsaved = "This can’t be saved. Is the disk full?"
 
     def _make_a_note(self, problem):
         """Keep the details of anything that goes wrong, next to the saved village."""
@@ -157,7 +227,7 @@ class Keeper:
             asleep, self.nap = self.nap, None
             self.away = dict(summary(self.village, asleep["began"], asleep["line"]), nap=nap.woken(self.village, asleep, early))
             self.speed, self.owed = 2, 0.0           # so that you don't sleep through it after all
-        self.save()
+        self._try_to_save()
 
     def _sleep_on(self):
         """A little more of the nap. It gives way often, so that the page can still ask how it is going."""
@@ -200,7 +270,7 @@ class Keeper:
                     # One bad minute should not stop the clock for good. Say so, and carry on.
                     self._make_a_note(traceback.format_exc())
             if now - saved > 60:
-                self.save()
+                self._try_to_save()
                 saved = now
 
 
@@ -271,7 +341,7 @@ def state(keeper, query):
     case = mystery.open_case(v)
     events = [dict(key=e["key"], name=e["name"], at=v.clock(e["start"]), place=v.place_name(e["place"]),
                    on=e["start"] <= now < e["end"], left=e["end"] - now, pair=e.get("pair", [])) for e in v.events if now < e["end"]]
-    return dict(seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
+    return dict(unsaved=keeper.unsaved, seed=v.seed, t=v.minute, date=f"{today:%A} {today.day} {today:%B} {today.year}", clock=v.clock(v.minute),
                 now=now, rise=rise, down=down, season=v.season(), month=today.month, day=today.day, sky=v.sky(),
                 temp=v.weather["temp"], snow=v.weather["snow"], frozen=v.weather["frozen"], speed=keeper.speed, nap=nap.on_the_page(v, keeper.nap) if keeper.nap else None,
                 people=people, snowman=snowman.on_the_map(v), guy=bonfire.on_the_map(v), mayday=maypole.is_today(v), callers=callers.here(v), favour=favours.waiting(v), kites=kite.on_the_map(v), drying=washing.on_the_map(v), traffic=traffic.on_the_road(v), bins=traffic.bins(v), puddles=rainbow.puddles(v), leaves=sweeping.on_the_map(v), molehills=mole.on_the_map(v), cottage=cottage.on_the_map(v), garden=garden.on_the_map(v), vow=resolutions.waiting_for(v), vowing=resolutions.is_open(v), tin=tin.on_the_map(v), lambs=lambs.on_the_map(v), loose=lambs.is_open(v), valentines=valentines.is_open(v), rainbow=rainbow.on_the_map(v), town=sorted(traffic.in_town(v)), leaking=leaks.is_open(v), jumpers=knitting.worn(v), lost=fog.is_open(v), concert=concert.on_the_map(v), drawing=drawing.in_the_hall(v), wedding=breakfast.in_brief(v), tidy=bestkept.on_the_map(v), dark=powercut.on_the_map(v), pig=pig.on_the_map(v), baking=bool(bakeoff.current(v)), treasure=treasure.on_the_map(v), flood=flood.on_the_map(v), sportsday=bool(sportsday.current(v)), jumble=bool(jumble.current(v)), bounds=bool(bounds.current(v)), straw=straw.on_the_map(v), beast=beast.on_the_map(v), rafts=raft.on_the_map(v), humming=tune.on_the_map(v), seaside=seaside.on_the_map(v), asking=asking.on_the_map(v), wall=walling.on_the_map(v), fete=bool(fete.current(v)), pancakes=pancakes.is_today(v), football=football.is_today(v), wassail=wassail.is_today(v), eggs=eggs.on_the_map(v), easter=almanac.easter(today.year).isoformat(), rink=skating.on_the_map(v), post=letters.unread(v), dinner={home: dinner.crackers_left(v, home) for home in dinner.serving(v)}, vicar=next((p.id for p in v.living() if p.job == "vicar"), ""), cats=[[c["name"], c["x"], c["y"], c["colour"]] for c in v.cats], lit=sorted(lit),

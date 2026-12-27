@@ -938,7 +938,7 @@ async function update() {
   if (s.lines.length) { news.push(...s.lines); news = news.slice(-200); lastLine = s.lines.at(-1).id; if (tab === "news" && !chosen) drawNews(); }
   $("#clock").textContent = s.clock; $("#date").textContent = s.date;
   $("#weather").textContent = `${SKIES[s.sky]}, ${s.temp}\u00b0`;
-  const e = s.events[0]; $("#today").textContent = e ? (e.on ? `Now: ${e.name}` : `Today: ${e.name}, ${e.at}`) : "";
+  const e = s.events[0]; $("#today").textContent = s.unsaved ? s.unsaved : e ? (e.on ? `Now: ${e.name}` : `Today: ${e.name}, ${e.at}`) : "";
   $("#twins").hidden = !s.twins.length; $("#twins").textContent = `Twinned with ${s.twins.slice(-2).join(" and ")}`;
   for (const b of document.querySelectorAll("#speeds button")) b.setAttribute("aria-pressed", Number(b.dataset.speed) === s.speed);
   if (first) { seenPaper = Math.max(0, s.papers - 1); badges(); }
@@ -964,8 +964,8 @@ function showWelcome(away) {
   if (away.fresh) return showIntroduction(away);
   if (away.nap) return wokenUp(away);
   const box = $("#welcome"), close = el("button", { className: "action", onclick: () => box.close() }, "See for yourself");
-  box.replaceChildren(el("h2", {}, "While you were away"), el("p", { className: "quiet" }, `${away.days} village day${away.days === 1 ? "" : "s"} went by since ${away.since}.`),
-    ...away.lines.map(l => el("div", { className: "line" }, el("time", {}, l.when), l.text)), el("p", { className: "gap quiet" }, away.more ? `And ${away.more} smaller matters.` : ""), close);
+  box.replaceChildren(...[el("h2", {}, "While you were away"), away.mended ? el("p", {}, "The file with your village in it was damaged, so this is the spare copy. The last day or so may have to happen again.") : null, el("p", { className: "quiet" }, away.days < .25 ? "Otherwise, not much has happened." : `${away.days} village day${away.days === 1 ? "" : "s"} went by since ${away.since}.`),
+    ...away.lines.map(l => el("div", { className: "line" }, el("time", {}, l.when), l.text)), el("p", { className: "gap quiet" }, away.more ? `And ${away.more} smaller matters.` : ""), close].filter(Boolean));
   box.showModal(); box.scrollTop = 0;
 }
 

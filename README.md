@@ -30,6 +30,7 @@ On Windows, type `py village.py` instead. The same goes for the other commands b
 
 Your browser opens on the village. Press `Ctrl+C` in the terminal to stop. The
 village is saved in the `saves` folder, so keep the folder somewhere permanent.
+A spare copy is made every day or so, and is used if the first one is ever damaged.
 
 | Command | What it does |
 | --- | --- |

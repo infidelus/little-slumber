@@ -9493,6 +9493,57 @@ class Server(unittest.TestCase):
         self.assertTrue(Keeper(spoilt, seed=5, day=date(2026, 5, 11)).village.living())
         self.assertTrue(list(Path(self.folder.name).glob("spoilt.*.old.json")))
 
+    def test_a_spare_is_kept_and_used(self):
+        with tempfile.TemporaryDirectory() as folder:
+            save, spares = Path(folder) / "village.json", [Path(folder) / f"village-spare-{n}.json" for n in (1, 2, 3)]
+            keeper = Keeper(save, seed=5, day=date(2026, 5, 11))
+            self.assertEqual(spares[0].read_bytes(), save.read_bytes())
+            for n in range(4):                                                   # one a day, and three at most
+                keeper.village.run(60)
+                keeper.save()
+                self.assertNotEqual(spares[0].read_bytes(), save.read_bytes())
+                os.utime(spares[0], (time.time() - 90000,) * 2)
+                keeper.save()
+                self.assertEqual(spares[0].read_bytes(), save.read_bytes())
+            self.assertTrue(all(spare.exists() for spare in spares))
+            self.assertEqual(len(list(Path(folder).iterdir())), 4)
+            minute, name = keeper.village.minute, keeper.village.names["village"]
+            for spoilt, wrong in enumerate(("", "[]", json.dumps(dict(saved_at=1, village=[])), "{" * 5000, "\0" * 500)):
+                save.write_text(wrong)
+                if spoilt == 1:
+                    spares[0].write_text(wrong)                                  # and then it's the turn of the one before
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    again = Keeper(save)
+                self.assertEqual(again.village.names["village"], name)
+                self.assertLessEqual(abs(again.village.minute - minute), 65)
+                self.assertTrue(again.away["mended"])
+                self.assertIn("spare copy", said.getvalue())
+                if spoilt == 1:
+                    os.utime(spares[0], (time.time() - 90000,) * 2)
+                again.save()
+            again.found_village(seed=9, day=date(2026, 5, 11))                   # the spares are never of somewhere else
+            self.assertEqual([spare.exists() for spare in spares], [True, False, False])
+            again.go_back("put-away-1.json")
+            self.assertEqual(json.loads(spares[0].read_text())["village"]["names"]["village"], name)
+            for file in (save, *spares):
+                file.write_text("nonsense")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(Keeper(save, seed=5, day=date(2026, 5, 11)).away["fresh"])
+            self.assertEqual(sum(file.read_text() == "nonsense" for file in Path(folder).glob("*.old.json")), 4)
+
+    def test_a_full_disk(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as said:
+            keeper = Keeper(Path(folder) / "village.json", seed=5, day=date(2026, 5, 11))
+            before = keeper.save_file.read_bytes()
+            with mock.patch("os.fsync", side_effect=OSError("no space left")):
+                keeper._try_to_save()
+                keeper._try_to_save()
+            self.assertEqual(said.getvalue().count("no space left"), 1)
+            self.assertEqual(keeper.save_file.read_bytes(), before)
+            self.assertTrue(server.state(keeper, {})["unsaved"])
+            keeper._try_to_save()
+            self.assertFalse(server.state(keeper, {})["unsaved"])
+
 
 if __name__ == "__main__":
     unittest.main()
