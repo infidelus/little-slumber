@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, counter, dreams, favours, forecast, kite, lambs, leaks, mole, resolutions, tin, valentines, words
+from . import settling, counter, dreams, favours, forecast, kite, lambs, leaks, mole, resolutions, snails, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("snails", *_said(snails.tally(v)[0], f"Backed the winning snail {_many(snails.tally(v)[0], 'time')}", snails.tally(v)[1]), "for backing the winner five times", "Something went past here, slowly"),
         ("forecast", *_said((v.signs or {"right": 0})["right"], f"Was right about the weather {_many((v.signs or {'right': 0})['right'], 'time')}", (v.signs or {"best": 0})["best"] >= forecast.GOOD), "for being right seven days running", "There is a cow who knows something"),
         ("resolutions", *_said(resolutions.tally(v)[0], f"Got {_many(resolutions.tally(v)[0], 'thing')} right about New Year’s resolutions", resolutions.tally(v)[1]), "for keeping one of your own until the end of January", "There is a drawing pin in the door of the hall"),
         ("bees", *_said((v.bees or {"made": 0})["made"], f"Filled {_many((v.bees or {'made': 0})['made'], 'jar')} with honey, by telling the bees the news", (v.bees or {"star": False})["star"]), "for a jar with nothing in it but the truth", "The bees at the allotments haven’t been told anything"),

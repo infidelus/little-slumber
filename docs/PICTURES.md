@@ -59,4 +59,4 @@
 | ![The telephone exchange](exchange.jpg) | ![The list on your doormat, when you have just moved in](settling.jpg) |
 | ![Your own front room](cottage.jpg) | ![Somebody to tea](company.jpg) |
 | ![Telling the bees](bees.jpg) | ![New Year’s resolutions, on the door of the hall](resolutions.jpg) |
-| ![Six ways of telling whether it will rain](forecast.jpg) | |
+| ![Six ways of telling whether it will rain](forecast.jpg) | ![The snail race, with slime](snails.jpg) |

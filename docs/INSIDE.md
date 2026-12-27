@@ -40,6 +40,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/busride.py` | The number 12, who gets on it, and the three things that the conductor asks |
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
+| `slumber/snails.py` | The snail race: six ways of crossing a cloth, and a leaf |
 | `slumber/forecast.py` | Whether it will rain, and which of six signs to believe |
 | `slumber/resolutions.py` | What people promise at New Year, and how long it lasts |
 | `slumber/bees.py` | Telling the bees: three pieces of news, one of them true |
