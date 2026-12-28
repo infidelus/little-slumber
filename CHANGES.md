@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.37 (28 December 2026)
+
+- **The real stars, when you’re walking about at night.** Look up on a clear night, and every star is where it really is for
+  that time on that date, with the Moon and the planets. Look straight at one to find out what it is. Any of the pictures
+  that you’ve found on the star map are joined up for you.
+- You can look up and down with Page Up and Page Down when you’re walking about, as well as by dragging.
+- On a clear night, you can look up from the bench as well.
+
 ## 1.36 (28 December 2026)
 
 - **Throw a stick for your dog.** Press the space bar when you’re walking about down there, or the button at the top. Your
