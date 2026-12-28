@@ -42,6 +42,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
+| `slumber/basic.py` | A whole small programming language, for the other side of the tape |
 | `slumber/adventure.py` | The Last Bus, which is a whole text adventure, and how it works out what you typed |
 | `slumber/foxgeese.py` | Fox and geese, and how the other side thinks |
 | `slumber/conjuror.py` | Five conjuring tricks, and why they work. Two of them are how computers do things |

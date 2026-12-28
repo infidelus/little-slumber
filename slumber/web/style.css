@@ -1205,3 +1205,13 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .tapetype input:focus { outline: none; border-bottom-color: #ecd94a; }
 .tapetype input::placeholder { color: #a9a27a; }
 @media (max-width: 900px) { .oldcomputer { padding: 5px 5px 10px; } .tapepic { height: 104px; object-fit: contain; } .tapelog { height: 122px; } }
+
+/* Side two of the tape. */
+.basicout { height: 190px; }
+.basicout pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+#content textarea.basiclisting { white-space: pre-wrap; }
+.tapepic[hidden] { display: none; }
+.inpython { white-space: pre-wrap; overflow-wrap: anywhere; }
+.basicwords { margin: 8px 0; }
+.basicwords dt { margin-top: 10px; font: 14px/1.4 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: #ecd94a; overflow-wrap: anywhere; }
+.basicwords dd { margin: 1px 0 0; }

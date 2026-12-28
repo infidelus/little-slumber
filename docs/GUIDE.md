@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Write a program on the old computer.** On the other side of the tape there are five programs out of a magazine, in
+  BASIC, and all of them have something wrong. Put one right and it will show you the same thing in Python. There are
+  three tapes for your own, which can print, ask questions, draw, beep, and use the names of the people who live here.
 - **Play the game on the old computer.** It came out of the jumble, with a cassette in it. The Last Bus is an adventure
   game of the old kind: it tells you where you are, and you type what you want to do. There’s a picture of everywhere, in
   eight colours, and a hint whenever you ask for one.

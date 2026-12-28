@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("basic", *_said(basic.tally(v)[0], f"Mended {_many(basic.tally(v)[0], 'program')} on the old computer", basic.tally(v)[1]), "for mending all five of the magazine’s programs", "A page from a magazine, with a line crossed out"),
         ("adventure", *_said(adventure.tally(v)[0], f"Caught the bus {_many(adventure.tally(v)[0], 'time')}, on the old computer", adventure.tally(v)[1]), "for finishing The Last Bus with every point", "A cassette, with a label in very careful writing"),
         ("foxgeese", *_said(foxgeese.tally(v)[0], f"Won {_many(foxgeese.tally(v)[0], 'game')} of fox and geese", foxgeese.tally(v)[1]), "for winning as the fox, and for winning as the geese", "A feather, and some orange fluff"),
         ("conjuror", *_said(conjuror.tally(v)[0], f"Did {_many(conjuror.tally(v)[0], 'conjuring trick')}, and nobody saw how", conjuror.tally(v)[1]), "for being able to do all five of the tricks", "The queen of hearts, who was in on it"),

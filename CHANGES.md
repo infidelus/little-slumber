@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.27 (28 December 2026)
+
+- **Side two of the tape.** The old computer will run programs now, in BASIC. There are five out of a magazine that need
+  putting right, and once you've mended one it shows you the same thing in Python. There are three tapes for programs of
+  your own, and they can draw and beep as well as print.
+
 ## 1.26 (28 December 2026)
 
 - **The old computer.** It was in the jumble, with a cassette still in it, and on the cassette is The Last Bus: a text

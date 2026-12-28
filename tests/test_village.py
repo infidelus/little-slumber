@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6139,6 +6139,99 @@ class ValentinesDay(unittest.TestCase):
         self.assertTrue(valentines.is_open(v))                                   # the other six are still to do
 
 
+class SideTwo(unittest.TestCase):
+    MENDED = {"hello": '10 FOR N = 1 TO 10\n20 PRINT "HELLO"\n30 NEXT N', "table": basic.MAGAZINE["table"]["text"].replace("N + 7", "N * 7"), "picture": basic.MAGAZINE["picture"]["text"] + "80 CIRCLE 108, 14, 8, 6",
+              "guess": basic.MAGAZINE["guess"]["text"].replace("G > S", "?").replace("G < S", "G > S").replace("?", "G < S"), "tune": basic.MAGAZINE["tune"]["text"].replace("12, 11", "11, 12")}
+
+    def says(self, text, *answers):
+        got = basic.run(text, "LITTLE HOPING", ["ANN", "BOB"], 3, answers)
+        self.assertIn(got.state, ("done", "input"), f"{text}: {got.said}")
+        return got.text
+
+    def test_what_it_understands(self):
+        for text, said in {
+            '10 PRINT 1 / 4; " "; 2 ^ 10; " "; -2 ^ 2; " "; 7 MOD 4; " "; 2 + 3 * 4; " "; (2 + 3) * 4': "0.25 1024 -4 3 14 20\n",
+            '10 LET A$ = "HELLO" : PRINT LEFT$(A$, 2) + MID$(A$, 2, 3); RIGHT$(A$, 1); LEN(A$); ASC("A"); CHR$(66)': "HEELLO565B\n",
+            '10 PRINT VAL("12 EGGS") + 1; STR$(4) + "2"; INT(-1.5); ABS(-3); SQR(9)': "1342-233\n",
+            '10 FOR I = 3 TO 1\n20 PRINT "NEVER"\n30 NEXT I\n40 FOR J = 10 TO 0 STEP -5 : PRINT J; : NEXT J : PRINT "!"': "1050!\n",
+            '10 FOR X = 0 TO 1 STEP .1 : PRINT X; " "; : NEXT': "0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1 ",
+            '10 FOR A = 1 TO 2 : FOR B = 1 TO 2 : PRINT A * B; : NEXT B : NEXT A': "1224",
+            '20 PRINT "B"\n10 PRINT "A"': "A\nB\n",
+            '10 GOSUB 40 : PRINT "BACK"\n20 END\n40 PRINT PERSON$(3); " OF "; VILLAGE$ : RETURN': "ANN OF LITTLE HOPING\nBACK\n",
+            '10 IF 1 = 2 THEN PRINT "A" : PRINT "B" ELSE PRINT "C"\n20 IF 1 = 1 THEN IF 1 = 2 THEN PRINT 1 ELSE PRINT 2\n30 IF NOT 1 = 2 AND 2 > 1 THEN 50\n40 PRINT "NEVER"\n50 PRINT "D"': "C\n2\nD\n",
+            '10 READ A, B$ : PRINT B$; A : RESTORE : READ C : PRINT C\n20 DATA -3, "X"': "X-3\n-3\n",
+            '10 PRINT "A", "B"\n20 REM PRINT "NEVER" : PRINT % ~': "A       B\n",
+        }.items():
+            self.assertEqual(self.says(text), said, text)
+
+    def test_what_it_says_when_there_is_a_mistake(self):
+        for text, line, said in (("HELLO", None, "needs a number"), ("10 PRNT 3", 10, "PRNT"), ('10 PRINT "A', 10, "missing"), ("10 GOTO 99", 10, "99"), ("10 REM\n20 PRINT A", 20, "what A is"), ("10 A$ = 3", 10, "words"), ("10 PRINT 1 / 0", 10, "divide"),
+                                 ("10 NEXT", 10, "FOR"), ("10 RETURN", 10, "GOSUB"), ("10 READ A", 10, "DATA"), ("10 PRINT 9 ^ 9 ^ 9 ^ 9", 10, "too big"), ("10 PRINT (-8) ^ .5", 10, "number"), ("10 PRINT " + "(" * 90 + "1", 10, "complicated"), ("10 GOSUB 10", 10, "GOSUB"),
+                                 ("10 PLOT 1, 1, 9", 10, "0 to 7"), ("10 IF 1", 10, "THEN"), ("10 PRINT 1\n10 PRINT 2", 10, "two lines"), ("10 PRINT 1 2", 10, ";"), ("10 LET PRINT = 3", 10, "a word that I use"), ("10 BEEP 900, 1", 10, "BEEP")):
+            got = basic.run(text)
+            self.assertEqual((got.state, got.line), ("mistake", line), text)
+            self.assertIn(said, got.said)
+
+    def test_nothing_goes_on_for_ever(self):
+        for text in ("10 GOTO 10", '10 PRINT "HA"; : GOTO 10', "10 BOX -500, -500, 1000, 1000, 2 : GOTO 10", "10 CIRCLE 60, 30, 900, 2 : GOTO 10", "10 FOR N = 1 TO 2 STEP 0.0000000001 : NEXT", '10 LET A$ = "AB"\n20 LET A$ = A$ + A$ : GOTO 20', "10 BEEP 1, 1 : GOTO 10"):
+            got = basic.run(text)
+            self.assertEqual(got.state, "endless", text)
+            self.assertLessEqual(len(got.events), basic.EVENTS)
+
+    def test_no_program_can_break_it(self):
+        words = basic.COMMANDS + sorted(basic.RESERVED) + ["A", "B$", "N", "1", "0", "10", "20", '"HI"'] + list("(),;:=<>+-*/^") + ["99999", ".5"]
+        for seed in range(6000):
+            dice = random.Random(seed)
+            text = "\n".join(f"{n * 10} {dice.choice(basic.COMMANDS)} " + " ".join(dice.choice(words) for _ in range(dice.randint(0, 7))) for n in range(1, dice.randint(2, 6)))
+            got = basic.run(text, "V", ["A"], seed, ["1", "x", "inf", ""])
+            self.assertEqual(got.state == "mistake", bool(got.said) and got.state != "endless")
+
+    def test_answers(self):
+        text = '10 INPUT "AGE"; A\n20 PRINT RND(1000) * 0 + A * 2\n30 INPUT B$\n40 PRINT B$'
+        first, second, third = (basic.run(text, luck=5, answers=some) for some in ([], ["ten", "10"], ["ten", "10", "HI"]))
+        self.assertEqual([got.state for got in (first, second, third)], ["input", "input", "done"])
+        self.assertEqual(third.events[:len(second.events)], second.events)      # so that it can carry on from where it was
+        self.assertIn("20\n", second.text)
+        self.assertIn("HI\n", third.text)
+
+    def test_the_magazine(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        v.run(600)
+        saved = v.dumps()
+        basic.page(v)
+        self.assertEqual(v.dumps(), saved)
+        for n, (tape, one) in enumerate(basic.MAGAZINE.items()):
+            self.assertFalse(basic.go(v, tape, one["text"], 1, [])["mended"], tape)
+            self.assertEqual(basic.tally(v), (n, False))
+            self.assertTrue(basic.go(v, tape, self.MENDED[tape], 1, [])["mended"], tape)
+            self.assertFalse(basic.go(v, tape, self.MENDED[tape], 1, [])["mended"], tape)
+            compile(one["python"], tape, "exec")
+        self.assertEqual(basic.tally(v), (5, True))
+        self.assertTrue(any("magazine" in line["text"] for line in v.chronicle))
+        v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(basic.page(v)["tapes"][0]["text"], self.MENDED["hello"])
+        basic.keep(v, "hello", basic.MAGAZINE["hello"]["text"])
+        self.assertNotIn("hello", v.basic["typed"])
+
+    def test_the_python_says_the_same_thing(self):
+        for tape in ("hello", "table"):
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                exec(basic.MAGAZINE[tape]["python"], {})
+            self.assertEqual(said.getvalue(), self.says(self.MENDED[tape]))
+
+    def test_the_blank_tapes(self):
+        for tape, text in basic.BLANK.items():
+            self.assertEqual(basic.run(text, "V", ["A"]).state, "done", tape)
+
+    def test_what_it_will_not_take(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        for tape, text, luck, answers in (("tape9", "", 1, []), (None, "", 1, []), ([], "", 1, []), ("tape1", None, 1, []), ("tape1", "A" * 6001, 1, []), ("tape1", "10 PRINT\0", 1, []), ("tape1", "", True, []), ("tape1", "", -1, []), ("tape1", "", 1, None), ("tape1", "", 1, [1]), ("tape1", "", 1, ["a"] * 201), ("tape1", "", 1, ["a" * 61])):
+            with self.assertRaises(ValueError):
+                basic.go(v, tape, text, luck, answers)
+        self.assertFalse(v.basic and v.basic["done"])
+
+
 class TheOldComputer(unittest.TestCase):
     def village(self, seed=5):
         v = Village(seed, date(2027, 6, 1), warm_up=0)
@@ -11435,7 +11528,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
