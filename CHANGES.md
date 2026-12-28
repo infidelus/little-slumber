@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.38 (28 December 2026)
+
+- **The big days, from the ground.** When you’re walking about, you’ll now find the raft race on the river, the other side on
+  the green, the band playing in the bandstand, the coach to the seaside, flags out for sports day and the fete, kites with
+  strings on, and lights on the Christmas tree. They were on the map before, but they weren’t there when you went to look.
+- **Hunt for Easter eggs on foot**, and pick up litter for Best Kept Village. Walk up to one, and press “Pick it up”.
+- Leaves come down round you in the autumn, there are puddles after the rain, and when there’s a flood you can see that too.
+
 ## 1.37 (28 December 2026)
 
 - **The real stars, when you’re walking about at night.** Look up on a clear night, and every star is where it really is for

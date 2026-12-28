@@ -38,7 +38,7 @@ async function drawEggs() {
   const back = el("button", { className: "link", onclick: goBack }, "Back"), title = el("h2", { className: "gap" }, "The Easter egg hunt");
   if (!d.on) return fill(back, title, el("p", {}, d.soon ? "The eggs are being hidden now. Please look the other way until seven." : "There are no eggs about. They are hidden early on Easter Sunday."));
   const mine = d.eggs.filter(e => e.found === "you").length, all = d.eggs.length;
-  fill(back, title, el("p", {}, "Twelve eggs were hidden about the village", d.by ? [" by ", link(d.by), ", who has left a clue to each."] : ".", " Look for them on the map, and click on any that you see. Zooming in helps."),
+  fill(back, title, el("p", {}, "Twelve eggs were hidden about the village", d.by ? [" by ", link(d.by), ", who has left a clue to each."] : ".", " Look for them on the map, and click on any that you see. Zooming in helps. Or go and look for them on foot."), d.left ? el("div", { className: "row" }, el("button", { className: "action plain", onclick: () => goDownThere() }, "Go and look on foot")) : null,
     el("p", { className: "quiet" }, d.left ? `${d.before ? "The children start at two o'clock, and they are quick. " : ""}You have ${mine || "none"}, and there ${d.left === 1 ? "is one" : `are ${d.left}`} still out there.` : mine === all ? "You found every one of them." : `All found. You had ${mine} of them.`),
     d.eggs.filter(e => !e.found).map(e => el("div", { className: "catch" }, el("div", { className: "no-egg", "aria-hidden": "true" }, "?"), el("div", {}, `\u201c${e.clue}\u201d`))),
     d.left < all ? el("h3", { className: "gap" }, "Found") : null,

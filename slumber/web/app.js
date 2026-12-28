@@ -660,19 +660,19 @@ function fairyLights(time, dark) {
 }
 
 /* The other side, who came on the bus. They exist only for the afternoon. */
+const visitorsAt = () => [world.places.green, state.month >= 5 && state.month <= 9, world.places.pond.x < world.places.green.x ? 2.9 : -2.9];
+function visitorSpot(i, time) { const [g, cricket, side] = visitorsAt(), t = calm || !state.speed ? i : time / 1900 + i * 2.4, reach = cricket ? .25 : 1; return [(g.x + side + Math.cos(i * 1.9) * 2.8 + Math.sin(t * .9 + i) * 1.6 * reach) * CELL, (g.y + 1.8 + Math.sin(i * 2.7) * 2.6 + Math.cos(t * .7 + i * 2) * reach) * CELL]; }
+function ballSpot(time) { const [g, , side] = visitorsAt(), b = calm ? 0 : time / 700; return [(g.x + side + Math.sin(b) * 3) * CELL, (g.y + 2 + Math.cos(b * .7) * 1.6) * CELL, Math.abs(Math.sin(b * 2)) * 9]; }
+function visitorOn(c, i, s, cricket) {
+  c.fillStyle = "rgba(30,30,50,.28)"; c.beginPath(); c.ellipse(1, 0, 5, 2, 0, 0, 7); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-1.5, -5); c.lineTo(-1.5 + s, 0); c.moveTo(1.5, -5); c.lineTo(1.5 - s, 0); c.stroke();
+  c.lineWidth = .8; c.fillStyle = cricket ? "#f4f0e4" : "#2f2d33"; c.beginPath(); c.rect(-3, -12, 6, 7.5); c.fill(); c.stroke();
+  if (!cricket) { c.fillStyle = "#e0ae4d"; c.fillRect(-2.6, -9.4, 5.2, 2); }
+  c.fillStyle = ["#f0cfae", "#c99266", "#9a6844", "#e8bd95"][i % 4]; c.beginPath(); c.arc(0, -14.4, 2.8, 0, 7); c.fill(); c.stroke();
+}
 function visitors(time) {
-  const g = world.places.green, cricket = state.month >= 5 && state.month <= 9, side = world.places.pond.x < g.x ? 2.9 : -2.9, strip = cricket ? "#f4f0e4" : "#2f2d33";
-  for (let i = 0; i < 11; i++) {
-    const t = calm || !state.speed ? i : time / 1900 + i * 2.4, reach = cricket ? .25 : 1;
-    const x = (g.x + side + Math.cos(i * 1.9) * 2.8 + Math.sin(t * .9 + i) * 1.6 * reach) * CELL, y = (g.y + 1.8 + Math.sin(i * 2.7) * 2.6 + Math.cos(t * .7 + i * 2) * reach) * CELL;
-    pen.fillStyle = "rgba(30,30,50,.28)"; pen.beginPath(); pen.ellipse(x + 1, y, 5, 2, 0, 0, 7); pen.fill();
-    pen.strokeStyle = INK; pen.lineWidth = 1.6; const s = calm || !state.speed ? 0 : Math.sin(time / 90 + i) * 1.8 * reach; pen.beginPath(); pen.moveTo(x - 1.5, y - 5); pen.lineTo(x - 1.5 + s, y); pen.moveTo(x + 1.5, y - 5); pen.lineTo(x + 1.5 - s, y); pen.stroke();
-    pen.lineWidth = .8; pen.fillStyle = strip; pen.beginPath(); pen.rect(x - 3, y - 12, 6, 7.5); pen.fill(); pen.stroke();
-    if (!cricket) { pen.fillStyle = "#e0ae4d"; pen.fillRect(x - 2.6, y - 9.4, 5.2, 2); }
-    pen.fillStyle = ["#f0cfae", "#c99266", "#9a6844", "#e8bd95"][i % 4]; pen.beginPath(); pen.arc(x, y - 14.4, 2.8, 0, 7); pen.fill(); pen.stroke();
-  }
-  const b = calm ? 0 : time / 700, bx = (g.x + side + Math.sin(b) * 3) * CELL, by = (g.y + 2 + Math.cos(b * .7) * 1.6) * CELL, up = Math.abs(Math.sin(b * 2)) * 9;
-  pen.fillStyle = cricket ? "#a5291f" : "#fff"; pen.strokeStyle = INK; pen.lineWidth = .7; pen.beginPath(); pen.arc(bx, by - up, cricket ? 1.7 : 2.7, 0, 7); pen.fill(); pen.stroke();
+  const cricket = visitorsAt()[1]; for (let i = 0; i < 11; i++) { pen.save(); pen.translate(...visitorSpot(i, time)); visitorOn(pen, i, calm || !state.speed ? 0 : Math.sin(time / 90 + i) * 1.8 * (cricket ? .25 : 1), cricket); pen.restore(); }
+  const [bx, by, up] = ballSpot(time); pen.fillStyle = cricket ? "#a5291f" : "#fff"; pen.strokeStyle = INK; pen.lineWidth = .7; pen.beginPath(); pen.arc(bx, by - up, cricket ? 1.7 : 2.7, 0, 7); pen.fill(); pen.stroke();
 }
 
 /* Sheets are traditional. */

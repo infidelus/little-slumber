@@ -79,6 +79,8 @@ There are [pictures](PICTURES.md) as well.
   If you’ve got a dog, the space bar throws a stick. There’s a bench on the green to sit on, and watch the day go by.
   On a clear night, look up. Those are the real stars, in the right places, and if you look straight at one it’ll tell you
   what it is.
+  Go down on a big day, for the raft race or the fete, and you’ll be in the middle of it. At Easter you can hunt for the eggs
+  down there.
   You can play **hide and seek** with the children down there as well: you count to ten on the green, and they hide.
   Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, so you go up or down until you find a
   wind that’s going your way.

@@ -1,0 +1,49 @@
+/* The big days, when you're down there on foot (see onfoot.js): kites, rafts, the other side, the coach to the seaside and so on.
+   They're all taken off the map, so they're in the same places as they are up there. Everything goes into "out" as
+   [picture, x, z, height off the ground, size, light]. */
+"use strict";
+
+const footBannerAt = () => { const g = world.places.green, h = state.decor.includes("sportsday") ? 2.3 : 1.3; return [g.x - 5, g.x + 5, g.y - h]; }, PENNANTS = ["#c4453a", "#e0ae4d", "#3d6690", "#4d7a45"];
+/* A row of flags on three poles, 160 by 36. */
+function footBanner(c) {
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.fillStyle = "#f3ead2"; for (const x of [2, 78.5, 155]) { c.fillRect(x, 1, 3, 35); c.strokeRect(x, 1, 3, 35); } const dip = (x) => 5 + Math.sin((x % 77) / 77 * Math.PI) * 5;
+  c.lineWidth = .9; c.beginPath(); c.moveTo(3, 5); for (let x = 3; x <= 157; x += 4) c.lineTo(x, dip(x - 3)); c.stroke(); for (let i = 0; i < 20; i++) { const x = 9 + i * 7.5; if (Math.abs(x - 80) < 3) continue; c.fillStyle = PENNANTS[i % 4]; c.beginPath(); c.moveTo(x - 2.8, dip(x - 3)); c.lineTo(x + 2.8, dip(x - 3)); c.lineTo(x, dip(x - 3) + 8); c.closePath(); c.fill(); c.stroke(); }
+}
+const footNote = (c) => { c.fillStyle = "#fffdf5"; c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath(); c.ellipse(-2, 4, 3.4, 2.5, -.4, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(1.2, 3.4); c.lineTo(1.2, -8); c.quadraticCurveTo(2, -5, 6, -3.6); c.stroke(); };
+
+/* The kites that are up, as [who has got it, x, z, how high, what it looks like]. */
+const footKites = (time) => ((state.kites && state.kites.flying) || []).map(id => figures.get(id)).filter(f => f && !f.inside && !f.moving).map(f => { const n = Math.floor(f.seed * 997), still = calm || !state.speed; return [f, (f.x + 46 + n % 5 * 9) / CELL + (still ? 0 : Math.sin(time / 900 + f.seed * 9) * .5), f.y / CELL - 1 - n % 3 * .8, 3.6 + n % 4 * .6 + (still ? 0 : Math.cos(time / 640 + f.seed * 5) * .35), [n % 3, (n >> 2) % 6, ((n >> 2) + 1 + n % 4) % 6]]; });
+/* The strings, which are drawn on top of everything. "see" says where on the picture something is. */
+function footStrings(c, r, time, see, hidden) {
+  for (const [f, x, z, up] of footKites(time)) { const a = see(f.x / CELL + .15, .55, f.y / CELL), b = see(x, up, z); if (!a || !b || hidden(f.x / CELL, f.y / CELL) || hidden(x, z)) continue; const m = see((f.x / CELL + x) / 2 + .5, .55 + (up - .55) * .36, (f.y / CELL + z) / 2); if (!m) continue; c.strokeStyle = "#fffbe8cc"; c.lineWidth = Math.max(.8, Math.min(2, 9 / a[2])) * r; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0], m[1], b[0], b[1]); c.stroke(); }
+}
+
+function footDays(out, time, { cardFor, spot, walk, houses, blank }) {
+  const still = calm || !state.speed, slow = still ? 0 : time;
+  footKites(time).forEach(([f, x, z, up, look]) => { const n = still ? 0 : Math.floor(time / 170 + f.seed * 9) % 4; out.push([cardFor(`kite ${f.id} ${n}`, look.join(), 70, 76, 35, 38, (c) => kiteOn(c, look, still ? 0 : n * 204, 1)), x, z, up, .04]); });
+  const roof = state.kites && state.kites.roof && houses.find(h => h.p.id === state.kites.roof); if (roof) out.push([cardFor("kite roof", state.kites.look.join(), 70, 76, 35, 38, (c) => { c.rotate(1.2); kiteOn(c, state.kites.look, 0, 1); }), roof.x + .5, roof.z + .3, roof.top + .1, .032]);
+  (state.rafts || []).forEach((q, i) => {
+    const [x, y] = raftSpot(q, i), bob = still ? 0 : Math.sin(time / 400 + i) * .05;
+    if (q.sunk) { for (let k = 0; k < 4; k++) { const t = (slow / 1400 + k / 4) % 1; out.push([cardFor("bubble", "", 12, 12, 6, 6, (c) => { c.fillStyle = "#e8f3f2"; c.strokeStyle = INK; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 4.4, 0, 7); c.fill(); c.stroke(); }), x / CELL + (scatter(k, i) - .5) * .9, y / CELL, .05 + t * .25, .018 * (1 - t * .6)]); } return; }
+    const crew = q.crew.map(id => figures.get(id)).filter(Boolean); out.push([cardFor(`raft ${i}`, JSON.stringify(crew.map(f => [f.id, f.coat, f.hat])), 40, 44, 20, 36, (c) => {
+      c.strokeStyle = INK; c.lineWidth = 1; for (let k = 0; k < 3; k++) { c.fillStyle = ["#a86f3c", "#4f9ab8", "#c4553f"][(i + k) % 3]; c.beginPath(); c.roundRect(-16 + k * 11, -1, 10, 7, 2.5); c.fill(); c.stroke(); } c.fillStyle = "#9a7446"; c.fillRect(-18, -4, 36, 4); c.strokeRect(-18, -4, 36, 4);
+      crew.forEach((f, k) => drawFigure({ ...f, x: crew.length === 1 ? 0 : k * 18 - 9, y: -3, activity: "", dog: "", moving: false }, 0)); }), x / CELL, y / CELL, bob + .22, .044]); });
+  if (state.match) {
+    const cricket = state.month >= 5 && state.month <= 9; for (let i = 0; i < 11; i++) { const [x, y] = visitorSpot(i, time), leg = still || cricket && i % 3 ? 0 : [0, 1, 0, -1][Math.floor(time / 140 + i) % 4]; out.push([cardFor(`visitor ${i} ${leg}`, `${cricket}`, 24, 28, 12, 25, (c) => visitorOn(c, i, leg * 1.8, cricket)), x / CELL, y / CELL, 0, .044]); }
+    const [x, y, up] = ballSpot(time); out.push([cardFor("ball", `${cricket}`, 10, 10, 5, 5, (c) => { c.fillStyle = cricket ? "#a5291f" : "#fff"; c.strokeStyle = INK; c.lineWidth = .8; c.beginPath(); c.arc(0, 0, 3.2, 0, 7); c.fill(); c.stroke(); }), x / CELL, y / CELL, .12 + up * .07, cricket ? .024 : .044]);
+  }
+  const notes = (key, x, z, low, wide) => { const t = (slow / 2600 + key) % 1, turn = Math.floor(slow / 2600 + key); out.push([cardFor("note", "", 20, 24, 10, 12, footNote), x + (scatter(turn, key * 97) - .5) * wide + Math.sin(t * 7) * .15, z, low + t * 1.8, .02 * Math.min(1, t * 6, (1 - t) * 4) + .001]); };
+  if (state.concert && state.concert.on && !still) { const [x, y] = standSpot(); for (let i = 0; i < 7; i++) notes(i / 7, x / CELL, y / CELL + .1, 2.3, 4.5); }
+  if (!still && state.speed <= 12) for (const id of state.humming || []) { const f = figures.get(id); if (f && !f.inside) notes(f.seed, f.x / CELL + .25, f.y / CELL, 1.05, .2); }
+  if (state.seaside && state.seaside.coach) { const [x, y] = coachSpot(); out.push([cardFor("coach", "", 140, 56, 70, 50, (c) => drawCoach(c), 6), x / CELL, y / CELL, 0, .046]); }
+  if (state.asking) { const [x, y] = vanSpot(state.asking); spot(out, "van", JSON.stringify(state.asking), x, y + 4, 34, 44, (c) => vanAbout(c, 0), .062, 4); }
+  for (const [n, x, y, style] of state.eggs) out.push([cardFor(`egg ${n}`, `${state.snow > 1}`, 22, 22, 11, 19, (c) => { c.save(); c.beginPath(); c.rect(-10, -18, 20, 16); c.clip(); c.rotate((style % 3 - 1) * .3); paintEgg(c, style, 11); c.restore(); c.strokeStyle = state.snow > 1 ? "#dfe7ea" : "#4d7a35"; c.lineWidth = 1.4; c.lineCap = "round"; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(i * 1.8, 1); c.lineTo(i * 2.1 + (i % 2) * .8, -4 - scatter(style, i + 5) * 3); } c.stroke(); }), x, y, 0, .024]);
+  { const t = state.tidy; for (const [n, what, x, y] of t.mess) out.push([cardFor(`mess ${n}`, what, 34, 30, 17, 24, (c) => { if (what !== "gnome" && what !== "trolley") c.rotate((scatter(n, 71) - .5) * .5); messy(c, what, 1); }), x, y, 0, what === "trolley" ? .05 : .026]);
+    if (t.plaque) { const [x, y] = plaqueSpot(); out.push([cardFor("plaque", `${t.plaque}`, 42, 48, 21, 45, (c) => drawPlaque(c, t.plaque)), x / CELL, y / CELL, 0, .036]); }
+    if (t.judge) { untidiness(blank, time); const n = still ? 0 : Math.floor(time / 141) % 4; out.push([cardFor(`judge ${n}`, "", 24, 32, 11, 29, (c) => drawInspector(c, n * 141, true)), inspector.x / CELL, inspector.y / CELL, 0, .044]); } }
+  if (state.tin) { const q = state.tin; q.trees.forEach(([x, y, age], n) => { const k = Math.min(1, .28 + age * .05); out.push([cardFor(`tin tree ${n}`, `${state.season} ${age}`, 60, 80, 30, 76, (c) => { const old = state.tin; state.tin = { ...old, trees: [[0, 0, age]], stick: null }; try { c.translate(-.5 * CELL, -.9 * CELL); tinAbout(c, 0); } finally { state.tin = old; } }, 5), x + .5, y + .9, 0, .05 + k * .02]); }); if (q.stick) { const [x, y] = [(q.stick[0] + .5) * CELL, (q.stick[1] + .8) * CELL]; spot(out, "tin stick", `${q.until} ${q.ready}`, x, y, 26, 34, (c) => { const old = state.tin; state.tin = { ...old, trees: [] }; try { tinAbout(c, 0); } finally { state.tin = old; } }, .036, 5); } }
+  for (const key of state.flood.bags) { const p = world.places[key]; if (p) spot(out, "bags", "", (p.door[0] + 1.6) * CELL, (p.door[1] + .8) * CELL, 28, 18, (c) => drawBags(c, (p.door[0] + 1.6) * CELL, (p.door[1] + .8) * CELL, .5), .05, 3); }
+  if (state.leaves && !still) { const all = leafyPlaces(), windy = state.leaves.windy, long = 5200 / (windy ? 1.7 : 1); for (let n = 0; n < 90 * state.leaves.much * (windy ? 2 : 1); n++) { const turn = Math.floor(time / long + n * .37), k = (time / long + n * .37) % 1, [x, y] = all[Math.floor(scatter(n, turn % 997, 67) * all.length)] || [0, 0]; if (Math.hypot(x / CELL - walk.x, y / CELL - walk.z) > 24) continue; const spin = Math.floor(k * 14 + n) % 6; out.push([cardFor(`leaf ${n % 6} ${spin}`, "", 10, 10, 5, 5, (c) => smallLeaf(c, 0, 0, spin * .52, TURNED[n % 6], 3)), x / CELL - (windy ? 4 : .6) * (1 - k) + Math.sin(k * 9 + n) * .35, y / CELL, .05 + 2.9 * (1 - k), .028]); } }
+  if (state.month === 12 && darkness() > .25) { const g = world.places.green, dark = darkness(), a = Math.cos(walk.yaw), b = Math.sin(walk.yaw); const lamp = (x, y, colour, big) => out.push([cardFor(`fairy ${colour}`, "", 12, 12, 6, 6, (c) => { c.fillStyle = colour; c.beginPath(); if (y > -54) c.arc(0, 0, 5, 0, 7); else for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.4 : 5.6, n = i * Math.PI / 5 - Math.PI / 2; c.lineTo(Math.cos(n) * r, Math.sin(n) * r); } c.fill(); }), g.x - .9 + a * x * .06 - b * .06, g.y + 1.6 + b * x * .06 + a * .06, -y * .06, big * dark, 4]);
+    const [ox, oy] = [painter.star[0], painter.star[1] + 54]; painter.baubles.forEach(([x, y, colour], i) => lamp(x - ox, y - oy, colour, .014 + (calm ? .004 : .006 * Math.sin(time / 420 + i * 2)))); lamp(0, -54, "#ffe28a", .06); }
+}
