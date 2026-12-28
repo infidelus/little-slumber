@@ -6828,6 +6828,17 @@ class FoxAndGeese(unittest.TestCase):
         self.assertEqual(v.dumps(), saved)
 
 
+class OnTheRoadOnFoot(unittest.TestCase):
+    def test_everything_that_goes_past_is_solid(self):
+        web = Path(server.__file__).parent / "web"
+        script = (web / "vehicles.js").read_text(encoding="utf-8")
+        shapes, names = script.split("ROAD_SIZE")[0], script.split("MINDED = ")[1].split("}")[0]
+        for kind in [*traffic.THINGS, "car"]:
+            self.assertIn(f"\n  {kind}: [[", shapes)
+            self.assertIn(f"{kind}: \"", names)
+        self.assertNotIn("cardFor(`road", (web / "onfoot.js").read_text(encoding="utf-8"))
+
+
 class TheDetector(unittest.TestCase):
     def village(self, seed=5):
         v = Village(seed, date(2027, 6, 1), warm_up=0)

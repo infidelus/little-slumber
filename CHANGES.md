@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.45 (28 December 2026)
+
+- **The bus drives properly now.** When you were down there on foot, everything on the road was a flat picture that turned to
+  face you, so it went past sideways. They’re all solid now, and point the way that they’re going.
+- They have their headlamps on after dark, and if you’re standing in the road, you get out of the way.
+- **Go gently**, for anybody who feels queasy on foot. It’s a box to tick on the “Go down there” page. You turn a bit at a
+  time instead of swinging round, you don’t rush, and the edges go dark while you’re moving.
+
 ## 1.44 (28 December 2026)
 
 - **A metal detector.** Borrow it, and walk about with it on foot. It beeps faster as you get nearer to something, and there’s
