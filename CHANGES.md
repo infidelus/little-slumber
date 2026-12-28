@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.18 (28 December 2026)
+
+- **The potter’s wheel.** Press on the clay and pull it in or out, and it changes shape as it goes round. Stick on a handle
+  or a spout, glaze it and put it in the kiln. You can keep it, or give it to somebody and hear what they use it for.
+
 ## 1.17 (28 December 2026)
 
 - **Crazy golf.** There are nine holes round the back of the hall, with a windmill, a duck pond, a molehill and a sheep

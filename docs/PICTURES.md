@@ -69,3 +69,4 @@
 | ![The word that the vicar left out](pulpit.jpg) | ![A dresser, before and after](dresser.jpg) |
 | ![Patience, by the window](patience.jpg) | ![Teaching a dog](training.jpg) |
 | ![Painting the village sign](villagesign.jpg) | ![The crazy golf](golf.jpg) |
+| ![The potter’s wheel](pottery.jpg) | |
