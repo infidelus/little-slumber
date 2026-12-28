@@ -79,5 +79,6 @@
 | ![Over the river in the Flying Marrow](balloon3d.jpg) | ![Down again, and right on the cross](marrow3d.jpg) |
 | ![Twice round the village, with the dog](bicycle3d.jpg) | ![Fences, at the allotments](fences.jpg) |
 | ![A snowball fight on the green](snow3d.jpg) | ![The metal detector](detector3d.jpg) |
+| ![The car park](carpark.jpg) | |
 | ![The camera club’s album](camera.jpg) | ![The exhibition in the village hall](hall3d.jpg) |
 | ![The real stars, over somebody’s chimney, in January](night3d.jpg) | ![The raft race, from the bank](raft3d.jpg) |

@@ -3,6 +3,7 @@ Checks that the village behaves itself. Run them with:
 
     python3 -m unittest
 """
+import ast
 import collections
 import contextlib
 import io
@@ -32,7 +33,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6828,6 +6829,101 @@ class FoxAndGeese(unittest.TestCase):
         self.assertEqual(v.dumps(), saved)
 
 
+class NoTwoTheSame(unittest.TestCase):
+    """The tin on the green once had a function with the same name as the treasure map's, and so nobody could dig up any treasure."""
+
+    def test_nothing_has_the_same_name_as_anything_else(self):
+        for file in [*Path(server.__file__).parent.glob("*.py"), Path(__file__)]:
+            tree = ast.parse(file.read_text(encoding="utf-8"))
+            for scope in [tree] + [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]:
+                names = [node.name for node in scope.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))]
+                self.assertEqual([name for name in set(names) if names.count(name) > 1], [], file.name)
+        for table in (server.GET, server.POST):
+            self.assertEqual(len(set(table.values())), len(table))
+
+    def test_the_spade_goes_to_the_right_place(self):
+        class Keeper:
+            village = Village(8781, date(2026, 11, 18), warm_up=3)
+        v = Keeper.village
+        while not treasure.current(v):
+            v.run(DAY)
+        got = server.POST["/api/treasure"](Keeper, dict(do="mend", strips=[[i, False] for i in range(treasure.STRIPS)]))
+        self.assertTrue(got["ok"] and treasure.current(v)["mended"])
+        x, y = treasure.current(v)["spot"]
+        got = server.POST["/api/treasure"](Keeper, dict(do="dig", x=x, y=y))
+        self.assertTrue(got["ok"] and got["found"], got)
+
+
+class TheCarPark(unittest.TestCase):
+    def test_everybody_can_get_out(self):
+        self.assertEqual((len(carpark.MUDDLES), carpark.EACH), (60, 20))
+        self.assertEqual(len({str(vehicles) for _, _, vehicles in carpark.MUDDLES}), 60)
+        for field, least, vehicles in carpark.MUDDLES:
+            squares = [square for vehicle in vehicles for square in carpark._squares(vehicle, vehicle[3])]
+            self.assertEqual(len(squares), len(set(squares)))
+            self.assertEqual(vehicles[0][:3], [True, carpark.GATE, 2])
+            where = [vehicle[3] for vehicle in vehicles]
+            way = carpark.quickest(vehicles, where)
+            self.assertEqual(len(way), least)
+            for which, to in way:
+                self.assertIn((which, to), set(carpark._slides(vehicles, where)))
+                where[which] = to
+            self.assertTrue(carpark.out(vehicles, where))
+        for field in range(3):
+            lots = [least for f, least, _ in carpark.MUDDLES if f == field]
+            self.assertEqual(lots, sorted(lots))
+
+    def way(self, n):
+        return [list(move) for move in carpark.quickest(carpark.MUDDLES[n][2], [vehicle[3] for vehicle in carpark.MUDDLES[n][2]])]
+
+    def test_twelve_of_them(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        v.run(10 * 60)
+        me = resident.move_in(v, MovingIn.FORM)
+        saved = v.dumps()
+        self.assertEqual((carpark.page(v)["done"], carpark.muddle(v, 0)["n"]), (0, 0))
+        self.assertEqual(v.dumps(), saved)
+        self.assertEqual(carpark.muddle(v, 20), carpark.muddle(Village.from_dict(json.loads(v.dumps())), 20))
+        stars = []
+        for n in [*range(11), 20, 40]:
+            stars.append(carpark.leave(v, n, self.way(n), False)["star"])
+            v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual((stars.count(True), stars[-1], carpark.tally(v)), (1, True, (13, True)))
+        self.assertTrue(any("Steward" in line["text"] and me.name in line["text"] for line in v.chronicle))
+        self.assertEqual([field["next"] for field in carpark.page(v)["fields"]], [11, 21, 41])
+
+    def test_the_steward(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        moves = []
+        for left in range(carpark.MUDDLES[0][1], 0, -1):
+            says = carpark.hint(v, 0, moves)
+            self.assertEqual(says["left"], left)
+            moves.append([says["which"], says["to"]])
+        with self.assertRaises(ValueError):
+            carpark.hint(v, 0, moves)
+        carpark.leave(v, 0, moves, True)
+        self.assertEqual(carpark.page(v)["fields"][0]["muddles"][0]["took"], 0)
+        slow = [[1, to] for to in [to for which, to in carpark._slides(carpark.MUDDLES[0][2], [q[3] for q in carpark.MUDDLES[0][2]]) if which == 1][:1]]
+        slow = slow + [[1, carpark.MUDDLES[0][2][1][3]]] if slow else []
+        for extra, best in ((slow, len(moves) + len(slow)), ([], len(moves)), (slow, len(moves))):
+            carpark.leave(v, 0, extra + moves, False)
+            self.assertEqual(carpark.page(v)["fields"][0]["muddles"][0]["took"], best)
+
+    def test_what_is_not_allowed(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        saved, way = v.dumps(), self.way(0)
+        for n, moves, helped in ((0, [], False), (0, way[:-1], False), (1, self.way(1), False), (60, [], False), (-1, [], False), ("0", way, False), (True, way, False), (0, way, 1), (0, way, None), (0, None, False), (0, [[0, 4]], False),
+                                 (0, [[0, 99]], False), (0, [[99, 0]], False), (0, [["0", 1]], False), (0, [[0, True]], False), (0, [[0]], False), (0, ["ab"], False), (0, way * 200, False)):
+            with self.assertRaises(ValueError):
+                carpark.leave(v, n, moves, helped)
+        self.assertEqual(v.dumps(), saved)
+
+    def test_there_is_a_picture_of_each(self):
+        script = (Path(server.__file__).parent / "web" / "carpark.js").read_text(encoding="utf-8")
+        for sort in [*carpark.CALLED, *(key for key, *_ in carpark.LEAVING)]:
+            self.assertIn(f" {sort}: () => ", script)
+
+
 class OnTheRoadOnFoot(unittest.TestCase):
     def test_everything_that_goes_past_is_solid(self):
         web = Path(server.__file__).parent / "web"
@@ -12138,7 +12234,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

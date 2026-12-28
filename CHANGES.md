@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.46 (28 December 2026)
+
+- **The car park.** Everybody has parked in the field, and now the ice-cream van has to leave. Slide the others out of the way
+  until there’s a clear run to the gate.
+- There are sixty of them, in three fields, and they get harder as they go along. A computer has done them all first, so they
+  can all be done. If you’re stuck, ask the steward. There’s a gold star for twelve.
+- **The treasure map works again.** Nobody has been able to join the pieces up, or dig, since the tin on the green came along.
+  They both wanted the same spade.
+
 ## 1.45 (28 December 2026)
 
 - **The bus drives properly now.** When you were down there on foot, everything on the road was a flat picture that turned to

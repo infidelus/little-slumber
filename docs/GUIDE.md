@@ -97,6 +97,8 @@ There are [pictures](PICTURES.md) as well.
 - **Play the game on the old computer.** It came out of the jumble, with a cassette in it. The Last Bus is an adventure
   game of the old kind: it tells you where you are, and you type what you want to do. There’s a picture of everywhere, in
   eight colours, and a hint whenever you ask for one.
+- **Sort out the car park.** Everybody’s in the way, and nothing will turn round. Slide them forwards and backwards until
+  whoever has to leave can get to the gate. There are sixty, in three fields, and the steward will help if you’re stuck.
 - **Take out the metal detector.** Walk about with it on foot. It beeps faster as you get nearer to something, and then you
   dig. There are eight things in the ground every day, and a tray for the twelve that are worth finding. Some of them belong
   to somebody.

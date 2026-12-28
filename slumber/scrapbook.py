@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -65,6 +65,7 @@ def entries(v):
         ("papercraft", *_said(papercraft.tally(v)[0], f"Made {_many(papercraft.tally(v)[0], 'building')} out of paper", papercraft.tally(v)[1]), "for making three buildings out of paper", "A very small cottage, slightly glued to a thumb"),
         ("basic", *_said(basic.tally(v)[0], f"Mended {_many(basic.tally(v)[0], 'program')} on the old computer", basic.tally(v)[1]), "for mending all five of the magazine’s programs", "A page from a magazine, with a line crossed out"),
         ("adventure", *_said(adventure.tally(v)[0], f"Caught the bus {_many(adventure.tally(v)[0], 'time')}, on the old computer", adventure.tally(v)[1]), "for finishing The Last Bus with every point", "A cassette, with a label in very careful writing"),
+        ("carpark", *_said(carpark.tally(v)[0], f"Got {_many(carpark.tally(v)[0], 'person', 'people')} out of the car park", carpark.tally(v)[1]), "for getting twelve of them out, with one from each field", "A ticket for a car park that was free"),
         ("detector", *_said(detector.tally(v)[0], f"Dug up {_many(detector.tally(v)[0], 'thing')} worth having", detector.tally(v)[1]), "for all twelve of the things that are worth digging up", "Some mud. There’s something in it, but it’s only a stone"),
         ("snowballs", *_said(snowballs.tally(v)[0], f"Got {_many(snowballs.tally(v)[0], 'person', 'people')} with a snowball", snowballs.tally(v)[1]), "for ten different people, one snowball at a time", "It was a snowball. It’s a damp patch now"),
         ("fences", *_said(fences.tally(v)[0], f"Beat {_many(fences.tally(v)[0], 'person', 'people')} at fences", fences.tally(v)[1]), "for beating three different people at fences", "A bent nail"),

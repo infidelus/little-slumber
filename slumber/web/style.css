@@ -1286,3 +1286,16 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .tray .nothing .dugup { width: 84px; height: 84px; box-sizing: border-box; border: 2px dashed #ffffff30; border-radius: 50%; font: 34px/80px Fell, Georgia, serif; color: #ffffff50; }
 #afoot .footsaid .dugup { position: static; display: block; height: auto; margin: 0 auto 6px; }
 #afoot .needle { position: static; width: 92px; height: 54px; }
+
+/* The car park. */
+.carpark { position: relative; width: 100%; max-width: 480px; aspect-ratio: 372 / 336; margin: 14px 0 10px; overflow: hidden; border-radius: 6px; user-select: none; -webkit-user-select: none; }
+.carpark canvas { display: block; width: 100%; height: 100%; }
+.carpark button { position: absolute; padding: 0; border: 0; border-radius: 9px; background: none; cursor: grab; touch-action: none; transition: left .16s ease-out, top .16s ease-out; }
+.carpark button.held { cursor: grabbing; transition: none; z-index: 2; }
+.carpark button:focus-visible { outline: 3px solid #fffdf2; outline-offset: -3px; z-index: 2; }
+.carpark .leaving { background: #fff3a870; }
+.carpark .off { transition: left .95s ease-in; background: none; }
+.muddles { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.muddles .action { min-width: 44px; margin: 0; }
+.muddles .best { color: var(--brass); }
+@media (prefers-reduced-motion: reduce) { .carpark button, .carpark .off { transition: none; } }
