@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.44 (28 December 2026)
+
+- **A metal detector.** Borrow it, and walk about with it on foot. It beeps faster as you get nearer to something, and there’s
+  a needle to watch if you haven’t got the sound on. When it goes mad, dig.
+- There are eight things in the ground every day, not far from the green, and they’re somewhere else tomorrow. Most of it’s
+  rubbish. There are twelve things worth finding, and some of them belong to somebody who’s been missing them for years.
+- The camera club’s page now shows your new pictures as soon as you come back up.
+
 ## 1.43 (28 December 2026)
 
 - **Snowball fights.** When there’s snow lying, go down on foot, look at somebody, and press the space bar, or the button.

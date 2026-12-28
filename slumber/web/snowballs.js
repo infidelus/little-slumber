@@ -37,10 +37,12 @@ class Snowballs {
   }
   /* There's one on its way back, in a moment. */
   answer(who) { this.owed.push({ who, in: .9 + Math.random() * 1.2 }); }
-  clear() { this.up = []; this.puffs = []; this.owed = []; this.face = []; }
+  /* Earth goes up in the same way, when you're digging (see detector.js). */
+  earth(at) { this.puffs.push({ at, age: 0, big: 1, earth: true }); }
+  clear(dt = 0) { this.up = []; this.owed = []; this.face = []; for (const p of this.puffs) p.age += dt; this.puffs = this.puffs.filter(p => p.earth && p.age < .5); }
   seen(out, cardFor) {
     const white = "#fdfeff", edge = "#9db4c4"; for (const b of this.up) out.push([cardFor("snowball", "", 16, 16, 8, 8, (c) => { c.fillStyle = white; c.strokeStyle = edge; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.stroke(); }), b.at[0], b.at[2], b.at[1], .014]);
-    for (const p of this.puffs) { const n = Math.min(4, Math.floor(p.age * 10)); out.push([cardFor(`snowpuff ${n}`, "", 60, 60, 30, 30, (c) => { c.fillStyle = white; c.strokeStyle = edge; c.lineWidth = .7; for (let i = 0; i < 13; i++) { const a = scatter(i, 61) * 6.3, far = (3 + n * 5) * (.4 + scatter(i, 62) * .8), r = (4.6 - n * .8) * (.5 + scatter(i, 63) * .7); c.beginPath(); c.arc(Math.cos(a) * far, Math.sin(a) * far + n * n * .8, r, 0, 7); c.fill(); c.stroke(); } }), p.at[0], p.at[2], Math.max(.12, p.at[1]), .014 * p.big]); }
+    for (const p of this.puffs) { const n = Math.min(4, Math.floor(p.age * 10)); out.push([cardFor(`${p.earth ? "earth" : "snowpuff"} ${n}`, "", 60, 60, 30, 30, (c) => { c.fillStyle = p.earth ? "#7a5838" : white; c.strokeStyle = p.earth ? "#4a3220" : edge; c.lineWidth = .7; for (let i = 0; i < 13; i++) { const a = scatter(i, 61) * 6.3, far = (3 + n * 5) * (.4 + scatter(i, 62) * .8), r = (4.6 - n * .8) * (.5 + scatter(i, 63) * .7); c.beginPath(); c.arc(Math.cos(a) * far, Math.sin(a) * far + n * n * .8, r, 0, 7); c.fill(); c.stroke(); } }), p.at[0], p.at[2], Math.max(.12, p.at[1]), .014 * p.big]); }
     const now = performance.now(); for (const [id, when] of this.marks) { const f = figures.get(id); if (!f || now - when > 20000) { this.marks.delete(id); continue; } if (f.inside) continue; const x = f.x / CELL, z = f.y / CELL, a = this.walk.x - x, b = this.walk.z - z, n = Math.hypot(a, b) || 1; out.push([cardFor("snowmark", "", 30, 30, 15, 15, (c) => { c.fillStyle = white; c.strokeStyle = edge; c.lineWidth = .8; for (const [x, y, r] of [[0, 0, 5.5], [-5, 3, 3], [5, -3, 3.4], [3, 5, 2.6], [-4, -5, 2.2]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }), x + a / n * .06, z + b / n * .06, f.age < 16 ? .38 : .52, .016]); }
   }
   /* And what it looks like when it's you that's been hit. */

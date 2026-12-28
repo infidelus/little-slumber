@@ -96,6 +96,9 @@ There are [pictures](PICTURES.md) as well.
 - **Play the game on the old computer.** It came out of the jumble, with a cassette in it. The Last Bus is an adventure
   game of the old kind: it tells you where you are, and you type what you want to do. There’s a picture of everywhere, in
   eight colours, and a hint whenever you ask for one.
+- **Take out the metal detector.** Walk about with it on foot. It beeps faster as you get nearer to something, and then you
+  dig. There are eight things in the ground every day, and a tray for the twelve that are worth finding. Some of them belong
+  to somebody.
 - **Have a snowball fight.** When there’s snow lying, go down on foot, look at somebody, and press the space bar. Most people
   throw one back, so don’t stand still. There’s a gold star for getting ten different people, and yes, the vicar counts.
 - **Put up fences.** It’s dots and boxes, at the allotments: put up the last side of a plot, and you get to plant it.

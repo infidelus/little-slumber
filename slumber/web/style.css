@@ -1276,3 +1276,13 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .fenceside canvas { width: 34px; height: 34px; flex: none; }
 .fenceside p { margin: 0; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .fenceside b { font: 600 22px system-ui, sans-serif; }
+
+/* The metal detector's tray. */
+.tray { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin: 14px 0; }
+.tray figure { margin: 0; min-width: 0; padding: 10px; background: #1c332e; border-radius: 6px; }
+.tray figcaption { margin-top: 6px; font-size: .92em; }
+.tray .dugup { display: block; margin: 0 auto; }
+.tray .nothing { text-align: center; }
+.tray .nothing .dugup { width: 84px; height: 84px; box-sizing: border-box; border: 2px dashed #ffffff30; border-radius: 50%; font: 34px/80px Fell, Georgia, serif; color: #ffffff50; }
+#afoot .footsaid .dugup { position: static; display: block; height: auto; margin: 0 auto 6px; }
+#afoot .needle { position: static; width: 92px; height: 54px; }
