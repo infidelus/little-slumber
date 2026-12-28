@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Make a patchwork quilt.** It’s sudoku, with nine sorts of cloth in place of the numbers. There are four sizes and sorts, from a
+  cushion to a quilt for somebody fussy. You never have to guess, and if you’re stuck, somebody will show you the next patch that
+  can be worked out and tell you how they know. When it’s finished, give it to somebody.
 - **Play bowls.** Three woods each, and whoever’s nearest the small white ball gets the points. None of them will go in a
   straight line, so you have to aim to one side. In the winter it’s on a long carpet in the hall.
 - **Paint the village sign,** which stands by the crossroads. Choose a shape, two colours, up to three things to go on it and

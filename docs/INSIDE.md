@@ -63,6 +63,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/quilt.py` | The patchwork quilt, which is sudoku, and how to say what comes next and why |
 | `slumber/bowls.py` | Bowls: how the woods curl, who’s nearest, and what the other side does about it |
 | `slumber/golf.py` | The crazy golf: the card, and who goes round with you |
 | `slumber/villagesign.py` | The village sign, and what people think of it |

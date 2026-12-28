@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.52 (28 December 2026)
+
+- **The patchwork quilt.** It’s sudoku, with nine sorts of cloth in place of the numbers, and it’s on a frame in the village hall.
+  There’s a small one to begin with and a fussy one to finish on, and you never have to guess.
+- If you’re stuck, somebody will show you the next patch that can be worked out, and tell you how they know. When it’s finished,
+  you can give it to anybody you like.
+
 ## 1.51 (28 December 2026)
 
 - **What’s the trick?** Some of the games had a trick to them, and never said what it was. Now you can ask: there’s a line to
