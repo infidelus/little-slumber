@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.51 (28 December 2026)
+
+- **What’s the trick?** Some of the games had a trick to them, and never said what it was. Now you can ask: there’s a line to
+  press on the pages for the allotments, patience, the model railway, crazy golf, the metal detector, skating, the leaves, and
+  everything that you do on foot. It stays shut if you’d sooner find out for yourself.
+- The computer no longer says that you’ve put “no of” its programs right.
+
 ## 1.50 (28 December 2026)
 
 - **Fly the balloon from above.** It’s the same balloon, the same winds and the same white cross, but on the flat map, so there’s

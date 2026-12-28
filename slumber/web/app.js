@@ -24,6 +24,8 @@ function el(tag, props = {}, ...children) {
   node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined));
   return node;
 }
+/* What nobody tells you, for anybody who'd like to be told. It stays shut until it's asked. */
+const theTrick = (...lines) => el("details", { className: "gap trick" }, el("summary", {}, "What’s the trick?"), lines.map(line => el("p", {}, line)));
 const link = (p) => el("button", { className: "link", onclick: () => showPerson(p.id) }, p.name);
 const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(p)]);
 const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };

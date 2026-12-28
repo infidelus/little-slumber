@@ -12,6 +12,8 @@ There are [pictures](PICTURES.md) as well.
   faster), Enter clicks on whatever is in it, and plus and minus zoom in and out.
 - **Take your time.** While you are in the middle of a game or a puzzle, the clock waits for you. *How time passes*,
   on the News page, lets you change that, make the days longer, and say what happens while you are not looking.
+- **Ask for the trick.** Some of the games have one, and it isn’t always obvious. If there’s a line that says *What’s the
+  trick?*, press it.
 - **Look in at the window.** Click on any building to see inside, with everybody in there doing
   what they are doing. Try the hall during the pantomime, and the church during a wedding.
 - **Listen.** *Turn sound on*, under the map, for birds, weather and an owl, and church bells

@@ -47,6 +47,7 @@ async function drawAllotments(said, bad) {
         vegetableBench(d), rows,
         el("h3", {}, "Your plot"), el("p", {}, `Yours is number ${place} of ${d.rows.length}. ${mine.pests ? `There are ${d.pest} on it. ` : ""}`, el("span", { className: "quiet" }, d.may ? "You can do one thing a day down here." : "You have done your bit for today. Come back tomorrow, village time.")),
         el("div", { className: "row chores" }, button("Water it", "water"), button("Feed it", "feed"), button("Talk to it", "talk"), button(`Look for ${d.pest}`, "pests")),
+        theTrick("Feeding does the most good, but only every fourth day. Any sooner, and it does harm.", `On the other days, water it if it’s dry. If it’s raining it doesn’t need it, so have a word with it instead. If there are ${d.pest}, see to them first, because they go on eating every day until you do.`, "The rotter doesn’t start until the last eight weeks. Sitting up all night is your one thing for that day."),
         el("form", { className: "row", onsubmit: e => { e.preventDefault(); if (name.value.trim()) go("name", { name: name.value }); } }, name, el("button", { className: "action plain" }, d.named ? "Rename it" : "Name it")),
         el("h3", {}, "After dark"),
         d.caught ? el("p", {}, "The rotter has been caught, and everybody is sleeping better.") : [

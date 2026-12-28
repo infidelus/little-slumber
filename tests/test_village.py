@@ -6320,6 +6320,35 @@ class TheCameraClub(unittest.TestCase):
         self.assertEqual(at_home(), ["sign"])
 
 
+class WhatIsTheTrick(unittest.TestCase):
+    """The pages give away how things work, so it had better be how they work."""
+
+    def test_the_pages_that_tell_you(self):
+        for page in "allotments patience railway golf detector skating sweeping onfoot".split():
+            self.assertIn("theTrick(", (Path(server.WEB) / f"{page}.js").read_text(encoding="utf-8"), page)
+
+    def test_the_allotments(self):
+        def grown(job, sky="clear", fed=-9, pests=False):
+            v = Village(5, date(2027, 6, 5), warm_up=0)
+            v.run(20)
+            v.sky = lambda *_: sky
+            now = allotments.current(v)
+            mine, today = now["plots"][allotments.YOURS], v.minute // allotments.DAY
+            mine.update(grown=100, pests=pests)
+            now.update(extra=0, fed=today + fed)
+            allotments.act(v, job, {})
+            return mine["grown"] - 100
+        self.assertGreater(grown("feed", fed=-4), grown("water"))
+        self.assertLess(grown("feed", fed=-3), 0)
+        self.assertGreater(grown("water"), grown("talk"))
+        self.assertGreater(grown("talk"), grown("water", "rain"))
+        self.assertLessEqual(allotments.LAST_LAP, 56)
+
+    def test_the_skating(self):
+        marks = {k: v[1] for k, v in words.SKATE_FIGURES.items()}
+        self.assertGreater(min(marks[k] for k in skating.HARD), marks["circle"])
+
+
 class TheFlyingMarrow(unittest.TestCase):
     def village(self):
         v = Village(5, date(2027, 6, 5), warm_up=0)
