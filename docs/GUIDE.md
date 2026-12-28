@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Make the village out of paper.** Choose any building, watch it fold itself up on the screen, and then print it, cut it
+  out and make it. The people who live there come on the same sheet, and stand up. They’re all to one scale, so you can
+  make a whole street.
 - **Write a program on the old computer.** On the other side of the tape there are five programs out of a magazine, in
   BASIC, and all of them have something wrong. Put one right and it will show you the same thing in Python. There are
   three tapes for your own, which can print, ask questions, draw, beep, and use the names of the people who live here.

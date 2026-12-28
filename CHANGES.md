@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.28 (28 December 2026)
+
+- **The paper village.** Every building in your village can be made out of paper now. You can watch it fold itself up on the
+  screen, turn it round, and then print it on A4 to cut out and glue. The people who live there come with it, and stand
+  up by themselves.
+
 ## 1.27 (28 December 2026)
 
 - **Side two of the tape.** The old computer will run programs now, in BASIC. There are five out of a magazine that need

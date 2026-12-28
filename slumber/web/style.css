@@ -1215,3 +1215,9 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .basicwords { margin: 8px 0; }
 .basicwords dt { margin-top: 10px; font: 14px/1.4 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; color: #ecd94a; overflow-wrap: anywhere; }
 .basicwords dd { margin: 1px 0 0; }
+
+/* The paper village. */
+.foldup { touch-action: pan-y; cursor: grab; }
+.foldup:active { cursor: grabbing; }
+#content .foldrow { align-items: center; margin: 10px 0; }
+.foldrow input { flex: 1; min-width: 60px; accent-color: var(--brass); }
