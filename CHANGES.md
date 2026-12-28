@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.17 (28 December 2026)
+
+- **Crazy golf.** There are nine holes round the back of the hall, with a windmill, a duck pond, a molehill and a sheep
+  that won’t keep still. Somebody goes round with you. Pull back from the ball and let go, or use the arrow keys.
+- Three sounds that never arrived now do: the dog’s bark, the whistle on sports day, and the lights coming back on.
+
 ## 1.16 (28 December 2026)
 
 - **The village sign.** There is one by the crossroads now, and you can paint a better one: a shape, two colours, up to

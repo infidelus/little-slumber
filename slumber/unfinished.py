@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import batting, company, crossword, dresser, exchange, flags, milk, passage, patience, pulpit, window
+from . import batting, company, crossword, dresser, exchange, flags, golf, milk, passage, patience, pulpit, window
 
 DAY = 1440
 
@@ -119,7 +119,13 @@ def _patience(village):
     return f"Your game of patience is still on the table, with {up or 'none'} of the fifty-two up at the top."
 
 
+def _golf(village):
+    game = golf.current(village)
+    return f"You’re on hole {len(game['mine']) + 1} at the crazy golf, and {game['who']} is waiting." if game else ""
+
+
 LOOK = {
+    "golf": _golf,
     "patience": _patience,
     "dresser": _dresser,
     "pulpit": _pulpit,
