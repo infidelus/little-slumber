@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play fox and geese.** One of you is the fox, and the other has thirteen geese. It’s the first game here that two people
+  can play against each other at the same computer. If there’s nobody next to you, there are people in the village who’ll
+  be either side.
 - **Learn to be a conjuror.** Somebody in the pub knows five tricks, and they’re all real ones. They’ll do each of them to
   you, and tell you how it’s done, and then you do it to somebody else. You can do them at home, too: all that you need is a
   pencil, a pack of cards, and somebody to do them to.

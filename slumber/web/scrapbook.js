@@ -6,6 +6,7 @@ const MEMENTOS = {
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
   you(c, b, l) { b("#e9d9b8", () => c.rect(-15, -20, 30, 40)); b("#3f6a99", () => c.rect(-8, -9, 16, 29)); b("#e0a83c", () => c.arc(4, 6, 1.8, 0, 7)); b("#a8763f", () => c.rect(-13, 17, 26, 6)); },
+  foxgeese(c, b, l) { paintGoose(c, -18, 3, 0, 1.1); paintFox(c, 19, 1, 1.05); },
   conjuror(c, b, l) { for (const [card, x, turn] of [[null, -13, -.32], [null, -3, -.1], [37, 9, .2]]) drawCard(c, x, 0, card, turn, .92); },
   paperround(c, b, l) { c.save(); c.translate(0, 23); c.scale(1.9, 1.9); drawBicycle(c, 1, .6); c.restore(); },
   robot(c, b, l) { b("#fffdf4", () => c.rect(-32, -23, 64, 46)); l(1.8, "#c4392f", () => { for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * Math.PI * .8; c.lineTo(-9 + Math.cos(a) * 17, 1 + Math.sin(a) * 17); } }); c.save(); c.translate(17, 7); c.scale(.9, .9); robotItself(c, 0, 0, 30, true); c.restore(); },

@@ -1187,3 +1187,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .tilefloor { display: grid; gap: 5px; max-width: 320px; margin: 14px 0; } .tilefloor button { aspect-ratio: 1; padding: 0; background: #f0dfb4; border: 1px solid #0006; border-radius: 4px; box-shadow: 1px 2px 3px #0006; cursor: pointer; } .tilefloor .dark { background: #7c3a2c; } #content .tilefloor button:disabled { cursor: default; opacity: 1; filter: none; } .tilefloor .found { outline: 4px solid #e2b04a; outline-offset: 1px; }
 .bigfigures { display: flex; gap: 12px; margin: 14px 0; } .bigfigures span { width: 50px; padding: 8px 0; font: 600 30px/1.2 system-ui, sans-serif; text-align: center; color: #2b2622; background: #fbf6e8; border-radius: 5px; }
 .backsup { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px 4px; margin: 12px 0; } .backsup button { display: grid; justify-items: center; padding: 2px 0; font: 14px/1.3 system-ui, sans-serif; color: inherit; background: none; border: 0; border-radius: 4px; cursor: pointer; } .backsup button:hover { background: #ffffff1f; }
+
+/* Fox and geese: the piece that you've chosen should stay as bright as the others. */
+.onfarm button:hover:not(:disabled), .onfarm button:focus-visible { background: none; }
+.leaveit:not(:empty) { margin-bottom: 10px; }

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.25 (28 December 2026)
+
+- **Fox and geese.** It's a very old board game, with one fox and thirteen geese. Two of you can play it against each other
+  at the same computer, or you can play somebody in the village, as either side.
+
 ## 1.24 (28 December 2026)
 
 - **The conjuror.** Somebody in the pub knows five tricks. They'll read your mind, tell you how it's done, and find you

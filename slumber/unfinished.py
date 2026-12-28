@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import batting, company, crossword, dresser, exchange, flags, golf, milk, passage, patience, pulpit, swaps, window
+from . import batting, company, crossword, dresser, exchange, flags, foxgeese, golf, milk, passage, patience, pulpit, swaps, window
 
 DAY = 1440
 
@@ -129,7 +129,13 @@ def _swaps(village):
     return f"You’re still carrying {game['held'][-1]} about, and looking for somebody to swap with." if game else ""
 
 
+def _foxgeese(village):
+    game = foxgeese.current(village)
+    return "" if not game or game["over"] else f"There’s a fox on the board, and {len(game['geese'])} geese, and it’s still {'somebody’s' if game['who'] == foxgeese.FRIEND else 'your'} turn."
+
+
 LOOK = {
+    "foxgeese": _foxgeese,
     "swaps": _swaps,
     "golf": _golf,
     "patience": _patience,
