@@ -996,7 +996,7 @@ async function begin() {
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => state && openTab(b.dataset.tab);
 for (const b of document.querySelectorAll("#speeds button")) b.onclick = () => chooseSpeed(Number(b.dataset.speed));
 $("#waits").onclick = () => drawHours().catch(() => {});
-$("#sound").onclick = () => { $("#sound").textContent = sound.toggle() ? "Turn sound off" : "Turn sound on"; };
+const flipSound = () => $("#sound").textContent = sound.toggle() ? "Turn sound off" : "Turn sound on"; $("#sound").onclick = flipSound;
 $("#postcard").onclick = () => postcard().catch(() => {});
 $("#recentre").onclick = () => { followed = null; fitView(); };
 begin().catch(() => { $("#weather").textContent = "The village is not answering. Is village.py running?"; });

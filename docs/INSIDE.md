@@ -42,7 +42,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
-| `slumber/onfoot.py` | Where the nine gnomes have got to, what people say when you say hello, and what you notice when you go in at a door. The rooms are in `web/indoors.js`. The walking, and all of the 3D, is in `web/onfoot.js`, which uses WebGL 2 with no libraries |
+| `slumber/onfoot.py` | Where the nine gnomes have got to, what people say when you say hello, and what you notice when you go in at a door. The rooms are in `web/indoors.js`, and what you can hear is in `web/footsounds.js`. The walking, and all of the 3D, is in `web/onfoot.js`, which uses WebGL 2 with no libraries |
 | `slumber/papercraft.py` | Who goes with each paper building. All of the folding is in `web/papercraft.js` |
 | `slumber/basic.py` | A whole small programming language, for the other side of the tape |
 | `slumber/adventure.py` | The Last Bus, which is a whole text adventure, and how it works out what you typed |

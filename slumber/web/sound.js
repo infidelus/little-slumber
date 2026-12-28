@@ -47,6 +47,12 @@ class Soundscape {
     osc.connect(gain).connect(this.master); osc.start(t); osc.stop(t + length + .05);
   }
 
+  /* Whatever's played in here comes from one side or the other: -1 is right over on the left, and 1 is on the right. */
+  from(pan, loud, play) {
+    const real = this.master, gain = this.audio.createGain(), side = this.audio.createStereoPanner(); gain.gain.value = loud; side.pan.value = pan; gain.connect(side).connect(real);
+    this.master = gain; try { play(); } finally { this.master = real; } setTimeout(() => side.disconnect(), 6000);
+  }
+
   bell(start, pitch = 330, loud = 1) { for (const [ratio, volume, length] of [[.5, .16, 4], [1, .2, 3], [1.19, .1, 2.2], [1.5, .07, 1.7], [2, .09, 1.4], [2.74, .04, .8]]) this.tone(pitch * ratio, start, length, volume * loud); }
 
   /* The church bells, coming down the scale as ringers do. */
@@ -95,8 +101,8 @@ class Soundscape {
   update(state) {
     if (!this.on || !this.audio) return;
     if (state.nap) { this.lastMinute = null; for (const gain of [this.rain, this.wind]) gain.gain.setTargetAtTime(0, this.audio.currentTime, .5); return; }      // shh
-    const now = this.audio.currentTime, wet = { drizzle: .035, rain: .09, storm: .15 }[state.sky] || 0;
-    this.rain.gain.setTargetAtTime(wet, now, 1); this.wind.gain.setTargetAtTime({ wind: .3, storm: .4, snow: .16 }[state.sky] || .1, now, 1);
+    const now = this.audio.currentTime, wet = { drizzle: .035, rain: .09, storm: .15 }[state.sky] || 0, through = this.indoors ? .3 : 1;      // there may be a wall in the way
+    this.rain.gain.setTargetAtTime(wet * through, now, 1); this.wind.gain.setTargetAtTime(({ wind: .3, storm: .4, snow: .16 }[state.sky] || .1) * through, now, 1);
     // An hour goes by every thirty seconds, so the clock keeps quiet. The bells are saved for noon, for church
     // and for weddings, and only at a stroll.
     const minute = state.now, before = this.lastMinute, calling = state.events.filter(e => e.on && ["service", "midnight", "christmas", "wedding"].includes(e.key)).map(e => e.key).join();
@@ -110,6 +116,7 @@ class Soundscape {
     if (state.speed === 0) return;
     const singing = state.events.find(e => e.on && ["carols", "midnight", "christmas"].includes(e.key));
     if (!singing) this.sung = []; else if (now > this.singing && state.speed <= 12) this.carol(singing.left / state.rate + 1);
+    if (this.indoors) return;
     const day = state.now > state.rise - 40 && state.now < state.down;
     if (day && !wet && state.sky !== "snow" && Math.random() < (state.season === "winter" ? .03 : .06)) {
       const base = 2400 + Math.random() * 1700;

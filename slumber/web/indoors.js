@@ -158,5 +158,6 @@ function footRoom(p, hobbies, tools) {
   const refresh = (time) => { if (time - farAt < (calm || !state.speed ? 1500 : 160)) return; farAt = time; paintFar(); skin(far, gl.CLAMP_TO_EDGE, farSkin); };
   const wall = (x, z) => x < .3 || x > W - .3 || z < .35 || z > D - .28 || kind === "home" && p.id in state.dinner && Math.abs(x - W / 2) < 1.9 && Math.abs(z - 2.6) < .3 || blocks.some(([a, k, b, f]) => x > a - .24 && x < b + .24 && z > k - .24 && z < f + .24);
   const free = () => { for (const q of [shell, wallThere, lawnThere]) { gl.deleteVertexArray(q.vao); gl.deleteTexture(q.t); } }; settle();
-  return { p, W, D, H, wall, crowd, settle, places, light, posts, refresh, free, lawn: lawnThere, solid: [wallThere, shell], points: (DO_INDOORS[kind] || []).map(([x, z, says, does, page]) => ({ x: at(x), z, says, does, page })) };
+  const hearth = { home: 213, pub: 329, farm: 173, bakery: 72 }[kind], warm = { home: 13, pub: 15, farm: 13, bakery: 99 }[kind];
+  return { p, W, D, H, stone: !back.boards, get fire() { return hearth && state.temp < warm ? [at(hearth), .2] : null; }, wall, crowd, settle, places, light, posts, refresh, free, lawn: lawnThere, solid: [wallThere, shell], points: (DO_INDOORS[kind] || []).map(([x, z, says, does, page]) => ({ x: at(x), z, says, does, page })) };
 }

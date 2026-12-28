@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.32 (28 December 2026)
+
+- **You can hear where you are.** Turn the sound on when you’re down there on foot, and you’ll hear your own footsteps,
+  which depend on what you’re walking on, along with the river, the sheep, the bus going by, a fire crackling, and people
+  talking. It all comes from the right direction, so it’s best with headphones.
+- Your dog has a word to say about cats.
+- There’s a button for the sound while you’re walking round.
+- If your computer is finding the 3D hard work, it now draws it less finely by itself, so that it stays smooth.
+
 ## 1.31 (28 December 2026)
 
 - **All the doors open.** When you’re down there on foot, you can go in at any door in the village, and find whoever’s really

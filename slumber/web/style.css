@@ -1244,3 +1244,5 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #afoot .footpad button { width: 54px; height: 54px; font: 24px system-ui, sans-serif; padding: 0; display: grid; place-items: center; touch-action: none; }
 @media (max-width: 1000px) { #afoot .footsaid { bottom: 134px; } }
 .gnomes { padding-left: 18px; }
+@media (max-width: 620px) { #afoot .foottop .row { flex-direction: column-reverse; align-items: stretch; } }
+@media (max-width: 1000px) and (max-height: 520px) { #afoot .footsaid { bottom: 14px; left: 14px; transform: none; max-width: calc(100% - 290px); } }
