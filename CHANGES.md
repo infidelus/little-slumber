@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.34 (28 December 2026)
+
+- **Go up in a balloon.** The Flying Marrow is tied up on the green, and you can take it up over the village and see all
+  of it at once, in 3D.
+- You can’t steer. The wind blows a different way at every height, so go up or down until you find one that’s going your
+  way. There’s a gauge at the side to show you.
+- Somebody has painted a white cross on the grass, and you’re meant to come down on it. It remembers your nearest.
+- You can come down anywhere else as well, including in the river, in a tree and on the roof of the pub.
+
 ## 1.33 (28 December 2026)
 
 - **Hide and seek.** When you’re down there on foot, you can play hide and seek with the village children. You count to ten

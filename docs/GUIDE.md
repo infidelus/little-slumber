@@ -77,6 +77,8 @@ There are [pictures](PICTURES.md) as well.
   anything that you like the look of. Every door opens, too. Go in, and you’ll find whoever’s really there.
   It’s worth turning the sound on, with headphones if you’ve got them, because everything comes from where it is.
   You can play **hide and seek** with the children down there as well: you count to ten on the green, and they hide.
+  Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, so you go up or down until you find a
+  wind that’s going your way.
 - **Make the village out of paper.** Choose any building, watch it fold itself up on the screen, and then print it, cut it
   out and make it. The people who live there come on the same sheet, and stand up. They’re all to one scale, so you can
   make a whole street.

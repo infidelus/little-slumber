@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hideseek, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6172,6 +6172,56 @@ class OnFoot(unittest.TestCase):
         for n in (9, -1, True, "1", None, 1.0, [1]):
             with self.assertRaises(ValueError):
                 onfoot.find(v, n)
+
+
+class TheFlyingMarrow(unittest.TestCase):
+    def village(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        v.sky = lambda *_: "clear"
+        return v
+
+    def test_up_and_down(self):
+        v = self.village()
+        self.assertEqual(balloon.page(v), dict(why="", flights=0, best=None))
+        for go, (off, paces, best, record) in enumerate((((3, 4), 10, 10, True), ((6, 8), 20, 10, False), ((0, 1), 2, 2, True))):
+            x, y = balloon.up(v)["cross"]
+            got = balloon.down(v, x + off[0], y + off[1])
+            self.assertEqual((got["paces"], got["best"], got["record"], got["hit"], got["flights"]), (paces, best, record, paces < 5, go + 1))
+            with self.assertRaises(ValueError):
+                balloon.down(v, x, y)
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(balloon.page(again)["best"], 2)
+
+    def test_you_can_get_anywhere(self):
+        """Whichever way the cross is, there's always a wind that goes more or less towards it."""
+        v = self.village()
+        for _ in range(60):
+            winds = balloon.up(v)["winds"]
+            self.assertEqual([w["low"] for w in winds], list(balloon.HEIGHTS[:3]))
+            for way in range(0, 360, 5):
+                self.assertLess(min(abs((w["way"] - way + 180) % 360 - 180) for w in winds), 80)
+
+    def test_what_you_land_on(self):
+        v = self.village()
+        river = v.map.rows()[5].index("~")
+        for x, y, about in [(p["x"] + 1, p["y"] + 1, p["name"]) for p in v.map.places.values() if p["kind"] == "home"] + [(-9, 3, ""), (river + .5, 5.5, "water"), (3.5, 2.5, "tree"), (4.5, 40.5, "")]:
+            balloon.up(v)
+            v.balloon["cross"] = [40.5, 27.5]
+            says = balloon.down(v, x, y)["says"]
+            self.assertTrue(says[-1] in ".?!" and about in says, says)
+
+    def test_when_you_cannot(self):
+        v = self.village()
+        for x, y in ((None, 1), (1, "2"), (True, 1), (float("nan"), 1), (1, float("inf")), (999, 1), ([], {})):
+            balloon.up(v)
+            with self.assertRaises(ValueError):
+                balloon.down(v, x, y)
+        for sky in ("storm", "wind", "fog"):
+            v.sky = lambda *_: sky
+            self.assertTrue(balloon.page(v)["why"])
+            with self.assertRaises(ValueError):
+                balloon.up(v)
 
 
 class HideAndSeek(unittest.TestCase):

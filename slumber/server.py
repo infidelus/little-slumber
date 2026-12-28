@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import VERSION
-from . import album, hideseek, allotments, almanac, annual, families, bakeoff, busride, chorus, nap, dreams, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hours, unfinished, passage, skittles, flags, window, firstfoot, milk, morris, conkers, garden, guessing, spy, snails, forecast, resolutions, bees, company, cottage, exchange, settling, marking, hapenny, mole, tin, lambs, valentines, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, rainbow, scrapbook, sticks, sweeping, traffic, washing, yearahead, band, bells, bestkept, bonfire, breakfast, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, pig, powercut, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, update, visiting, wildlife, wireless, words, wassail
+from . import album, balloon, hideseek, allotments, almanac, annual, families, bakeoff, busride, chorus, nap, dreams, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hours, unfinished, passage, skittles, flags, window, firstfoot, milk, morris, conkers, garden, guessing, spy, snails, forecast, resolutions, bees, company, cottage, exchange, settling, marking, hapenny, mole, tin, lambs, valentines, treasure, flood, sportsday, jumble, bounds, straw, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, rainbow, scrapbook, sticks, sweeping, traffic, washing, yearahead, band, bells, bestkept, bonfire, breakfast, callers, cats, chatter, christmas, concert, council, counter, crib, crossword, diaries, dinner, dominoes, drawing, eggs, fete, horoscope, fishing, football, ghosts, gossip, hopes, jigsaw, letters, marsh, maypole, meddling, museum, mystery, pancakes, pig, powercut, quiz, resident, skating, snowman, sport, stranger, stars, supper, theatre, today as today_list, update, visiting, wildlife, wireless, words, wassail
 from .sim import DAY, Village
 
 WEB = Path(__file__).parent / "web"
@@ -1684,11 +1684,13 @@ def welcome(keeper, query):
 def down_there(keeper, query):
     village = keeper.village
     you = village.people.get(village.you["id"]) if village.you else None
-    return dict(mine=you.home if you else "", dog=you.dog if you else "", seek=hideseek.page(village), **onfoot.page(village))
+    return dict(mine=you.home if you else "", dog=you.dog if you else "", seek=hideseek.page(village), balloon=balloon.page(village), **onfoot.page(village))
 
 
 def meet_a_gnome(keeper, body):
     try:
+        if "balloon" in body:
+            return dict(ok=True, **(balloon.up(keeper.village) if body["balloon"] == "up" else balloon.down(keeper.village, body.get("x"), body.get("y"))))
         if "seek" in body:
             return dict(ok=True, **(hideseek.start(keeper.village) if body["seek"] == "start" else hideseek.find(keeper.village, body["seek"], body.get("took"))))
         if "inside" in body:

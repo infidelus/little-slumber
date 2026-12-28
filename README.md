@@ -13,6 +13,10 @@ It starts on today's date, with today's season. And when you close it, the
 village carries on without you: one village day for every hour you are away. You can
 change that, or have it wait for you, from *How time passes* on the News page.
 
+You can also go down there yourself, and walk round it in 3D, or go up in a balloon:
+
+![The whole village in autumn, from the basket of a balloon](docs/balloon3d.jpg)
+
 ## Starting it
 
 You need Python 3.9 or newer, and nothing else. Most kinds of Linux have it already.

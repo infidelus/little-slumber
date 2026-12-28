@@ -14,7 +14,7 @@ class FootSounds {
     const { audio } = sound, source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain(), side = audio.createStereoPanner(); source.buffer = this.hiss; source.loop = true; filter.type = kind; filter.frequency.value = pitch; gain.gain.value = 0; source.connect(filter).connect(gain).connect(side).connect(sound.master); source.start();
     return { to: (loud, pan) => { gain.gain.setTargetAtTime(loud, audio.currentTime, .3); side.pan.setTargetAtTime(pan, audio.currentTime, .15); }, stop: () => { gain.gain.setTargetAtTime(0, audio.currentTime, .1); source.stop(audio.currentTime + .8); setTimeout(() => side.disconnect(), 1500); } };
   }
-  start() { const { audio } = sound, hiss = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate), data = hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1; this.hiss = hiss; this.loops = { river: this.noise("bandpass", 620), wheels: this.noise("lowpass", 170) }; }
+  start() { const { audio } = sound, hiss = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate), data = hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1; this.hiss = hiss; this.loops = { river: this.noise("bandpass", 620), burner: this.noise("lowpass", 1100), wheels: this.noise("lowpass", 170) }; }
   stop() { sound.indoors = false; if (this.loops) for (const loop of Object.values(this.loops)) loop.stop(); this.loops = null; }
   step(under) {
     const [pitch, length, loud, knock] = TREAD[under], { audio } = sound, t = audio.currentTime, source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain(); this.left = !this.left; source.buffer = this.hiss; filter.type = "bandpass"; filter.frequency.value = pitch * (.85 + Math.random() * .3); filter.Q.value = .8;
@@ -34,6 +34,7 @@ class FootSounds {
   hear(walk, room, land, time) {
     if (!sound.on || !sound.audio) return; if (!this.loops) this.start(); sound.indoors = Boolean(room);
     const place = room ? room.p.id : "", far = this.was && this.was[2] === place ? Math.hypot(walk.x - this.was[0], walk.z - this.was[1]) : 0; this.was = [walk.x, walk.z, place]; this.gone += Math.min(far, .5);
+    if (walk.fly) { this.gone = 0; const { river, wheels, burner } = this.loops; river.to(0, 0); wheels.to(0, 0); burner.to(walk.fly.burning ? .32 : 0, 0); return; } this.loops.burner.to(0, 0);
     if (this.gone > .68) { this.gone = 0; const c = room ? "" : land.at(Math.floor(walk.x), Math.floor(walk.z)); this.step(room ? room.stone ? "stone" : "wood" : c === "=" ? "stone" : state.snow > 1 ? "snow" : "#,".includes(c) ? "road" : "fa".includes(c) ? "mud" : state.leaves && state.leaves.much > .5 && c === "T" ? "leaves" : "grass"); }
     if (time - (this.looked || 0) < 200) return; this.looked = time; const now = time / 1000, { river, wheels } = this.loops, from = (x, z, reach, play) => { const [loud, pan] = this.bearing(walk, x, z, reach); if (loud > .02) sound.from(pan, loud, play); return loud > .02; };
     if (room) { river.to(0, 0); wheels.to(0, 0); } else {
