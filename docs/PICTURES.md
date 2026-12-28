@@ -71,4 +71,4 @@
 | ![Painting the village sign](villagesign.jpg) | ![The crazy golf](golf.jpg) |
 | ![The potter’s wheel](pottery.jpg) | ![Swaps](swaps.jpg) |
 | ![In the hedge maze](maze.jpg) | ![The drawing robot](robot.jpg) |
-| ![The paper round](paperround.jpg) | |
+| ![The paper round](paperround.jpg) | ![The conjuror](conjuror.jpg) |

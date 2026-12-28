@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.24 (28 December 2026)
+
+- **The conjuror.** Somebody in the pub knows five tricks. They'll read your mind, tell you how it's done, and find you
+  somebody to try it on. They're all real, so you can do them at home as well, with a pencil and a pack of cards.
+
 ## 1.23 (28 December 2026)
 
 - **The paper round.** The shop has lent you its bicycle, and there are eight papers to deliver along the real lanes, to
