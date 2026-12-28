@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.49 (28 December 2026)
+
+- **The balloon tells you what to do.** The wind blows a different way at each height, and that’s how you steer it, but nobody
+  had said so. Now there’s a white cross next to the wind that you want, and the sign at the top says whether to go up, go
+  down or come in to land.
+
 ## 1.48 (28 December 2026)
 
 - **Bowls.** There’s a green in the summer, and a long carpet in the village hall in the winter. You have three woods each, and

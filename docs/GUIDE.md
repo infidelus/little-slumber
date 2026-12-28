@@ -83,8 +83,9 @@ There are [pictures](PICTURES.md) as well.
   Go down on a big day, for the raft race or the fete, and you’ll be in the middle of it. At Easter you can hunt for the eggs
   down there.
   You can play **hide and seek** with the children down there as well: you count to ten on the green, and they hide.
-  Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, so you go up or down until you find a
-  wind that’s going your way.
+  Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, but the wind blows a different way
+  at each height. The panel on the right shows all three, with a white cross in the best one. Go up or down until you’re in it.
+  If you’ve been blown off the edge of the village, a different height will bring you back.
 - **Borrow the bicycle.** It leans on the pub. Five people will race you twice round the village, or you can just ride about.
 - **Join the camera club.** There are twenty-four things to photograph when you’re walking about, and an album for the pictures.
   Some of them are easy, and some only come round once a year. They get hung in the village hall, and you can have one at home.
