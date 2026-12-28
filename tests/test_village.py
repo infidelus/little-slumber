@@ -6174,6 +6174,53 @@ class OnFoot(unittest.TestCase):
                 onfoot.find(v, n)
 
 
+class SayingHello(unittest.TestCase):
+    def village(self):
+        v = Village(5, date(2027, 6, 1), warm_up=0)
+        v.run(20)
+        resident.move_in(v, MovingIn.FORM)
+        v.run(1440 * 2 + 12 * 60)
+        return v
+
+    def test_what_they_say(self):
+        v = self.village()
+        me, gossiped = v.people[v.you["id"]], 0
+        for turn in range(30):
+            for p in v.living():
+                if p is me or p.activity == "asleep":
+                    continue
+                before = {s["id"]: s["heard"].get(me.id) for s in v.stories}
+                says = onfoot.hello(v, p.id)["says"]
+                self.assertTrue(says and says[-1] in ".?!", says)
+                self.assertNotIn("{", says)
+                for s in v.stories:
+                    if before[s["id"]] is None and me.id in s["heard"]:
+                        self.assertEqual(s["heard"][me.id], s["heard"][p.id])
+                        self.assertNotEqual(s["who"], p.id)
+                        gossiped += 1
+            v.run(20)
+        self.assertTrue(gossiped)
+        page = onfoot.page(v)
+        self.assertTrue(0 < page["met"] <= page["folk"])
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(onfoot.page(again), page)
+
+    def test_who_cannot_be_greeted(self):
+        v = self.village()
+        for who in (v.you["id"], "p99999", None, 3, ["p1"], {}):
+            with self.assertRaises(ValueError):
+                onfoot.hello(v, who)
+        somebody = next(p for p in v.living() if not p.you)
+        somebody.activity = "asleep"
+        with self.assertRaises(ValueError):
+            onfoot.hello(v, somebody.id)
+
+    def test_every_sort_of_line(self):
+        self.assertEqual(set(onfoot.MANNER), set(words.TRAITS))
+        for lines in [*onfoot.MANNER.values(), *onfoot.SKIES.values(), onfoot.SMALL]:
+            self.assertGreaterEqual(len(set(lines)), 2)
+
+
 class ThePaperVillage(unittest.TestCase):
     def test_who_stands_outside(self):
         v = Village(5, date(2027, 6, 1), warm_up=0)

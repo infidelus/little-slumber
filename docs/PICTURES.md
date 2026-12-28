@@ -74,4 +74,4 @@
 | ![The paper round](paperround.jpg) | ![The conjuror](conjuror.jpg) |
 | ![Fox and geese](foxgeese.jpg) | ![The old computer](adventure.jpg) |
 | ![Side two of the tape](basic.jpg) | ![The paper village](papercraft.jpg) |
-| ![Down in the village, on foot](onfoot.jpg) | |
+| ![Down in the village, on foot](onfoot.jpg) | ![After the rain, with the dog](rainbow3d.jpg) |

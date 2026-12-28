@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.30 (28 December 2026)
+
+- **More to do when you go down there.** Say hello to anybody you meet, and they may tell you something they’ve really
+  heard, or where they’ve seen a gnome. Press “Walk along too” to go wherever they’re going.
+- If you’ve got a dog, it comes with you.
+- You can take a picture of whatever you’re looking at, to keep.
+- There’s much more to see from the ground: washing on the lines, your own flowers, smoke from the chimneys, the pig, light
+  from the street lamps, rainbows, the bonfire and the fireworks. Some things are only there very late at night.
+
 ## 1.29 (28 December 2026)
 
 - **Go down there.** You can walk round your own village now, in 3D, at eye level. The buildings, the trees, the people, the

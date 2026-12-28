@@ -1235,6 +1235,9 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #afoot button { pointer-events: auto; box-shadow: 0 2px 8px #0005; margin: 0; white-space: nowrap; }
 #afoot .footsaid { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: min(460px, calc(100% - 28px)); box-sizing: border-box; padding: 10px 16px; text-align: center; }
 #afoot .footsaid[hidden] { display: none; }
+#afoot .foottop .row { margin: 0; flex-wrap: nowrap; }
+#afoot .footsaid .row { margin: 0; justify-content: center; }
+#afoot .footsaid .row button { box-shadow: none; }
 #afoot .footsaid p { margin: 0 0 6px; }
 #afoot .footsaid p:last-child { margin: 0; }
 #afoot .footpad { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }

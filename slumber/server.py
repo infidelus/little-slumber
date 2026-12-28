@@ -1684,11 +1684,13 @@ def welcome(keeper, query):
 def down_there(keeper, query):
     village = keeper.village
     you = village.people.get(village.you["id"]) if village.you else None
-    return dict(mine=you.home if you else "", **onfoot.page(village))
+    return dict(mine=you.home if you else "", dog=you.dog if you else "", **onfoot.page(village))
 
 
 def meet_a_gnome(keeper, body):
     try:
+        if "hello" in body:
+            return dict(ok=True, **onfoot.hello(keeper.village, body["hello"]))
         return dict(ok=True, **onfoot.find(keeper.village, body["gnome"]))
     except ValueError as problem:
         said = str(problem)
