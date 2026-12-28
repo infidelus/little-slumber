@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6826,6 +6826,52 @@ class FoxAndGeese(unittest.TestCase):
         with self.assertRaises(ValueError):
             foxgeese.start(v, "friend", "fox")
         self.assertEqual(v.dumps(), saved)
+
+
+class Snowballs(unittest.TestCase):
+    def village(self, snow=9):
+        v = Village(5, date(2027, 1, 10), warm_up=0)
+        v.run(12 * 60)
+        v.weather["snow"] = snow
+        return v
+
+    def test_getting_ten_people(self):
+        v = self.village()
+        resident.move_in(v, MovingIn.FORM)
+        saved = v.dumps()
+        self.assertEqual(snowballs.page(v), dict(lying=True, hit=0, enough=snowballs.STAR, star=False))
+        self.assertEqual(v.dumps(), saved)
+        awake = [p for p in v.living() if p.activity != "asleep" and not p.you]
+        vicar = next(p for p in awake if p.job == "vicar")
+        others = [p for p in awake if p is not vicar][:snowballs.STAR - 1]
+        for n, person in enumerate([vicar] + others):
+            got = snowballs.hit(v, person.id)
+            self.assertEqual((got["first"], got["hit"], got["star"]), (True, n + 1, n + 1 == snowballs.STAR))
+            self.assertFalse(snowballs.hit(v, person.id)["first"])
+            if person.age(v.today()) < 5:
+                self.assertFalse(got["back"])
+            v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(snowballs.tally(v), (snowballs.STAR, True))
+        self.assertEqual(sum("hit the vicar" in line["text"] for line in v.chronicle), 1)
+
+    def test_everybody_has_something_to_say(self):
+        self.assertEqual(set(snowballs.WAYS), set(words.TRAITS))
+        for line in sum(snowballs.WAYS.values(), snowballs.CHILD + snowballs.TINY + snowballs.OLD + snowballs.VICAR + snowballs.ANYBODY):
+            self.assertRegex(line, r"[.!?]$")
+
+    def test_what_is_not_allowed(self):
+        v = self.village()
+        resident.move_in(v, MovingIn.FORM)
+        somebody = next(p for p in v.living() if p.activity != "asleep" and not p.you)
+        saved = v.dumps()
+        for who in ("nobody", None, 3, [], {}, True, v.you["id"]):
+            with self.assertRaises(ValueError):
+                snowballs.hit(v, who)
+        self.assertEqual(v.dumps(), saved)
+        v.weather["snow"] = 0
+        self.assertFalse(snowballs.page(v)["lying"])
+        with self.assertRaises(ValueError):
+            snowballs.hit(v, somebody.id)
 
 
 class Fences(unittest.TestCase):

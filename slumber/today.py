@@ -294,6 +294,8 @@ def everything(village):
             add(97, "Nobody has guessed the weight of the cake properly yet.", "Have a guess", "fete")
 
     rink = village.rink
+    if village.weather["snow"] > 3 and 9 * 60 <= village.minute % DAY < 16 * 60 and village.minute // DAY % 3 != 2:
+        add(72, ["There’s enough snow for a snowball, and there are people about who haven’t had one.", "Somebody has made a pile of snowballs on the green, and walked away from it.", "The vicar has gone past, whistling, in the snow, with no idea at all."], "Pick some up", "snowballs")
     if skating.is_open(village) and not (rink and rink["day"] == village.minute // DAY):
         add(87, "The pond has frozen, which does not happen often. There are three judges, and somebody has lent them chairs.", "Go skating", "skating")
 

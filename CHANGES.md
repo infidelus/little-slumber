@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.43 (28 December 2026)
+
+- **Snowball fights.** When there’s snow lying, go down on foot, look at somebody, and press the space bar, or the button.
+  They’ll have something to say about it, and most of them will throw one back. You can dodge, if you keep moving.
+- People who are out on the green throwing snowballs are now really throwing them, at each other, and at you.
+- There’s a gold star for getting ten different people. The vicar counts.
+
 ## 1.42 (28 December 2026)
 
 - **Fences, which you may know as dots and boxes.** There’s a spare bit at the end of the allotments. Take turns to put up
