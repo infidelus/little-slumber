@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.33 (28 December 2026)
+
+- **Hide and seek.** When you’re down there on foot, you can play hide and seek with the village children. You count to ten
+  on the green, and up to five of them run off and hide, behind trees and round the backs of the cottages.
+- If you’re a long time looking, somebody will giggle, and you’ll be told which way it came from. If you’ve got a dog,
+  watch the dog. Everybody you find follows you round until you’ve found the rest.
+- It remembers your quickest time. Start from “Go down there”, or by going up to a child.
+- Now and then it’s a grown-up who’s hiding.
+
 ## 1.32 (28 December 2026)
 
 - **You can hear where you are.** Turn the sound on when you’re down there on foot, and you’ll hear your own footsteps,

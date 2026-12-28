@@ -36,7 +36,7 @@ class FootWall extends Room {
 
 function footRoom(p, hobbies, tools) {
   const kind = ROOMS[p.kind] ? p.kind : "home", [S, D] = INDOORS[kind], W = ROOM.w / S, H = ROOM.floor / S, n = p.style || 0, mine = () => state.cottage && state.cottage.place === p.id, { gl, heap, skin, cardFor } = tools, blocks = [], seats = [], staff = [], stood = [], things = [];
-  const folk = () => [...figures.values()].filter(f => f.inside === p.id).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })), inBed = (f) => f.activity === "asleep" || f.activity === "heading home to bed", happening = () => state.events.find(e => e.on && e.place === p.name), cast = () => { const on = happening(); return on && ["panto", "rehearsal"].includes(on.key) ? playbill() : null; };
+  const folk = () => [...figures.values()].filter(f => f.inside === p.id && !footAway.has(f.id)).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })), inBed = (f) => f.activity === "asleep" || f.activity === "heading home to bed", happening = () => state.events.find(e => e.on && e.place === p.name), cast = () => { const on = happening(); return on && ["panto", "rehearsal"].includes(on.key) ? playbill() : null; };
 
   /* The far wall, which is painted again now and then, because the fire's lit and the clock's going. */
   const [far, fc] = footCanvas(ROOM.w * 3, ROOM.floor * 3), back = new FootWall(fc, p); let farSkin = null, farAt = 0;

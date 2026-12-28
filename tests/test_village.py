@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hideseek, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6172,6 +6172,64 @@ class OnFoot(unittest.TestCase):
         for n in (9, -1, True, "1", None, 1.0, [1]):
             with self.assertRaises(ValueError):
                 onfoot.find(v, n)
+
+
+class HideAndSeek(unittest.TestCase):
+    def village(self, hour=12, day=5):
+        v = Village(5, date(2027, 6, day), warm_up=0)
+        v.run(20)
+        v.run((hour * 60 - v.minute) % 1440)
+        return v
+
+    def test_a_whole_game(self):
+        v = self.village()
+        seen, trees, how = onfoot._reach(v)[0], v.map.rows(), set()
+        self.assertEqual(hideseek.page(v), dict(why="", games=0, best=None, playing=5))
+        for game, took in enumerate((90, 200, 40)):
+            hid = hideseek.start(v)["hid"]
+            self.assertTrue(3 <= len(hid) <= 5)
+            self.assertEqual(len({h["id"] for h in hid}), len(hid))
+            for n, h in enumerate(hid):
+                how.add(h["how"])
+                if h["how"] == "tree":
+                    self.assertEqual(trees[h["y"]][h["x"]], "T")
+                else:
+                    self.assertIn((h["x"], h["y"]), seen)
+                got = hideseek.find(v, h["id"], took if n == len(hid) - 1 else 5)
+                self.assertTrue(got["says"][-1] in ".?!")
+                self.assertEqual(got["left"], len(hid) - n - 1)
+                with self.assertRaises(ValueError):
+                    hideseek.find(v, h["id"], 5)
+            self.assertEqual((got["best"], got["record"], got["games"]), ((90, True, 1), (90, False, 2), (40, True, 3))[game])
+        self.assertTrue({"tree", "back"} <= how)
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(hideseek.page(again)["best"], 40)
+
+    def test_everybody_has_somewhere_different(self):
+        v = self.village()
+        for _ in range(40):
+            hid = hideseek.start(v)["hid"]
+            self.assertEqual(len({(h["x"], h["y"]) for h in hid}), len(hid))
+
+    def test_nobody_plays_in_lessons(self):
+        self.assertEqual(hideseek.page(self.village(11, 1))["why"], "the children are all at school")
+
+    def test_nobody_plays_in_the_night(self):
+        v = self.village(23)
+        self.assertTrue(hideseek.page(v)["why"])
+        with self.assertRaises(ValueError):
+            hideseek.start(v)
+        self.assertIsNone(v.seek)
+
+    def test_nonsense(self):
+        v = self.village()
+        with self.assertRaises(ValueError):
+            hideseek.find(v, "p1", 5)
+        one = hideseek.start(v)["hid"][0]["id"]
+        for who, took in ((None, 5), ([], 5), ("nobody", 5), (one, None), (one, 0), (one, 2.5), (one, True), (one, "5"), (one, 10 ** 9)):
+            with self.assertRaises(ValueError):
+                hideseek.find(v, who, took)
+        self.assertEqual(v.seek["found"], [])
 
 
 class SayingHello(unittest.TestCase):

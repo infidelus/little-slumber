@@ -22,6 +22,9 @@ class FootSounds {
   }
   baa() { const p = 270 + Math.random() * 120; for (let i = 0; i < 7; i++) sound.tone(p + (i % 2) * 26, i * .075, .1, .05, p - 14, "sawtooth"); }
   woof() { for (const at of [0, .24]) { sound.tone(360, at, .13, .1, 150, "sawtooth"); sound.tone(180, at, .12, .12, 90); } }
+  /* Several people running away at once. */
+  steps() { for (let i = 0; i < 5; i++) sound.tone(190 + Math.random() * 60, i * .13, .05, .09, 80); }
+  giggle() { const p = 620 + Math.random() * 200; for (let i = 0; i < 6; i++) sound.tone(p * (1 + (i % 2) * .12), i * .085, .07, .07, p * .82, "triangle"); }
   /* Somebody saying something, when you can't make out what. */
   mumble(age) { const p = (age < 12 ? 330 : 130 + Math.random() * 90); for (let i = 0, n = 3 + Math.random() * 6; i < n; i++) sound.tone(p * (.9 + Math.random() * .3), i * .13, .11, .045, p * (.8 + Math.random() * .3), "triangle"); }
   /* Not more often than every so many seconds, give or take. */
@@ -44,7 +47,7 @@ class FootSounds {
       const day = state.now > state.rise - 30 && state.now < state.down + 30; if (day && (world.flock || []).length && this.due("sheep", 5, now)) { const i = Math.floor(Math.random() * world.flock.length), [x, y] = flockSpot(i, time); from(x / CELL, y / CELL, FOOT_HEARS.sheep, () => this.baa()); }
       const p = world.places.pond; if (day && !state.frozen && this.due("ducks", 7, now)) from(p.x, p.y, FOOT_HEARS.ducks, () => sound.quack(0));
     }
-    if (this.due("talk", room ? 1.1 : 1.6, now)) { const near = room ? [...room.places.values()].filter(q => !q.bed && q.f.id !== state.you).map(q => [q.x, q.z, q.f]) : [...figures.values()].filter(f => !f.inside && f.id !== state.you && Math.hypot(f.x / CELL - walk.x, f.y / CELL - walk.z) < FOOT_HEARS.talk).map(f => [f.x / CELL, f.y / CELL, f]), quiet = room && ["wedding", "service", "council"].some(k => state.events.some(e => e.on && e.key === k && e.place === room.p.name)); if (near.length > 1 && !(quiet && Math.random() < .8)) { const [x, z, f] = near[Math.floor(Math.random() * near.length)]; from(x, z, room ? 12 : FOOT_HEARS.talk, () => this.mumble(f.age)); } }
+    if (this.due("talk", room ? 1.1 : 1.6, now)) { const near = room ? [...room.places.values()].filter(q => !q.bed && q.f.id !== state.you).map(q => [q.x, q.z, q.f]) : [...figures.values()].filter(f => !f.inside && !footAway.has(f.id) && f.id !== state.you && Math.hypot(f.x / CELL - walk.x, f.y / CELL - walk.z) < FOOT_HEARS.talk).map(f => [f.x / CELL, f.y / CELL, f]), quiet = room && ["wedding", "service", "council"].some(k => state.events.some(e => e.on && e.key === k && e.place === room.p.name)); if (near.length > 1 && !(quiet && Math.random() < .8)) { const [x, z, f] = near[Math.floor(Math.random() * near.length)]; from(x, z, room ? 12 : FOOT_HEARS.talk, () => this.mumble(f.age)); } }
     if (walk.dog) { const cat = !room && state.cats.some(([, x, y]) => Math.hypot(x - walk.dog.x, y - walk.dog.z) < 3.5); if (cat ? this.due("cat", 14, now) : this.due("dog", 90, now)) from(walk.dog.x, walk.dog.z, 9, () => this.woof()); }
   }
 }
