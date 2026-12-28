@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.20 (28 December 2026)
+
+- **The hedge maze.** You walk about in it, and see it from the inside. Find the middle, and three things that people have
+  lost. Two villagers will tell you the way, and one of them is right.
+
 ## 1.19 (28 December 2026)
 
 - **Swaps.** You begin with a button. Everybody has something to get rid of, and wants a certain sort of thing for it, and

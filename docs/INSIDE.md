@@ -42,6 +42,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
+| `slumber/maze.py` | The hedge maze: how the hedges grow, and who and what is lost in there |
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/golf.py` | The crazy golf: the card, and who goes round with you |

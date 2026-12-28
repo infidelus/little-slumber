@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -59,6 +59,7 @@ def entries(v):
         ("case", *_said(v.solved, f"Solved {_many(v.solved, 'mystery', 'mysteries')}", v.solved >= 3), "for solving three", "Something will go missing."),
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
+        ("maze", *_said(maze.tally(v)[0], f"Got to the middle of the hedge maze {_many(maze.tally(v)[0], 'time')}", maze.tally(v)[1]), "for finding the middle, and everything that was lost in there", "Hedge, from a sleeve"),
         ("swaps", *_said(swaps.tally(v)[0], f"Swapped {_many(swaps.tally(v)[0], 'button')} for something much bigger", swaps.tally(v)[1]), "for getting there in the fewest swaps, without anybody saying no", "A button, which was where it started"),
         ("pottery", *_said(pottery.tally(v)[0], f"Made {_many(pottery.tally(v)[0], 'pot')}", pottery.tally(v)[1]), "for making one of everything that a pot can be", "Clay, which will come out in the wash"),
         ("golf", *_said(golf.tally(v)[0], f"Went round the crazy golf {_many(golf.tally(v)[0], 'time')}", golf.tally(v)[1]), f"for going round the crazy golf in {golf.PAR} or fewer", "A pencil, which was supposed to go back"),
