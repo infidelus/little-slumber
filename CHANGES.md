@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.48 (28 December 2026)
+
+- **Bowls.** There’s a green in the summer, and a long carpet in the village hall in the winter. You have three woods each, and
+  somebody from the village to play against. None of the woods will go in a straight line, so aim to one side and let them curl
+  in. You can use the mouse, a finger or the keys.
+
 ## 1.47 (28 December 2026)
 
 - **The keys work straight away.** In the crazy golf, and in every other game that’s played with the arrow keys or the space

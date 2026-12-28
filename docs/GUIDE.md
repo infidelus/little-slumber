@@ -126,6 +126,8 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Play bowls.** Three woods each, and whoever’s nearest the small white ball gets the points. None of them will go in a
+  straight line, so you have to aim to one side. In the winter it’s on a long carpet in the hall.
 - **Paint the village sign,** which stands by the crossroads. Choose a shape, two colours, up to three things to go on it and
   some words. It stays up, everybody has an opinion, and the old ones are kept behind the hall.
 - **Teach a dog some tricks,** either your own or a borrowed one. Say something, see what it does, and decide whether that

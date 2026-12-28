@@ -1299,3 +1299,6 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .muddles .action { min-width: 44px; margin: 0; }
 .muddles .best { color: var(--brass); }
 @media (prefers-reduced-motion: reduce) { .carpark button, .carpark .off { transition: none; } }
+
+/* Bowls. */
+.bench.lawn { touch-action: none; cursor: crosshair; }
