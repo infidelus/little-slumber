@@ -2,7 +2,7 @@
 
 It can only go up and down. The wind does the rest, and blows a different way at every height, so the way to steer is to
 find a wind that's going where you want to go. Somebody has painted a white cross on the grass, and you're meant to come
-down on it. The flying is all in web/onfoot.js. This decides which way the winds blow, where the cross is, and where
+down on it. The flying is all in web/onfoot.js, and in web/marrow.js for anybody who would sooner see it from above. This decides which way the winds blow, where the cross is, and where
 it was that you came down.
 """
 
@@ -43,7 +43,13 @@ def _crosses(village):
 
 def page(village):
     had = village.balloon or {}
-    return dict(why=_why_not(village), flights=had.get("flights", 0), best=had.get("best"))
+    return dict(why=_why_not(village), flights=had.get("flights", 0), best=had.get("best"), star=tally(village)[1])
+
+
+def tally(village):
+    """(how many times you have been up, whether you have ever come down on the cross)."""
+    had = village.balloon or {}
+    return had.get("flights", 0), had.get("best") is not None and had["best"] <= BANG_ON
 
 
 def up(village):

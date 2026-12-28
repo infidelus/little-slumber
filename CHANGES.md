@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.50 (28 December 2026)
+
+- **Fly the balloon from above.** It’s the same balloon, the same winds and the same white cross, but on the flat map, so there’s
+  nothing to make you giddy. Click on the balloon on the green, or look for “The Flying Marrow” on the noticeboard.
+- There’s a gold star for coming down right on the cross. If you’ve already done it, you have it.
+
 ## 1.49 (28 December 2026)
 
 - **The balloon tells you what to do.** The wind blows a different way at each height, and that’s how you steer it, but nobody

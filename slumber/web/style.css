@@ -1302,3 +1302,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 
 /* Bowls. */
 .bench.lawn { touch-action: none; cursor: crosshair; }
+
+/* The balloon, from above. */
+.bench.aloft { touch-action: pan-y; }
+.aloftrow button { touch-action: none; user-select: none; -webkit-user-select: none; }
