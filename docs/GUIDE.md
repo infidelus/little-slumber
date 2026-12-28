@@ -85,7 +85,7 @@ There are [pictures](PICTURES.md) as well.
   Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, so you go up or down until you find a
   wind that’s going your way.
 - **Join the camera club.** There are twenty-four things to photograph when you’re walking about, and an album for the pictures.
-  Some of them are easy, and some only come round once a year.
+  Some of them are easy, and some only come round once a year. They get hung in the village hall, and you can have one at home.
 - **Make the village out of paper.** Choose any building, watch it fold itself up on the screen, and then print it, cut it
   out and make it. The people who live there come on the same sheet, and stand up. They’re all to one scale, so you can
   make a whole street.

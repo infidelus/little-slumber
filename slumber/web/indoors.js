@@ -155,9 +155,15 @@ function footRoom(p, hobbies, tools) {
   /* The lamps are on if there's anybody up, and it's very dark if they aren't. In a power cut, there's a candle. */
   const light = (A) => { const up = [...places.values()].some(q => !q.bed), lamps = state.lit.includes(p.id) && up, cut = byCandle(p.id), lit = lamps && !cut ? [.98, .86, .68] : cut && up ? [.3, .24, .24] : [.27, .3, .46], day = A.light.map((q, i) => .16 + q * [.86, .84, .8][i]); return day.map((q, i) => q + (lit[i] - q) * A.dark); };
   const posts = (A, time) => { const out = [], flick = calm || !state.speed ? 1 : .92 + Math.sin(time / 130) * .05 + Math.sin(time / 47) * .03, on = { home: [213, 13], pub: [329, 15], farm: [173, 13], bakery: [72, 99] }[kind]; if (on && state.temp < on[1]) out.push([at(on[0]), .5, (.14 + A.dark * .5) * flick, 2.6]); if (byCandle(p.id) && [...places.values()].some(q => !q.bed) && A.dark > .1) for (const [x, z] of candles()) out.push([x, z, .85 * flick * A.dark, 2.6]); while (out.length < 6) out.push([0, 0, 0, 1]); return new Float32Array(out.flat()); };
+  /* Your own photographs, from the camera club (see camera.js). They're all along both sides of the hall, just under the windows, and you can have one at home. */
+  let gone = false; const hung = [], solid = [wallThere, shell], hang = async (pages) => {
+    const [s, spots] = await framed(pages); if (gone || !pages.length) return; const all = [], wide = kind === "hall" ? .37 : .47, high = wide * 216 / 316;
+    pages.forEach((q, i) => { const right = kind === "hall" && i >= 12, z = kind === "hall" ? D / 2 + ((i % 12) - (Math.min(12, pages.length - (right ? 12 : 0)) - 1) / 2) * .8 * (right ? 1 : -1) : D / 2, y = kind === "hall" ? .93 : H - .98, x = right ? W - .02 : .02, a = right ? z - wide : z + wide, b = right ? z + wide : z - wide; side([[x, y + high, a], [x, y + high, b], [x, y - high, b], [x, y - high, a]], spots[i], 1, all); hung.push({ ...q, x, z }); });
+    solid.push({ ...heap(all), t: skin(s) });
+  };
   const refresh = (time) => { if (time - farAt < (calm || !state.speed ? 1500 : 160)) return; farAt = time; paintFar(); skin(far, gl.CLAMP_TO_EDGE, farSkin); };
   const wall = (x, z) => x < .3 || x > W - .3 || z < .35 || z > D - .28 || kind === "home" && p.id in state.dinner && Math.abs(x - W / 2) < 1.9 && Math.abs(z - 2.6) < .3 || blocks.some(([a, k, b, f]) => x > a - .24 && x < b + .24 && z > k - .24 && z < f + .24);
-  const free = () => { for (const q of [shell, wallThere, lawnThere]) { gl.deleteVertexArray(q.vao); gl.deleteTexture(q.t); } }; settle();
+  const free = () => { gone = true; for (const q of [...solid, lawnThere]) { gl.deleteVertexArray(q.vao); gl.deleteTexture(q.t); } }; settle();
   const hearth = { home: 213, pub: 329, farm: 173, bakery: 72 }[kind], warm = { home: 13, pub: 15, farm: 13, bakery: 99 }[kind];
-  return { p, W, D, H, stone: !back.boards, get fire() { return hearth && state.temp < warm ? [at(hearth), .2] : null; }, wall, crowd, settle, places, light, posts, refresh, free, lawn: lawnThere, solid: [wallThere, shell], points: (DO_INDOORS[kind] || []).map(([x, z, says, does, page]) => ({ x: at(x), z, says, does, page })) };
+  return { p, W, D, H, stone: !back.boards, get fire() { return hearth && state.temp < warm ? [at(hearth), .2] : null; }, wall, crowd, settle, places, light, posts, refresh, free, lawn: lawnThere, solid, hang, hung, points: (DO_INDOORS[kind] || []).map(([x, z, says, does, page]) => ({ x: at(x), z, says, does, page })) };
 }

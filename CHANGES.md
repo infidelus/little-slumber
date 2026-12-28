@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.40 (28 December 2026)
+
+- **Your photographs are hanging in the village hall.** Go in on foot, walk along them, and see what people have been saying in
+  front of each one. The camera club’s page has a button that takes you straight there.
+- If you live here, you can have one on your own wall as well. Choose which on the camera club’s page.
+- “Something wild” has to be something wild now. A butterfly used to do. It says which creature it was, too.
+
 ## 1.39 (28 December 2026)
 
 - **The camera club.** There’s an album with twenty-four pages, and something different to photograph for each, from the village

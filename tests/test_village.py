@@ -6226,10 +6226,43 @@ class TheCameraClub(unittest.TestCase):
     def test_filling_it(self):
         v = self.village()
         with unittest.mock.patch.object(camera, "_wrong", lambda *_: False):
+            v.wild = [dict(id="creature1", kind="fox", x=5, y=5)]
             for key in camera.SUBJECTS:
-                camera.take(v, key, self.PICTURE)
+                camera.take(v, key, self.PICTURE, "fox" if key == "wild" else None)
             camera.take(v, "duck", self.PICTURE, again=True)
         self.assertEqual(sum("camera club" in line["text"] for line in v.chronicle), 1)
+        said = [one["heard"]["said"] for one in camera.page(v)["pages"]]
+        self.assertTrue(all(a != b for a, b in zip(said, said[1:])))
+        self.assertEqual(next(one["who"] for one in camera.page(v)["pages"] if one["key"] == "wild"), "A fox")
+
+    def test_a_butterfly_isn_t_wild(self):
+        v = self.village()
+        v.wild = [dict(id="creature1", kind="butterfly", x=5, y=5)]
+        for who in ("butterfly", "fox", None, 3):
+            with self.assertRaises(ValueError):
+                camera.take(v, "wild", self.PICTURE, who)
+        v.wild.append(dict(id="creature2", kind="heron", x=5, y=5))
+        with self.assertRaises(ValueError):
+            camera.take(v, "wild", self.PICTURE, "butterfly")
+        camera.take(v, "wild", self.PICTURE, "heron")
+
+    def test_hanging_them_up(self):
+        v = self.village()
+        camera.take(v, "sign", self.PICTURE)
+        with self.assertRaises(ValueError):
+            camera.hang(v, "sign")
+        resident.move_in(v, MovingIn.FORM)
+        camera.take(v, "duck", self.PICTURE)
+        for key in ("clock", "teapot", None, ["sign"]):
+            with self.assertRaises(ValueError):
+                camera.hang(v, key)
+        at_home = lambda: [one["key"] for one in camera.page(v)["pages"] if one.get("home")]
+        for key, there in (("sign", ["sign"]), ("duck", ["duck"]), ("duck", []), ("sign", ["sign"])):
+            camera.hang(v, key)
+            v = Village.from_dict(json.loads(v.dumps()))
+            self.assertEqual(at_home(), there)
+        camera.take(v, "sign", self.PICTURE, again=True)
+        self.assertEqual(at_home(), ["sign"])
 
 
 class TheFlyingMarrow(unittest.TestCase):

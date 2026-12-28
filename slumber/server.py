@@ -1693,6 +1693,8 @@ def the_camera_club(keeper, query):
 
 def stick_it_in(keeper, body):
     try:
+        if body.get("do") == "hang":
+            return dict(ok=True, **camera.hang(keeper.village, body["key"]))
         return dict(ok=True, **camera.take(keeper.village, body["key"], body["picture"], body.get("who"), body.get("again", False)))
     except ValueError as problem:
         said = str(problem)

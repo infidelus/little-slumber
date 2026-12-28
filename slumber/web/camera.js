@@ -7,7 +7,7 @@ const SNAP = { w: 300, h: 200, tall: .07 };                // how big the ones i
 const SNAP_CALLED = { crowd: "a crowd", sign: "the village sign", duck: "a duck", sheep: "a sheep", clock: "the church clock", cat: "a cat", marrow: "the Flying Marrow", gnome: "a gnome", bench: "somebody on the bench", pub: "the pub", stick: "a dog with a stick", moon: "the Moon", above: "a view from the air", asleep: "somebody asleep", stars: "a picture in the stars", kite: "a kite", wild: "something wild", puddle: "somebody in a puddle", tree: "the Christmas tree", snowman: "the snowman", band: "the band", raft: "a raft", rocket: "a firework", rainbow: "a rainbow" };
 const SNAP_ORDER = Object.fromEntries(Object.keys(SNAP_CALLED).map((k, i) => [k, i]));
 /* The names that the cards have, and what they are. */
-const SNAPPED = [[/^sign$/, "sign"], [/^duck /, "duck"], [/^(sheep|lamb) /, "sheep"], [/^cat /, "cat"], [/^gnome /, "gnome"], [/^marrow$/, "marrow"], [/^wild /, "wild"], [/^kite p/, "kite"], [/^snowman$/, "snowman"], [/^raft /, "raft"], [/^burst /, "rocket"]];
+const SNAPPED = [[/^sign$/, "sign"], [/^duck /, "duck"], [/^(sheep|lamb) /, "sheep"], [/^cat /, "cat"], [/^gnome /, "gnome"], [/^marrow$/, "marrow"], [/^wild (?!butterfly|swallow|bat |robin|frog)/, "wild"], [/^kite p/, "kite"], [/^snowman$/, "snowman"], [/^raft /, "raft"], [/^burst /, "rocket"]];
 
 /* Everything in the picture that there's a page for, as { key: [how much of the height it is, who it is] }. The ones that are there but too small are in "tiny". */
 function inThePicture({ crowd, walk, room, fly, houses, stars, see, hidden, sun, H, W }) {
@@ -19,7 +19,7 @@ function inThePicture({ crowd, walk, room, fly, houses, stars, see, hidden, sun,
     for (const [f, size] of seen) if (f.activity === "asleep") add("asleep", size, f.id, .05); if (room.p.id === "pub" && seen.length > 2) add("pub", 1); else if (seen.length > 5) add("crowd", 1);
   } else {
     const people = []; for (const [q, x, z, up, size] of crowd) {
-      const high = tall(x, z, up - (q.h - q.y) * size, up + q.y * size); if (!high) continue; const kind = SNAPPED.find(([k]) => k.test(q.key)); if (kind) add(kind[1], high, null, kind[1] === "duck" || kind[1] === "cat" || kind[1] === "wild" ? .04 : SNAP.tall);
+      const high = tall(x, z, up - (q.h - q.y) * size, up + q.y * size); if (!high) continue; const kind = SNAPPED.find(([k]) => k.test(q.key)); if (kind) add(kind[1], high, kind[1] === "wild" ? q.key.split(" ")[1] : null, kind[1] === "duck" || kind[1] === "cat" || kind[1] === "wild" ? .04 : SNAP.tall);
       if (/^fetched /.test(q.key) && walk.dog && Math.hypot(x - walk.dog.x, z - walk.dog.z) < 1) add("stick", tall(walk.dog.x, walk.dog.z, 0, .5)); const f = figures.get(q.key.split(" ")[0]); if (!f || f.id === state.you) continue; if (high > .045) people.push(f); if (f.activity === "sitting on the bench" && !f.moving) add("bench", high, f.id); if (f.activity === "jumping in puddles" && !f.moving) add("puddle", high, f.id);
     }
     if (people.length > 5) add("crowd", 1); const church = houses.find(h => h.p.kind === "church"), tower = church && church.model.pieces.find(q => q.name === "Tower"); if (tower && walk.z > church.z) { const x = church.x + (tower.to[0] + 13) * church.k, z = church.z + (tower.to[2] + .5) * church.k, p = see(x, 40.5 * church.k, z), q = see(x, 55.5 * church.k, z); if (inside(p) && inside(q) && !houses.some(h => h !== church && blockedBy(h, walk, x, z))) add("clock", Math.abs(p[1] - q[1]) / H, null, .035); }
@@ -38,12 +38,19 @@ function snapSmall(screen) {
   let good = .82, url; do url = s.toDataURL("image/jpeg", good); while (url.length > 29000 && (good -= .12) > .1); return url;
 }
 
-async function drawCamera() {
-  const d = await get("camera"), entering = tab !== "camera"; tab = "camera"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+/* All of them in frames, on one sheet, for hanging on a wall in indoors.js. It gives back the sheet, and where each one is on it. */
+async function framed(pages) {
+  const w = 316, h = 216, across = 6, [s, c] = footCanvas(w * across, h * Math.max(1, Math.ceil(pages.length / across))), out = [];
+  await Promise.all(pages.map(async (p, i) => { const x = i % across * w, y = Math.floor(i / across) * h, pic = new Image(); pic.src = p.picture; await pic.decode().catch(() => {}); c.fillStyle = "#4a3324"; c.fillRect(x, y, w, h); c.fillStyle = "#fbf6e8"; c.fillRect(x + 8, y + 8, w - 16, h - 16); if (pic.naturalWidth) c.drawImage(pic, x + 20, y + 18, w - 40, h - 36); out[i] = [(x + 1) / s.width, (y + 1) / s.height, (x + w - 1) / s.width, (y + h - 1) / s.height]; }));
+  return [s, out];
+}
+
+async function drawCamera(d) {
+  if (!d) d = await get("camera"); const entering = tab !== "camera"; tab = "camera"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const all = d.pages.length, who = d.secretary, link = who && el("button", { className: "link", onclick: () => { tab = "people"; showPerson(who.id); } }, who.name);
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The camera club"),
     el("p", {}, `There’s an album with ${all} pages, and a different thing to photograph for each. Go down there, find one, and press “Take a picture”. `, link ? [link, " runs the club, and will have something to say."] : ""),
-    el("div", { className: "row" }, el("button", { className: "action", onclick: () => goDownThere().catch(() => {}) }, "Go and take some")),
-    el("p", { className: "quiet" }, d.many === all ? "That’s every page. There’s talk of an exhibition." : `${d.many ? `You’ve got ${d.many} of the ${all}.` : "You haven’t got any yet. The first few are easy."}${d.many < d.star ? ` There’s a gold star for ${d.star}.` : ""} Some of them only come round once a year.`),
-    el("div", { className: "snaps" }, d.pages.map(p => p.picture ? el("figure", {}, el("img", { src: p.picture, alt: p.who ? `${p.name}: ${p.who}` : p.name, width: SNAP.w, height: SNAP.h }), el("figcaption", {}, el("b", {}, p.name), p.who ? `. ${p.who}, ` : ", ", `${p.on}, at ${p.at}.`, el("span", { className: "quiet" }, ` “${p.says}”`))) : el("figure", { className: "nosnap" }, el("div", { "aria-hidden": "true" }, "?"), el("figcaption", {}, el("b", {}, p.name), ". ", el("span", { className: "quiet" }, p.hint))))));
+    el("div", { className: "row" }, el("button", { className: "action", onclick: () => goDownThere().catch(() => {}) }, "Go and take some"), d.many ? el("button", { className: "action plain", onclick: () => goDownThere("", Object.values(world.places).find(p => p.kind === "hall").id).catch(() => {}) }, "See them in the hall") : ""),
+    el("p", { className: "quiet" }, d.many === all ? "That’s every page. There’s talk of an exhibition." : `${d.many ? `You’ve got ${d.many} of the ${all}.` : "You haven’t got any yet. The first few are easy."}${d.many < d.star ? ` There’s a gold star for ${d.star}.` : ""} Some of them only come round once a year.${d.many ? " They’re all hanging up in the village hall, where people have been saying things about them." : ""}`),
+    el("div", { className: "snaps" }, d.pages.map(p => p.picture ? el("figure", {}, el("img", { src: p.picture, alt: p.who ? `${p.name}: ${p.who}` : p.name, width: SNAP.w, height: SNAP.h }), el("figcaption", {}, el("b", {}, p.name), p.who ? `. ${p.who}, ` : ", ", `${p.on}, at ${p.at}.`, el("span", { className: "quiet" }, ` “${p.says}”`), d.lives ? el("div", {}, el("button", { className: "link", "aria-label": p.home ? `Take ${p.name} down from your wall` : `Hang ${p.name} up at home`, onclick: async () => { const got = await post("camera", { do: "hang", key: p.key }).catch(() => null); if (got && got.ok && tab === "camera") { await drawCamera(got); const again = content.querySelectorAll(".snaps figure")[d.pages.indexOf(p)]; if (again) again.querySelector("button").focus({ preventScroll: true }); } } }, p.home ? "On your wall. Take it down" : "Hang it up at home")) : "")) : el("figure", { className: "nosnap" }, el("div", { "aria-hidden": "true" }, "?"), el("figcaption", {}, el("b", {}, p.name), ". ", el("span", { className: "quiet" }, p.hint))))));
 }

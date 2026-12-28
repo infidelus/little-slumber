@@ -77,5 +77,5 @@
 | ![Down in the village, on foot](onfoot.jpg) | ![After the rain, with the dog](rainbow3d.jpg) |
 | ![Christmas dinner at somebody else’s house](indoors3d.jpg) | ![The pantomime, from the back row](panto3d.jpg) |
 | ![Over the river in the Flying Marrow](balloon3d.jpg) | ![Down again, and right on the cross](marrow3d.jpg) |
-| ![The camera club’s album](camera.jpg) | |
+| ![The camera club’s album](camera.jpg) | ![The exhibition in the village hall](hall3d.jpg) |
 | ![The real stars, over somebody’s chimney, in January](night3d.jpg) | ![The raft race, from the bank](raft3d.jpg) |
