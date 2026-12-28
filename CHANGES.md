@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.39 (28 December 2026)
+
+- **The camera club.** There’s an album with twenty-four pages, and something different to photograph for each, from the village
+  sign to a rainbow. Go down there, find one, and press “Take a picture”, or P. Your own pictures go in the album, and whoever
+  runs the club says something about them. There’s a gold star for twelve.
+- Taking a picture shows it to you first. It’s only saved to your computer if you press “Keep a copy”.
+
 ## 1.38 (28 December 2026)
 
 - **The big days, from the ground.** When you’re walking about, you’ll now find the raft race on the river, the other side on

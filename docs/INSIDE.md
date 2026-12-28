@@ -43,6 +43,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
 | `slumber/balloon.py` | The balloon: which way the wind’s blowing at each height, where the cross is, and what it was that you came down on. The flying is done in `web/onfoot.js`. |
+| `slumber/camera.py` | The camera club: what there is to photograph, whether it could have been there, and what’s said about it. Working out what’s in a picture is done in `web/camera.js`. |
 | `slumber/hideseek.py` | Hide and seek: who’s playing, where they’ve got to, and your best time. The looking is done in `web/onfoot.js`. |
 | `slumber/onfoot.py` | Where the nine gnomes have got to, what people say when you say hello, and what you notice when you go in at a door. The rooms are in `web/indoors.js`, what you can hear is in `web/footsounds.js`, the dog’s stick is in `web/footstick.js`, the night sky is in `web/footstars.js`, and the things that only happen on some days are in `web/footdays.js`. The walking, and all of the 3D, is in `web/onfoot.js`, which uses WebGL 2 with no libraries |
 | `slumber/papercraft.py` | Who goes with each paper building. All of the folding is in `web/papercraft.js` |

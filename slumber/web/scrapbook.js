@@ -3,6 +3,7 @@
 
 /* One small drawing for each page of it, in the middle of a space about 60 wide and 48 high. The b fills in a shape and goes round the edge, and l is only a line. */
 const MEMENTOS = {
+  camera(c, b, l) { b("#00000022", () => c.ellipse(1, 21, 25, 5, 0, 0, 7)); b("#2c2a30", () => c.ellipse(0, 6, 23, 19, 0, 0, 7)); b("#3d3b43", () => c.ellipse(0, 3, 23, 19, 0, 0, 7)); b("#2c2a30", () => c.ellipse(0, 3, 16, 13, 0, 0, 7)); l("#d9d4c6", 1.6, () => { c.moveTo(-9, 1); c.lineTo(9, 1); c.moveTo(-6, 6); c.lineTo(6, 6); }); },
   case(c, b, l) { l(4, "#6b4a2f", () => { c.moveTo(6, 6); c.lineTo(18, 18); }); b("#d9e6ea", () => c.arc(-3, -4, 12, 0, 7)); l(1.4, "#fff", () => c.arc(-3, -4, 8, 3.6, 4.7)); },
   stranger(c, b) { b("#8a7a5c", () => { c.moveTo(-15, 20); c.quadraticCurveTo(-14, 3, 0, 3); c.quadraticCurveTo(14, 3, 15, 20); }); b("#e8bd95", () => c.arc(0, -5, 8, 0, 7)); b("#4b4a46", () => c.roundRect(-9, -20, 18, 10, 2)); b("#4b4a46", () => c.rect(-15, -11, 30, 3)); b("#23211f", () => { c.roundRect(-7, -6, 6, 4, 1); c.roundRect(1, -6, 6, 4, 1); }); },
   you(c, b, l) { b("#e9d9b8", () => c.rect(-15, -20, 30, 40)); b("#3f6a99", () => c.rect(-8, -9, 16, 29)); b("#e0a83c", () => c.arc(4, 6, 1.8, 0, 7)); b("#a8763f", () => c.rect(-13, 17, 26, 6)); },
