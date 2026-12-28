@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.35 (28 December 2026)
+
+- **It’s much easier to find your way down there.** There’s a “Walk about” button under the map, and a “Go down there” card
+  on the News page.
+- The “Go down there” page has a picture and a button for each thing that you can do, and a good deal less to read.
+- The Flying Marrow is really on the green now, on the map as well as in 3D. Click on it, or walk up to it, to go up.
+- Click on any building on the map, and you can go straight in at the door in 3D.
+
 ## 1.34 (28 December 2026)
 
 - **Go up in a balloon.** The Flying Marrow is tied up on the green, and you can take it up over the village and see all
