@@ -32,7 +32,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import bakeoff, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import bakeoff, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -6172,6 +6172,60 @@ class OnFoot(unittest.TestCase):
         for n in (9, -1, True, "1", None, 1.0, [1]):
             with self.assertRaises(ValueError):
                 onfoot.find(v, n)
+
+
+class TheBicycle(unittest.TestCase):
+    TRAIL = [500, 500, 520, 500]
+
+    def test_the_course_goes_all_the_way_round(self):
+        for seed in range(1, 25):
+            v = Village(seed, date(2027, 6, 5), warm_up=0)
+            lap, rows = bicycle.course(v), v.map.rows()
+            points = lap["points"]
+            self.assertEqual(len(lap["gates"]), bicycle.GATES)
+            self.assertEqual(lap["gates"], sorted(lap["gates"]))
+            self.assertTrue(80 < lap["long"] < 125)
+            for n, (x, y) in enumerate(points):
+                self.assertNotIn(rows[int(y)][int(x)], "~BT")
+                self.assertLess(math.dist((x, y), points[n - 1]), 1.5)
+                self.assertFalse(any(not p.get("outdoors") and p["x"] - .2 < x < p["x"] + p["w"] + .2 and p["y"] - .2 < y < p["y"] + p["h"] + .2 for p in v.map.places.values()))
+            self.assertEqual(lap, bicycle.course(Village(seed, date(2027, 6, 5), warm_up=0)))
+
+    def test_racing(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        saved = v.dumps()
+        page = bicycle.page(v)
+        self.assertEqual(v.dumps(), saved)
+        self.assertEqual([r["n"] for r in page["rivals"]], [0, 1, 2, 3, 4])
+        self.assertEqual(len({r["id"] for r in page["rivals"]}), 5)
+        times = [r["took"] for r in page["rivals"]]
+        self.assertEqual(times, sorted(times, reverse=True))
+        got = bicycle.finish(v, 0, times[0] + 1, self.TRAIL)
+        self.assertEqual((got["won"], got["record"], got["beaten"]), (False, True, 0))
+        for n in (0, 1, 2):
+            v = Village.from_dict(json.loads(v.dumps()))
+            got = bicycle.finish(v, n, times[n] - 10, self.TRAIL)
+            self.assertEqual((got["won"], got["first"], got["star"], got["beaten"]), (True, True, n == 2, n + 1))
+        self.assertFalse(bicycle.finish(v, 2, times[2] - 5, self.TRAIL)["star"])
+        self.assertEqual(bicycle.tally(v), (3, True))
+        got = bicycle.finish(v, -1, times[2] - 11, [500, 500, 540, 500])
+        self.assertTrue(got["won"] and got["record"])
+        self.assertEqual(bicycle.page(v)["trail"], [500, 500, 540, 500])
+        self.assertFalse(bicycle.finish(v, -1, times[2], self.TRAIL)["won"])
+        self.assertEqual(bicycle.page(v)["best"], times[2] - 11)
+        bicycle.finish(v, 4, times[4] - 1, self.TRAIL)
+        bicycle.finish(v, 4, times[4] - 2, self.TRAIL)
+        self.assertEqual(sum("on a bicycle" in line["text"] for line in v.chronicle), 1)
+
+    def test_nobody_goes_that_fast(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        for rival, took, trail in ((0, 5000, self.TRAIL), (0, "40000", self.TRAIL), (0, 40000.5, self.TRAIL), (0, True, self.TRAIL), (0, 10 ** 9, self.TRAIL), (-1, 40000, self.TRAIL), (9, 40000, self.TRAIL), (None, 40000, self.TRAIL), (True, 40000, self.TRAIL),
+                                   (0, 40000, None), (0, 40000, []), (0, 40000, [1, 2, 3]), (0, 40000, [1, "2"]), (0, 40000, [-1, 5]), (0, 40000, [5, 5] * 900)):
+            with self.assertRaises(ValueError):
+                bicycle.finish(v, rival, took, trail)
+        self.assertIsNone(v.bicycle)
 
 
 class TheCameraClub(unittest.TestCase):

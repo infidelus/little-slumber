@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.41 (28 December 2026)
+
+- **There’s a bicycle leaning on the pub, and you can borrow it.** Race five people twice round the village, one at a time.
+  Steer with the arrows, go under every arch, and ring the bell at anybody in the way. The easiest one has a bear in the basket.
+- If you’ve got a dog, the dog comes too, in yours.
+- There’s a gold star for beating three of them, and afterwards you can race yourself. Or don’t race, and just ride about.
+- It has a card on the noticeboard, and it’s on the “Go down there” page, or you can walk up to it.
+
 ## 1.40 (28 December 2026)
 
 - **Your photographs are hanging in the village hall.** Go in on foot, walk along them, and see what people have been saying in

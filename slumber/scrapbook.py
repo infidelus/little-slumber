@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, camera, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, foxgeese, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -60,6 +60,7 @@ def entries(v):
         ("stranger", *_said(guessed, f"Knew who {_many(guessed, 'stranger')} at the pub really {'was' if guessed == 1 else 'were'}", guessed >= 3), "for being right about three", "Who is that at the pub?"),
         ("you", *_settled(v), "for everything on the list on the doormat", "There is a cottage with nobody in it"),
         ("onfoot", *_said(onfoot.tally(v)[0], f"Met {_many(onfoot.tally(v)[0], 'missing gnome')} while out for a walk", onfoot.tally(v)[1]), "for finding all nine missing gnomes", "A small red hat, which nobody has asked for back"),
+        ("bicycle", *_said(bicycle.tally(v)[0], f"Beat {_many(bicycle.tally(v)[0], 'person', 'people')} twice round the village on a bicycle", bicycle.tally(v)[1]), "for beating three people twice round the village", "A bicycle clip. The other one is still on somebody’s trousers"),
         ("camera", *_said(camera.tally(v)[0], f"Stuck {_many(camera.tally(v)[0], 'photograph')} in the camera club’s album", camera.tally(v)[1]), "for photographing twelve things out of twenty-four", "A lens cap. It was on at the time"),
         ("papercraft", *_said(papercraft.tally(v)[0], f"Made {_many(papercraft.tally(v)[0], 'building')} out of paper", papercraft.tally(v)[1]), "for making three buildings out of paper", "A very small cottage, slightly glued to a thumb"),
         ("basic", *_said(basic.tally(v)[0], f"Mended {_many(basic.tally(v)[0], 'program')} on the old computer", basic.tally(v)[1]), "for mending all five of the magazine’s programs", "A page from a magazine, with a line crossed out"),
