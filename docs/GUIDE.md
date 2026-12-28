@@ -76,6 +76,7 @@ There are [pictures](PICTURES.md) as well.
   “Walk along too” and see where they’re off to. If you’ve got a dog, it comes with you, and you can take a picture of
   anything that you like the look of. Every door opens, too. Go in, and you’ll find whoever’s really there.
   It’s worth turning the sound on, with headphones if you’ve got them, because everything comes from where it is.
+  If you’ve got a dog, the space bar throws a stick. There’s a bench on the green to sit on, and watch the day go by.
   You can play **hide and seek** with the children down there as well: you count to ten on the green, and they hide.
   Or go up in **the Flying Marrow**, which is a hot-air balloon. You can’t steer it, so you go up or down until you find a
   wind that’s going your way.

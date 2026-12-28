@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.36 (28 December 2026)
+
+- **Throw a stick for your dog.** Press the space bar when you’re walking about down there, or the button at the top. Your
+  dog will bring it back, or will bring something back. It’ll swim, if it has to.
+- **Sit on the bench** on the green, and watch the day go by. You can have the day go by faster, and it goes back to how it
+  was when you get up.
+- If your browser can’t draw the village in 3D, “Go back up” works again.
+
 ## 1.35 (28 December 2026)
 
 - **It’s much easier to find your way down there.** There’s a “Walk about” button under the map, and a “Go down there” card
