@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Play the game on the old computer.** It came out of the jumble, with a cassette in it. The Last Bus is an adventure
+  game of the old kind: it tells you where you are, and you type what you want to do. There’s a picture of everywhere, in
+  eight colours, and a hint whenever you ask for one.
 - **Play fox and geese.** One of you is the fox, and the other has thirteen geese. It’s the first game here that two people
   can play against each other at the same computer. If there’s nobody next to you, there are people in the village who’ll
   be either side.

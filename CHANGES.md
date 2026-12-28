@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.26 (28 December 2026)
+
+- **The old computer.** It was in the jumble, with a cassette still in it, and on the cassette is The Last Bus: a text
+  adventure that somebody in the village wrote when they were fourteen. You play it by typing what you want to do.
+  There's a picture for every place, and it will always give you a hint.
+
 ## 1.25 (28 December 2026)
 
 - **Fox and geese.** It's a very old board game, with one fox and thirteen geese. Two of you can play it against each other
