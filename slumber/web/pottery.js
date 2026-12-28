@@ -31,6 +31,10 @@ function paintPot(c, pot, turn = 0, wet = false) {
   if (pot.extra === "spout") { c.beginPath(); c.ellipse(0, -high, top, lip + 1, 0, Math.PI, 0); c.quadraticCurveTo(top * .6, -high - 13, 0, -high - 14); c.quadraticCurveTo(-top * .6, -high - 13, -top, -high); c.ellipse(0, -high, top, lip, 0, Math.PI, 0, true); c.closePath(); c.fillStyle = one; c.fill(); line(); c.beginPath(); c.arc(0, -high - 18, 5, 0, 7); c.fillStyle = two; c.fill(); line(); }
   c.restore();
 }
+/* Up to three, on the windowsill of whoever has got them. Called from inside.js. */
+function potsOnTheSill(c, home) {
+  const pots = (state.pots || {})[home] || []; pots.forEach((p, i) => { c.save(); c.translate(69 + (i - (pots.length - 1) / 2) * 21, 97); const k = Math.min(.2, 9.5 / Math.max(...p.rings)); c.scale(k, k); paintPot(c, p); c.restore(); });
+}
 const potWords = (pot, d) => `${pot.name}, ${d.glazes[pot.one]}${pot.way === "plain" ? "" : ` and ${d.glazes[pot.two]}`}`;
 
 const throwing = { rings: null, off: false, extra: "none", one: "blue", two: "white", way: "dipped", pic: null, turn: 0, ring: 10, last: 0, hand: null, key: false };
@@ -73,7 +77,7 @@ async function drawPottery(said = "") {
     T.off ? el("div", { className: "row" }, kiln, plain("Back on the wheel", () => { T.off = false; again(); })) : el("div", { className: "row" }, el("button", { className: "action", onclick: () => { T.off = true; again(); } }, "Take it off the wheel"), plain("Start again", () => { T.rings = lumpOfClay(); T.high = false; })), T.off && d.full ? el("p", { className: "quiet" }, "There’s no more room on the shelf. You’ll have to give one of them away first.") : null,
     T.off ? [choose("Stick on", "extra", d.extras), choose("How it’s glazed", "way", d.ways), tins("The glaze", "one"), second] : null,
     shelf.length ? el("div", {}, el("h3", { className: "gap" }, "On the shelf"), el("div", { className: "potshelf" }, shelf)) : null,
-    d.given.length ? el("div", {}, el("h3", { className: "gap" }, "Where the others went"), d.given.map(p => el("div", { className: "givenpot" }, picture(p), el("p", {}, p.here ? link({ id: p.id, name: p.who }) : p.who, ` has ${p.name}. ${p.use}`)))) : null,
+    d.given.length ? el("div", {}, el("h3", { className: "gap" }, "Where the others went"), d.given.map(p => el("div", { className: "givenpot" }, picture(p), el("p", {}, p.here ? link({ id: p.id, name: p.who }) : p.who, ` has ${p.name}. ${p.use} `, p.house && world.places[p.house.id] ? el("button", { className: "link", onclick: () => showPlace(world.places[p.house.id]) }, "Look in at the window") : null)))) : null,
     el("h3", { className: "gap" }, "What a pot can be"), el("p", {}, d.kinds.map((k, i) => [i ? ", " : "", k.made ? el("b", {}, k.name) : k.name]), "."), el("p", { className: "quiet" }, made === d.kinds.length ? "You’ve made all of them, and there is a gold star for it." : `${made ? `You’ve made ${NUMBERED[made]} of the ten. ` : ""}There’s a gold star for one of each.`));
   show(); T.pic = pic; T.last = performance.now(); requestAnimationFrame(wheelOn);
 }

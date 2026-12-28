@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.19 (28 December 2026)
+
+- **Swaps.** You begin with a button. Everybody has something to get rid of, and wants a certain sort of thing for it, and
+  by the end you could have a rowing boat.
+- The pots that you make stand on the windowsill, in your house or in the house of whoever you gave them to.
+
 ## 1.18 (28 December 2026)
 
 - **The potter’s wheel.** Press on the clay and pull it in or out, and it changes shape as it goes round. Stick on a handle

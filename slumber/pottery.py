@@ -126,13 +126,32 @@ def give(village, number, who):
     return f"{person.first} says that it’s just what they wanted, and asks which way up it goes."
 
 
+def on_show(village):
+    """What's standing on whose windowsill, by house. There's room on one for three."""
+    book, me = _book(village), resident.you(village) if village.you else None
+    out = {}
+    if me and me.alive and book["shelf"]:
+        out[me.home] = book["shelf"][:3]
+    for pot in book["given"]:
+        person = village.people.get(pot["id"])
+        if person and person.alive and person.home and len(out.get(person.home, [])) < 3:
+            out[person.home] = out.get(person.home, []) + [pot]
+    return {home: [{part: pot[part] for part in ("rings", "extra", "one", "two", "way")} for pot in pots] for home, pots in out.items()}
+
+
 def tally(village):
     book = _book(village)
     return book["number"], len(book["made"]) == ALL
 
 
+def _house(village, who):
+    """Where to look for it, if they still live here."""
+    p = village.people.get(who)
+    return dict(id=p.home) if p and p.alive and p.home else None
+
+
 def page(village):
     book = _book(village)
-    return dict(shelf=[dict(p, name=KINDS[p["kind"]][0]) for p in book["shelf"]], given=[dict(p, name=KINDS[p["kind"]][0], here=p["id"] in village.people) for p in book["given"]], full=len(book["shelf"]) >= SHELF, teacher=teacher(village).first,
+    return dict(shelf=[dict(p, name=KINDS[p["kind"]][0]) for p in book["shelf"]], given=[dict(p, name=KINDS[p["kind"]][0], here=p["id"] in village.people, house=_house(village, p["id"])) for p in book["given"]], full=len(book["shelf"]) >= SHELF, teacher=teacher(village).first,
                 kinds=[dict(name=name, made=key in book["made"]) for key, (name, _) in KINDS.items()], extras=EXTRAS, glazes={key: name for key, (name, _) in GLAZES.items()}, ways=WAYS,
                 people=sorted(([p.id, p.name] for p in village.living() if not p.you), key=lambda who: who[1]))
