@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.22 (28 December 2026)
+
+- **Favourites.** Every card on the noticeboard has a heart in the corner. Press it, and that card is kept at the top of the
+  board, and on the News page as well. Press it again to take it down.
+
 ## 1.21 (28 December 2026)
 
 - **The drawing robot.** It belongs to the school, and you tell it what to draw in real Python. There are twelve pictures to

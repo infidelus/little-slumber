@@ -1,7 +1,7 @@
 # Everything that there is to do
 
 The noticeboard in the game has all of this on it, with dates, and a box at the top for looking things up. You can also tell it what you are in the mood for,
-from a good puzzle to hardly anything at all. This is the long version.
+from a good puzzle to hardly anything at all. Every card has a heart in the corner, and the ones you press are kept at the top. This is the long version.
 There are [pictures](PICTURES.md) as well.
 
 ## Look about

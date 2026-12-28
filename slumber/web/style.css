@@ -1167,3 +1167,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* The drawing robot */
 .takehome { min-width: 0; margin-bottom: 14px; } .takehome:empty { margin: 0; } .takehome pre.instructions { white-space: pre-wrap; overflow-wrap: anywhere; }
 .robotwall { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .onthewall canvas { display: block; width: 100%; height: auto; border: 1px solid #0004; box-shadow: 2px 3px 6px #0005; } .onthewall p { margin: 6px 0 0; line-height: 1.25; } .onthewall .row { margin: 2px 0 0; }
+
+/* Favourites, on the noticeboard */
+.quiet + h3 { margin-top: 12px; } .oncork { position: relative; display: grid; min-width: 0; } .oncork .notice em { right: 34px; }
+.fav { position: absolute; top: 0; right: 0; width: 36px; height: 32px; padding: 0 0 13px 8px; font: 17px/1 system-ui, sans-serif; color: #8a7458; background: none; border: 0; border-radius: 4px; cursor: pointer; } .fav:hover { color: #b8412f; } .fav[aria-pressed=true] { color: #b8412f; } .fav:focus-visible { outline: 2px solid #33241a; outline-offset: -3px; }

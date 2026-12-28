@@ -164,7 +164,7 @@ function lookFor(text) {
     .filter(([, , all]) => words.every(w => all.includes(` ${w}`))).sort((a, b) => words.every(w => b[1].includes(` ${w}`)) - words.every(w => a[1].includes(` ${w}`))).map(([n]) => n);
 }
 const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `.replace(/^ +$/, "");
-const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4), visits: was.visits || {} }; } catch { return { tried: new Set(), lately: [], visits: {} }; } })();
+const noticed = (() => { try { const was = JSON.parse(localStorage.getItem("noticeboard")); return { tried: new Set(was.tried), lately: was.lately.slice(0, 4), visits: was.visits || {}, favourites: Array.isArray(was.favourites) ? was.favourites : [] }; } catch { return { tried: new Set(), lately: [], visits: {}, favourites: [] }; } })();
 let fromTheBoard = false;          // which way Back goes
 
 const everyNotice = () => NOTICES.flatMap(([, list]) => list), notTried = () => everyNotice().filter(([key]) => !noticed.tried.has(key));
@@ -177,8 +177,12 @@ function beenTo(key) {
   if (!anyNotice(key) || noticed.lately[0] === key && noticed.tried.has(key)) return;
   if (noticed.lately[0] !== key) noticed.visits[key] = (noticed.visits[key] || 0) + 1;
   noticed.tried.add(key); noticed.lately = [key, ...noticed.lately.filter(k => k !== key)].slice(0, 4);
-  try { localStorage.setItem("noticeboard", JSON.stringify({ tried: [...noticed.tried], lately: noticed.lately, visits: noticed.visits })); } catch { /* it will have to rely on its memory */ }
+  rememberBoard();
 }
+function rememberBoard() {
+  try { localStorage.setItem("noticeboard", JSON.stringify({ tried: [...noticed.tried], lately: noticed.lately, visits: noticed.visits, favourites: noticed.favourites })); } catch { /* it will have to rely on its memory */ }
+}
+const isFavourite = (key) => noticed.favourites.includes(key), favourites = () => noticed.favourites.map(anyNotice).filter(Boolean);
 addEventListener("load", () => setInterval(() => { if (!chosen) { beenTo(tab); temptation(tab); } }, 1000));      // not before app.js has arrived
 
 /* Where the Back at the top of a page goes. */
@@ -197,13 +201,24 @@ async function drawBoard(back = false) {
   if (tab !== "board") { tab = "board"; chosen = null; } fromTheBoard = false;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const go = (key, open) => () => { boardWas = content.scrollTop; fromTheBoard = true; if (key) beenTo(key); Promise.resolve(open()).catch(() => {}); if (key === "map") drawBoard(true); }, left = notTried().length;
-  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, stars.includes(key) ? el("em", { title: "You have a gold star for this", role: "img", "aria-label": "Gold star" }, "★") : null, el("b", {}, noticeName([key, name])), el("span", {}, about), moodFor === FOR_A_STAR && wants[key] ? el("i", { className: "shut" }, `A star ${wants[key]}.`) : null, shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null); };
+  const card = ([key, name, about, open], n) => { const fresh = !noticed.tried.has(key); return hung(key, name, el("button", { className: `notice${fresh ? " fresh" : ""} lean${n % 5}`, onclick: go(key, open) }, stars.includes(key) ? el("em", { title: "You have a gold star for this", role: "img", "aria-label": "Gold star" }, "★") : null, el("b", {}, noticeName([key, name])), el("span", {}, about), moodFor === FOR_A_STAR && wants[key] ? el("i", { className: "shut" }, `A star ${wants[key]}.`) : null, shut[key] ? el("i", { className: "shut" }, shut[key]) : fresh && some ? el("i", {}, "Not tried yet") : null)); };
+  // A card, and the heart in the corner of it. They are side by side, because a button can't have another one in it.
+  const hung = (key, name, notice) => { const heart = el("button", { className: "fav", onclick: () => keepIt(key, heart) }); heart.dataset.key = key; heart.setAttribute("aria-label", `Keep “${name}” at the top`); lit(heart); return el("div", { className: "oncork" }, notice, heart); };
+  const lit = (heart) => { const on = isFavourite(heart.dataset.key); heart.setAttribute("aria-pressed", String(on)); heart.title = on ? "One of your favourites. Take it off the top" : "Keep this at the top"; heart.textContent = on ? "♥\uFE0E" : "♡\uFE0E"; };
+  const kept = el("div"), showKept = () => { const list = favourites(); kept.replaceChildren(...(list.length ? [el("h3", { tabIndex: -1 }, "Your favourites"), el("div", { className: "cork" }, list.map((it, n) => when[it[0]] ? yearly(it, when[it[0]], n) : card(it, n)))] : [el("p", { className: "quiet" }, "If there is something that you like, press the heart in the corner of it, and it will be kept up here at the top.")])); };
+  /* Everything underneath moves when one goes up or comes down, so the board is moved as well, and the heart stays under your finger. */
+  const keepIt = (key, heart) => {
+    const list = noticed.favourites, at = list.indexOf(key), up = kept.contains(heart), place = [...kept.querySelectorAll(".fav")].indexOf(heart), was = heart.getBoundingClientRect().top; if (at < 0) list.push(key); else list.splice(at, 1); rememberBoard();
+    content.style.overflowAnchor = "none"; showKept(); for (const one of content.querySelectorAll(".fav")) if (one.dataset.key === key) lit(one);
+    if (up) { const left = kept.querySelectorAll(".fav"); (left[Math.min(place, left.length - 1)] || box).focus({ preventScroll: true }); } else content.scrollTop += heart.getBoundingClientRect().top - was;
+    requestAnimationFrame(() => requestAnimationFrame(() => { content.style.overflowAnchor = ""; }));
+  };
   const now = passing(), some = left < everyNotice().length, open = everyNotice().filter(([key]) => !shut[key]), sections = [];
   // Something that can be done this minute, and that you haven't done before if there is any of that left.
   const surprise = (among) => { const open = among, fresh = open.filter(([key]) => !noticed.tried.has(key) && key !== "map"), from = fresh.length ? fresh : open.filter(([key]) => key !== "map"), [key, , , show] = from[Math.floor(Math.random() * from.length)]; go(key, show)(); };
   const starters = everyNotice().length - left < 4 ? FIRST.filter(key => !shut[key] && !noticed.tried.has(key)).slice(0, 4).map(anyNotice) : [];
   // Three times is a habit.
-  const habits = everyNotice().filter(([key]) => (noticed.visits[key] || 0) > 2).sort((a, b) => noticed.visits[b[0]] - noticed.visits[a[0]]).slice(0, 4);
+  const habits = everyNotice().filter(([key]) => (noticed.visits[key] || 0) > 2 && !isFavourite(key)).sort((a, b) => noticed.visits[b[0]] - noticed.visits[a[0]]).slice(0, 4);
   const section = (title, ...rest) => { const head = el("h3", { tabIndex: -1 }, title); sections.push([title, head]); return [head, ...rest]; };
   const jump = el("div", { className: "jump", role: "group", "aria-label": "Parts of the noticeboard" });
   const when = Object.fromEntries(coming.map(({ key, date }) => [key, date])), results = el("div", { "aria-live": "polite" }), rest = el("div");
@@ -221,17 +236,17 @@ async function drawBoard(back = false) {
     const program = [...(/time|clock|speed|slow|fast|quick|pause|stop|setting|option/i.test(wanted) ? [el("button", { className: "toboard", onclick: go("", () => drawHours()) }, el("b", {}, "How time passes"), el("span", {}, "How long a day takes, and what happens while you’re busy, or not looking."))] : []), ...(/updat|upgrad|version|newer|latest/i.test(wanted) ? [el("button", { className: "toboard", onclick: go("", () => drawNewer()) }, el("b", {}, "A newer version"), el("span", {}, "See whether there is one, and what is new in it."))] : [])];
     results.replaceChildren(...program, ...(!wanted ? [] : found.length ? [el("div", { className: "cork" }, found.map((it, n) => when[it[0]] ? yearly(it, when[it[0]], n) : card(it, n)))] : program.length ? [] : [el("p", {}, "There is nothing about that on here. Somebody may have taken it down. Try one word, or a shorter one.")]));
   };
-  const yearly = (it, date, n) => el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(it[0], it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date));
+  const yearly = (it, date, n) => hung(it[0], it[1], el("button", { className: `notice lean${n % 5}${date === "Today" ? " soon" : ""}`, onclick: go(it[0], it[3]) }, el("b", {}, it[1]), el("span", {}, it[2]), el("i", {}, date)));
   fill(el("button", { className: "link", onclick: () => openTab("news") }, "Back"), el("h2", { className: "gap" }, "The noticeboard"), el("p", { className: "quiet" }, left === everyNotice().length ? "Everything that there is to do in the village. You can start anywhere, at any time of year, and nothing here can be broken." : left ? `Everything that there is to do in the village. There ${left === 1 ? "is one thing" : `are ${left} things`} that you haven't tried yet.` : "You have tried everything on here at least once. There is talk of a medal."),
     box, moods, results, rest);
-  rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump,
+  rest.append(...[el("button", { className: "action gap", onclick: () => surprise(open) }, "Choose for me"), jump, kept, 
     left_off.length ? section("Where you left off", el("div", { className: "cork" }, left_off.map(([key, name, , open], n) => el("button", { className: `notice begun lean${n % 5}`, onclick: go(key, open) }, el("b", {}, noticeName([key, name])), el("span", {}, begun[key]))))) : null,
     starters.length ? section("Good ones to start with", el("div", { className: "cork" }, starters.map(card))) : null,
     !starters.length && newThings().length ? section("New on the board", el("div", { className: "cork" }, newThings().slice(0, 4).map(card))) : null,
     habits.length ? section("What you keep coming back to", el("div", { className: "cork" }, habits.map(card))) : null,
     now.length ? section("Only for now", el("div", { className: "cork" }, now.map(([name, open], n) => el("button", { className: `notice soon lean${n % 5}`, onclick: go("", open) }, el("b", {}, name))))) : null,
     NOTICES.map(([title, list]) => section(title, el("div", { className: "cork" }, list.map(card)))),
-    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); find();
+    coming.length ? section("Once a year", el("p", { className: "quiet" }, "The next one is first. If you can’t wait, ", el("button", { className: "link", onclick: () => { fromTheBoard = true; boardWas = content.scrollTop; drawNap().catch(() => {}); } }, "have a nap"), " until whichever you like, or ", el("button", { className: "link", onclick: () => newVillage() }, "found a new village"), " on the day. This one will be kept for you."), el("div", { className: "cork" }, coming.map(({ key, date }, n) => { const it = anyNotice(key); return it && yearly(it, date, n); }).filter(Boolean))) : null].flat(3).filter(Boolean)); showKept(); find();
   jump.append(...sections.filter(([title]) => !/^Good|^Only|^What|^New|^Where/.test(title)).map(([title, head]) => el("button", { className: "link", onclick: () => { head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); head.focus({ preventScroll: true }); } }, title)));
   content.scrollTop = back === true ? boardWas : 0;
 }

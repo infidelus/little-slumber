@@ -91,6 +91,7 @@ function drawNews() {
   const links = (label, list) => { const some = list.filter(Boolean); return some.length ? el("div", { className: "also" }, el("span", {}, label), some.map(([name, open]) => also(name, open))) : null; };
   drawToday(); drawFleeting(); fill(todays, fleeting,
     // Whatever will not last comes first, and only while there is any of it. Everything else is on the noticeboard.
+    links("Favourites", favourites().map(n => [noticeName(n), n[3]])),
     links("Lately", noticed.lately.map(anyNotice).filter(Boolean).map(n => [noticeName(n), n[3]])),
     el("button", { className: "toboard", onclick: () => drawBoard() }, el("b", {}, "The noticeboard"), el("span", {}, notTried().length === everyNotice().length ? `Everything that there is to do: ${notTried().length} things for any day, and ${ANNUALS.length} that come once a year.` : notTried().length ? `Everything that there is to do. You haven't tried ${notTried().length} of the ${everyNotice().length} that are there on any day.` : "Everything that there is to do. You have tried all of it.")),
     el("button", { className: "toboard yourhome", onclick: () => drawYou().catch(() => {}) }, el("b", {}, state.you ? "Your life here" : "Move in yourself"), el("span", {}, state.you ? "Go somewhere, talk to somebody, or see what they think of you." : "Take a cottage and a hat, and live here like anybody else.")),
