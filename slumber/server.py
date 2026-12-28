@@ -1689,6 +1689,8 @@ def down_there(keeper, query):
 
 def meet_a_gnome(keeper, body):
     try:
+        if "inside" in body:
+            return dict(ok=True, **onfoot.indoors(keeper.village, body["inside"]))
         if "hello" in body:
             return dict(ok=True, **onfoot.hello(keeper.village, body["hello"]))
         return dict(ok=True, **onfoot.find(keeper.village, body["gnome"]))

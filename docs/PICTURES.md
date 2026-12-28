@@ -75,3 +75,4 @@
 | ![Fox and geese](foxgeese.jpg) | ![The old computer](adventure.jpg) |
 | ![Side two of the tape](basic.jpg) | ![The paper village](papercraft.jpg) |
 | ![Down in the village, on foot](onfoot.jpg) | ![After the rain, with the dog](rainbow3d.jpg) |
+| ![Christmas dinner at somebody else’s house](indoors3d.jpg) | ![The pantomime, from the back row](panto3d.jpg) |

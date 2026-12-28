@@ -6205,6 +6205,30 @@ class SayingHello(unittest.TestCase):
         again = Village.from_dict(json.loads(v.dumps()))
         self.assertEqual(onfoot.page(again), page)
 
+    def test_going_in(self):
+        v = self.village()
+        doors = [key for key, place in v.map.places.items() if not place.get("outdoors")]
+        for n, door in enumerate(doors + doors):
+            got = onfoot.indoors(v, door)
+            self.assertTrue(got["says"][-1] in ".”", got["says"])
+            self.assertEqual(got["been"], min(n + 1, len(doors)))
+        self.assertIn(onfoot.indoors(v, v.people[v.you["id"]].home)["says"], onfoot.YOURS)
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(onfoot.page(again)["been"], doors)
+        for where in ("green", "pond", "nowhere", None, 4, [], {}):
+            with self.assertRaises(ValueError):
+                onfoot.indoors(v, where)
+
+    def test_something_lying_about_for_everybody(self):
+        drawn = (Path(__file__).parent.parent / "slumber" / "web" / "indoors.js").read_text(encoding="utf-8")
+        v = self.village()
+        hobbies = {p.hobby for p in v.living() if p.hobby} | set(onfoot.AT_HOME)
+        self.assertEqual(hobbies, set(onfoot.AT_HOME))
+        for hobby in hobbies:
+            self.assertRegex(drawn, f'(?m)^  "?{hobby}"?: \\[')
+        for home, things in onfoot.page(v)["hobbies"].items():
+            self.assertTrue(0 < len(things) <= 2 and home in v.map.places)
+
     def test_who_cannot_be_greeted(self):
         v = self.village()
         for who in (v.you["id"], "p99999", None, 3, ["p1"], {}):

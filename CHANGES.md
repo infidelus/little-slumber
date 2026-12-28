@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.31 (28 December 2026)
+
+- **All the doors open.** When you’re down there on foot, you can go in at any door in the village, and find whoever’s really
+  in there, doing whatever they’re really doing. You can look out of the windows, too, at the real weather.
+- What’s lying about in each house depends on who lives there. Your own has got your own wallpaper in it.
+- Go to church, stand at the back of the pantomime, or look in on somebody’s Christmas dinner.
+- You can play darts, dominoes or cribbage by walking up to them in the pub.
+- If you’re walking along with somebody and they go in somewhere, you can go in as well.
+
 ## 1.30 (28 December 2026)
 
 - **More to do when you go down there.** Say hello to anybody you meet, and they may tell you something they’ve really
