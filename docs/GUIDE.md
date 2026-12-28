@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Teach the drawing robot.** It belongs to the school, and you write its instructions in real Python. There are twelve
+  pictures to copy, and then you can draw whatever you like and hang it on the wall. Each one can be saved as a program that
+  runs by itself on your own computer.
 - **Get lost in the hedge maze.** You see it from the inside, and draw the map as you go. Find the middle, and three things that
   other people have lost. When you’ve finished it, you can have it clipped into a different one.
 - **Play at swaps.** You begin with a button. Everybody has something to get rid of, and wants a certain sort of thing for it,

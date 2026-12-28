@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.21 (28 December 2026)
+
+- **The drawing robot.** It belongs to the school, and you tell it what to draw in real Python. There are twelve pictures to
+  copy, which begin with a straight line, and then you can draw anything you like and hang it on the wall.
+- It uses the same words as the `turtle` that comes with Python, so you can save any of your drawings as a program and run
+  it on your own computer.
+
 ## 1.20 (28 December 2026)
 
 - **The hedge maze.** You walk about in it, and see it from the inside. Find the middle, and three things that people have

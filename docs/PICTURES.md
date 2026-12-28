@@ -70,4 +70,4 @@
 | ![Patience, by the window](patience.jpg) | ![Teaching a dog](training.jpg) |
 | ![Painting the village sign](villagesign.jpg) | ![The crazy golf](golf.jpg) |
 | ![The potter’s wheel](pottery.jpg) | ![Swaps](swaps.jpg) |
-| ![In the hedge maze](maze.jpg) | |
+| ![In the hedge maze](maze.jpg) | ![The drawing robot](robot.jpg) |

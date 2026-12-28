@@ -110,6 +110,7 @@ def _near(name, known):
 
 class Driver:
     """Goes through the instructions, and keeps a film of what happened."""
+    words = WORDS                  # what it can be told to do (the drawing robot, in robot.py, has some others)
 
     def __init__(self, morning):
         self.road, self.doors = set(), {}
@@ -187,7 +188,7 @@ class Driver:
     def do_Expr(self, node):
         if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             return                                                # somebody has written a note
-        if isinstance(node.value, ast.Name) and (node.value.id in WORDS or node.value.id in self.jobs):
+        if isinstance(node.value, ast.Name) and (node.value.id in self.words or node.value.id in self.jobs):
             raise Trouble(f"It needs its brackets: {node.value.id}(). Without them, you have only mentioned it.", node.lineno)
         self.value(node.value)
 
@@ -237,7 +238,7 @@ class Driver:
                 break
 
     def name(self, node):
-        if node.id in WORDS or node.id in self.jobs or node.id == "range":
+        if node.id in self.words or node.id in self.jobs or node.id == "range":
             raise Trouble(f"“{node.id}” already means something. Call it something else.", node.lineno)
         return node.id
 
@@ -255,7 +256,7 @@ class Driver:
         a = node.args
         if a.vararg or a.kwarg or a.kwonlyargs or a.defaults or getattr(a, "posonlyargs", None) or node.decorator_list:
             raise Trouble("That is more of a job than the float can manage. Try it with plain names in the brackets, or with nothing.", node.lineno)
-        if node.name in WORDS or node.name == "range":
+        if node.name in self.words or node.name == "range":
             raise Trouble(f"“{node.name}” already means something. Call it something else.", node.lineno)
         self.jobs[node.name] = node
 
@@ -272,10 +273,10 @@ class Driver:
         return node.value
 
     def on_Name(self, node):
-        if node.id in WORDS or node.id in self.jobs:
+        if node.id in self.words or node.id in self.jobs:
             raise Trouble(f"It needs its brackets: {node.id}().", node.lineno)
         if node.id not in self.names:
-            raise Trouble(f"The float doesn’t know what “{node.id}” is.{_near(node.id, set(self.names) | set(WORDS) | set(self.jobs))}", node.lineno)
+            raise Trouble(f"The float doesn’t know what “{node.id}” is.{_near(node.id, set(self.names) | set(self.words) | set(self.jobs))}", node.lineno)
         return self.names[node.id]
 
     def on_UnaryOp(self, node):
@@ -329,8 +330,8 @@ class Driver:
             return self.job(node, self.jobs[name])
         if name == "range":
             raise Trouble("range() only works after “for”, like this: for n in range(4):", node.lineno)
-        if name not in WORDS:
-            raise Trouble(f"The float doesn’t know how to “{name}”.{_near(name, set(WORDS) | set(self.jobs))}", node.lineno)
+        if name not in self.words:
+            raise Trouble(f"The float doesn’t know how to “{name}”.{_near(name, set(self.words) | set(self.jobs))}", node.lineno)
         if node.args:
             raise Trouble(f"There is nothing to put in the brackets for {name}(). To do it more than once, use “for”.", node.lineno)
         return getattr(self, name)()
