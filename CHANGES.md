@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.29 (28 December 2026)
+
+- **Go down there.** You can walk round your own village now, in 3D, at eye level. The buildings, the trees, the people, the
+  cats and the sheep are all where they are on the map, and it gets dark, rains and snows when it does up above. Use the
+  arrow keys, or press where you want to go.
+- Nine garden gnomes have gone missing. They can only be seen from the ground.
+
 ## 1.28 (28 December 2026)
 
 - **The paper village.** Every building in your village can be made out of paper now. You can watch it fold itself up on the

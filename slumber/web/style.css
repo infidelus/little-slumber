@@ -1221,3 +1221,23 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .foldup:active { cursor: grabbing; }
 #content .foldrow { align-items: center; margin: 10px 0; }
 .foldrow input { flex: 1; min-width: 60px; accent-color: var(--brass); }
+
+/* Down in the village, on foot. */
+#afoot { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: #a3b86c; user-select: none; -webkit-user-select: none; }
+#afoot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#afoot .footview { touch-action: none; cursor: grab; outline: none; }
+#afoot .footview:active { cursor: grabbing; }
+#afoot .footview:focus-visible { box-shadow: inset 0 0 0 3px var(--brass); }
+#afoot .footover { pointer-events: none; }
+#afoot .foottop { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+#afoot .footsign, #afoot .footsaid { margin: 0; background: #223f3a; color: #f4ecd8; border-radius: 6px; box-shadow: 0 2px 8px #0005; }
+#afoot .footsign { padding: 8px 14px; }
+#afoot button { pointer-events: auto; box-shadow: 0 2px 8px #0005; margin: 0; white-space: nowrap; }
+#afoot .footsaid { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: min(460px, calc(100% - 28px)); box-sizing: border-box; padding: 10px 16px; text-align: center; }
+#afoot .footsaid[hidden] { display: none; }
+#afoot .footsaid p { margin: 0 0 6px; }
+#afoot .footsaid p:last-child { margin: 0; }
+#afoot .footpad { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+#afoot .footpad button { width: 54px; height: 54px; font: 24px system-ui, sans-serif; padding: 0; display: grid; place-items: center; touch-action: none; }
+@media (max-width: 1000px) { #afoot .footsaid { bottom: 134px; } }
+.gnomes { padding-left: 18px; }
