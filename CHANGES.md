@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.23 (28 December 2026)
+
+- **The paper round.** The shop has lent you its bicycle, and there are eight papers to deliver along the real lanes, to
+  people who really live there. Three of them have asked for something, and you have to find the shortest way that suits
+  everybody. There's a new round every day.
+
 ## 1.22 (28 December 2026)
 
 - **Favourites.** Every card on the noticeboard has a heart in the corner. Press it, and that card is kept at the top of the

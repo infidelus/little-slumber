@@ -70,6 +70,9 @@ There are [pictures](PICTURES.md) as well.
   chalks in every bed, and mind the lines.
 - **Bury a tin.** Choose four things, and a note to yourself if you like, and say how many years they are to stay under the green. When the tin
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
+- **Do the paper round.** There are eight papers, a bicycle, and a different round every day, along the real lanes to real
+  front doors. Three people have asked for something, such as being one of the first, and you have to find the shortest way
+  that suits them all.
 - **Teach the drawing robot.** It belongs to the school, and you write its instructions in real Python. There are twelve
   pictures to copy, and then you can draw whatever you like and hang it on the wall. Each one can be saved as a program that
   runs by itself on your own computer.

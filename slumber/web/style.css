@@ -1171,3 +1171,9 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* Favourites, on the noticeboard */
 .quiet + h3 { margin-top: 12px; } .oncork { position: relative; display: grid; min-width: 0; } .oncork .notice em { right: 34px; }
 .fav { position: absolute; top: 0; right: 0; width: 36px; height: 32px; padding: 0 0 13px 8px; font: 17px/1 system-ui, sans-serif; color: #8a7458; background: none; border: 0; border-radius: 4px; cursor: pointer; } .fav:hover { color: #b8412f; } .fav[aria-pressed=true] { color: #b8412f; } .fav:focus-visible { outline: 2px solid #33241a; outline-offset: -3px; }
+
+/* The paper round */
+.rounds { cursor: pointer; } .howfar { margin: 10px 0; font-size: 18px; min-height: 2.6em; } .paperdoors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.paperdoors button { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: center; padding: 6px 9px; font: inherit; line-height: 1.15; text-align: left; color: inherit; background: #1b332d; border: 1px solid transparent; border-radius: 5px; cursor: pointer; } .paperdoors button:hover { background: #28483f; } .paperdoors button[aria-pressed=true] { border-color: #c4453a; }
+.paperdoors b { width: 26px; height: 26px; border-radius: 50%; font: bold 14px/26px system-ui, sans-serif; text-align: center; color: #2b2622; background: #f3cf6a; } .paperdoors [aria-pressed=true] b { color: #fffaf0; background: #c4453a; } .paperdoors small { display: block; font-size: 14px; color: var(--quiet); }
+#content .wishes { margin: 12px 0; padding: 0; list-style: none; } .wishes li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; margin: 7px 0; line-height: 1.3; } .wishes b { font: bold 16px/1.3 system-ui, sans-serif; text-align: center; } .wishes .yes b { color: #9fd08b; } .wishes .no b { color: #ff9c86; }
