@@ -96,6 +96,8 @@ There are [pictures](PICTURES.md) as well.
 - **Play the game on the old computer.** It came out of the jumble, with a cassette in it. The Last Bus is an adventure
   game of the old kind: it tells you where you are, and you type what you want to do. There’s a picture of everywhere, in
   eight colours, and a hint whenever you ask for one.
+- **Put up fences.** It’s dots and boxes, at the allotments: put up the last side of a plot, and you get to plant it.
+  Two of you can play at the same computer, or somebody in the village will, and the good ones set traps.
 - **Play fox and geese.** One of you is the fox, and the other has thirteen geese. It’s the first game here that two people
   can play against each other at the same computer. If there’s nobody next to you, there are people in the village who’ll
   be either side.

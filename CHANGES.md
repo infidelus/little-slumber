@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.42 (28 December 2026)
+
+- **Fences, which you may know as dots and boxes.** There’s a spare bit at the end of the allotments. Take turns to put up
+  a piece of fence, and whoever puts up the last side of a plot gets to plant it. You can choose what you’ll grow.
+- Two of you can play it at the same computer, or somebody in the village will. Be careful of anybody who gives you something.
+- Fox and geese, and Nine Men’s Morris, used to lose your place after every move if you played them with the keyboard.
+  They don’t now.
+- When something suggests the bicycle, it now takes you straight to the bicycle.
+
 ## 1.41 (28 December 2026)
 
 - **There’s a bicycle leaning on the pub, and you can borrow it.** Race five people twice round the village, one at a time.

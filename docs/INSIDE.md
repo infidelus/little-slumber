@@ -50,6 +50,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/papercraft.py` | Who goes with each paper building. All of the folding is in `web/papercraft.js` |
 | `slumber/basic.py` | A whole small programming language, for the other side of the tape |
 | `slumber/adventure.py` | The Last Bus, which is a whole text adventure, and how it works out what you typed |
+| `slumber/fences.py` | Fences, which is dots and boxes, and how the other side thinks, including when to give two away and take nine |
 | `slumber/foxgeese.py` | Fox and geese, and how the other side thinks |
 | `slumber/conjuror.py` | Five conjuring tricks, and why they work. Two of them are how computers do things |
 | `slumber/paperround.py` | The paper round, and how to find the shortest way without trying them all |

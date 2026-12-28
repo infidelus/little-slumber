@@ -1264,3 +1264,15 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #afoot .snapped { display: flex; gap: 12px; align-items: center; text-align: left; }
 #afoot .snapped img { flex: none; width: 132px; height: 88px; border: 4px solid #fbf6e8; border-radius: 2px; }
 @media (max-width: 500px) { #afoot .snapped img { width: 96px; height: 64px; } }
+
+/* Fences. Each gap is a diamond, so that you can press anywhere near it. */
+.onplots button { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; }
+.onplots button:hover:not(:disabled), .onplots button:focus-visible { background: #ffffff26; outline: none; }
+.seeds button { display: inline-flex; align-items: center; gap: 6px; }
+.seeds canvas { width: 34px; height: 34px; }
+.fencecount { display: flex; gap: 10px; margin: 10px 0; }
+.fenceside { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px; border-radius: 6px; color: #2c1d12; background: #c9a36c; }
+.fenceside.side1 { color: #fff3dc; background: #5b4030; }
+.fenceside canvas { width: 34px; height: 34px; flex: none; }
+.fenceside p { margin: 0; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fenceside b { font: 600 22px system-ui, sans-serif; }

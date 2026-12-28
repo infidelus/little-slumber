@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, company, crossword, dresser, exchange, flags, foxgeese, golf, milk, passage, patience, pulpit, swaps, window
+from . import adventure, batting, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, swaps, window
 
 DAY = 1440
 
@@ -134,6 +134,11 @@ def _foxgeese(village):
     return "" if not game or game["over"] else f"There’s a fox on the board, and {len(game['geese'])} geese, and it’s still {'somebody’s' if game['who'] == foxgeese.FRIEND else 'your'} turn."
 
 
+def _fences(village):
+    game = fences.current(village)
+    return "" if not game or game["over"] else f"There’s a hammer where you left it, and {fences.COUNTED[game['plots'].count(fences.NOBODY)]} plots that nobody has got yet."
+
+
 def _adventure(village):
     game = adventure.current(village)
     return f"You’re still waiting for a bus, on the old computer, with {adventure.score(game)} points out of 100." if game else ""
@@ -141,6 +146,7 @@ def _adventure(village):
 
 LOOK = {
     "adventure": _adventure,
+    "fences": _fences,
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "golf": _golf,
