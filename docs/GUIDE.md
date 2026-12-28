@@ -72,7 +72,7 @@ There are [pictures](PICTURES.md) as well.
   comes up, you find out what has become of everybody in the photograph. A nap gets through a year in about half a minute.
 - **Go down there**, from the News page or “Walk about” under the map. Put your boots on and walk round the village yourself, at eye level, with everybody who’s out at the
   time and whatever the weather is doing. Use the arrow keys, or press where you want to go. If it makes you feel queasy,
-  tick “Go gently” first. Nine garden gnomes have gone
+  tick “Go gently” first. Then you can press on the ground and just be there. Nine garden gnomes have gone
   missing, and they can’t be seen from the map. Say hello to people, and they’ll tell you what they’ve heard, or press
   “Walk along too” and see where they’re off to. If you’ve got a dog, it comes with you, and you can take a picture of
   anything that you like the look of. Every door opens, too. Go in, and you’ll find whoever’s really there.

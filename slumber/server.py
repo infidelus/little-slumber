@@ -181,18 +181,19 @@ class Keeper:
         os.replace(temporary, spares[0])
 
     def save(self):
-        """Write to a temporary file first, so that a power cut cannot spoil the real one."""
+        """Write to a temporary file first, so that a power cut cannot spoil the real one. It keeps the lock until the end, because
+        two people saving at once would share the temporary file, and an old village could be written on top of a new one."""
         with self.lock:
             text = json.dumps(dict(saved_at=time.time(), village=self.village.to_dict()))
-        self.save_file.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.save_file.with_suffix(".tmp")
-        with temporary.open("w", encoding="utf-8") as file:
-            file.write(text)
-            file.flush()
-            os.fsync(file.fileno())                  # really on the disk, and not only on its way there
-        os.replace(temporary, self.save_file)
-        self.unsaved = ""
-        self._keep_a_spare()
+            self.save_file.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.save_file.with_suffix(".tmp")
+            with temporary.open("w", encoding="utf-8") as file:
+                file.write(text)
+                file.flush()
+                os.fsync(file.fileno())              # really on the disk, and not only on its way there
+            os.replace(temporary, self.save_file)
+            self.unsaved = ""
+            self._keep_a_spare()
 
     def _try_to_save(self):
         """For the clock, which has to carry on whatever happens. It tries again a minute later."""

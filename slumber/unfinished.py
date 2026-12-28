@@ -13,7 +13,7 @@ DAY = 1440
 def _against(village, name):
     """A game with somebody, or by yourself, that isn't over."""
     game = (getattr(village, name) or {}).get("game")
-    if not game or game["done"]:
+    if not game or game.get("done") or game.get("over"):         # the morris board has a word for how it ended, and the rest only say that it did
         return None
     them = village.people.get(game.get("who", ""))
     if game.get("who") in village.people and not them.alive:

@@ -8207,6 +8207,23 @@ class WhereYouLeftOff(unittest.TestCase):
         for page in unfinished.LOOK:
             self.assertIn(f'    ["{page}", ', script)
 
+    def test_a_game_with_somebody_half_played(self):
+        """Nine men's morris once stopped "The year ahead" from opening for as long as a game was going on."""
+        for name, game in dict(skittles=skittles, morris=morris, hapenny=hapenny, dominoes=dominoes, crib=crib, darts=darts).items():
+            v = Village(5, date(2027, 6, 7), warm_up=3)
+            v.run((20 * 60 - v.minute) % DAY)
+            somebody = next(p for p in (morris.here(v) if name == "morris" else v.living()) if v.is_adult(p))
+            if name != "morris":
+                somebody.place, somebody.activity = "pub", "having a quiet half"
+            game.start(v, somebody.id)
+
+            class Keeper:
+                village = v
+            self.assertEqual(server.GET["/api/yearahead"](Keeper, {})["begun"].get(name), f"Your game is still going on, against {somebody.first}.")
+        v = Village(5, date(2027, 6, 7), warm_up=3)
+        v.morris = dict(game=dict(who="", over="won"))
+        self.assertEqual(unfinished.everything(v), [])
+
 
 class BehindTheBarrels(unittest.TestCase):
     def village(self, seed=5):
@@ -12286,6 +12303,25 @@ class Server(unittest.TestCase):
         spoilt.write_text("{not json")
         self.assertTrue(Keeper(spoilt, seed=5, day=date(2026, 5, 11)).village.living())
         self.assertTrue(list(Path(self.folder.name).glob("spoilt.*.old.json")))
+
+    def test_saving_from_two_places_at_once(self):
+        """The clock saves every so often, and so does anything important. They mustn't trip over each other."""
+        with tempfile.TemporaryDirectory() as folder:
+            keeper, wrong = Keeper(Path(folder) / "village.json", seed=5, day=date(2026, 5, 11)), []
+
+            def often():
+                try:
+                    for _ in range(12):
+                        keeper.save()
+                except OSError as problem:
+                    wrong.append(problem)
+            busy = [threading.Thread(target=often) for _ in range(4)]
+            for thread in busy:
+                thread.start()
+            for thread in busy:
+                thread.join()
+            self.assertEqual(wrong, [])
+            self.assertEqual(json.loads((Path(folder) / "village.json").read_text(encoding="utf-8"))["village"]["seed"], 5)
 
     def test_a_spare_is_kept_and_used(self):
         with tempfile.TemporaryDirectory() as folder:

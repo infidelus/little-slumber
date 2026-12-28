@@ -6,6 +6,16 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.47 (28 December 2026)
+
+- **The keys work straight away.** In the crazy golf, and in every other game that’s played with the arrow keys or the space
+  bar, you used to have to click on the picture first. You don’t now.
+- **Go gently has a teleport.** With that box ticked, press on the ground when you’re down there on foot, and you’re there. A
+  ring shows you where you’ll land. You can still walk with the arrow keys.
+- “The year ahead” wouldn’t open while you had a game of nine men’s morris on the go. It does now.
+- Giving the sticks back at the crazy golf while the ball was still rolling could stop the picture. It doesn’t now.
+- Two saves at the same moment could trip over each other, most likely when you began a new village. They take turns now.
+
 ## 1.46 (28 December 2026)
 
 - **The car park.** Everybody has parked in the field, and now the ice-cream van has to leave. Slide the others out of the way
