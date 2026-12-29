@@ -63,6 +63,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/foldedpaper.py` | Consequences: passing the papers round, what people from the village write, and what they laugh at |
 | `slumber/wordsearch.py` | The word search: filling the square until what’s left over is exactly long enough to say something |
 | `slumber/flickbook.py` | The flick book: keeping yours, and what people say when they’ve watched it. `web/flickbook.js` does the drawing, the pages in between, and the GIF |
 | `slumber/modelvillage.py` | The model village: what’s wrong with each of the nine, and where. `web/modelvillage.js` draws them one inside another |

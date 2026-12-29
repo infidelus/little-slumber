@@ -1,0 +1,42 @@
+/* Consequences, with four bits of paper. Who writes what is decided in slumber/foldedpaper.py. */
+"use strict";
+
+const FOLD_INKS = ["#274b7a", "#8c2f2b", "#2f6140", "#6b3f7d"], FOLD_WHO = ["You", "The second of you", "The third of you", "The fourth of you"];
+let foldOpen = { key: "", paper: 0, lines: 0 }, foldPassed = "";
+
+/* One of them, read out. "shown" is how much of it has been unfolded. */
+function foldStrips(lines, d, shown, nameOf) {
+  const end = (i, text) => /[.!?…]$/.test(text) ? "" : i === 0 || i === 1 ? "" : ".";
+  return el("ol", { className: "foldpaper" }, lines.slice(0, shown).map(([who, text], i) => el("li", { style: `--ink-is:${FOLD_INKS[(typeof who === "number" ? who : i) % 4]}` }, d.before[i] ? el("i", {}, d.before[i] + (d.spoken.includes(i) ? ", " : " ")) : null, el("b", {}, d.spoken.includes(i) ? `“${text}”` : `${i ? text : cap1(text)}${end(i, text)}`), el("small", {}, nameOf(who)))), shown < lines.length ? el("li", { className: "stillfolded", "aria-hidden": "true" }) : null);
+}
+
+async function drawFoldedpaper(said = "") {
+  const d = await get("foldedpaper"), entering = tab !== "foldedpaper"; tab = "foldedpaper"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const send = async (body) => { const got = await post("foldedpaper", body).catch(() => ({ ok: false, said: "The paper’s blown off the table. Try that again." })); return tab === "foldedpaper" ? got : null; }, does = (body, then = () => {}) => (async () => { const got = await send(body); if (!got) return; if (got.ok) then(); await drawFoldedpaper(got.said); })().catch(() => {});
+  const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Consequences")], g = d.now, note = said ? el("p", { className: "answer", role: "status" }, said) : null, stars = el("p", { className: "quiet gap" }, d.done ? `You’ve played ${d.done === 1 ? "once" : d.done === 2 ? "twice" : `${NUMBERED[d.done] || d.done} times`}, and you have a gold star for it.` : "There’s a gold star for getting to the end of a game.");
+  const begin = (n) => does({ do: "start", players: n }, () => { foldOpen = { key: "", paper: 0, lines: 0 }; foldPassed = ""; content.scrollTop = 0; }), chairs = () => el("div", { className: "row foldchairs" }, ["Just me", "Two of us", "Three of us", "Four of us"].map((t, i) => el("button", { className: `action${i ? " plain" : ""}`, onclick: () => begin(i + 1) }, t)));
+  const wall = d.pinned.length ? [el("h3", { className: "gap" }, "Up on the wall in the hall"), d.pinned.map(p => el("details", { className: "foldwall" }, el("summary", {}, cap1(p.lines[0][1]), el("small", {}, ` ${p.on}`)), foldStrips(p.lines, d, p.lines.length, (who) => who || "You"), el("button", { className: "link", onclick: () => does({ do: "unpin", n: p.n }) }, "Take it down")))] : null;
+  const fair = el("p", { className: "quiet small" }, "What you write stays on this computer.");
+
+  if (!g) return fill(head, note, el("p", {}, "There are four bits of paper, and four people round a table. Everybody writes a line, folds it over, and passes it on. Nobody knows what anybody else has put."), el("p", {}, "When there are eight lines on all of them, you unfold them and read them out."), el("p", {}, "There are always four playing. If there aren’t four of you, people from the village will make up the numbers, and they’re worse than you are."), el("h3", {}, "How many of you are there?"), chairs(), fair, stars, wall);
+
+  const others = g.people.slice(g.players), who = (i) => i < g.players ? (g.players === 1 ? "You" : FOLD_WHO[i]) : g.people[i].first;
+  if (!g.finished) {
+    const turn = `${g.go} ${g.line} ${g.turn}`, table = others.length ? el("p", { className: "quiet" }, "Playing with ", listed(others.filter(p => p.id)), ".") : null;
+    /* If there's more than one of you, nobody should see who's writing until it's been handed over. */
+    if (g.players > 1 && foldPassed !== turn) return fill(head, note, el("p", { className: "foldpass" }, g.line || g.turn ? "It’s folded over. Pass it on." : "Everybody look somewhere else."), el("p", {}, el("button", { className: "action", onclick: () => { foldPassed = turn; drawFoldedpaper().catch(() => {}); } }, g.turn || g.line ? `I’m ${FOLD_WHO[g.turn].replace("You", "the first of you").replace("The", "the")}` : "I’ll go first")), table);
+    const words = el("input", { type: "text", maxLength: 200, autocomplete: "off", "aria-label": g.ask, oninput: () => { left.textContent = words.value.trim().length > d.longest ? `That’s ${words.value.trim().length - d.longest} too many letters.` : ""; } }), left = el("span", { className: "small" }), wrong = el("p", { className: "answer", role: "status", hidden: !said }, said); let n = 0, busy = false;
+    const nudge = el("button", { type: "button", className: "action plain", onclick: () => { words.value = g.ideas[n++ % g.ideas.length]; words.oninput(); words.focus({ preventScroll: true }); } }, "I can’t think of anything");
+    const form = el("form", { className: "foldsheet", onsubmit: (e) => { e.preventDefault(); if (busy) return; busy = true; (async () => { const got = await send({ do: "write", text: words.value }); busy = false; if (!got) return; if (!got.ok) { wrong.hidden = false; wrong.textContent = got.said; words.focus({ preventScroll: true }); return; } if (sound.on && sound.audio) sound.snap(); await drawFoldedpaper(); })().catch(() => { busy = false; }); } },
+      el("div", { className: "folds", "aria-hidden": "true" }, [...Array(g.line)].map(() => el("i"))), el("label", {}, el("b", {}, g.ask), words), left);
+    fill(head, el("p", { className: "quiet" }, `Line ${g.line + 1} of ${d.lines}${g.line ? ". Everything above it’s folded over" : ""}.`), form, wrong, el("div", { className: "row foldchairs" }, el("button", { className: "action", onclick: () => form.requestSubmit() }, "Fold it over, and pass it on"), nudge), el("p", { className: "quiet" }, g.hint), table, el("details", { className: "gap" }, el("summary", {}, "Give up, and start again"), chairs())); words.focus({ preventScroll: true }); return;
+  }
+
+  const key = `${world.seed} ${g.go}`; const fresh = foldOpen.key !== key; if (fresh) foldOpen = { key, paper: 0, lines: 1 }; const F = foldOpen, paper = g.papers[F.paper], all = F.lines >= paper.length, more = () => { F.lines++; if (sound.on && sound.audio) sound.snap(); drawFoldedpaper().then(() => { const b = content.querySelector(".foldmore"); if (b) b.focus({ preventScroll: true }); }).catch(() => {}); };
+  const strips = foldStrips(paper, d, F.lines, who); if (!calm && !entering && F.lines > 1 && F.last !== `${F.paper} ${F.lines}`) strips.children[F.lines - 1].classList.add("opening"); F.last = `${F.paper} ${F.lines}`; strips.setAttribute("aria-live", "polite");
+  fill(head, note, el("p", { className: "quiet" }, `The ${["first", "second", "third", "last"][F.paper]} of the four.`, all ? "" : " Read it out loud, if there’s anybody to hear."), strips,
+    all && g.laughed[F.paper] ? el("p", {}, g.laughed[F.paper]) : null,
+    all ? el("div", { className: "row foldchairs" }, F.paper < 3 ? el("button", { className: "action foldmore", onclick: () => { F.paper++; F.lines = 1; drawFoldedpaper().then(() => { content.scrollTop = 0; const b = content.querySelector(".foldmore"); if (b) b.focus({ preventScroll: true }); }).catch(() => {}); } }, "The next one") : null, g.pinned.includes(F.paper) ? el("button", { className: "action plain", disabled: true }, "It’s up on the wall") : d.room ? el("button", { className: "action plain", onclick: () => does({ do: "pin", which: F.paper }) }, "Pin it up in the hall") : null) : el("div", { className: "row foldchairs" }, el("button", { className: "action foldmore", onclick: more }, "Unfold it"), el("button", { className: "action plain", onclick: () => { F.lines = paper.length; drawFoldedpaper().catch(() => {}); } }, "All of it")),
+    all && F.paper === 3 ? [el("h3", { className: "gap" }, "Another game"), chairs(), el("p", {}, el("button", { className: "link", onclick: () => { F.paper = 0; F.lines = 8; drawFoldedpaper().then(() => content.scrollTop = 0).catch(() => {}); } }, "Read them all again"))] : null, all && F.paper === 3 ? [wall, stars] : null);
+  if (fresh && !entering) { const b = content.querySelector(".foldmore"); if (b) b.focus({ preventScroll: true }); }
+}

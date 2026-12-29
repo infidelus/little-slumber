@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.75 (29 December 2026)
+
+- **Consequences**, under In the pub, or against somebody. Everybody writes a line, folds it over, and passes it on, and then you
+  read out what you’ve got. Up to four of you can play, on one computer, and people from the village will make up the numbers.
+
 ## 1.74 (29 December 2026)
 
 - **Starting it without a terminal.** *Starting and stopping*, near the top of the News page, puts Little Slumber in your

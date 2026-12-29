@@ -131,6 +131,13 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _foldedpaper(village):
+    now = (village.folded or {}).get("now")
+    if not now or not 0 < now["line"] < 8:
+        return None
+    return f"There are four bits of paper on the table, and only {words.NUMBERS[now['line']]} {'line' if now['line'] == 1 else 'lines'} on each of them."
+
+
 def _wordsearch(village):
     now = (village.hidden or {}).get("now")
     if not now or not 0 < len(now["found"]) < len(now["words"]):
@@ -264,6 +271,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "foldedpaper": _foldedpaper,
     "wordsearch": _wordsearch,
     "modelvillage": _modelvillage,
     "clocks": _clocks,
