@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.82 (29 December 2026)
+
+- **The broken tile**, under Puzzles. It’s a tangram, with seven pieces and twenty-four pictures to make out of them.
+
 ## 1.81 (29 December 2026)
 
 - **The auction**, under In the pub, or against somebody. Eight lots, twenty pounds, two of your neighbours, and a dealer who knows what

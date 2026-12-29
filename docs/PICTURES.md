@@ -83,6 +83,7 @@
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
 | ![The school in 1990, with the names on](school.jpg) | ![Hide and seek, with somebody peeping round the shop](seek.jpg) |
+| ![A crab, made out of a broken tile](tangram.jpg) | |
 | ![Down the kaleidoscope](kaleidoscope.jpg) | ![The auction, at the village hall](auction.jpg) |
 | ![Bingo, at the village hall](bingo.jpg) | ![The ghost walk, outside the pub](ghostwalk.jpg) |
 | ![Consequences, unfolded](consequences.jpg) | ![Where the last paper aeroplane went](aeroplane.jpg) |

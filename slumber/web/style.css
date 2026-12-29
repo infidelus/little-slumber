@@ -1485,3 +1485,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .salelast canvas, .saleend canvas { flex: none; width: 60px; height: 60px; background: #f5ecd3; border-radius: 4px; }
 #content .salefolk, #content .saleend, #content .salewords { list-style: none; margin: 6px 0 12px; padding: 0; } .salefolk li, .salewords li { margin: 0 0 5px; }
 .saleend li { display: flex; gap: 10px; align-items: center; margin: 0 0 7px; opacity: .72; } .saleend .ours { opacity: 1; } .saleend .ours b { color: var(--brass); }
+
+/* The broken tile. */
+.tantable { display: block; width: 100%; border-radius: 4px; margin: 8px 0 12px; touch-action: none; }
+.tanshelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; } #content .tanshelf button { margin: 0; padding: 6px 4px; border: 2px solid transparent; border-radius: 4px; background: #efe3c4; color: #26302e; font: inherit; font-size: .85em; line-height: 1.15; cursor: pointer; } #content .tanshelf [aria-current] { border-color: var(--brass); } .tanshelf canvas { display: block; width: 74px; height: 74px; max-width: 100%; margin: 0 auto 2px; } .tanshelf span { display: block; }
