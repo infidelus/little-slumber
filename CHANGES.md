@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.83 (29 December 2026)
+
+- **The ferry**, under Puzzles. A fox, a goose, a bag of corn, and a boat that isn’t big enough. There are fifteen boatloads, and one of
+  them has a piano, a cow and a goat in it.
+
 ## 1.82 (29 December 2026)
 
 - **The broken tile**, under Puzzles. It’s a tangram, with seven pieces and twenty-four pictures to make out of them.

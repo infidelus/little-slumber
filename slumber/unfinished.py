@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
+from . import ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
 
 DAY = 1440
 
@@ -129,6 +129,13 @@ def _barndance(village):
     if not game or not village.barndance["calls"] or barndance.finished(*game):
         return ""
     return "There are eight people standing in a barn, waiting for you to call something."
+
+
+def _ferry(village):
+    now = (village.ferry or {}).get("now")
+    if not now or now["over"] or not now["trips"]:
+        return None
+    return f"There are still people waiting for the ferry, on {'both sides' if now['near'] and len(now['near']) < len(ferry.JOBS[now['number']][0].split()) else 'one side'} of the river."
 
 
 def _tangram(village):
@@ -299,6 +306,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "ferry": _ferry,
     "tangram": _tangram,
     "auction": _auction,
     "ghostwalk": _ghostwalk,

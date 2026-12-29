@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Row the ferry.** Get everybody across the river, without leaving the fox with the goose. If two people in the village really aren’t
+  speaking, they’ll be on the bank as well.
 - **Pick up the broken tile.** It’s in seven pieces. Cover the shadow with all of them, and then you’ll find out what it is.
 - **Go to the auction.** You’ve got twenty pounds. Listen to what the auctioneer says, because it doesn’t mean quite what you’d think, and
   watch the others, because they can’t keep still when they’ve nearly had enough.
