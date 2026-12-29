@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.86 (29 December 2026)
+
+- **The secret of the lardy cake**, under Making things. Nobody will say what’s in it, so bake one, give them a piece, and work it out from
+  what they say. Everybody else has a secret recipe as well, and the ones that you get go in your recipe book.
+
 ## 1.85 (29 December 2026)
 
 - **A picture at the top of 45 pages** that only had words on them, such as darts, bowls, the post, and the end of the rainbow.

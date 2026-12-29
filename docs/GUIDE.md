@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Find out what’s in the lardy cake.** Bake one, and the baker will tell you how many layers are right, but not which. Other people have
+  got secret recipes too, and some of those are easier.
 - **Find out who’s called what.** Anybody who does the same daft thing twice, with somebody watching, gets a nickname. Nobody will say
   who it belongs to, but you’ll be told enough to work it out. After that it’s on their page, and on the map when you point at them.
 - **Row the ferry.** Get everybody across the river, without leaving the fox with the goose. If two people in the village really aren’t

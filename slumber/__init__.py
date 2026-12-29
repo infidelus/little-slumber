@@ -1,3 +1,3 @@
 """Little Slumber: a small English village that lives on your computer."""
 
-VERSION = "1.85"         # this goes up whenever there is something new, and CHANGES.md says what it was
+VERSION = "1.86"         # this goes up whenever there is something new, and CHANGES.md says what it was

@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3769,6 +3769,91 @@ class PicturesOnPages(unittest.TestCase):
         self.assertGreater(len(pictures), 40)
         self.assertEqual(len(set(pictures)), len(pictures))
         self.assertEqual(set(pictures) - set(cards), set())
+
+
+class SecretRecipes(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(8, date(2027, 6, 5), warm_up=0)
+        self.v.run(20)
+
+    def solve(self, sort):
+        """Always bake something that could still be right, which is what a sensible person would do."""
+        lardycake.start(self.v, sort)
+        layers, things, _ = lardycake.SORTS[sort]
+        could = list(itertools.permutations(list(lardycake.SHELF)[:things], layers))
+        for turn in range(20):
+            cake = list(could[len(could) // 2])
+            lardycake.bake(self.v, turn, cake)
+            now = lardycake.page(self.v)["now"]
+            if now["over"]:
+                return turn + 1
+            could = [one for one in could if lardycake.marks(cake, one) == now["tries"][-1][1]]
+            self.assertEqual(now["left"], len(could))
+        self.fail("it can't be done")
+
+    def test_marks(self):
+        self.assertEqual(lardycake.marks(["a", "b", "c", "d"], ["a", "c", "b", "e"]), [1, 2])
+        self.assertEqual(lardycake.marks(["a", "b"], ["a", "b"]), [2, 0])
+        self.assertEqual(lardycake.marks(["a", "b"], ["c", "d"]), [0, 0])
+
+    def test_there_are_three_different_people_and_one_is_the_baker(self):
+        offers = lardycake.page(self.v)["offers"]
+        self.assertEqual(len({one["who"] for one in offers}), 3)
+        self.assertEqual(offers[2]["cake"], lardycake.LARDY)
+        self.assertEqual(self.v.people[offers[2]["who"]].job, "baker")
+
+    def test_looking_doesnt_change_anything_and_the_secret_stays_one(self):
+        before = json.dumps(self.v.to_dict())
+        self.assertNotIn("secret", json.dumps(lardycake.page(self.v)))
+        self.assertEqual(json.dumps(self.v.to_dict()), before)
+        lardycake.start(self.v, 1)
+        self.assertNotIn("secret", json.dumps(lardycake.page(self.v)))
+
+    def test_all_three_can_be_worked_out(self):
+        for sort in (0, 1, 2):
+            self.assertLessEqual(self.solve(sort), 9)
+        page = lardycake.page(self.v)
+        self.assertEqual(len(page["got"]), 3)
+        self.assertEqual(page["got"][0]["cake"], lardycake.LARDY)
+        self.assertNotIn(lardycake.LARDY, [one["cake"] for one in page["offers"]])
+        self.assertTrue(any("lardy cake is out" in line["text"] for line in self.v.chronicle))
+        lardycake.stop(self.v)
+        self.assertEqual(len(lardycake.page(self.v)["got"]), 3)
+
+    def test_the_lardy_cake_is_always_the_same_until_somebody_gets_it(self):
+        lardycake.start(self.v, 2)
+        first = self.v.lardycake["now"]["secret"]
+        lardycake.stop(self.v)
+        self.solve(0)
+        lardycake.start(self.v, 2)
+        self.assertEqual(self.v.lardycake["now"]["secret"], first)
+
+    def test_what_isnt_allowed(self):
+        for sort in (3, -1, True, "0", None):
+            self.assertRaises(ValueError, lardycake.start, self.v, sort)
+        self.assertRaises(ValueError, lardycake.bake, self.v, 0, ["raisins", "treacle", "walnuts", "lemon"])
+        lardycake.start(self.v, 0)
+        wrong = next(list(one) for one in itertools.permutations(list(lardycake.SHELF)[:6], 4) if list(one) != self.v.lardycake["now"]["secret"])
+        for cake in (None, wrong[:3], wrong[:3] + [wrong[0]], wrong[:3] + ["jam"], wrong[:3] + [4], wrong[:3] + [[]], wrong + ["ginger"]):
+            self.assertRaises(ValueError, lardycake.bake, self.v, 0, cake)
+        self.assertRaises(ValueError, lardycake.bake, self.v, 1, wrong)
+        self.assertRaises(ValueError, lardycake.bake, self.v, False, wrong)
+        lardycake.bake(self.v, 0, wrong)
+        self.assertRaises(ValueError, lardycake.bake, self.v, 0, wrong)
+        self.assertRaises(ValueError, lardycake.bake, self.v, 1, wrong)
+
+    def test_everybody_has_something_to_say(self):
+        self.assertEqual({t for p in self.v.living() for t in p.traits} - set(lardycake.CAUGHT), set())
+
+    def test_it_is_kept(self):
+        lardycake.start(self.v, 0)
+        cake = self.v.lardycake["now"]["secret"][::-1]
+        lardycake.bake(self.v, 0, cake)
+        again = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(lardycake.page(again), lardycake.page(self.v))
+        old = json.loads(self.v.dumps())
+        del old["lardycake"]
+        self.assertEqual(lardycake.page(Village.from_dict(old))["got"], [])
 
 
 class CopiesOfTheVillage(unittest.TestCase):
@@ -15108,7 +15193,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/program", "/api/keepsafe", "/api/nicknames", "/api/ferry", "/api/tangram", "/api/auction", "/api/kaleidoscope", "/api/ghostwalk", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/program", "/api/keepsafe", "/api/lardycake", "/api/nicknames", "/api/ferry", "/api/tangram", "/api/auction", "/api/kaleidoscope", "/api/ghostwalk", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_a_copy_of_the_village(self):
