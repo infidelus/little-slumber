@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Find a long-lost cousin.** Twelve people have written from all over the world, because they think that their family came from your
+  village. Work out who everybody was from a box of old papers, and fill in the family tree. When it’s right, somebody who lives
+  here finds that they have a third cousin in Winnipeg. The trees are different in every village.
 - **Cook Sunday dinner.** Everything has to be ready at one o’clock, and all of it hot. Drag each dish along to when it ought to go on. There
   are only so many shelves and rings, you’ve one pair of hands, and nobody may open the oven while the Yorkshire puddings are in it.
   There are eight dinners, and there’s no hurry about any of them.

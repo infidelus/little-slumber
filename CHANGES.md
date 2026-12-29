@@ -6,9 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.62 (29 December 2026)
+
+- **The long-lost cousin**, under Puzzles. Twelve people have written from a long way off, to ask who their family were. Fill in the family
+  tree from a box of old papers, and somebody in the village gets a third cousin out of it.
+
 ## 1.61 (29 December 2026)
 
-- **Sunday dinner**, under Puzzles. Everything has to be ready at one o’clock, and there’s only the one oven. There are eight dinners, from
+- **Sunday dinner**, under Lending a hand. Everything has to be ready at one o’clock, and there’s only the one oven. There are eight dinners, from
   a chicken to everything.
 - Your travel poster is now really up, on a board by the bus stop. You can see it on the map, and walk up to it when you’re down there.
 

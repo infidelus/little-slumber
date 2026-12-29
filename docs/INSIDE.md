@@ -63,6 +63,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/ancestors.py` | The long-lost cousin: grows a family tree, and finds just enough papers for there to be only one way of filling it in |
 | `slumber/roast.py` | Sunday dinner: what cooks where and for how long, everything that can go wrong, and every way of getting it right |
 | `slumber/poster.py` | The travel poster: what there is to choose from, what people say, and who comes |
 | `slumber/barndance.py` | The barn dance: where each figure sends people, and the shortest way to get them all home |

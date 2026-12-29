@@ -33,7 +33,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3268,6 +3268,103 @@ class TheNoticeboard(unittest.TestCase):
         self.assertEqual(len(parts), 10)
         for name, cards in parts:
             self.assertTrue(5 <= cards.count("() =>") <= 18, name)
+
+
+class TheLongLostCousin(unittest.TestCase):
+    def village(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        return v
+
+    def fill(self, v, n, answer):
+        ancestors.choose(v, n)
+        for name, box in answer.items():
+            ancestors.put(v, box, name)
+
+    def test_there_is_only_one_answer(self):
+        for seed in range(4):
+            for n in range(12):
+                t = ancestors.tree(seed, n)
+                self.assertEqual(ancestors._fits(t["boxes"], t["so"], t["names"], t["papers"]), [t["answer"]])
+                for paper in t["papers"]:           # and there's nothing in the box that you don't need
+                    self.assertEqual(len(ancestors._fits(t["boxes"], t["so"], t["names"], [p for p in t["papers"] if p != paper])), 2)
+                self.assertEqual(len(t["boxes"]), (7, 10, 13)[ancestors.SIZES[n][1]])
+                self.assertEqual({name: t["boxes"][i]["man"] for name, i in t["answer"].items()}, t["names"])
+                self.assertFalse(any("{" in text for _, text in t["words"]))
+
+    def test_what_is_so(self):
+        """A family small enough to check by hand: an old couple, a son and his wife, their two children, and an aunt."""
+        boxes = [dict(man=m, row=r, x=x, parents=p, spouse=s) for m, r, x, p, s in ((True, 0, 1, None, 1), (False, 0, 2, None, 0), (True, 1, .5, [0, 1], 3), (False, 1, 1.5, None, 2), (False, 1, 2.5, [0, 1], None), (True, 2, .5, [2, 3], None), (False, 2, 1.5, [2, 3], None))]
+        so = ancestors._relations(boxes)
+        self.assertEqual((so["older"], so["nibling"], so["inlaw"], so["joined"], so["cousin"], so["only"]), ({(2, 4), (5, 6)}, {(5, 4), (6, 4)}, {(3, 4)}, {(3,)}, set(), set()))
+        self.assertEqual((so["single"], so["eldest"], so["youngest"], so["kids2"]), ({(4,), (5,), (6,)}, {(2,), (5,)}, {(4,), (6,)}, {(0,), (1,), (2,), (3,)}))
+        self.assertEqual(so["grandchild"], {(5, 0), (5, 1), (6, 0), (6, 1)})
+        self.assertEqual(so["child"], {(2, 0), (2, 1), (4, 0), (4, 1), (5, 2), (5, 3), (6, 2), (6, 3)})
+
+    def test_answering_all_twelve(self):
+        v = self.village()
+        before = v.dumps()
+        self.assertEqual((ancestors.page(v)["game"], ancestors.tally(v), v.dumps()), (None, (0, False), before))
+        for n in range(12):
+            self.fill(v, n, ancestors.tree(v.seed, n)["answer"])
+            got = ancestors.finish(v)
+            self.assertEqual((got["well"], ancestors.tally(v)), (True, (n + 1, n == 11)))
+            self.assertIn("third cousin", got["said"])
+            self.assertTrue(ancestors.page(v)["game"]["done"])
+            v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual(sum("has a third cousin in" in line["text"] for line in v.chronicle), 12)
+        self.assertTrue(all(letter["kin"]["id"] in v.people for letter in ancestors.page(v)["letters"]))
+        moods = [p.mood for p in v.living()]
+        ancestors.choose(v, 3)
+        self.assertIn("still all agrees", ancestors.finish(v)["said"])
+        self.assertEqual([p.mood for p in v.living()], moods)
+        ancestors.choose(v, 3, True)
+        self.assertEqual(set(ancestors.page(v)["game"]["put"]), {""})
+
+    def test_getting_it_wrong(self):
+        v = self.village()
+        for n in (0, 5, 10):
+            t = ancestors.tree(v.seed, n)
+            self.fill(v, n, t["answer"])
+            a, b = [name for name, man in t["names"].items() if man][:2]
+            ancestors.put(v, t["answer"][b], a)     # they change places
+            self.assertEqual(sorted(ancestors.page(v)["game"]["put"]), t["tray"])
+            got = ancestors.finish(v)
+            self.assertEqual(got["well"], False)
+            self.assertIn(t["words"][got["paper"]][1], got["said"])
+            self.assertTrue({a, b} & set(t["papers"][got["paper"]][1:]))
+            self.assertEqual(ancestors.tally(v)[0], 0)
+
+    def test_the_verger(self):
+        v = self.village()
+        for n in (1, 11):
+            ancestors.choose(v, n)
+            with self.assertRaises(ValueError):
+                ancestors.finish(v)
+            for _ in range(14):
+                said = ancestors.ask(v)
+            self.assertIn("all right as it is", said)
+            self.assertTrue(ancestors.finish(v)["well"])
+
+    def test_nonsense(self):
+        v = self.village()
+        for call in (lambda: ancestors.put(v, 0, "Ada"), lambda: ancestors.finish(v), lambda: ancestors.ask(v), lambda: ancestors.cross(v, 0), lambda: ancestors.choose(v, 12), lambda: ancestors.choose(v, True), lambda: ancestors.choose(v, None)):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertIsNone(v.ancestors)
+        ancestors.choose(v, 0)
+        t = ancestors.tree(v.seed, 0)
+        box, name = next((i, name) for name, man in t["names"].items() for i, b in enumerate(t["boxes"]) if b["man"] != man)
+        for a, b in ((box, name), (7, ""), (-1, ""), ("0", ""), (True, ""), (0, None), (0, ["Ada"]), (0, "Nobody")):
+            with self.assertRaises(ValueError):
+                ancestors.put(v, a, b)
+        for n in (-1, 99, "0", None, False):
+            with self.assertRaises(ValueError):
+                ancestors.cross(v, n)
+        ancestors.cross(v, 1)
+        self.assertEqual(v.ancestors["crossed"], [1])
+        ancestors.cross(v, 1)
+        self.assertEqual(v.ancestors["crossed"], [])
 
 
 class SundayDinner(unittest.TestCase):
@@ -13165,7 +13262,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
