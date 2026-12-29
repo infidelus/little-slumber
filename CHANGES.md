@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.76 (29 December 2026)
+
+- **Paper aeroplanes**, under Out and about. Fold one, and throw it off the church tower. The wind blows it about, and there are
+  eighteen things to land on. Write a note on it, and somebody might write back. It’s all seen from above, and nothing swoops.
+
 ## 1.75 (29 December 2026)
 
 - **Consequences**, under In the pub, or against somebody. Everybody writes a line, folds it over, and passes it on, and then you

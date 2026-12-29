@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Throw paper aeroplanes** off the church tower. How you fold them changes where they go, and so does the wind. Write a note on
+  one, and whoever finds it might answer.
 - **Play Consequences.** Write a line, fold it over, and pass it on. There are always four playing. Up to four of you can take turns at the
   computer, and people from the village make up the rest. Pin up the good ones.
 - **Do the word search.** It’s in the back of the parish magazine, and some of them are about the people who live here. When you’ve
