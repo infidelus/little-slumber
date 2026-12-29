@@ -62,6 +62,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/modelvillage.py` | The model village: what’s wrong with each of the nine, and where. `web/modelvillage.js` draws them one inside another |
 | `slumber/clocks.py` | The clockmender’s bench: which cogs touch, how fast everything goes round, and the ten clocks |
 | `slumber/hideseek.py` | Hide and seek, on foot and from above: who’s playing, where they’ve got to, and who’s lost their nerve |
 | `slumber/schoolphoto.py` | The old school photograph: which villagers were at school together, what they remember, and making sure that there’s only one answer |

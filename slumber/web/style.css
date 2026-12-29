@@ -1427,3 +1427,6 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .coglist label { display: grid; grid-template-columns: 1fr 1fr; align-items: center; margin: 0 0 6px; } .coglist select { font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
 .cogside { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; } .cogside[hidden] { display: none; } #content .cogside .spoken { margin: 0; padding: 7px 10px; justify-content: center; text-align: center; } #content .cogside .spoken[aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--enamel-deep); }
 #content .cogbox .spoken[aria-pressed=true] b { color: inherit; }
+
+/* The model village. */
+.tabletop { display: block; width: 100%; height: auto; padding: 0; margin: 8px 0; cursor: zoom-in; touch-action: manipulation; } .modelspots { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; } .modelspots .link { text-align: left; } .deeper .action { flex: 1 1 auto; }

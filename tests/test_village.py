@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3338,6 +3338,98 @@ class HideAndSeekFromAbove(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hideseek.look(v, place)
         self.assertEqual(v.seek["above"]["now"]["looks"], 0)
+
+
+class TheModelVillage(unittest.TestCase):
+    def village(self, seed=5):
+        v = Village(seed, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        return v
+
+    def test_what_is_wrong_with_them(self):
+        seen = collections.Counter()
+        for seed in range(12):
+            v = self.village(seed)
+            for _ in range(3):
+                modelvillage.start(v)
+                now = v.miniature["now"]
+                wrong = now["wrong"]
+                seen.update(w["kind"] for w in wrong)
+                self.assertEqual((len(wrong), len({w["kind"] for w in wrong})), (8, 8))
+                self.assertEqual([modelvillage.MISTAKES[w["kind"]]["easy"] for w in wrong], sorted(modelvillage.MISTAKES[w["kind"]]["easy"] for w in wrong))
+                self.assertNotIn(now["maker"], [f["id"] for f in now["folk"]])
+                which = [w["which"] for w in wrong if w["which"]]
+                self.assertEqual(len(which), len(set(which)))
+                for n, w in enumerate(wrong):
+                    x, y = w["x"], modelvillage._mid(w)
+                    self.assertTrue(modelvillage.LEFT < x < modelvillage.LEFT + modelvillage.WIDE and modelvillage.TOP < y < modelvillage.TOP + modelvillage.HIGH)
+                    left, top, wide, high = modelvillage.next_one(v)
+                    self.assertFalse(left < x < left + wide and top < y < top + high)
+                    said = modelvillage.look(v, n + 1, x, y)           # and nothing that was wrong before is in the way of it
+                    self.assertEqual(v.miniature["now"]["found"], n + 1, (seed, w, said))
+                    self.assertNotIn("{", said)
+        self.assertEqual(set(seen), set(modelvillage.MISTAKES))
+
+    def test_the_shape_of_it(self):
+        sides = set()
+        for seed in range(12):
+            v = self.village(seed)
+            rows, (x, y, w, h) = v.map.rows(), modelvillage.next_one(v)
+            self.assertAlmostEqual(w / h, modelvillage.WIDE / modelvillage.HIGH)
+            sides.add(x)
+            self.assertTrue(all(rows[b][a] in ".g" for b in range(int(y), int(y + h) + 1) for a in range(x, x + w)))
+        self.assertEqual(len(sides), 2)            # the pond isn't always on the same side
+
+    def test_all_the_way_down(self):
+        v = self.village()
+        before = v.dumps()
+        self.assertEqual((modelvillage.page(v)["game"], modelvillage.tally(v), v.dumps()), (None, (0, False), before))
+        modelvillage.start(v)
+        self.assertIn("nothing wrong with the first", modelvillage.look(v, 0, 20, 20))
+        wrong = v.miniature["now"]["wrong"]
+        for n, w in enumerate(wrong):
+            v = Village.from_dict(json.loads(v.dumps()))
+            page = modelvillage.page(v)["game"]
+            self.assertEqual((page["found"], [one["kind"] for one in page["wrong"]]), (n, [one["kind"] for one in wrong[:n + 1]]))      # it doesn't give the others away
+            with self.assertRaises(ValueError):
+                modelvillage.look(v, n + 2, 20, 20)
+            with self.assertRaises(ValueError):
+                modelvillage.start(v)
+            if n:
+                self.assertIn("copied very faithfully", modelvillage.look(v, n + 1, wrong[0]["x"], modelvillage._mid(wrong[0])))
+                self.assertIn("You’ve found that one", modelvillage.look(v, n, wrong[n - 1]["x"], modelvillage._mid(wrong[n - 1])))
+            self.assertIn("doesn’t like to say", modelvillage.ask(v))
+            self.assertIsNone(modelvillage.page(v)["game"]["ring"])
+            self.assertIn("points at it", modelvillage.ask(v))
+            self.assertEqual(modelvillage.page(v)["game"]["ring"], [w["x"], modelvillage._mid(w)])
+            said = modelvillage.look(v, n + 1, w["x"], modelvillage._mid(w))
+        self.assertIn("all eight", said)
+        self.assertEqual(modelvillage.tally(v), (1, True))
+        self.assertIn("model village", v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            modelvillage.ask(v)
+        modelvillage.start(v)
+        self.assertEqual((v.miniature["go"], v.miniature["now"]["found"], modelvillage.tally(v)), (2, 0, (1, True)))
+
+    def test_nonsense(self):
+        v = self.village()
+        for go in (lambda: modelvillage.ask(v), lambda: modelvillage.look(v, 0, 20, 20)):
+            with self.assertRaises(ValueError):
+                go()
+        self.assertIsNone(v.miniature)
+        modelvillage.start(v)
+        before = v.dumps()
+        for level, x, y in ((None, 20, 20), (True, 20, 20), (-1, 20, 20), (9, 20, 20), ("1", 20, 20), (1, "20", 20), (1, None, 20), (1, 20, True), (1, 0, 20), (1, 20, 99), (1, float("nan"), 20)):
+            with self.assertRaises(ValueError):
+                modelvillage.look(v, level, x, y)
+        self.assertEqual(v.dumps(), before)
+        for p in v.people.values():                 # and it can still be looked at when everybody in it has gone
+            p.alive = False
+        self.assertEqual(modelvillage.page(v)["game"]["found"], 0)
+        v.miniature = None
+        self.assertIsNone(modelvillage.page(v)["maker"])
+        with self.assertRaises(ValueError):
+            modelvillage.start(v)
 
 
 class TheClockmendersBench(unittest.TestCase):
@@ -14035,7 +14127,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

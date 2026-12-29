@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.71 (29 December 2026)
+
+- **The model village**, under Looking for something. It’s a model of your own village, with a model village in it, and so on.
+  Each one was copied from the last, with one new mistake. If you don’t like the zooming in, there’s a box to turn it off.
+
 ## 1.70 (29 December 2026)
 
 - **The clockmender’s bench**, under Puzzles. There are ten stopped clocks, and a box of cogs. A cog with twice as many teeth goes

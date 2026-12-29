@@ -130,6 +130,8 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Lean over the model village.** Somebody has made one, and it’s in the hall. It’s got a model village in it, which has one in it,
+  and so on, nine times. Each was copied from the last, with one new mistake. Find it, and you can look into the next one.
 - **Mend a clock.** There’s a bench at the back of the shop, with ten stopped clocks and a box of cogs. Put the cogs on the pegs,
   wind it up, and see how fast the hands go round, and which way. The cogs work just as real ones do.
 - **Play hide and seek without getting up.** The children hide behind the buildings, and you find them from the map. Watch for
