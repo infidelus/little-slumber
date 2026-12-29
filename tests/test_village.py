@@ -15,6 +15,7 @@ import re
 import shutil
 import signal
 import socket
+import string
 import random
 import subprocess
 import sys
@@ -33,7 +34,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3268,6 +3269,124 @@ class TheNoticeboard(unittest.TestCase):
         self.assertEqual(len(parts), 10)
         for name, cards in parts:
             self.assertTrue(5 <= cards.count("() =>") <= 18, name)
+
+
+class ABenchOfYourOwn(unittest.TestCase):
+    PLAIN = dict(spot="pond", shape="slats", paint="green", words="Shove up")
+
+    def village(self, seed=8):
+        v = Village(seed, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        return v
+
+    def fine(self, v):
+        v.weather.update(temp=18, snow=0)
+        v.sky = lambda *a: "clear"
+
+    def test_there_is_room_for_all_of_them(self):
+        for seed in range(1, 25):
+            v = Village(seed, date(2027, 6, 5), warm_up=0)
+            spots = benches._spots(v)
+            self.assertEqual((set(spots), len(set(spots.values()))), (set(benches.SPOTS), 8))
+            for key, (x, y) in spots.items():
+                place, (across, down) = v.map.places[benches.SPOTS[key][0]], benches.SPOTS[key][1]
+                self.assertIn(v.map.get(x, y), ".g")
+                self.assertLess(math.hypot(place["x"] + across - x, place["y"] + down - y), 7, (seed, key))
+
+    def test_putting_one_up(self):
+        v = self.village()
+        before = v.dumps()
+        self.assertEqual((benches.page(v)["benches"], benches.on_the_map(v), benches.tally(v), v.dumps()), ([], [], (0, False), before))
+        self.assertIn("by the pond", benches.put(v, dict(self.PLAIN, words="  Shove   up ")))
+        self.assertEqual({k: benches.page(v)["benches"][0][k] for k in self.PLAIN}, self.PLAIN)
+        self.assertIn("“Shove up”", v.chronicle[-1]["text"])
+        with self.assertRaises(ValueError):
+            benches.put(v, self.PLAIN)
+        benches.put(v, dict(self.PLAIN, paint="red"))
+        self.assertEqual([b["paint"] for b in benches.on_the_map(v)], ["red"])
+        for spot in ("top", "river"):
+            benches.put(v, dict(self.PLAIN, spot=spot))
+        with self.assertRaises(ValueError):
+            benches.put(v, dict(self.PLAIN, spot="wood"))
+        v = Village.from_dict(json.loads(v.dumps()))
+        for spot in ("pond", "top", "river"):
+            benches.take_away(v, spot)
+        self.assertIsNone(v.benches)
+
+    def test_people_go_and_sit_on_it(self):
+        v = self.village()
+        for spot in ("pond", "churchyard", "allotments"):
+            benches.put(v, dict(self.PLAIN, spot=spot))
+        seen = 0
+        for _ in range(12 * 1440):
+            v.tick()
+            for b in v.benches:
+                seen += len(b["on"])
+                self.assertLessEqual(len(b["on"]), 2)
+        self.assertGreater(seen, 100)
+        self.assertGreater(benches.tally(v)[0], 12)
+        v = Village.from_dict(json.loads(v.dumps()))
+        for b in benches.page(v)["benches"]:
+            self.assertLessEqual(len(b["log"]), benches.KEEPS)
+            self.assertFalse(any("{" in q["text"] for q in b["log"]))
+
+    def test_two_people_on_one(self):
+        v = self.village()
+        benches.put(v, self.PLAIN)
+        a, b = [p for p in v.living() if v.is_adult(p)][:2]
+        for liking, less in ((60, benches.FRIENDS), (0, benches.NODDING), (-40, benches.THAWED + benches.FROSTY)):
+            a.relations[b.id] = b.relations[a.id] = liking
+            v.benches[0]["on"] = []
+            for p in (a, b):
+                p.activity, p.place, p.going = "", "", ""
+            for p in (a, b):
+                p.activity, p.place, (p.x, p.y) = benches._doing("pond"), "pond", benches._spots(v)["pond"]
+                benches.watch(v)
+            self.assertEqual(v.benches[0]["on"], [a.id, b.id])
+            self.assertIn(v.benches[0]["log"][0]["text"], [t.format(a=b.first, b=a.first) for t in less])
+            self.assertGreater(a.relations[b.id], liking)
+        many = v.benches[0]["sat"]
+        self.assertEqual(benches.tempting(v, a), [])               # once a day is plenty
+        benches.watch(v)                            # they're still there, and it's still the same sit-down
+        self.assertEqual(v.benches[0]["sat"], many)
+        third = next(p for p in v.living() if v.is_adult(p) and p not in (a, b))
+        self.fine(v)
+        v.minute = v.minute // 1440 * 1440 + 720
+        self.assertEqual(benches.tempting(v, third), [])
+        b.activity = "asleep"
+        self.assertEqual(len(benches.tempting(v, third)), 1)
+
+    def test_nobody_goes_in_the_rain(self):
+        v = self.village()
+        benches.put(v, self.PLAIN)
+        v.minute = v.minute // 1440 * 1440 + 720
+        who = next(p for p in v.living() if v.is_adult(p))
+        self.fine(v)
+        self.assertTrue(benches.tempting(v, who))
+        v.sky = lambda *a: "rain"
+        self.assertEqual(benches.tempting(v, who), [])
+
+    def test_nonsense(self):
+        v = self.village()
+        for change in (dict(spot="moon"), dict(spot=None), dict(shape=["log"]), dict(paint=3), dict(words=""), dict(words="   "), dict(words=None), dict(words="x" * 61), dict(words="<b>"), dict(words=" " * 500)):
+            with self.assertRaises(ValueError):
+                benches.put(v, dict(self.PLAIN, **change))
+        for design in (None, "pond", [], {}):
+            with self.assertRaises(ValueError):
+                benches.put(v, design)
+        for spot in ("pond", None, ["pond"], 1):
+            with self.assertRaises(ValueError):
+                benches.take_away(v, spot)
+        self.assertIsNone(v.benches)
+
+    def test_everything_can_be_drawn(self):
+        art = (Path(__file__).resolve().parent.parent / "slumber" / "web" / "benches.js").read_text(encoding="utf-8")
+        for name, choices in (("BENCH_CUTS", benches.SHAPES), ("BENCH_VIEWS", benches.SPOTS)):
+            block = art[art.index(f"const {name} = {{"):]
+            self.assertEqual(set(re.findall(r"^  (\w+)\(c", block[:block.index("\n};")], re.M)), set(choices))
+        for paint in benches.PAINTS:
+            self.assertRegex(art, rf"\b{paint}: \[\"#")
+        self.assertTrue(all(len(words) <= benches.LONGEST and set(words) <= set(string.ascii_letters + benches.SPELLING) for words in benches.IDEAS))
 
 
 class TheMarbleRun(unittest.TestCase):
@@ -13473,7 +13592,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

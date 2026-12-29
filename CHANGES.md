@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.65 (29 December 2026)
+
+- **A bench of your own**, under Making things. Choose the place, the colour and the words on the plaque, and it’s put up in the
+  village. People really do go and sit on it, you can sit next to them on foot, and the page tells you who they were, and what they did there.
+
 ## 1.64 (29 December 2026)
 
 - **The marble run**, under Puzzles. Get every marble into the right jam jar, with some drainpipe, a flap or two and a colander. There

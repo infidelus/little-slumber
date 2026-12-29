@@ -104,6 +104,7 @@ const NOTICES = [
     ["barndance", "The barn dance", "Eight people in a square, and the second page has gone. Get them all home again.", () => drawBarndance()],
     ["handbells", "The handbells", "Eight bells, and four people who’d like to know a tune. You learn it a few notes at a time.", () => drawHandbells()],
     ["bells", "The bell tower", "There is a spare rope, and it has your name on it.", () => drawBells()],
+    ["benches", "A bench of your own", "Say where it goes, and what’s on the plaque. Then see who sits on it.", () => drawBenches()],
     ["poster", "The travel poster", "Eight views, six sorts of light, and a marrow. Then you can send it to somebody.", () => drawPoster()],
     ["villagesign", "The village sign", "Paint a better one, and everybody will have to look at it.", () => drawSignShed()],
     ["papercraft", "The paper village", "Print a building, cut it out, and fold it up. The people can stand outside.", () => drawPapercraft()],
@@ -167,14 +168,14 @@ const ANNUALS = [
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
 /* What has gone up most recently, with the newest first. Put anything new at the front. */
-const NEWEST = ["marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
+const NEWEST = ["benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
 const newThings = () => NEWEST.filter(key => !noticed.tried.has(key)).map(anyNotice);
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
   ["Something quick", "None of these will take you five minutes.", ["marbles", "problems", "handbells", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "swaps", "golf", "dresser", "pulpit", "batting", "skittles", "conkers", "guessing", "spy", "snails", "forecast", "bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
   ["A good puzzle", "You may want a pencil.", ["marbles", "ancestors", "roast", "barndance", "locks", "sampler", "quilt", "basic", "adventure", "conjuror", "paperround", "robot", "maze", "swaps", "patience", "pulpit", "passage", "flags", "window", "morris", "milk", "forecast", "crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
   ["Somebody to play", "Most of them are in the pub, and one or two of them can’t count.", ["bowls", "snowballs", "fences", "bicycle", "onfoot", "foxgeese", "golf", "skittles", "morris", "guessing", "dominoes", "crib", "hapenny", "darts"]],
-  ["Making something", "It stays made.", ["poster", "sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
+  ["Making something", "It stays made.", ["benches", "poster", "sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
   ["Other people’s business", "It is only taking an interest.", ["problems", "dresser", "flags", "diaries", "listening", "company", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
   ["Something to listen to", "You will want the sound on.", ["barndance", "handbells", "wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
   ["Hardly anything at all", "Sit down. It will all go on without you.", ["library", "detector", "onfoot", "pottery", "training", "patience", "spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
@@ -183,6 +184,7 @@ const MOODS = [
 const FOR_A_STAR = "A gold star";
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
+  benches: "seat sit plaque brass memorial dedicate engrave build map",
   marbles: "marble machine contraption ramps flap colander balls gravity build logic puzzle bells",
   library: "books reading read stories story novel bedtime borrow lend",
   ancestors: "family tree genealogy relations relatives history grandmother puzzle logic clues letters",

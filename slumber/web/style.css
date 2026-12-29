@@ -1384,3 +1384,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* The marble run. */
 .hallrun { display: block; width: 100%; height: auto; padding: 0; margin: 8px 0; touch-action: manipulation; } .runtray { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; } .runtray .spoken { flex: 1 1 auto; width: auto; margin: 0; padding: 4px 9px 4px 5px; align-items: center; justify-content: center; gap: 5px; } .runtray canvas { width: 40px; height: 32px; } .runtray b { flex: none; } .runtray b:empty { display: none; }
 .runtray .spoken[aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--enamel-deep); } .runtray .spoken[aria-pressed=true] b { color: inherit; } .runlist { columns: 2; margin: 8px 0 14px; padding-left: 26px; } .runlist li { margin: 0 0 5px; break-inside: avoid; }
+
+/* A bench of your own. */
+.benchpic { display: block; width: 100%; height: auto; padding: 0; } .plaque { display: block; width: 78%; height: auto; margin: 8px auto 0; } #content .benchlog { list-style: none; padding: 0; } .benchlog li { margin: 0 0 6px; }
+@media (max-width: 900px) { .bench.benchpic { height: 20vh; object-fit: cover; object-position: 50% 78%; } }
