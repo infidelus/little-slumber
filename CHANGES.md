@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.77 (29 December 2026)
+
+- **Bingo**, at the village hall, against four people who’ve been doing it for years. There’s a prize for one row, for two, and for a
+  full house, and none of them are worth having.
+
 ## 1.76 (29 December 2026)
 
 - **Paper aeroplanes**, under Out and about. Fold one, and throw it off the church tower. The wind blows it about, and there are
