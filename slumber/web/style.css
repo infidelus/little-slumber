@@ -1469,3 +1469,8 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* Copies of the village. */
 .arrival { margin: 12px 0; padding: 12px 14px; background: var(--enamel-light); border-radius: 4px; } .arrival[hidden] { display: none; } .arrival > b { font: 24px Fell, Georgia, serif; }
 .arrival p, .arrival .row { margin-top: 8px; } #content .arrival + p { margin-top: 12px; }
+
+/* The ghost walk. */
+.walktold { outline: 0; margin: 10px 0; } .walktold blockquote { margin: 0 0 8px; font: 21px/1.3 Fell, Georgia, serif; } #content .walktold p { margin: 0 0 3px; }
+.walksay { display: grid; gap: 8px; margin: 8px 0 14px; } #content .walksay .action { width: 100%; margin: 0; padding: 10px 14px; text-align: left; } .walksay b { display: block; color: var(--brass); font-weight: 400; font-size: .92em; } .walksay span { font-weight: 400; line-height: 1.35; }
+#content .walkers { list-style: none; margin: 8px 0; padding: 0; } .walkers li { margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1px solid var(--enamel-light); } .walkers b { font: 20px Fell, Georgia, serif; } .walkdots { float: right; color: var(--brass); letter-spacing: 2px; } .walkers li > span:not(.walkdots) { display: block; } .walkers small { opacity: .8; } .walkers .gone { opacity: .55; }

@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
+from . import adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
 
 DAY = 1440
 
@@ -129,6 +129,13 @@ def _barndance(village):
     if not game or not village.barndance["calls"] or barndance.finished(*game):
         return ""
     return "There are eight people standing in a barn, waiting for you to call something."
+
+
+def _ghostwalk(village):
+    now = (village.ghostwalk or {}).get("now")
+    if not now or not 0 < len(now["told"]) < 6:
+        return None
+    return f"You’ve left a ghost walk standing in the dark at {ghostwalk.page(village)['now']['place']}."
 
 
 def _bingo(village):
@@ -278,6 +285,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "ghostwalk": _ghostwalk,
     "bingo": _bingo,
     "foldedpaper": _foldedpaper,
     "wordsearch": _wordsearch,

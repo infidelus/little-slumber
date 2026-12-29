@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.79 (29 December 2026)
+
+- **The ghost walk**, under Lending a hand. Six visitors, six stops, and three things that you could say at each of them. Bring all six
+  of them back, if you can.
+
 ## 1.78 (29 December 2026)
 
 - **Copies of the village**, near the top of the News page. Save one to keep somewhere safe, to take to another computer, or to give
