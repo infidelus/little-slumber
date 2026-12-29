@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.53 (29 December 2026)
+
+- **Quilts go up on the wall.** If you’ve given somebody a quilt or a cushion, you can see it when you look in at their window,
+  and when you go in at their door.
+- If you live here, you can keep one for yourself.
+
 ## 1.52 (28 December 2026)
 
 - **The patchwork quilt.** It’s sudoku, with nine sorts of cloth in place of the numbers, and it’s on a frame in the village hall.

@@ -6380,6 +6380,22 @@ class TheQuilt(unittest.TestCase):
         self.assertEqual(quilt.tally(v), (4, True))
         self.assertTrue(any("cushion" in line["text"] for line in v.chronicle))
 
+    def test_you_can_see_it_in_their_house(self):
+        v = self.village()
+        resident.move_in(v, MovingIn.FORM)
+        self.assertEqual(quilt.on_show(v), {})
+        me = resident.you(v)
+        friend = next(p for p in v.living() if p.home and p.home != me.home)
+        for sort, who in ((0, friend), (1, friend), (0, me)):
+            quilt.start(v, sort)
+            game = quilt.current(v)
+            quilt.sew(v, game["number"], game["answer"], [0] * len(game["answer"]))
+            self.assertEqual(quilt.page(v)["game"]["people"][0], dict(id=me.id, name="You could keep it"))
+            self.assertNotIn("{", quilt.give(v, who.id)["said"])
+        shown = quilt.on_show(v)
+        self.assertEqual({home: {what: len(cloth) for what, cloth in things.items()} for home, things in shown.items()}, {friend.home: dict(cushion=36, quilt=81), me.home: dict(cushion=36)})
+        self.assertEqual([m["house"] for m in quilt.page(v)["made"]], [me.home, friend.home, friend.home])
+
     def test_a_wrong_one_has_to_come_out(self):
         v = self.village()
         quilt.start(v, 1)

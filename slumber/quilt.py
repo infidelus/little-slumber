@@ -27,6 +27,7 @@ GIVEN = ["{first} says that it’s far too good to use, and has got into it.", "
          "{first} says that nobody has ever made them anything, apart from a mistake.", "{first} has put it on the bed, stood back, and gone to fetch somebody to look at it."]
 CHILD = ["{first} is a ghost in it.", "{first} has made a tent out of it, and you aren’t allowed in.", "{first} says that the ducks are called Gary. All of them."]
 HOT = ["{first} says that it’ll be lovely in the winter, and is holding it at arm’s length.", "{first} is wearing it anyway. It’s the warmest day of the week."]
+YOURS = ["You’ve put it where you can see it. You’ve gone out of the room twice, so that you could come back in and look at it.", "You’ve put it where you can see it. It took {n} patches, and you could tell anybody which was the last."]
 NEWS = ["{me} has made {what}, and {name} has got it. No two patches in a row are the same, and people have checked.", "{name} has been given {what} by {me}, and has been seen showing it to the milk float."]
 
 
@@ -290,21 +291,41 @@ def give(village, who):
     game, person = current(village), village.people.get(who) if type(who) is str else None
     if not game or not game["done"]:
         raise ValueError("it isn’t finished yet")
-    if not person or not person.alive or person.guest or person.you:
+    if not person or not person.alive or person.guest or person.visiting:
         raise ValueError("they aren’t here to give it to")
     record, today, day = village.quilts, village.today(), village.minute // DAY
     what = SORTS[game["sort"]][0].split(" for ")[0]
     dice = random.Random(f"quilt given {village.seed} {game['number']}")
     lines_ = CHILD if person.age(today) < 11 else HOT if today.month in (6, 7, 8) and "quilt" in what else GIVEN
-    resident.noticed(village, person, 9, f"{{me}} made them {what}, by hand")
+    if not person.you:
+        resident.noticed(village, person, 9, f"{{me}} made them {what}, by hand")
     person.mood = min(100, person.mood + 8)
     record["made"].append(dict(sort=game["sort"], answer=game["answer"], who=person.id, name=person.name, on=today.isoformat()))
     del record["made"][:-KEPT]
     record["game"] = None
+    if person.you:
+        return dict(said=dice.choice(YOURS).format(n=len(game["given"])))
     if day - record["told"] >= QUIET:
         record["told"], me = day, resident.you(village) if village.you else None
         village.tell(dice.choice(NEWS).format(me=me.name if me else "A visitor", what=what, name=person.name), "village", 4, [p for p in (me, person) if p])
     return dict(said=dice.choice(lines_).format(first=person.first))
+
+
+def on_show(village):
+    """What's to be seen in whose house: the newest quilt there, and the newest cushion."""
+    out = {}
+    for one in village.quilts["made"][::-1] if village.quilts else []:
+        person = village.people.get(one["who"])
+        if person and person.alive and person.home:
+            here, sort = out.setdefault(person.home, {}), "cushion" if SORTS[one["sort"]][1] == 6 else "quilt"
+            here.setdefault(sort, "".join(map(str, one["answer"])))
+    return out
+
+
+def _house(village, who):
+    """Where to look for it, if they still live here."""
+    person = village.people.get(who)
+    return person.home if person and person.alive and person.home else None
 
 
 def put_away(village):
@@ -322,7 +343,7 @@ def page(village):
     if game:
         n, wide, tall = _shape(game)
         shown = dict(number=game["number"], what=SORTS[game["sort"]][0], n=n, wide=wide, tall=tall, given=game["given"], now=game["now"], pins=game["pins"], done=game["done"],
-                     people=[dict(id=p.id, name=p.name) for p in sorted(village.living(), key=lambda p: p.name) if not p.guest and not p.you and not p.visiting] if game["done"] else [])
+                     people=[dict(id=p.id, name="You could keep it" if p.you else p.name) for p in sorted(village.living(), key=lambda p: (not p.you, p.name)) if not p.guest and not p.visiting] if game["done"] else [])
     return dict(sorts=[dict(name=s[0], n=s[1], gaps=s[1] ** 2 - s[4], made=c) for s, c in zip(SORTS, counts)], cloths=CLOTHS, game=shown, many=many, star=star,
                 helper=dict(id=who.id, name=who.name, first=who.first) if who else None,
-                made=[dict(what=SORTS[m["sort"]][0], shape=SORTS[m["sort"]][1:4], cloth=m["answer"], who=dict(id=m["who"], name=m["name"])) for m in (village.quilts["made"][::-1] if village.quilts else [])])
+                made=[dict(what=SORTS[m["sort"]][0], shape=SORTS[m["sort"]][1:4], cloth=m["answer"], who=dict(id=m["who"], name=m["name"]), house=_house(village, m["who"])) for m in (village.quilts["made"][::-1] if village.quilts else [])])

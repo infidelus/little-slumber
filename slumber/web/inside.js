@@ -113,8 +113,9 @@ const ROOMS = {
   home(r, n, folk) {
     const c = r.c, mine = state.cottage && r.place.id === state.cottage.place; if (mine) yourWalls(r); else r.shell(["#d9c9a3", "#c9d0b8", "#dcb9a0", "#bfcad0", "#d6c3cf"][n % 5], ["#a87c50", "#94694a", "#b58c5e"][n % 3]);
     c.fillStyle = "rgba(255,255,255,.16)"; if (!mine) for (let i = 0; i < 90; i++) { c.beginPath(); c.arc((i % 15) * 26 + (Math.floor(i / 15) % 2) * 13, 12 + Math.floor(i / 15) * 24, n % 2 ? 3 : 1.8, 0, 7); c.fill(); }
-    r.window(40, 38); if (!mine) { r.curtains(40, 38, ["#a5533f", "#4d7a6a", "#79446b", "#c08a2d"][n % 4]); r.picture(124, 40, 38, 30, n); } r.fire(180, state.temp < 13);
+    r.window(40, 38); if (!mine) { r.curtains(40, 38, ["#a5533f", "#4d7a6a", "#79446b", "#c08a2d"][n % 4]); const hung = madeFor(r.place.id, "quilt"); if (hung) hungUp(c, hung, 121, 34, 46); else r.picture(124, 40, 38, 30, n); } r.fire(180, state.temp < 13);
     r.shelf(272, 56, 80, (x, y, i) => i % 4 === 3 ? r.disc(x + 4, y - 5, 4.4, "#c4553f") : r.box(x, y - 14 - (i * n) % 5, 7, 14 + (i * n) % 5, ["#3d6690", "#c4553f", "#4d7a45", "#e0ae4d"][(i + n) % 4])); r.box(280, ROOM.floor - 44, 66, 44, "#8a6240"); for (const d of [0, 1]) { r.box(284 + d * 31, ROOM.floor - 40, 27, 36, "#9c7350"); r.disc(284 + d * 31 + (d ? 4 : 23), ROOM.floor - 22, 1.8, "#e0ae4d"); }
+    { const hung = mine && madeFor(r.place.id, "quilt"), soft = madeFor(r.place.id, "cushion"); if (hung) draped(c, hung, 288, ROOM.floor - 44, 50, 31); if (soft) cushionOn(c, soft, 266, ROOM.floor - 1, 25); } c.strokeStyle = INK; c.lineWidth = 1.6;
     potsOnTheSill(c, r.place.id); r.wireless(298, ROOM.floor - 44, folk.some(f => /wireless/.test(f.activity)));
     if (mine) yourThings(r); else { c.fillStyle = ["#79446b", "#3d6690", "#a5533f"][n % 3]; c.globalAlpha = .55; c.beginPath(); c.ellipse(186, 214, 130, 24, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
     if (state.month === 12) { r.tree(332, 172); c.strokeStyle = "#4d7a45"; c.lineWidth = 4; c.beginPath(); c.moveTo(176, 88); c.quadraticCurveTo(213, 102, 250, 88); c.stroke(); c.lineWidth = 1.6; }
