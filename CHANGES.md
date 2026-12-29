@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.73 (29 December 2026)
+
+- **The word search**, under Puzzles. Some of them are about the people, the houses and the cats in your own village. When you’ve
+  found everything, the letters that are left over say something about somebody. You can print them, too.
+
 ## 1.72 (29 December 2026)
 
 - **The flick book**, under Making things. Draw in the corner of an old exercise book, and flick the pages. Somebody in the village

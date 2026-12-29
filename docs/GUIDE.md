@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Do the word search.** It’s in the back of the parish magazine, and some of them are about the people who live here. When you’ve
+  found everything, read the letters that are left. You can print one, too.
 - **Do the crossword.** There is a new one in the Gazette every Saturday, and about half of the clues are about
   your own village. If you get stuck, somebody will look over your shoulder and tell you.
 - **Take the Gazette.** The village paper comes out every Saturday. *Open it out* to see it as a

@@ -131,6 +131,14 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _wordsearch(village):
+    now = (village.hidden or {}).get("now")
+    if not now or not 0 < len(now["found"]) < len(now["words"]):
+        return None
+    left = len(now["words"]) - len(now["found"])
+    return f"There {'is' if left == 1 else 'are'} still {words.NUMBERS[left] if left < 13 else left} to find in the word search."
+
+
 def _modelvillage(village):
     now = (village.miniature or {}).get("now")
     if not now or not 0 < now["found"] < len(now["wrong"]):
@@ -256,6 +264,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "wordsearch": _wordsearch,
     "modelvillage": _modelvillage,
     "clocks": _clocks,
     "hideseek": _hideseek,
