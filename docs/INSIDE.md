@@ -41,6 +41,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/rainbow.py` | Puddles, the children in them, and how high the sun can be before there is no rainbow |
 | `slumber/valentines.py` | Who admires whom, thirty-seven bits of verse, and what happens when it goes through the wrong door |
 | `CHANGES.md` | What is new in each version. The number is in `slumber/__init__.py` |
+| `slumber/keepsafe.py` | Copies of the village, and looking over one that comes from somewhere else before it’s opened |
 | `slumber/shortcut.py` | Puts Little Slumber in the applications menu, or on the desktop, if you ask it to, and takes it away again |
 | `slumber/update.py` | Looks for a newer version, changes over to it if you say so, and keeps its hands off your village |
 | `slumber/balloon.py` | The balloon: which way the wind’s blowing at each height, where the cross is, and what it was that you came down on. The flying is done in `web/onfoot.js`. |

@@ -1465,3 +1465,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #content .bingorow .action { flex: 1; } .bingoticket { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 12px 0; background: #fbf6e6; box-shadow: 0 3px 8px #0006; } .bingoticket td { border: 1px solid #6b8f86; padding: 0; height: 44px; } .bingoticket .none { background: #cfe0d8; } #content .bingoticket button { position: relative; width: 100%; height: 44px; padding: 0; margin: 0; border: 0; background: none; color: #2b2622; font: bold 19px Alegreya, Georgia, serif; font-variant-numeric: lining-nums; text-align: center; opacity: 1; cursor: pointer; } .bingoticket button::after { content: ""; position: absolute; inset: 4px 3px; border-radius: 46% 52% 49% 54%; background: #c4453a88; transform: scale(0); } .bingoticket [aria-pressed="true"]::after { transform: none; }
 .bingohelp { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; align-items: center; } #content .bingowins { list-style: none; padding: 0; margin: 6px 0 12px; } .bingowins li { margin: 0 0 4px; } .bingoall { font-variant-numeric: lining-nums tabular-nums; }
 .bingohelp select { font: 16px Alegreya, Georgia, serif; padding: 4px 6px; border-radius: 4px; }
+
+/* Copies of the village. */
+.arrival { margin: 12px 0; padding: 12px 14px; background: var(--enamel-light); border-radius: 4px; } .arrival[hidden] { display: none; } .arrival > b { font: 24px Fell, Georgia, serif; }
+.arrival p, .arrival .row { margin-top: 8px; } #content .arrival + p { margin-top: 12px; }

@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.78 (29 December 2026)
+
+- **Copies of the village**, near the top of the News page. Save one to keep somewhere safe, to take to another computer, or to give
+  to somebody. Opening one doesn’t get rid of the village that you’ve got.
+- The browser is now told never to fetch anything from outside the village. It never did, but now it can’t.
+
 ## 1.77 (29 December 2026)
 
 - **Bingo**, at the village hall, against four people who’ve been doing it for years. There’s a prize for one row, for two, and for a

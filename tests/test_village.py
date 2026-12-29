@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3338,6 +3338,61 @@ class HideAndSeekFromAbove(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hideseek.look(v, place)
         self.assertEqual(v.seek["above"]["now"]["looks"], 0)
+
+
+class CopiesOfTheVillage(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.keeper = Keeper(self.home / "village.json", seed=5, day=date(2027, 6, 5))
+        self.other = Village(8, date(2027, 6, 5), warm_up=0)
+        self.other.run(800)
+        self.copy = keepsafe.wrap(self.other)
+
+    def test_there_and_back(self):
+        before = self.other.dumps()
+        self.assertEqual((self.copy["name"], self.copy["on"]), (self.other.names["village"], "5 June 2027"))
+        village = self.keeper.try_out(self.copy["text"])
+        self.assertEqual(village.dumps(), before)                                # trying it out didn't change it
+        mine = self.keeper.village
+        self.keeper.take_in(village)
+        self.assertEqual(self.keeper.village.seed, 8)
+        away = self.keeper.put_away()
+        self.assertEqual([about["name"] for _, about in away], [mine.names["village"]])
+        again = Keeper(self.home / "village.json")
+        self.assertEqual(again.village.seed, 8)
+        again.go_back(away[0][0].name)
+        self.assertEqual(again.village.seed, 5)
+
+    def test_an_ordinary_save_will_do(self):
+        self.keeper.save()
+        self.assertEqual(self.keeper.try_out((self.home / "village.json").read_text(encoding="utf-8")).seed, 5)
+
+    def test_spoilt_ones(self):
+        good, mine = json.loads(self.copy["text"]), self.keeper.village.dumps()
+
+        def but(**changed):
+            return json.dumps(dict(good, village=dict(good["village"], **changed)))
+        people = good["village"]["people"]
+        for text in ["", "{", "[]", "null", "7", '{"village": 4}', '{"village": {}}', self.copy["text"][:-900], None, 7, "[" * 100000, but(minute=-1), but(minute=10 ** 30), but(minute=1.5), but(minute=float("nan")), but(seed="x"), but(seed=None), but(start="yesterday"),
+                     but(people=[]), but(people=7), but(people=[dict(people[0], x="left")] + people[1:]), but(people=[dict(people[0], first=["a"])] + people[1:]), but(people=[{k: v for k, v in people[0].items() if k != "first"}] + people[1:]), but(names={}), but(rng=[3, [1], None]), but(chronicle=7), but(version=99)]:
+            with self.assertRaises(ValueError, msg=str(text)[:60]):
+                self.keeper.try_out(text)
+        self.assertEqual(self.keeper.village.dumps(), mine)
+        self.assertEqual(self.keeper.put_away(), [])
+        newer = json.dumps(dict(good, made="99.1"))
+        with self.assertRaisesRegex(ValueError, "up to date"):
+            self.keeper.try_out(newer)
+        self.assertEqual(self.keeper.try_out(json.dumps(dict(good, made="1.2"))).seed, 8)
+
+    def test_only_pictures_are_pictures(self):
+        inside = json.loads(self.copy["text"])
+        real = "data:image/jpeg;base64," + "A" * 200
+        key, second = list(slumber.camera.SUBJECTS)[:2]
+        snap = dict(on="5 June 2027", at="noon", who=None, n=1, home=False)
+        inside["village"]["snaps"] = {key: dict(snap, picture=real), second: dict(snap, picture="http://example.com/a.jpg"), "nonsense": dict(snap, picture=real)}
+        self.assertEqual(list(self.keeper.try_out(json.dumps(inside)).snaps), [key])
 
 
 class Bingo(unittest.TestCase):
@@ -14622,8 +14677,21 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/program", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/program", "/api/keepsafe", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
+
+    def test_a_copy_of_the_village(self):
+        status, reply = self.ask("/api/keepsafe", dict(do="copy"))
+        copied = json.loads(reply)
+        self.assertEqual((status, copied["ok"]), (200, True))
+        got = json.loads(self.ask("/api/keepsafe", dict(do="look", text=copied["text"]))[1])
+        self.assertEqual((got["ok"], got["about"]["name"]), (True, self.keeper.village.names["village"]))
+        self.assertFalse(json.loads(self.ask("/api/keepsafe", dict(do="open", text="{}"))[1])["ok"])
+        self.assertEqual(self.ask("/api/keepsafe", dict(do="burn"))[0], 400)
+
+    def test_nothing_comes_from_outside(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.server.server_port}/") as reply:
+            self.assertIn("default-src 'self'", reply.headers["Content-Security-Policy"])
 
     def test_nonsense_is_refused_politely(self):
         self.assertEqual(self.ask("/api/person?id=nobody")[0], 400)

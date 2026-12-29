@@ -431,6 +431,9 @@ There is a harvest supper, a midsummer picnic and more, all on their proper date
 You need not wait: *Found a new village*, at the bottom of *News*, will start one on any day you
 like. The one you leave is put away safely, and *Your other villages* takes you back.
 
+To keep a copy somewhere else, or to give your village to somebody, press *Copies of the village*, near the top of the *News* page. The
+same page opens one that you’ve been given.
+
 ## Stay for years, and keep something
 
 People marry, have children, retire, move away and die. The young leave to seek their fortunes in
