@@ -1,0 +1,19 @@
+/* Nicknames: who's called what, and working out who that is. They're given out in slumber/nicknames.py. */
+"use strict";
+
+let nickPick = "";
+async function drawNicknames(said = null) {
+  const d = await get("nicknames"), entering = tab !== "nicknames"; tab = "nicknames"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const g = d.now, head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Nicknames"), el("p", {}, "Do something daft once, and it’s forgotten by the weekend. Do it twice, with somebody watching, and that’s what you’re called.")];
+  const known = d.known.length ? [el("h3", { className: "gap" }, "The ones you know"), el("dl", { className: "nicks" }, d.known.flatMap(k => [el("dt", {}, `“${k.nick}” `, el("small", {}, link(k))), el("dd", {}, k.why)]))] : [];
+  const told = said ? el("p", { className: "answer", role: "status" }, said.said) : null, tally = el("p", { className: "quiet gap" }, d.first >= d.enough ? `You’ve got ${NUMBERED[d.first] || d.first} of them first time.` : `There’s a gold star for getting ten of them first time.${d.first ? ` So far, that’s ${NUMBERED[d.first]}.` : ""}`);
+  if (!g) return fill(head, told, el("p", {}, d.known.length ? "You know everybody who’s called anything. Somebody’s bound to do something soon." : "Nobody’s called anything just now. Give them time."), tally, known);
+  if (!g.line.some(p => p.id === nickPick) || g.wrong.includes(nickPick)) nickPick = "";
+  const faces = el("div", { className: "nickfaces" }), what = el("p", { className: "quiet" }), look = el("button", { className: "action plain", onclick: () => showPerson(nickPick) }, "Look them up"), it = el("button", { className: "action" });
+  const show = () => { for (const b of faces.children) b.setAttribute("aria-pressed", String(b.dataset.id === nickPick)); const p = g.line.find(q => q.id === nickPick); what.textContent = p ? `${p.name}, ${p.age}.` : "Choose somebody."; look.disabled = it.disabled = !p; it.textContent = p ? `It’s ${p.first}` : "It’s them"; };
+  for (const p of g.line) { const pic = el("canvas", { width: 128, height: 136, "aria-hidden": "true" }), c = pic.getContext("2d"), out = g.wrong.includes(p.id); c.scale(2, 2); bustOf(c, p, 32, 48, 5.8); const b = el("button", { disabled: out, onclick: () => { nickPick = p.id; show(); } }, pic, el("span", {}, p.first)); b.dataset.id = p.id; b.setAttribute("aria-label", `${p.name}, in a ${p.coat} coat, with ${p.hat}${out ? ". It isn’t them" : ""}`); faces.append(b); }
+  let busy = false; it.onclick = () => (async () => { if (busy) return; busy = true; const got = await post("nicknames", { do: "guess", number: g.number, who: nickPick }).catch(() => ({ said: "They didn’t hear you. Try that again." })); if (tab !== "nicknames") return; if (got.right) { nickPick = ""; if (sound.on && sound.audio) sound.bell(0, 523, .3); } else if (sound.on && sound.audio) sound.clack(); const top = content.scrollTop; await drawNicknames(got); content.scrollTop = got.right ? 0 : top; const next = content.querySelector(".nickfaces button:not(:disabled)"); if (next) next.focus({ preventScroll: true }); })().catch(() => { busy = false; });
+  show();
+  fill(head, said && said.right ? told : null, el("h3", {}, `Who’s “${g.nick}”?`), el("p", {}, g.opening), el("blockquote", {}, g.clues.map(c => el("div", {}, `“${c}”`))), faces, what, el("div", { className: "row" }, it, look), said && said.right ? null : told,
+    el("p", { className: "quiet gap" }, "The first thing you can see from here. For the other, you may have to look a few of them up.", d.more ? ` There ${d.more === 1 ? "is one more name" : `are ${NUMBERED[d.more] || d.more} more names`} after this one.` : ""), tally, known);
+}

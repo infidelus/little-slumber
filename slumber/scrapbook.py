@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, ferry, tangram, auction, kaleidoscope, ghostwalk, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, hideseek, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, hideseek, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -76,6 +76,7 @@ def entries(v):
         ("maze", *_said(maze.tally(v)[0], f"Got to the middle of the hedge maze {_many(maze.tally(v)[0], 'time')}", maze.tally(v)[1]), "for finding the middle, and everything that was lost in there", "Hedge, from a sleeve"),
         ("swaps", *_said(swaps.tally(v)[0], f"Swapped {_many(swaps.tally(v)[0], 'button')} for something much bigger", swaps.tally(v)[1]), "for getting there in the fewest swaps, without anybody saying no", "A button, which was where it started"),
         ("pottery", *_said(pottery.tally(v)[0], f"Made {_many(pottery.tally(v)[0], 'pot')}", pottery.tally(v)[1]), "for making one of everything that a pot can be", "Clay, which will come out in the wash"),
+        ("nicknames", *_said(nicknames.tally(v)[0], f"Knew who somebody was by {_many(nicknames.tally(v)[0], 'nickname')}, first time", nicknames.tally(v)[1]), "for getting ten of them first time", "A label off a coat peg, with the wrong name on it"),
         ("ferry", *_said(ferry.tally(v)[0], f"Rowed {_many(ferry.tally(v)[0], 'boatload')} across the river", ferry.tally(v)[1]), "for doing eight in the fewest trips", "An oar, with a tooth mark in it"),
         ("tangram", *_said(tangram.tally(v)[0], f"Made {_many(tangram.tally(v)[0], 'picture')} out of a broken tile", tangram.tally(v)[1]), "for doing ten without any help", "Seven pieces of tile, in an envelope"),
         ("auction", *_said(auction.tally(v)[0], f"Went to {_many(auction.tally(v)[0], 'auction')}", auction.tally(v)[1]), f"for coming home £{auction.STAR} better off", "A ticket, off a lot"),

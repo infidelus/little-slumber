@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.84 (29 December 2026)
+
+- **Nicknames**, under Things to read, or overhear. Anybody who does the same daft thing twice, with somebody watching, gets called something
+  for it. Nobody will say who, so you’ll have to work it out. It can happen to you as well.
+
 ## 1.83 (29 December 2026)
 
 - **The ferry**, under Puzzles. A fox, a goose, a bag of corn, and a boat that isn’t big enough. There are fifteen boatloads, and one of

@@ -64,6 +64,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/nicknames.py` | Nicknames, which come out of what’s really happened to people, and who might have which |
 | `slumber/ferry.py` | The ferry: who can’t be left with whom, and the fewest trips that it could take |
 | `slumber/tangram.py` | The broken tile: the seven pieces, the pictures that they make, and knowing when one’s finished |
 | `slumber/auction.py` | The auction: the lots, what the auctioneer’s words really mean, and how high everybody will go |
