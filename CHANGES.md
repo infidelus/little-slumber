@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.56 (29 December 2026)
+
+- **The sampler**, under Puzzles. It’s cross-stitch, and the pattern is only numbers, so you have to work out what the pictures are.
+  There are sixteen of them, from a very small one to begin with up to some that will take a whole pot of tea.
+- You never have to guess, there’s no hurry, and you can leave one half done and go on with another. If you’re stuck, somebody
+  will show you what can be worked out next, and how they know.
+
 ## 1.55 (29 December 2026)
 
 - **The problem page**, under Things to read, or overhear. Dorothea has gone on a cruise, so people’s letters to the Gazette come to

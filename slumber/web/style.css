@@ -1336,3 +1336,10 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 
 /* The problem page. */
 .replies { display: grid; gap: 7px; margin-top: 10px; }
+
+/* The sampler. */
+.samplers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 12px 0; padding: 10px; background: #7d5638; border-radius: 6px; }
+.samplers button { padding: 0; border: 0; background: #f3e9d0; line-height: 0; cursor: pointer; }
+#content .samplers button:disabled { opacity: 1; filter: none; background: #f3e9d0; cursor: default; }
+.samplers button:not(:disabled):hover, .samplers button:focus-visible { outline: 3px solid var(--brass); }
+.samplers canvas { width: 100%; height: auto; display: block; }

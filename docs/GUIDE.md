@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Do the sampler.** There are sixteen pictures to be done in cross-stitch, and the pattern only says how many stitches there are
+  together in each row and column. (You may know them as nonograms.) They start very small. You never have to guess, and if you’re
+  stuck, somebody will show you the next squares and say how they know. The colours come out when it’s finished.
 - **Answer the problem page.** People write in about things that have really happened to them, and don’t sign it. There are always
   three answers, and which of them is any good depends on who’s asking, so read the letter for what sort of person it is. They
   do as you say, and it makes a real difference: feuds end, friends are made, and hats are bought. Your answers are in the Gazette.

@@ -24,6 +24,7 @@ const MEMENTOS = {
   swaps(c, b, l) { b("#a8402f", () => c.arc(0, 0, 21, 0, 7)); l(1.4, INK, () => c.arc(0, 0, 14.5, 0, 7)); for (const [x, y] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) b("#3a2f2a", () => c.arc(x, y, 1.9, 0, 7)); l(1.8, "#f4efe2", () => { c.moveTo(-5, -5); c.lineTo(5, 5); c.moveTo(5, -5); c.lineTo(-5, 5); }); },
   pottery(c, b, l) { c.scale(.52, .52); c.translate(0, 48); paintPot(c, { rings: lumpOfClay().map((r, i) => 27 + Math.sin(i / 3.2) * 11), extra: "handle", one: "blue", two: "white", way: "dipped" }); },
   balloon(c) { c.translate(0, 30); c.scale(.42, .42); paintMarrow(c); },
+  sampler(c) { c.strokeStyle = INK; c.lineWidth = 1.6; c.strokeRect(-26, -26, 52, 52); pictureOn(c, ".r.r./rrrrr/rrrrr/.rrr./..r..", { r: "#c4453a" }, -26, -26, 52); },
   problems(c) { c.fillStyle = "#f7f0dc"; c.strokeStyle = INK; c.lineWidth = 1.6; c.fillRect(-27, -15, 54, 34); c.strokeRect(-27, -15, 54, 34); c.beginPath(); c.moveTo(-27, -15); c.lineTo(0, 6); c.lineTo(27, -15); c.stroke(); c.fillStyle = "#c98a4a"; c.beginPath(); c.arc(15, 16, 10, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#5a3a20"; for (const [x, y] of [[11, 13], [18, 12], [16, 19], [10, 19]]) c.fillRect(x, y, 2, 2); },
   handbells(c) { handbellOn(c, 3, 0, 25, 0); },
   quilt(c) { quiltOn(c, [1, 5, 8, 8, 1, 4, 7, 8, 3], 3, -27, -27, 54); },
