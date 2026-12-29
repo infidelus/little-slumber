@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, sampler, swaps, window
+from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -124,6 +124,14 @@ def _golf(village):
     return f"You’re on hole {len(game['mine']) + 1} at the crazy golf, and {game['who']} is waiting." if game else ""
 
 
+def _locks(village):
+    game = locks.current(village)
+    if not game or not village.canal["moves"] or locks.finished(game[1]):
+        return ""
+    left = sum(at != locks.GONE for at in game[1][2])
+    return f"There {'is a boat' if left == 1 else f'are {left} boats'} still waiting for you at the locks."
+
+
 def _sampler(village):
     game = sampler.current(village)
     if not game or 1 not in game[1]:
@@ -174,6 +182,7 @@ LOOK = {
     "fences": _fences,
     "foxgeese": _foxgeese,
     "swaps": _swaps,
+    "locks": _locks,
     "sampler": _sampler,
     "quilt": _quilt,
     "bowls": _bowls,

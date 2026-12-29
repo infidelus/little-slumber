@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.57 (29 December 2026)
+
+- **The locks**, under Lending a hand. There are three of them on the old canal, with narrowboats going both ways and only so much
+  water at the top. Filling a lock takes the water from just above it, and emptying it lets the water go just below, so it matters
+  who goes first. There are ten to do, and the first ones are easy.
+
 ## 1.56 (29 December 2026)
 
 - **The sampler**, under Puzzles. It’s cross-stitch, and the pattern is only numbers, so you have to work out what the pictures are.

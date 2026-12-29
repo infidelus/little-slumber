@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Work the locks.** The old canal goes past just beyond the edge of the map, with three locks on it. Fill them and empty them, and
+  get all the boats through with as little water from the top as you can. There are ten to do. The first has one boat, and the last is
+  a bank holiday. You can take back as much as you like, and there’s always somebody to ask.
 - **Do the sampler.** There are sixteen pictures to be done in cross-stitch, and the pattern only says how many stitches there are
   together in each row and column. (You may know them as nonograms.) They start very small. You never have to guess, and if you’re
   stuck, somebody will show you the next squares and say how they know. The colours come out when it’s finished.

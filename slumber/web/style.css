@@ -1343,3 +1343,10 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 #content .samplers button:disabled { opacity: 1; filter: none; background: #f3e9d0; cursor: default; }
 .samplers button:not(:disabled):hover, .samplers button:focus-visible { outline: 3px solid var(--brass); }
 .samplers canvas { width: 100%; height: auto; display: block; }
+
+/* The locks. */
+.bench.canal { cursor: pointer; } .answer.lockword { min-height: 6.6em; margin-block: 8px; }
+.canalboat { display: flex; align-items: center; gap: 6px; margin: 6px 0; } .canalboat span { flex: 1; } .canalboat i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #0006; } .canalboat .action { margin: 0; }
+[data-wont] { opacity: .5; } .canalboat .onward:not([data-wont]) { outline: 2px solid var(--brass); }
+.flightlist { list-style: none; padding: 0; } .flightlist li { margin: 5px 0; } .flightlist span { margin-left: 8px; }
+@media (max-width: 900px) { .bench.canal:not(.room, .print) { position: sticky; top: 0; z-index: 2; margin-block: 0 8px; box-shadow: 0 4px 10px #0007; } .answer.lockword { min-height: 5.4em; padding-block: 8px; } }

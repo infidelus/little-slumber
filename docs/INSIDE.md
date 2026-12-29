@@ -63,6 +63,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/locks.py` | The canal locks: what the water does, and the least of it that will get everybody through |
 | `slumber/sampler.py` | The cross-stitch pictures, and how to work one out a line at a time |
 | `slumber/problems.py` | The problem page: who is in trouble, whom each answer suits, and what comes of it |
 | `slumber/handbells.py` | The handbells, their tunes, and who is always late |
