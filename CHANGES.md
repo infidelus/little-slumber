@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.64 (29 December 2026)
+
+- **The marble run**, under Puzzles. Get every marble into the right jam jar, with some drainpipe, a flap or two and a colander. There
+  are fifteen of them, and you can make up your own as well, with bells on.
+
 ## 1.63 (29 December 2026)
 
 - **The library van**, under Things to read, or overhear. It has twelve short books on it, and you can read all of them. People in the

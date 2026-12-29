@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, library, ancestors, barndance, locks, sampler, swaps, window
+from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, library, ancestors, barndance, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -131,6 +131,14 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _marbles(village):
+    book = village.marbles or {}
+    at = book.get("at")
+    if at is None or at >= len(marbles.LEVELS) or at in book["done"] or not book["boards"].get(str(at), "").strip(marbles.NOTHING):
+        return None
+    return f"There’s a marble run half built on the back of the hall door. It’s “{marbles.NAMES[at]}”, and nobody can hang their coat up."
+
+
 def _library(village):
     book = village.library or {}
     halfway = [key for key, mine in book.get("open", {}).items() if mine["page"] and key not in book["finished"]]
@@ -210,6 +218,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "marbles": _marbles,
     "library": _library,
     "ancestors": _ancestors,
     "roast": _roast,
