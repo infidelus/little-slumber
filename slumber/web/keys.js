@@ -35,7 +35,7 @@ setInterval(() => {
    typing, or you've got to something with the Tab key, then you know where you are. */
 const PLAYABLE = '#content [data-keys], #content canvas[tabindex="0"]';
 document.addEventListener("keydown", (e) => {
-  if (e.defaultPrevented || !e.isTrusted || e.ctrlKey || e.metaKey || e.altKey || footLoose || document.querySelector("dialog[open]")) return; const on = document.activeElement, nowhere = !on || on === document.body || on === content, arrow = Boolean(RING_KEYS[e.key]), letter = /^[a-z]$/i.test(e.key) || e.key === "Backspace";
+  if (e.defaultPrevented || !e.isTrusted || e.ctrlKey || e.metaKey || e.altKey || footLoose || document.querySelector("dialog[open]")) return; const on = document.activeElement, nowhere = !on || on === document.body || on === content, arrow = Boolean(RING_KEYS[e.key]), letter = /^[a-z0-9]$/i.test(e.key) || e.key === "Backspace";
   if (!nowhere && !(arrow && on.tagName === "BUTTON" && (content.contains(on) || on.closest("nav")))) return; if (!arrow && !letter && e.key !== " " && e.key !== "Enter") return;
   const game = [...document.querySelectorAll(PLAYABLE)].find(g => { const r = g.getBoundingClientRect(), box = content.getBoundingClientRect(); return g.offsetParent && r.bottom > box.top + 30 && r.top < box.bottom - 30; }); if (!game || game.contains(on)) return;
   if (game.tabIndex >= 0) game.focus({ preventScroll: true }); const wants = !game.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, code: e.code, repeat: e.repeat, shiftKey: e.shiftKey, bubbles: false, cancelable: true }));

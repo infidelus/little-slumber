@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.54 (29 December 2026)
+
+- **The noticeboard has been tidied.** Things had been pinned up wherever there was room, so the metal detector was in the pub and
+  the crossword was in your house. There are ten headings now, and everything is under the one that you’d expect.
+- **The handbells**, under Making things. There are ten tunes that you’ll know, and you learn them a few notes at a time, from a
+  card, or by watching, or by ear. Then four people from the village ring the whole of it, nearly together.
+- The number keys work on the quilt without your having to click on it first.
+
 ## 1.53 (29 December 2026)
 
 - **Quilts go up on the wall.** If you’ve given somebody a quilt or a cushion, you can see it when you look in at their window,

@@ -1325,3 +1325,11 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .sorts small { font-weight: normal; opacity: .85; }
 .quiltbits + .row { margin-bottom: 12px; }
 .quiltbits + .row [aria-pressed="true"] { background: var(--letter); color: var(--enamel-deep); }
+
+/* The handbells. */
+.handbells { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin: 10px 0; }
+.handbells[hidden] { display: none; }
+.handbells button { min-height: 52px; padding: 0; text-align: center; border: 2px solid #fffaf0; border-radius: 8px; background: var(--bell); color: #fff; font: bold 21px Fell, Georgia, serif; text-shadow: 0 0 3px #000, 0 0 2px #000; cursor: pointer; touch-action: manipulation; }
+.handbells button:hover { border-color: var(--brass); }
+.handbells button:active { transform: translateY(2px); }
+.bellways [aria-pressed="true"] { background: var(--letter); color: var(--enamel-deep); }

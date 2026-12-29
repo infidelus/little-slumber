@@ -33,7 +33,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -608,14 +608,14 @@ class Churchyard(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             keeper = Keeper(Path(folder) / "village.json", seed=4, day=date(2026, 5, 11))
             keeper.village.run(30)
-            minute = keeper.village.minute
+            minute, began = keeper.village.minute, time.time()
             keeper.found_village(9, date(2026, 10, 31), 17.5)
             self.assertEqual((keeper.village.today(), keeper.village.minute % DAY), (date(2026, 10, 31), 1050))
             keeper.found_village(10)                             # two moves must not lose the first
             home = next(a["file"] for f, a in keeper.put_away() if json.loads(f.read_text(encoding="utf-8"))["village"]["seed"] == 4)
             keeper.go_back(home)
             self.assertEqual(keeper.village.seed, 4)
-            self.assertAlmostEqual(keeper.village.minute, minute, delta=5)
+            self.assertAlmostEqual(keeper.village.minute, minute, delta=5 + time.time() - began)      # it catches up, and this may be a slow computer
             self.assertEqual(len(keeper.put_away()), 2)
             with self.assertRaises(ValueError):
                 keeper.go_back("../village.json")
@@ -3259,6 +3259,58 @@ class TheNoticeboard(unittest.TestCase):
             self.assertRegex(everything, rf"function {draws}\(")
             if key != "map":
                 self.assertRegex(known, rf"\b{key}:", key)
+
+
+    def test_it_is_easy_to_find_your_way_about(self):
+        """No heading has nearly everything under it, or hardly anything."""
+        board = (Path(__file__).parent.parent / "slumber" / "web" / "board.js").read_text(encoding="utf-8")
+        parts = re.findall(r'^  \["([^"]+)", \[\n(.*?)^  \]\],$', board[:board.index("const FIRST")], re.M | re.S)
+        self.assertEqual(len(parts), 10)
+        for name, cards in parts:
+            self.assertTrue(5 <= cards.count("() =>") <= 18, name)
+
+
+class TheHandbells(unittest.TestCase):
+    def test_the_tunes(self):
+        for key, (name, _, _) in handbells.TUNES.items():
+            pieces = handbells.pieces(key)
+            for piece in pieces:
+                self.assertTrue(2 <= len(piece) <= 7, name)                      # as many as anybody can remember
+                for note, beats in piece:
+                    self.assertTrue(1 <= note <= 8 and beats > 0, name)
+            self.assertIn(pieces[-1][-1][0], (1, 3, 8), name)                      # they all come home at the end
+        beats = {key: sum(beats for piece in handbells.pieces(key) for _, beats in piece) for key in handbells.TUNES}
+        self.assertEqual({key: beats[key] for key in ("lamb", "twinkle", "joy", "boat", "weasel")}, dict(lamb=32, twinkle=48, joy=32, boat=24, weasel=24))
+
+    def test_teaching_them_everything(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        resident.move_in(v, MovingIn.FORM)
+        before = v.dumps()
+        d = handbells.page(v)
+        self.assertEqual(v.dumps(), before)
+        self.assertEqual((len(d["ringers"]), d["star"], d["still"]), (4, False, 7))
+        self.assertEqual({t["key"] for t in d["tunes"] if t["shut"]}, {"jingle", "world", "nowell"})
+        with self.assertRaises(ValueError):
+            handbells.learn(v, "jingle", 0, 0)
+        for n, key in enumerate(handbells.STAR):
+            got = handbells.learn(v, key, n % 3, n * 2)
+            self.assertTrue(got["new"])
+            self.assertEqual(got["star"], n == 6)
+        self.assertEqual(handbells.tally(v), (7, True))
+        self.assertFalse(handbells.learn(v, "lamb", 0, 0)["new"])
+        again = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual({t["key"]: t["learnt"] for t in handbells.page(again)["tunes"]}["lamb"], 1)      # the best way that you have done it
+        self.assertEqual(sum("“Oranges and Lemons”" in line["text"] for line in v.chronicle), 1)
+        for day, shut in ((date(2027, 12, 1), False), (date(2028, 1, 6), False), (date(2028, 1, 7), True), (date(2027, 11, 30), True)):
+            self.assertEqual(bool(handbells._shut(Village(5, day, warm_up=0), "world")), shut)
+
+    def test_nonsense(self):
+        v = Village(5, date(2027, 6, 5), warm_up=0)
+        for tune, way, slips in (("tune", 0, 0), (None, 0, 0), (["lamb"], 0, 0), ("lamb", 3, 0), ("lamb", True, 0), ("lamb", 0, -1), ("lamb", 0, 1000), ("lamb", 0, 1.5)):
+            with self.assertRaises(ValueError):
+                handbells.learn(v, tune, way, slips)
+        self.assertIsNone(v.handbells)
 
 
 class TheConcert(unittest.TestCase):
@@ -12499,7 +12551,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):
