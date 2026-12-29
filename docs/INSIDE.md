@@ -45,7 +45,6 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/balloon.py` | The balloon: which way the wind’s blowing at each height, where the cross is, and what it was that you came down on. The flying is done in `web/onfoot.js`. |
 | `slumber/camera.py` | The camera club: what there is to photograph, whether it could have been there, and what’s said about it. Working out what’s in a picture is done in `web/camera.js`. |
 | `slumber/bicycle.py` | The bicycle race: works out a lap of the village from the map, picks who you’re up against, and says who won. The riding is in `web/bicycle.js`. |
-| `slumber/hideseek.py` | Hide and seek: who’s playing, where they’ve got to, and your best time. The looking is done in `web/onfoot.js`. |
 | `slumber/onfoot.py` | Where the nine gnomes have got to, what people say when you say hello, and what you notice when you go in at a door. The rooms are in `web/indoors.js`, what you can hear is in `web/footsounds.js`, the dog’s stick is in `web/footstick.js`, the night sky is in `web/footstars.js`, and the things that only happen on some days are in `web/footdays.js`. The walking, and all of the 3D, is in `web/onfoot.js`, which uses WebGL 2 with no libraries |
 | `slumber/papercraft.py` | Who goes with each paper building. All of the folding is in `web/papercraft.js` |
 | `slumber/basic.py` | A whole small programming language, for the other side of the tape |
@@ -63,6 +62,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/clocks.py` | The clockmender’s bench: which cogs touch, how fast everything goes round, and the ten clocks |
 | `slumber/hideseek.py` | Hide and seek, on foot and from above: who’s playing, where they’ve got to, and who’s lost their nerve |
 | `slumber/schoolphoto.py` | The old school photograph: which villagers were at school together, what they remember, and making sure that there’s only one answer |
 | `slumber/owls.py` | Notes in code: what the twelve of them say, how each one is hidden, and whether you’ve read it |

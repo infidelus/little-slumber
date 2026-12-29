@@ -1419,3 +1419,11 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .seekers { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; } .seeker { display: grid; justify-items: center; min-width: 52px; } .seeker canvas { width: 44px; height: 56px; } .seeker.away canvas { filter: brightness(.35) saturate(0); }
 .behind { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #content .behind button { margin: 0; text-align: left; } #content .behind .lookedat { opacity: .6; }
 .seeking #sign { opacity: .22; pointer-events: none; } .seeking #sign * { pointer-events: none; }
+
+/* The clockmender's bench. */
+.clockplate { display: block; width: 100%; height: auto; padding: 0; margin: 8px 0; touch-action: manipulation; } .clockwants p { margin: 0 0 4px; padding-left: 20px; position: relative; } .clockwants i { position: absolute; left: 0; top: .38em; width: 11px; height: 11px; border-radius: 50%; background: #b3261e; border: 1px solid #f7f0dc; } .clockwants i.drive { background: #2f5f8a; }
+.cogbox { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } #content .cogbox .spoken { flex: 0 0 auto; width: 56px; margin: 0; padding: 3px 2px 4px; display: block; position: relative; text-align: center; line-height: 1.1; } .cogbox canvas { display: block; width: 50px; height: 50px; margin: 0 auto; } .cogbox span { position: absolute; right: 4px; top: 3px; font-size: .85em; }
+#content .cogbox .spoken[aria-pressed=true] { background: var(--letter); border-color: var(--brass); color: var(--enamel-deep); } .clocktold p { margin: 0 0 2px; }
+.coglist label { display: grid; grid-template-columns: 1fr 1fr; align-items: center; margin: 0 0 6px; } .coglist select { font: inherit; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; padding: 6px 8px; }
+.cogside { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; } .cogside[hidden] { display: none; } #content .cogside .spoken { margin: 0; padding: 7px 10px; justify-content: center; text-align: center; } #content .cogside .spoken[aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--enamel-deep); }
+#content .cogbox .spoken[aria-pressed=true] b { color: inherit; }

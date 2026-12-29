@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window
+from . import adventure, batting, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -131,6 +131,15 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _clocks(village):
+    book = village.clocks or {}
+    at = book.get("at")
+    if at is None or at in book["done"] or not book["boards"].get(str(at)):
+        return None
+    what = clocks.LEVELS[at]["name"]
+    return f"{what} is in bits on the clockmender’s bench, and some of the cogs are on."
+
+
 def _hideseek(village):
     now = ((village.seek or {}).get("above") or {}).get("now")
     left = len(now["hid"]) - len(now["found"]) if now else 0
@@ -240,6 +249,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "clocks": _clocks,
     "hideseek": _hideseek,
     "schoolphoto": _schoolphoto,
     "owls": _owls,

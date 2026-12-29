@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.70 (29 December 2026)
+
+- **The clockmender’s bench**, under Puzzles. There are ten stopped clocks, and a box of cogs. A cog with twice as many teeth goes
+  round half as fast, and two that touch go opposite ways. That’s all that you need to know, and it gets quite a long way.
+
 ## 1.69 (29 December 2026)
 
 - **Hide and seek, from above**, under Looking for something. You could already play it in the 3D view. Now you can play it on the
