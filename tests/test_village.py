@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3448,6 +3448,81 @@ class TheKaleidoscope(unittest.TestCase):
         self.assertEqual(len(kaleidoscope.page(v)["said"]), 5)
         before = v.dumps()
         self.assertEqual(kaleidoscope.page(v), kaleidoscope.page(Village.from_dict(json.loads(before))))
+        self.assertEqual(v.dumps(), before)
+
+
+class TheAuction(unittest.TestCase):
+    def setUp(self):
+        self.village = Village(8, date(2027, 6, 5), warm_up=0)
+        self.village.run(20)
+
+    def go(self, limit, v=None):
+        """Go to a whole sale, bidding up to whatever the limit says for each of the lots."""
+        v = v or self.village
+        auction.start(v)
+        while not auction.page(v)["now"]["over"]:
+            now = auction.page(v)["now"]
+            self.assertLessEqual(now["price"], 20)
+            thing, said = auction._plan(v.seed, now["go"])[0][now["lot"]]
+            auction.bid(v, now["turn"], "b" if now["price"] + 1 <= min(now["purse"], limit(thing, said)) else "p")
+        return auction.page(v)["now"]
+
+    def test_the_lots_and_the_words(self):
+        script = Path(auction.__file__).with_name("web").joinpath("auction.js").read_text(encoding="utf-8")
+        for key, a, name, sort, good in auction.THINGS:
+            self.assertIn(f"    {key}(c) {{", script)
+            self.assertIn(sort, auction.SORTS)
+            for text, _, truth in auction.SAYS.values():
+                said = text.format(A=f"{a} {name}".capitalize(), x=name)
+                self.assertNotIn("{", said + truth)
+        hints = " ".join(words for _, some in auction.page(self.village)["words"] for words in some)
+        for words in ("enthusiast", "honest", "of some age", "much loved", "in good order", "as you see it", "a mark", "cupboard", "bank"):
+            self.assertIn(words, hints)
+        self.assertEqual(len(auction.SAYS), 9)
+
+    def test_listening_is_worth_it(self):
+        knows, believes = [], []
+        for n in range(25):
+            for how, limit in ((knows, lambda thing, said: auction.worth(thing, said) - 1), (believes, lambda thing, said: auction.THINGS[thing][4] - 1)):
+                moves = ""
+                while auction._sell(8, n, moves)["lot"] < auction.LOTS:
+                    here = auction._sell(8, n, moves)
+                    moves += "b" if here["price"] + 1 <= min(here["purses"][3], limit(*auction._plan(8, n)[0][here["lot"]])) else "p"
+                here = auction._sell(8, n, moves)
+                self.assertTrue(all(purse >= 0 for purse in here["purses"]))
+                self.assertEqual(sum(one["price"] for one in here["sold"] if one["to"] is not None) + sum(here["purses"]), 80)
+                how.append(sum(auction.worth(*auction._plan(8, n)[0][one["lot"]]) - one["price"] for one in here["sold"] if one["to"] == 3))
+        self.assertGreater(min(knows), 0)
+        self.assertGreater(max(knows), auction.STAR)
+        self.assertLess(sum(believes), 25 * 3)
+
+    def test_going_to_a_sale(self):
+        v = self.village
+        now = self.go(lambda thing, said: 0)
+        self.assertEqual((now["purse"], now["profit"], auction.tally(v), auction.page(v)["best"], auction.page(v)["home"]), (20, 0, (1, False), None, []))
+        for n in range(12):
+            now = self.go(lambda thing, said: int(auction.worth(thing, said) * .7))
+            self.assertEqual(now["profit"], sum(s["worth"] - s["price"] for s in now["sold"] if s["yours"]))
+        self.assertEqual(auction.tally(v), (13, True))
+        self.assertGreaterEqual(auction.page(v)["best"], auction.STAR)
+        self.assertLessEqual(len(auction.page(v)["home"]), 12)
+        self.assertEqual(len([e for e in v.chronicle if "from the auction" in e["text"]]), 1)
+
+    def test_nonsense(self):
+        v = self.village
+        with self.assertRaises(ValueError):
+            auction.bid(v, 0, "b")
+        auction.start(v)
+        with self.assertRaises(ValueError):
+            auction.start(v)                                                     # one at a time
+        for turn, how in [(1, "b"), (True, "b"), (None, "b"), ("0", "b"), (0, "bb"), (0, None), (0, ["b"]), (0, "")]:
+            with self.assertRaises(ValueError):
+                auction.bid(v, turn, how)
+        auction.bid(v, 0, "b")
+        with self.assertRaises(ValueError):
+            auction.bid(v, 0, "b")                                               # pressing it twice
+        before = v.dumps()
+        self.assertEqual(auction.page(v), auction.page(Village.from_dict(json.loads(before))))
         self.assertEqual(v.dumps(), before)
 
 
@@ -14788,7 +14863,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/program", "/api/keepsafe", "/api/kaleidoscope", "/api/ghostwalk", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/program", "/api/keepsafe", "/api/auction", "/api/kaleidoscope", "/api/ghostwalk", "/api/bingo", "/api/aeroplane", "/api/foldedpaper", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_a_copy_of_the_village(self):

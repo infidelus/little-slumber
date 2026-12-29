@@ -1478,3 +1478,10 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* The kaleidoscope. */
 .scope { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; margin: 8px 0 12px; cursor: grab; touch-action: none; } .scope:active { cursor: grabbing; } #content .scoperow .action { flex: 1 1 auto; } .scopesaid { margin: 8px 0; } #content .scopesaid p { margin: 0 0 5px; opacity: .85; }
 .scopebits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; } #content .scopebits button { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 8px; border: 2px solid transparent; border-radius: 4px; background: var(--enamel-light); color: inherit; font: inherit; text-align: left; line-height: 1.2; cursor: pointer; } .scopebits canvas { flex: none; width: 52px; height: 52px; background: #f5ecd3; border-radius: 50%; } #content .scopebits [aria-pressed="true"] { border-color: var(--brass); }
+
+/* The auction. */
+.salesaid { font: 23px/1.25 Fell, Georgia, serif; } #content .salesaid { margin: 2px 0 6px; } .saleat { min-height: 1.4em; } #content .salehands .action { flex: 1 1 0; }
+.salelast { display: flex; gap: 10px; align-items: center; margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--brass); background: var(--enamel-light); } #content .salelast p { margin: 0; } .salelast small { opacity: .8; }
+.salelast canvas, .saleend canvas { flex: none; width: 60px; height: 60px; background: #f5ecd3; border-radius: 4px; }
+#content .salefolk, #content .saleend, #content .salewords { list-style: none; margin: 6px 0 12px; padding: 0; } .salefolk li, .salewords li { margin: 0 0 5px; }
+.saleend li { display: flex; gap: 10px; align-items: center; margin: 0 0 7px; opacity: .72; } .saleend .ours { opacity: 1; } .saleend .ours b { color: var(--brass); }

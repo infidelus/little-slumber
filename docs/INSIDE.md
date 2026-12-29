@@ -64,6 +64,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/auction.py` | The auction: the lots, what the auctioneer’s words really mean, and how high everybody will go |
 | `slumber/kaleidoscope.py` | The kaleidoscope: what there is to put in it, and what people think they saw. The mirrors are in `web/kaleidoscope.js` |
 | `slumber/ghostwalk.py` | The ghost walk: who comes, the stories, and working out the best that anybody could have done |
 | `slumber/bingo.py` | Bingo at the hall: the tickets, what’s called, and what’s shouted back |

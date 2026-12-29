@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.81 (29 December 2026)
+
+- **The auction**, under In the pub, or against somebody. Eight lots, twenty pounds, two of your neighbours, and a dealer who knows what
+  everything’s worth.
+
 ## 1.80 (29 December 2026)
 
 - **The kaleidoscope**, under Making things. Choose what goes in it, turn it round, and save the patterns that you like. There’s nothing
