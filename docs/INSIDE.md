@@ -63,6 +63,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/schoolphoto.py` | The old school photograph: which villagers were at school together, what they remember, and making sure that there’s only one answer |
 | `slumber/owls.py` | Notes in code: what the twelve of them say, how each one is hidden, and whether you’ve read it |
 | `slumber/birdtable.py` | The bird table: what each bird eats, where, and in which months, and who comes this time |
 | `slumber/benches.py` | A bench of your own: where it can go, who sits on it, and what happens when two people do |

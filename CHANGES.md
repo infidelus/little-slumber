@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.68 (29 December 2026)
+
+- **The old school photograph**, under Puzzles. There’s a box of them, and nobody wrote the names on. The children are people who
+  live here now, and between them they remember just enough for you to work out who’s who. Then you can see how they turned out.
+
 ## 1.67 (29 December 2026)
 
 - **Notes in code**, under Puzzles. Somebody’s been leaving them about the village, and there are twelve to work out. They start

@@ -34,7 +34,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3269,6 +3269,103 @@ class TheNoticeboard(unittest.TestCase):
         self.assertEqual(len(parts), 10)
         for name, cards in parts:
             self.assertTrue(5 <= cards.count("() =>") <= 18, name)
+
+
+class TheOldSchoolPhotograph(unittest.TestCase):
+    def village(self, seed=8):
+        v = Village(seed, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        return v
+
+    def answer(self, photo):
+        order = schoolphoto._people(photo)
+        return {str(spot): order.index(spot) for spot in range(len(order))}
+
+    def test_there_is_only_ever_one_answer(self):
+        for seed in (8, 1, 99):
+            v = self.village(seed)
+            for many in range(8):
+                dice = random.Random(f"{seed} {many}")
+                n = dice.choice((6, 8, 10))
+                facts = schoolphoto._enough(dice, n, many == 0, set(range(n - 2)))
+                self.assertTrue(all(schoolphoto._holds(fact, {i: i for i in range(n)}, n) for fact in facts))
+                self.assertEqual(schoolphoto.ways(facts, n), 1)
+                for fact in facts:                 # and nothing is said that didn't need to be
+                    self.assertGreater(schoolphoto.ways([f for f in facts if f is not fact], n), 1)
+            schoolphoto.start(v)
+            kids = v.schoolphoto["now"]["kids"]
+            self.assertEqual(len({k["first"] for k in kids}), len({k["thing"] for k in kids}))
+            for k in kids:
+                self.assertTrue(schoolphoto.SMALL <= k["age"] <= schoolphoto.BIG)
+                if k["id"]:
+                    self.assertEqual(v.schoolphoto["now"]["year"] - int(v.people[k["id"]].born[:4]), k["age"])
+            self.assertTrue(all(one["id"] in v.people for one in v.schoolphoto["now"]["said"]))
+
+    def test_counting_agrees_with_trying_everything(self):
+        dice = random.Random(4)
+        everything = schoolphoto._everything(6)
+        self.assertEqual({fact[0] for fact in everything}, {"row", "end", "has", "by", "behindthat", "beforethat", "behind", "left", "next", "rows", "apart", "between"})
+        for _ in range(12):
+            facts = dice.sample(everything, 4)
+            slowly = sum(all(schoolphoto._holds(f, dict(enumerate(at)), 6) for f in facts) for at in itertools.permutations(range(6)))
+            self.assertEqual(schoolphoto.ways(facts, 6, most=999), slowly)
+
+    def test_putting_the_names_to_them(self):
+        v = self.village()
+        before = v.dumps()
+        self.assertEqual((schoolphoto.page(v)["now"], schoolphoto.page(v)["done"], v.dumps()), (None, [], before))
+        for many in range(5):
+            schoolphoto.start(v)
+            with self.assertRaises(ValueError):
+                schoolphoto.start(v)
+            v = Village.from_dict(json.loads(v.dumps()))
+            photo = v.schoolphoto["now"]
+            right = self.answer(photo)
+            self.assertEqual(len(right), (6, 8, 8, 10, 10)[many])
+            self.assertEqual([one["name"] for one in schoolphoto.page(v)["now"]["people"]], sorted(k["name"] for k in photo["kids"]))
+            with self.assertRaisesRegex(ValueError, "with no name on"):
+                schoolphoto.check(v, {k: w for k, w in right.items() if k != "0"})
+            with self.assertRaisesRegex(ValueError, "Two of them have got the wrong name"):
+                schoolphoto.check(v, dict(right, **{"0": right["1"], "1": right["0"]}))
+            self.assertEqual(schoolphoto.tally(v), (many, many >= 4))
+            schoolphoto.check(v, right)
+            self.assertIn(f"from {photo['year']}", v.chronicle[-1]["text"])
+            self.assertEqual([k["first"] for k in schoolphoto.page(v)["done"][0]["kids"]], [k["first"] for k in photo["kids"]])
+            with self.assertRaises(ValueError):
+                schoolphoto.check(v, right)
+        self.assertEqual(schoolphoto.tally(v), (5, True))
+        for k in v.schoolphoto["done"][0]["kids"]:
+            if k["id"]:
+                v.people[k["id"]].alive = False
+        self.assertTrue(all(k["today"].endswith(".") for k in schoolphoto.page(v)["done"][0]["kids"]))
+
+    def test_asking_until_it_is_done(self):
+        v = self.village()
+        schoolphoto.start(v)
+        right = self.answer(v.schoolphoto["now"])
+        schoolphoto.keep(v, {"0": right["1"]})
+        for _ in range(12):
+            try:
+                self.assertIn("You took it round", schoolphoto.ask(v))
+            except ValueError:
+                break
+        self.assertEqual(v.schoolphoto["now"]["names"], right)
+
+    def test_nonsense(self):
+        v = self.village()
+        for go in (lambda: schoolphoto.ask(v), lambda: schoolphoto.keep(v, {}), lambda: schoolphoto.check(v, {})):
+            with self.assertRaises(ValueError):
+                go()
+        self.assertIsNone(v.schoolphoto)
+        schoolphoto.start(v)
+        for names in (None, [], {"0": "1"}, {"0": True}, {"0": 6}, {"0": -1}, {"6": 0}, {0: 0}, {"0": 1, "1": 1}, {"00": 1}):
+            with self.assertRaises(ValueError):
+                schoolphoto.keep(v, names)
+        for p in v.people.values():
+            p.alive = False
+        v.schoolphoto = None
+        with self.assertRaises(ValueError):
+            schoolphoto.start(v)
 
 
 class NotesInCode(unittest.TestCase):
@@ -13768,7 +13865,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

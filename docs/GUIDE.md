@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Name the children in the old school photograph.** There’s a box of them, and most of the children still live here. Each of them
+  remembers something about where they were stood. When you’ve got all of the names, it goes up in the hall, and you can see what’s
+  become of everybody.
 - **Read the notes in code.** There are twelve, hidden in twelve places, and no two are done the same way. Each one tells you a bit more
   about who’s been leaving them. If you’re stuck, you can ask. Underneath there’s a place to write one of your own, and send it to
   somebody real.

@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, ancestors, barndance, locks, sampler, swaps, window
+from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -131,6 +131,14 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _schoolphoto(village):
+    photo = (village.schoolphoto or {}).get("now")
+    if not photo or photo["done"]:
+        return None
+    left = len(photo["kids"]) - len(photo["names"])
+    return f"There’s a school photograph from {photo['year']}, and {'you’ve still to say whether that’s everybody' if not left else 'nobody’s written the names on yet'}."
+
+
 def _owls(village):
     book = village.owls or {}
     n = len(book.get("read", []))
@@ -226,6 +234,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "schoolphoto": _schoolphoto,
     "owls": _owls,
     "marbles": _marbles,
     "library": _library,
