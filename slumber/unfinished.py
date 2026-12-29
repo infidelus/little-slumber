@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, ancestors, barndance, locks, sampler, swaps, window
+from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, library, ancestors, barndance, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -131,6 +131,12 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _library(village):
+    book = village.library or {}
+    halfway = [key for key, mine in book.get("open", {}).items() if mine["page"] and key not in book["finished"]]
+    return f"You’re partway through “{library.BOOKS[halfway[-1]]['title']}”, and it’s lying open on its face." if halfway else None
+
+
 def _ancestors(village):
     book = village.ancestors
     if not book or book["at"] is None or not any(book["put"]) or book["at"] in book["done"]:
@@ -204,6 +210,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "library": _library,
     "ancestors": _ancestors,
     "roast": _roast,
     "locks": _locks,

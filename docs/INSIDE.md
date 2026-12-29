@@ -63,6 +63,8 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/library.py` | The library van: what you’ve read, who has written in the margins, and what people think of what you lend them |
+| `slumber/bookshelf.py` | The twelve books themselves, and all of the notes in them |
 | `slumber/ancestors.py` | The long-lost cousin: grows a family tree, and finds just enough papers for there to be only one way of filling it in |
 | `slumber/roast.py` | Sunday dinner: what cooks where and for how long, everything that can go wrong, and every way of getting it right |
 | `slumber/poster.py` | The travel poster: what there is to choose from, what people say, and who comes |

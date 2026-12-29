@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.63 (29 December 2026)
+
+- **The library van**, under Things to read, or overhear. It has twelve short books on it, and you can read all of them. People in the
+  village have written in the margins, and argued. Lend a book to somebody when you’ve finished, and hear what they thought of it.
+
 ## 1.62 (29 December 2026)
 
 - **The long-lost cousin**, under Puzzles. Twelve people have written from a long way off, to ask who their family were. Fill in the family

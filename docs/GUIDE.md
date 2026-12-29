@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Read a library book.** The van calls on Wednesdays, and leaves twelve short books behind it. They can all be read from cover to
+  cover, except for the murder, which has lost its last page. People from the village have written in the margins. When you’ve
+  finished one, lend it to somebody, and they’ll tell you what they thought. It helps to know what they’re like.
 - **Find a long-lost cousin.** Twelve people have written from all over the world, because they think that their family came from your
   village. Work out who everybody was from a box of old papers, and fill in the family tree. When it’s right, somebody who lives
   here finds that they have a third cousin in Winnipeg. The trees are different in every village.
