@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.67 (29 December 2026)
+
+- **Notes in code**, under Puzzles. Somebody’s been leaving them about the village, and there are twelve to work out. They start
+  off easy, and you can always ask for help. There’s a place to write your own as well, for sending to somebody real.
+
 ## 1.66 (29 December 2026)
 
 - **The bird table**, under Looking for something. Choose what goes out, sit still, and see who comes. There are twenty-two real

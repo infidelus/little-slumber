@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Read the notes in code.** There are twelve, hidden in twelve places, and no two are done the same way. Each one tells you a bit more
+  about who’s been leaving them. If you’re stuck, you can ask. Underneath there’s a place to write one of your own, and send it to
+  somebody real.
 - **Fill the bird table.** It’s outside the classroom window. Choose what goes in the feeder, on the table and on the grass, then sit still.
   There are twenty-two birds to meet, and they come for the food that they’d really eat, at the time of year when they’d really be here.
   The birds wait while you look them up. The squirrel doesn’t.

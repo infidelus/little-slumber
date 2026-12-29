@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -76,6 +76,7 @@ def entries(v):
         ("maze", *_said(maze.tally(v)[0], f"Got to the middle of the hedge maze {_many(maze.tally(v)[0], 'time')}", maze.tally(v)[1]), "for finding the middle, and everything that was lost in there", "Hedge, from a sleeve"),
         ("swaps", *_said(swaps.tally(v)[0], f"Swapped {_many(swaps.tally(v)[0], 'button')} for something much bigger", swaps.tally(v)[1]), "for getting there in the fewest swaps, without anybody saying no", "A button, which was where it started"),
         ("pottery", *_said(pottery.tally(v)[0], f"Made {_many(pottery.tally(v)[0], 'pot')}", pottery.tally(v)[1]), "for making one of everything that a pot can be", "Clay, which will come out in the wash"),
+        ("owls", *_said(owls.tally(v)[0], f"Read {_many(owls.tally(v)[0], 'note')} that {'was' if owls.tally(v)[0] == 1 else 'were'} in code", owls.tally(v)[1]), "for all twelve of them", "A drawing of an owl. It winks"),
         ("birdtable", *_said(birdtable.tally(v)[0], f"Met {_many(birdtable.tally(v)[0], 'bird')} at the school’s bird table", birdtable.tally(v)[1]), "for every bird in the book", "A feather, and nobody can agree whose"),
         ("benches", *_said(len(v.benches or []), f"Put up {_many(len(v.benches or []), 'bench', 'benches')}, and {_many(benches.tally(v)[0], 'person has', 'people have')} sat down", benches.tally(v)[1]), "for a hundred sit-downs on your own benches", "A small brass plaque"),
         ("marbles", *_said(marbles.tally(v)[0], f"Got the marbles into the right jars {_many(marbles.tally(v)[0], 'time')}", marbles.tally(v)[1]), "for doing all fifteen of the marble runs", "Somebody’s best marble"),
