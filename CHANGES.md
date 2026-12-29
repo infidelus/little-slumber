@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.60 (29 December 2026)
+
+- **The travel poster**, under Making things. Design one like the old railway posters, with your village’s name on it: eight views, six
+  sorts of light, and a cat, a marrow or some ducks at the front. It goes up at the bus stop, and people start to come.
+- You can save it as a picture that’s big enough to print, or to send to somebody.
+
 ## 1.59 (29 December 2026)
 
 - **You can choose who dances with whom** at the barn dance, and something comes of it. People who’ve danced together get on better

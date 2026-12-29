@@ -1355,3 +1355,10 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .figurecalls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .figurecalls .action { margin: 0; text-align: left; line-height: 1.2; }
 @media (max-width: 900px) { .bench.dancefloor:not(.room, .print) { position: sticky; top: 0; scroll-margin-top: 24px; z-index: 2; max-height: 40vh; margin-block: 0 8px; box-shadow: 0 4px 10px #0007; } }
 .couple { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } .couple select { min-width: 0; width: 100%; font: inherit; color: var(--letter); background: var(--enamel-deep); border: 2px solid; border-radius: 5px; padding: 6px 8px; } .couple p { grid-column: 1 / -1; margin: 0; }
+
+/* The travel poster. */
+.easel { position: sticky; top: -22px; z-index: 2; margin: 0 -10px; padding: 12px 10px; background: var(--enamel); }
+.bench.travelposter { position: static; display: block; width: auto; max-width: 100%; height: 50vh; margin: 0 auto; border-radius: 2px; box-shadow: 0 0 0 4px #fffaf0, 0 4px 12px #0008; }
+.posterdesk .answer, .posterdesk button, .posterdesk input, .posterdesk select { scroll-margin-top: calc(50vh + 40px); }
+@media (max-width: 900px) { .bench.travelposter:not(.room, .print) { height: 31vh; } .posterdesk .answer, .posterdesk button, .posterdesk input, .posterdesk select { scroll-margin-top: calc(31vh + 40px); } }
+.oldsigns canvas[height="300"] { border-radius: 2px; }
