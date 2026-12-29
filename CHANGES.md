@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.58 (29 December 2026)
+
+- **The barn dance**, under Making things. The caller has lost the second page, so you have to call the rest of it, and get eight people
+  back to their own spots with the right partner. Each figure has its own two bars of a jig. When it’s finished, the band will play
+  the whole dance right through, and it will be a different tune each time.
+- You can also make up a dance of your own.
+
 ## 1.57 (29 December 2026)
 
 - **The locks**, under Lending a hand. There are three of them on the old canal, with narrowboats going both ways and only so much

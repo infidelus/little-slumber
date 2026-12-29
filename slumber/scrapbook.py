@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -76,6 +76,7 @@ def entries(v):
         ("maze", *_said(maze.tally(v)[0], f"Got to the middle of the hedge maze {_many(maze.tally(v)[0], 'time')}", maze.tally(v)[1]), "for finding the middle, and everything that was lost in there", "Hedge, from a sleeve"),
         ("swaps", *_said(swaps.tally(v)[0], f"Swapped {_many(swaps.tally(v)[0], 'button')} for something much bigger", swaps.tally(v)[1]), "for getting there in the fewest swaps, without anybody saying no", "A button, which was where it started"),
         ("pottery", *_said(pottery.tally(v)[0], f"Made {_many(pottery.tally(v)[0], 'pot')}", pottery.tally(v)[1]), "for making one of everything that a pot can be", "Clay, which will come out in the wash"),
+        ("barndance", *_said(barndance.tally(v)[0], f"Called {_many(barndance.tally(v)[0], 'barn dance')} in as few calls as anybody could", barndance.tally(v)[1]), "for all ten of them", "The second page"),
         ("locks", *_said(locks.tally(v)[0], f"Worked {_many(locks.tally(v)[0], 'flight')} at the locks with as little water as anybody could", locks.tally(v)[1]), "for all ten of them", "A windlass"),
         ("sampler", *_said(sampler.tally(v)[0], f"Done {_many(sampler.tally(v)[0], 'picture')} in cross-stitch", sampler.tally(v)[1]), "for all sixteen of them", "A heart, on a small piece of cloth"),
         ("problems", *_said(problems.tally(v)[0], f"Told {_many(problems.tally(v)[0], 'person', 'people')} what to do", problems.tally(v)[1]), "for ten people who are better off", "A letter, with a biscuit in it"),
