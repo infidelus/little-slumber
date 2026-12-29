@@ -3328,6 +3328,73 @@ class TheBarnDance(unittest.TestCase):
         barndance.undo(v)
         self.assertEqual(barndance.current(v)[1], barndance._first_page(9))
 
+    def test_who_dances_with_whom(self):
+        v = self.village()
+        people = barndance._able(v)
+        for n in range(8):
+            barndance.stand(v, n, people[n].id)
+        self.assertEqual([p.id for p in barndance.dancers(v, 0)], [p.id for p in people[:8]])
+        barndance.stand(v, 0, people[7].id)                                        # they change over
+        self.assertEqual([barndance.dancers(v, 0)[n].id for n in (0, 7)], [people[7].id, people[0].id])
+        barndance.stand(v, 0, people[9].id)
+        self.assertEqual(len({p.id for p in barndance.dancers(v, 0)}), 8)
+        people[9].alive = False                                                   # somebody else takes their place
+        self.assertEqual(len({p.id for p in barndance.dancers(v, 0) if p.alive}), 8)
+        self.assertEqual(barndance.dancers(v, 0)[1].id, people[1].id)
+        for place, who in ((8, people[1].id), (-1, people[1].id), (True, people[1].id), ("0", people[1].id), (0, "p999999"), (0, None), (0, 3), (0, people[9].id)):
+            with self.assertRaises(ValueError):
+                barndance.stand(v, place, who)
+        barndance.anybody(v)
+        self.assertEqual(v.barndance["who"], [])
+
+    def test_dancing_ends_a_feud_in_the_end(self):
+        v = self.village()
+        a, b = next((p, q) for p in barndance._able(v) for q in barndance._able(v) if p is not q and not v.related(p, q) and p.partner != q.id)
+        key = "|".join(sorted((a.id, b.id)))
+        a.relations[b.id] = b.relations[a.id] = -55
+        v.bonds[key] = dict(kind="feud", since=v.minute, cause="a ladder")
+        barndance.stand(v, 0, a.id)
+        barndance.stand(v, 1, b.id)
+        self.assertIn("because of a ladder", barndance.page(v)["pairs"][0]["how"])
+        self.assertIn([key.split("|")[0], key.split("|")[1]], [f[:2] for f in barndance.page(v)["feuds"]])
+        evenings = 0
+        while key in v.bonds and evenings < 9:
+            for _ in range(2):                                                    # the second one doesn't count
+                barndance.choose(v, 0)
+                self.assertTrue(barndance.call(v, barndance.ask(v)["figure"])["done"])
+            evenings += 1
+            self.assertEqual(a.relations[b.id], -55 + 24 * evenings)
+            self.assertEqual(len(v.barndance["after"]["lines"]), 4)
+            v.minute += barndance.REST * 1440
+        self.assertEqual(evenings, 2)
+        self.assertTrue(any(line["kind"] == "friendship" and a.name in line["text"] and b.name in line["text"] for line in v.chronicle))
+
+    def test_dancing_makes_friends_but_not_if_it_is_called_badly(self):
+        for well, kind in ((True, "friends"), (False, "")):
+            v = self.village()
+            a, b = next((p, q) for p in barndance._able(v) for q in barndance._able(v) if p is not q and not v.related(p, q) and p.partner != q.id and not barndance._bond(v, p, q))
+            a.relations[b.id] = b.relations[a.id] = 52
+            barndance.stand(v, 0, a.id)
+            barndance.stand(v, 1, b.id)
+            barndance.choose(v, 0)
+            if not well:
+                barndance.call(v, "corner")
+                barndance.call(v, "corner")
+            barndance.call(v, barndance.ask(v)["figure"])
+            self.assertEqual((barndance._bond(v, a, b) or dict(kind=""))["kind"], kind)
+            self.assertEqual(barndance.page(Village.from_dict(json.loads(v.dumps()))), barndance.page(v))
+
+    def test_a_book_from_before_there_was_a_choice(self):
+        v = self.village()
+        v.barndance = dict(at=0, calls=[], best={}, told=-99)
+        self.assertIsNone(barndance.page(v)["after"])
+        self.assertTrue(barndance.call(v, barndance.ask(v)["figure"])["done"])
+
+    def test_every_line_can_be_filled_in(self):
+        for lines in (barndance.MADE_UP, barndance.THAWING, barndance.FRIENDS, barndance.WARMER, barndance.ALREADY, barndance.SWEET, barndance.FAMILY, barndance.BROOM):
+            for line in lines:
+                self.assertNotRegex(line.format(a="A", b="B", dance="C"), "[{}]")
+
     def test_one_of_your_own(self):
         v = self.village()
         barndance.choose(v, barndance.OWN)

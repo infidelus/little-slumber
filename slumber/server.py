@@ -1912,7 +1912,7 @@ def in_the_barn(keeper, query):
 def take_your_partners(keeper, body):
     v = keeper.village
     try:
-        return dict(ok=True, **{"choose": lambda: barndance.choose(v, body.get("n")), "call": lambda: barndance.call(v, body.get("figure")), "undo": lambda: barndance.undo(v), "ask": lambda: barndance.ask(v)}[body["do"]]())
+        return dict(ok=True, **{"choose": lambda: barndance.choose(v, body.get("n")), "call": lambda: barndance.call(v, body.get("figure")), "stand": lambda: barndance.stand(v, body.get("place"), body.get("who")), "anybody": lambda: barndance.anybody(v), "undo": lambda: barndance.undo(v), "ask": lambda: barndance.ask(v)}[body["do"]]())
     except ValueError as problem:
         said = str(problem)
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")

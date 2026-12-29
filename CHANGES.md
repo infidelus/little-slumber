@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.59 (29 December 2026)
+
+- **You can choose who dances with whom** at the barn dance, and something comes of it. People who’ve danced together get on better
+  afterwards. Two people who aren’t speaking may need more than one dance. It does more good if you call it well.
+- On a phone, the pictures of the barn and the locks no longer cover up whatever you’ve scrolled down to read.
+
 ## 1.58 (29 December 2026)
 
 - **The barn dance**, under Making things. The caller has lost the second page, so you have to call the rest of it, and get eight people

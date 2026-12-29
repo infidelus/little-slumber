@@ -171,7 +171,7 @@ const MOODS = [
   ["Somebody to play", "Most of them are in the pub, and one or two of them can’t count.", ["bowls", "snowballs", "fences", "bicycle", "onfoot", "foxgeese", "golf", "skittles", "morris", "guessing", "dominoes", "crib", "hapenny", "darts"]],
   ["Making something", "It stays made.", ["sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
   ["Other people’s business", "It is only taking an interest.", ["problems", "dresser", "flags", "diaries", "listening", "company", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
-  ["Something to listen to", "You will want the sound on.", ["handbells", "wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
+  ["Something to listen to", "You will want the sound on.", ["barndance", "handbells", "wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
   ["Hardly anything at all", "Sit down. It will all go on without you.", ["detector", "onfoot", "pottery", "training", "patience", "spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
 ];
 /* And one more, which is only for whatever there is still a star for. */

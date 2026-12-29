@@ -133,6 +133,7 @@ There are [pictures](PICTURES.md) as well.
 - **Call a barn dance.** The caller has got everybody through the first page, and has lost the second. Call the figures until all eight
   people are back on their own spots, with the person that they came with. Each figure has its own piece of the tune, so when you’ve
   done it, the band can play the whole dance right through. You can make up one of your own as well.
+  You can also choose who dances with whom, and it matters. Two people who aren’t speaking may be speaking by the end of it.
 - **Work the locks.** The old canal goes past just beyond the edge of the map, with three locks on it. Fill them and empty them, and
   get all the boats through with as little water from the top as you can. There are ten to do. The first has one boat, and the last is
   a bank holiday. You can take back as much as you like, and there’s always somebody to ask.

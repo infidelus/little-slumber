@@ -79,7 +79,7 @@ def how_far():
 
 
 def _book(village):
-    return village.barndance or dict(at=None, calls=[], best={}, told=-99)
+    return dict(dict(at=None, calls=[], best={}, told=-99, who=[], after=None), **(village.barndance or {}))
 
 
 def tally(village):
@@ -88,11 +88,107 @@ def tally(village):
     return good, good == len(DANCES)
 
 
+def _able(village):
+    return [p for p in village.living() if village.is_adult(p) and not p.you and not p.guest and not p.visiting]
+
+
 def dancers(village, number):
     """Eight of them, and they stay the same unless somebody goes away. If there aren't enough, there are brooms."""
-    people = [p for p in village.living() if village.is_adult(p) and not p.you and not p.guest and not p.visiting]
-    people.sort(key=lambda p: random.Random(f"barn dance {village.seed} {number} {p.id}").random())
-    return people[:8] + [None] * (8 - len(people[:8]))
+    people = _able(village)
+    asked = [next((p for p in people if p.id == i), None) for i in _book(village)["who"]] or [None] * 8
+    spare = [p for p in people if p not in asked]
+    spare.sort(key=lambda p: random.Random(f"barn dance {village.seed} {number} {p.id}").random())
+    return [p or (spare.pop(0) if spare else None) for p in asked]
+
+
+# -- who stands with whom ------------------------------------------------------------------
+REST = 3                                    # days before anybody's feet have recovered enough for it to count again
+MADE_UP = ["{a} and {b} had to hold hands for the whole of “{dance}”, and you can’t do that and not speak. They walked home together.", "{a} and {b} are speaking again. It was somewhere in the middle of “{dance}”, and neither of them will say who laughed first."]
+THAWING = ["{a} and {b} danced the whole thing without a word. But they did it in time.", "{a} trod on {b}, and said sorry. It’s the first thing that they’ve said to each other for a long while.", "{a} and {b} looked at the ceiling, mostly. At the end, one of them nodded."]
+FRIENDS = ["{a} and {b} sat out the next one together, and were still there when the chairs were put away. They’re friends now.", "{a} and {b} have found out that they laugh at the same things. That’s how it starts, and it has."]
+WARMER = ["{a} and {b} got on better than either of them had expected.", "{a} and {b} had a very nice time, and one of them has said so.", "{a} went wrong, and {b} went wrong as well, to keep them company.", "{a} and {b} talked all the way through, and missed two of the turns."]
+ALREADY = ["{a} and {b} are friends, and they danced like it. They had to be asked to stop.", "{a} and {b} have done this before. They hardly looked at their feet."]
+SWEET = ["{a} and {b} weren’t listening to you at all.", "{a} and {b} finished a bar behind everybody else, and didn’t notice."]
+FAMILY = ["{a} and {b} are family, so they argued about it the whole way round, and had a lovely time."]
+BROOM = ["{a} danced with a broom, and says that they’ve had worse."]
+
+
+def _bond(village, a, b):
+    return village.bonds.get("|".join(sorted((a.id, b.id))))
+
+
+def between(village, a, b):
+    """How things are with two people, in a few words."""
+    if not a or not b:
+        return "One of them is a broom."
+    bond = _bond(village, a, b)
+    if a.partner == b.id:
+        return "They live together."
+    if village.related(a, b):
+        return "They’re family."
+    if bond:
+        return {"feud": f"They aren’t speaking, because of {bond.get('cause') or 'something'}.", "friends": "They’re friends.", "courting": "They’re courting.", "engaged": "They’re engaged."}[bond["kind"]]
+    warmth = (a.relations.get(b.id, 0) + b.relations.get(a.id, 0)) / 2
+    return "They get on well." if warmth > 35 else "They get on." if warmth > 12 else "They’re polite to each other." if warmth > -12 else "They don’t much like each other."
+
+
+def stand(village, place, who):
+    """Put somebody on one of the eight spots. If they're dancing already, then the two of them change over."""
+    if type(place) is not int or not 0 <= place < 8 or type(who) is not str or who not in [p.id for p in _able(village)]:
+        raise ValueError("they can’t come")
+    book = _book(village)
+    now = [p.id if p else "" for p in dancers(village, book["at"] or 0)]
+    if who in now:
+        now[now.index(who)] = now[place]
+    now[place] = who
+    village.barndance = dict(book, who=now)
+    return dict(said="")
+
+
+def anybody(village):
+    village.barndance = dict(_book(village), who=[])
+    return dict(said="Whoever turns up will do.")
+
+
+def _afterwards(village, number, well):
+    """What an evening of holding hands has done for the four couples, as [[what happened, their ids]]. If it was called badly, it does half as much good."""
+    who, dice, out = dancers(village, number), random.Random(f"after the dance {village.seed} {village.minute // DAY}"), []
+    used = []
+    for a, b in zip(who[::2], who[1::2]):
+        if not a and not b:
+            continue
+        if not a or not b:
+            out.append([dice.choice(BROOM).format(a=(a or b).name), [(a or b).id]])
+            continue
+        bond, key = _bond(village, a, b), "|".join(sorted((a.id, b.id)))
+        feud = bool(bond) and bond["kind"] == "feud"
+        for one, two in ((a, b), (b, a)):
+            now = one.relations.get(two.id, 0)
+            one.relations[two.id] = max(now, min(90, now + (24 if feud else 14) / (1 if well else 2)))
+            one.mood += 6 if well else 3
+        warmth = (a.relations[b.id] + b.relations[a.id]) / 2
+        kin = village.related(a, b)
+        if a.partner == b.id or bond and bond["kind"] in ("courting", "engaged"):
+            lines = SWEET
+        elif feud:
+            lines = MADE_UP if warmth > -12 else THAWING
+        elif kin:
+            lines = FAMILY
+        elif bond:
+            lines = ALREADY
+        else:
+            lines = FRIENDS if warmth > 62 else WARMER
+        if lines is MADE_UP:
+            del village.bonds[key]
+        elif lines is FRIENDS:
+            village.bonds[key] = dict(kind="friends", since=village.minute, cause="a barn dance")
+        line = dice.choice([one for one in lines if one not in used] or lines)              # so that they don't all say the same
+        used.append(line)
+        text = line.format(a=a.name, b=b.name, dance=DANCES[number][0])
+        out.append([text, [a.id, b.id]])
+        if lines in (MADE_UP, FRIENDS):
+            village.tell(text, "friendship", 5 if lines is MADE_UP else 4, [a, b])
+    return out
 
 
 def _first_page(number):
@@ -130,7 +226,7 @@ def call(village, figure):
     number, spots = game
     if finished(number, spots):
         raise ValueError("they’ve finished, and they’d like to sit down")
-    book = village.barndance
+    book = _book(village)
     if len(book["calls"]) >= (LONGEST if number == OWN else MOST_CALLS):
         raise ValueError("that’s as long as a dance can be, before somebody has to go home" if number == OWN else "the band’s run out of tune. You could take some of it back, or start again")
     book = village.barndance = dict(book, calls=book["calls"] + [figure])
@@ -143,6 +239,8 @@ def call(village, figure):
     book["best"] = dict(book["best"], **{str(number): took if before is None else min(took, before)})
     everything, dice = tally(village)[1] and not had_all, random.Random(f"barn dance {village.seed} {number} {day}")
     said = dice.choice(DONE) + (" Nobody could do it in fewer." if took == least else f" It took {took} calls, and it can be done in {least}.")
+    if not book["after"] or day - book["after"]["day"] >= REST:
+        book["after"] = dict(day=day, dance=number, lines=_afterwards(village, number, took == least))
     if everything:
         said += " That’s all ten dances, and there’s a gold star for it."
     if everything or before is None and day - book["told"] >= 3:
@@ -197,7 +295,12 @@ def ask(village):
 
 def page(village):
     book, game = _book(village), current(village)
-    out = dict(figures=[dict(key=key, name=name, what=what, to=to) for key, (name, what, to) in FIGURES.items()], star=tally(village)[1], own=OWN,
+    who, day = dancers(village, book["at"] or 0), village.minute // DAY
+    feuds = [[village.people[i] for i in key.split("|")] for key, bond in village.bonds.items() if bond["kind"] == "feud"]
+    able = _able(village)
+    out = dict(pairs=[dict(who=[p.id if p else "" for p in who[n:n + 2]], how=between(village, *who[n:n + 2])) for n in (0, 2, 4, 6)], able=sorted([[p.id, p.name] for p in able], key=lambda p: p[1]), asked=bool(book["who"]),
+               feuds=[[a.id, b.id, a.first, b.first] for a, b in feuds if a in able and b in able][:4], after=dict(name=DANCES[book["after"]["dance"]][0], ago=day - book["after"]["day"], rest=max(0, book["after"]["day"] + REST - day), lines=book["after"]["lines"]) if book["after"] else None,
+               figures=[dict(key=key, name=name, what=what, to=to) for key, (name, what, to) in FIGURES.items()], star=tally(village)[1], own=OWN,
                dances=[dict(name=name, least=least, best=book["best"].get(str(n))) for n, (name, _, least) in enumerate(DANCES)], game=None)
     if game:
         number, spots = game
