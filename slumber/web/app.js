@@ -21,7 +21,10 @@ async function post(path, body) {
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) k in node ? node[k] = v : node.setAttribute(k, v);
-  node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined));
+  const all = children.flat(Infinity).filter(c => c !== null && c !== undefined);
+  // A comma or a full stop that comes after somebody's name stays on the same line as it.
+  for (let i = all.length - 1; i > 0; i--) if (typeof all[i] === "string" && /^[,.;:)?!’”]/.test(all[i]) && all[i - 1].className === "link") { const both = document.createElement("span"); both.className = "stuck"; both.append(all[i - 1], all[i][0]); all.splice(i - 1, 2, both, all[i].slice(1)); }
+  node.append(...all);
   return node;
 }
 /* What nobody tells you, for anybody who'd like to be told. It stays shut until it's asked. */
@@ -31,7 +34,7 @@ const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(
 const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };
 
 /* ---- the panel ----------------------------------------------------------- */
-function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); offerNap(); }
+function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); offerNap(); sceneFor(tab); }
 
 /* When there is nothing on a page but a sentence about why there is nothing on it, say what else is going on. */
 function meanwhile() {
@@ -135,6 +138,8 @@ function drawPeople(people) {
 }
 
 let cameFrom = 0, lastPlace = null;         // how far down the page you were, and which building you were looking into
+/* Go back to where you were on the page. Some pages finish themselves off a moment late, so if it isn't long enough yet, have another go. */
+function backTo(top) { content.scrollTop = top; const got = content.scrollTop, page = tab; if (got < top - 1) setTimeout(() => { if (tab === page && !chosen && content.scrollTop === got) content.scrollTop = top; }, 300); }
 function showPerson(id) { if (!chosen) cameFrom = content.scrollTop; chosen = id; followed = id; content.scrollTop = 0; drawPerson().catch(() => {}); }
 
 async function drawPerson() {
@@ -145,7 +150,7 @@ async function drawPerson() {
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
-  fill(el("button", { className: "link", onclick: async () => { chosen = followed = null; await render(); content.scrollTop = cameFrom; } }, "Back"),
+  fill(el("button", { className: "link", onclick: async () => { chosen = followed = null; await render(); backTo(cameFrom); } }, "Back"),
     el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" || p.visiting ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`),
     p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}. `, why ? null : whyBox(p, null)) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
     why ? whyBox(p, why) : null,
@@ -263,7 +268,7 @@ function doormat(y, send) {
   const go = (goes) => goes.startsWith("go ") ? send(goes.slice(3)) : () => Promise.resolve(places[goes]()).catch(() => {});
   // Only the next few things, unless you ask for the rest, so that everything else on the page is still within reach.
   const next = d.rows.filter(r => !r.done).slice(0, 3), items = d.rows.map(r => { const li = el("li", { className: r.done ? "ticked" : "", hidden: !(doormatAll || d.settled || next.includes(r)) }, el("span", { className: "mark", role: "img", "aria-label": r.done ? "Done" : "Not done yet" }, r.done ? "✓" : ""), el("div", {}, el("span", {}, r.text), r.after ? el("em", {}, ` ${r.after}`) : r.see ? [" ", el("button", { className: "link", onclick: go(r.goes) }, r.see)] : null)); return li; });
-  const more = doormatAll || d.settled ? null : el("button", { className: "link", onclick: () => { doormatAll = true; for (const li of items) li.hidden = false; more.remove(); } }, d.done ? `All ten, with the ${d.done} that you have done` : "All ten of them");
+  const more = doormatAll || d.settled ? null : el("button", { className: "link", onclick: () => { doormatAll = true; for (const li of items) li.hidden = false; more.remove(); } }, d.done ? `All ten, with the ${NUMBERED[d.done] || d.done} that you have done` : "All ten of them");
   const list = el("details", { className: "doormat", open: !d.settled || doormatOpen }, el("summary", {}, d.settled ? `The list from the doormat: ${d.done} of ${d.rows.length}` : "How we do things here"), d.settled ? null : el("p", {}, "Somebody has pushed this through your door. It isn’t signed, but the spelling is very good."),
     el("ul", {}, items), more,
     el("p", {}, all ? "That is all of it. There isn’t a second list." : d.settled ? "There is no hurry about the rest." : `Eight will do. Everything that you tick brings you two years nearer to being local.`));
@@ -302,7 +307,7 @@ async function drawQuiz(q) {
   const last = q.questions.length - 1; let busy = false;
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The quiz"), q.note ? el("p", { className: "answer", role: "status" }, q.note) : null,
     q.finished ? el("p", { className: "answer" }, `${q.score} out of ${q.of}. ${q.verdict} There will be another tomorrow.`)
-      : el("p", { className: "quiet" }, `${q.of} questions about this village, once a village day. Conferring is expected.${q.best ? ` Your best so far is ${q.best}.` : ""}`),
+      : el("p", { className: "quiet" }, `${cap1(NUMBERED[q.of] || String(q.of))} questions about this village, once a village day. Conferring is expected.${q.best ? ` Your best so far is ${q.best}.` : ""}`),
     q.questions.map((k, i) => {
       const done = k.right !== undefined;
       return el("div", { className: "question", id: i === last ? "last-question" : "" }, el("h3", {}, `${i + 1}. ${k.text}`), k.options.map((o, n) => done

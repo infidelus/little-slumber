@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.85 (29 December 2026)
+
+- **A picture at the top of 45 pages** that only had words on them, such as darts, bowls, the post, and the end of the rainbow.
+- When you’re choosing somebody to play at darts, skittles, shove ha’penny, dominoes, cribbage or the guessing game, you can see who they
+  are.
+- A comma or a full stop after somebody’s name no longer goes off by itself to the start of the next line.
+
 ## 1.84 (29 December 2026)
 
 - **Nicknames**, under Things to read, or overhear. Anybody who does the same daft thing twice, with somebody watching, gets called something

@@ -32,7 +32,7 @@ async function drawDarts(said = "") {
   const ask = (body) => post("darts", body).catch(() => ({ ok: false, said: "The landlord didn’t hear that. Try it again." }));
   const again = async (body) => { const got = await ask(body); if (tab === "darts") await drawDarts(got.ok && body.do === "start" ? "" : got.said); };
   const tally = d.won + d.lost ? el("p", { className: "quiet gap" }, `You have won ${d.won} and lost ${d.lost}.${d.best ? ` Your quickest took ${d.best} darts.` : ""}`) : null;
-  const who = done ? d.there.length ? el("div", {}, el("h3", { className: "gap" }, d.game ? "Another game" : "Who is about"), d.there.map(p => el("div", { className: "cutting" }, el("p", {}, link(p), ` ${p.how}.`), el("button", { className: "link", onclick: () => again({ do: "start", with: p.id }) }, `Play ${p.name.split(" ")[0]}`))))
+  const who = done ? d.there.length ? el("div", {}, el("h3", { className: "gap" }, d.game ? "Another game" : "Who is about"), rivals(d.there, (p) => ` ${p.how}.`, (p) => again({ do: "start", with: p.id })))
     : el("p", { className: d.game ? "quiet gap" : "answer" }, `${d.why[0].toUpperCase()}${d.why.slice(1)}.`) : null;
   const rules = el("details", { className: "gap" }, el("summary", {}, "How to play darts"),
     el("p", {}, "You both start on 301, and take off whatever you score, three darts at a time. You have to finish on exactly nothing. If you go past it, you are bust, and that go doesn’t count."),

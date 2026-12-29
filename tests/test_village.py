@@ -3761,6 +3761,16 @@ class Nicknames(unittest.TestCase):
         self.assertIn(me.first, v.chronicle[-1]["text"])
 
 
+class PicturesOnPages(unittest.TestCase):
+    def test_every_picture_belongs_to_a_page(self):
+        web = Path(nicknames.__file__).with_name("web")
+        pictures = re.findall(r"^  scene\.(\w+) = ", web.joinpath("scenes.js").read_text(encoding="utf-8"), re.M)
+        cards = re.findall(r'^    \["(\w+)", "', web.joinpath("board.js").read_text(encoding="utf-8"), re.M)
+        self.assertGreater(len(pictures), 40)
+        self.assertEqual(len(set(pictures)), len(pictures))
+        self.assertEqual(set(pictures) - set(cards), set())
+
+
 class CopiesOfTheVillage(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

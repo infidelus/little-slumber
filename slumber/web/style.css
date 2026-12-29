@@ -1500,3 +1500,8 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* Nicknames. */
 .nickfaces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; } #content .nickfaces button { margin: 0; padding: 4px 0 5px; border: 2px solid transparent; border-radius: 4px; background: #f4ead2; color: #26302e; font: inherit; font-size: .92em; line-height: 1.15; text-align: center; cursor: pointer; } #content .nickfaces [aria-pressed="true"] { border-color: var(--brass); background: #fff8e2; }
 .nickfaces canvas { display: block; width: 64px; height: 68px; margin: 0 auto; } #content .nickfaces button:disabled { cursor: default; text-decoration: line-through; } .nicks dt { margin-top: 8px; } #content .nicks dd { margin: 0 0 4px; }
+
+/* The picture at the top of a page that would only have had words on it. */
+.bigscene { display: block; width: 100%; height: auto; margin: 4px 0 12px; border-radius: 6px; }
+/* Somebody’s name, and the comma after it. */
+.stuck { white-space: nowrap; } .stuck > .link { white-space: normal; }

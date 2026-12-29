@@ -8,7 +8,7 @@ async function drawGuessing(said = "") {
   const g = d.game, on = g && !g.done, head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The guessing game")];
   const send = async (body) => { const got = await post("guessing", body).catch(() => ({ ok: false, said: "Somebody has sat on the cards. Try again." })); if (tab !== "guessing") return; if (got.ok) { guessAt = ""; if (sound.on && sound.audio) (body.do === "ask" || body.do === "guess") ? sound.clack() : sound.rap(); } await drawGuessing(got.ok ? "" : got.said); };
   const tally = d.won + d.lost ? el("p", { className: "quiet gap" }, `You have won ${d.won} and lost ${d.lost}.${d.won < d.need ? " Winning five would get you a gold star." : ""}`) : null;
-  const offers = [el("h3", { className: "gap" }, g ? "Another game" : "Who wants a game"), el("div", { className: "row" }, d.there.map(p => el("button", { className: "action plain", onclick: () => send({ do: "start", with: p.id }) }, `${p.name}, ${p.age}`)))];
+  const offers = [el("h3", { className: "gap" }, g ? "Another game" : "Who wants a game"), rivals(d.there, (p) => `, ${p.age}.`, (p) => send({ do: "start", with: p.id }))];
   if (!g) return fill(head, said ? el("p", { className: "answer", role: "status" }, said) : null, el("p", {}, "There are twenty people on twenty little cards, and all of them live here. You choose one, and so does somebody else. Then you take turns to ask about it: is it a red coat, is there a dog? ", el("b", {}, "The first to say the right name has won.")), offers, tally);
 
   const fresh = guessWas.n === g.n - 1 ? guessWas.up : null; guessWas = { n: g.n, up: new Set(g.cards.filter(p => p.up).map(p => p.id)) };

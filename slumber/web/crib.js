@@ -89,7 +89,7 @@ async function drawCrib(said = "", again = false) {
     })); controls();
   }
   if (g) tell(g); if (said) say(said); else if (g) g.said.forEach(say);
-  const choose = on ? null : d.why ? el("p", { className: "gap" }, `${d.why[0].toUpperCase()}${d.why.slice(1)}.`) : [el("h3", { className: "gap" }, g ? "Another game?" : "Who would you like to play?"), d.here.map(p => el("div", { className: "line" }, el("button", { className: "action", onclick: go({ do: "start", with: p.id }) }, p.name), " ", el("span", { className: "quiet" }, [p.tally ? `You ${p.tally[0]}, ${p.first} ${p.tally[1]}.` : "", p.good ? "Plays every night, and does not make mistakes." : ""].filter(Boolean).join(" ") || "You have not played before.")))];
+  const choose = on ? null : d.why ? el("p", { className: "gap" }, `${d.why[0].toUpperCase()}${d.why.slice(1)}.`) : [el("h3", { className: "gap" }, g ? "Another game?" : "Who would you like to play?"), rivals(d.here, (p) => [". ", el("span", { className: "quiet" }, [p.tally ? `You ${p.tally[0]}, ${p.first} ${p.tally[1]}.` : "", p.good ? "Plays every night, and does not make mistakes." : ""].filter(Boolean).join(" ") || "You haven’t played them before.")], (p) => go({ do: "start", with: p.id })())];
   const rule = (n, t) => el("div", { className: "line" }, el("b", {}, n), ` ${t}`);
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, `Cribbage at ${d.pub}`), T.pic, g ? score : null, on ? [hand, row] : null, says, choose, on ? el("div", { className: "line small" }, el("button", { className: "link", onclick: go({ do: "stop" }) }, "Give it up, and put the cards away")) : null,
     el("details", { className: "gap", open: !g }, el("summary", {}, "How it goes"),
