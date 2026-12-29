@@ -1,0 +1,22 @@
+/* Starting the village without typing anything, and stopping it. slumber/shortcut.py does the work. */
+"use strict";
+
+let putToBed = false;
+async function drawProgram(said = "") {
+  const d = await get("program"), entering = tab !== "program"; tab = "program"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const send = async (body) => { const got = await post("program", body).catch(() => ({ ok: false, said: "The village isn’t answering. Is it still running?" })); if (body.do !== "stop" && tab === "program") await drawProgram(got.said); return got; };
+  const called = { menu: ["Your applications menu", "It’s under Games. You can also just start typing its name."], desktop: ["Your desktop", "Double-click on it. If it asks whether you trust it, say yes. On some computers you have to right-click on it first, and choose Allow Launching."] };
+  const row = ([where, state]) => { const press = (label, body, plain) => el("button", { className: `action${plain ? " plain" : ""}`, "aria-label": `${label}: ${called[where][0].toLowerCase()}`, onclick: (e) => { e.target.disabled = true; send({ ...body, where }).catch(() => {}); } }, label);
+    return [el("h3", { className: "gap" }, called[where][0]), el("p", {}, state === "yes" ? `It’s there. ${called[where][1]}` : state === "old" ? "There’s one there from before, which opens a terminal window as well, or looks in a different folder. This will put it right." : where === "menu" ? "So that you can start it like anything else on your computer." : "So that there’s something to double-click on."), el("div", { className: "row" }, state === "yes" ? press("Take it off", { do: "take" }, true) : press(state === "old" ? "Put it right" : "Put it there", { do: "put" }))]; };
+  let sure = false; const stop = el("button", { className: "action plain", onclick: () => (async () => { if (!sure) { sure = true; stop.textContent = "Yes, stop it now"; warn.hidden = false; return; } stop.disabled = true; const got = await send({ do: "stop" }); if (!got.ok) { stop.disabled = false; warn.textContent = got.said; return; } asleep(Object.values(d.places).includes("yes")); })().catch(() => {}) }, "Stop the village"), warn = el("p", { className: "answer", role: "status", hidden: true }, "It’ll be saved first. This stops it for anybody else who’s looking at it, too.");
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Starting and stopping"), said ? el("p", { className: "answer", role: "status" }, said) : null,
+    d.able ? [el("p", {}, "You don’t have to open a terminal and type anything. Put Little Slumber in one of these places, or both, and start it from there."), Object.entries(d.places).map(row)] : el("p", {}, "On Linux, this page can put Little Slumber in your applications menu. It doesn’t know how to do that on your sort of computer, so you’ll have to go on starting it the way that you do now."),
+    el("h3", { className: "gap" }, "Stopping"), el("p", {}, "Closing the browser doesn’t stop the program. It carries on quietly, without any pictures, and uses hardly anything. If you’d sooner that it stopped, press this."), warn, d.can_stop ? el("div", { className: "row" }, stop) : el("p", { className: "quiet" }, "This one has to be stopped from wherever it was started."),
+    el("p", { className: "gap" }, "What happens in the village while it’s stopped, or while you aren’t looking, is up to you. ", el("button", { className: "link", onclick: () => drawHours().catch(() => {}) }, "How time passes"), "."));
+}
+/* It has stopped, so there isn't anybody to ask. If somebody starts it again, this wakes up, too. */
+function asleep(easy) {
+  putToBed = true; const box = $("#welcome"); document.title = "Fast asleep"; if (sound.on) flipSound();
+  box.onclose = () => box.showModal(); box.replaceChildren(el("h2", {}, `${world.names.village} is asleep`), el("p", {}, "It’s been saved, and the program has stopped. You can close this now."), el("p", { className: "quiet" }, easy ? "Little Slumber is where you put it, for when you want it again." : "Start it the way that you did last time, when you want it again.")); if (!box.open) box.showModal();
+  const look = async () => { if (await get("world").catch(() => null)) return location.reload(); setTimeout(look, 3000); }; setTimeout(look, 4000);
+}

@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.74 (29 December 2026)
+
+- **Starting it without a terminal.** *Starting and stopping*, near the top of the News page, puts Little Slumber in your
+  applications menu, or on your desktop, on Linux. There’s a button to stop it as well. If you added it to your menu before, press
+  *Put it right*, and it won’t open a terminal window any more.
+
 ## 1.73 (29 December 2026)
 
 - **The word search**, under Puzzles. Some of them are about the people, the houses and the cats in your own village. When you’ve

@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -3338,6 +3338,101 @@ class HideAndSeekFromAbove(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hideseek.look(v, place)
         self.assertEqual(v.seek["above"]["now"]["looks"], 0)
+
+
+class StartingAndStopping(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.here = self.home / 'My "quiet" games' / "100% $lumber"
+        (self.home / ".config").mkdir()
+        (self.home / "Schreibtisch").mkdir()
+        (self.home / ".config" / "user-dirs.dirs").write_text('# a comment\nXDG_DESKTOP_DIR="$HOME/Schreibtisch"\n', encoding="utf-8")
+        for patch in (mock.patch.dict(os.environ, dict(HOME=str(self.home), XDG_CONFIG_HOME="", XDG_DATA_HOME="")), mock.patch.object(shortcut.Path, "home", lambda: self.home), mock.patch.object(shortcut.sys, "platform", "linux")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def places(self, save=None):
+        return shortcut.page(self.here, save, True)["places"]
+
+    def test_putting_it_there_and_taking_it_away(self):
+        self.assertEqual(self.places(), dict(menu="no", desktop="no"))
+        self.assertEqual([p.name for p in self.home.iterdir() if p.name.startswith(".l")], [])            # only looking doesn't make anything
+        for where, folder in (("menu", self.home / ".local/share/applications"), ("desktop", self.home / "Schreibtisch")):
+            self.assertEqual(shortcut.put(where, self.here), folder / shortcut.NAME)
+            self.assertEqual(self.places()[where], "yes")
+            text = (folder / shortcut.NAME).read_text(encoding="utf-8")
+            self.assertIn("Terminal=false", text)
+            if os.name != "nt":
+                self.assertTrue(os.access(folder / shortcut.NAME, os.X_OK))
+        self.assertEqual(self.places(self.home / "other.json"), dict(menu="old", desktop="old"))          # that one's for a different village
+        shortcut.put("menu", self.here, self.home / "other.json")
+        self.assertEqual(self.places(self.home / "other.json"), dict(menu="yes", desktop="old"))
+        for where in shortcut.PLACES:
+            shortcut.take_away(where)
+            with self.assertRaises(ValueError):
+                shortcut.take_away(where)
+        self.assertEqual(self.places(), dict(menu="no", desktop="no"))
+
+    def test_awkward_names(self):
+        line = next(q for q in shortcut.written(self.here, self.home / "a b.json").splitlines() if q.startswith("Exec="))[5:]
+        text = line.replace("\\\\", "\\").replace("%%", "%")                    # what a desktop does to it first, and then it takes off the quotation marks
+        words = [re.sub(r"\\(.)", r"\1", word) for word in re.findall(r'"((?:[^"\\]|\\.)*)"', text)]
+        self.assertEqual(words, [sys.executable, str(self.here / "village.py"), "--save", str((self.home / "a b.json").resolve())])
+        self.assertNotIn("--save", shortcut.written(self.here, self.here / "saves" / "village.json"))
+
+    def test_where_it_cannot_go(self):
+        for where in ("bin", None, [], "../menu", 1):
+            with self.assertRaises(ValueError):
+                shortcut.put(where, self.here)
+        (self.home / "Schreibtisch").rmdir()
+        self.assertEqual(self.places(), dict(menu="no"))
+        with self.assertRaises(ValueError):
+            shortcut.put("desktop", self.here)
+        (self.home / ".local").write_text("in the way", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            shortcut.put("menu", self.here)
+        with mock.patch.object(shortcut.sys, "platform", "win32"):
+            page = shortcut.page(self.here, None, False)
+            self.assertEqual((page["able"], page["can_stop"], page["places"]), (False, False, {}))
+            with self.assertRaises(ValueError):
+                shortcut.put("menu", self.here)
+
+    def test_stopping(self):
+        keeper = Keeper(self.home / "village.json", seed=5, day=date(2027, 6, 5))
+        with self.assertRaises(ValueError):
+            keeper.stop()
+        done = []
+        keeper.close = lambda: done.append(True)
+        keeper.updater.doing = "get"
+        with self.assertRaises(ValueError):
+            keeper.stop()
+        keeper.updater.doing = ""
+        keeper.stop()
+        self.assertEqual(done, [True])
+
+    def test_really_stopping(self):
+        """The whole program, stopped from the inside, and it's saved on the way out."""
+        root, save = Path(__file__).resolve().parent.parent, self.home / "village.json"
+        running = subprocess.Popen([sys.executable, "-u", str(root / "village.py"), "--no-browser", "--port", "18651", "--save", str(save), "--seed", "5"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+        try:
+            address = next(line.split()[-1] for line in running.stdout if "http" in line)
+            request = urllib.request.Request(address + "api/program", json.dumps(dict(do="stop")).encode(), {"Content-Type": "application/json"})
+            for _ in range(50):
+                try:
+                    with urllib.request.urlopen(request, timeout=10) as reply:
+                        self.assertEqual(json.load(reply), dict(ok=True, said=""))
+                    break
+                except (urllib.error.URLError, ConnectionError):
+                    time.sleep(.1)
+            said = running.communicate(timeout=60)[0]
+        finally:
+            running.kill()
+            running.wait()
+        self.assertEqual(running.returncode, 0, said)
+        self.assertIn("Saved.", said)
+        self.assertTrue(save.exists())
 
 
 class TheWordSearch(unittest.TestCase):
@@ -8075,7 +8170,7 @@ class TheCameraClub(unittest.TestCase):
 
     def test_filling_it(self):
         v = self.village()
-        with unittest.mock.patch.object(camera, "_wrong", lambda *_: False):
+        with mock.patch.object(camera, "_wrong", lambda *_: False):
             v.wild = [dict(id="creature1", kind="fox", x=5, y=5)]
             for key in camera.SUBJECTS:
                 camera.take(v, key, self.PICTURE, "fox" if key == "wild" else None)
@@ -14294,7 +14389,7 @@ class Server(unittest.TestCase):
     def test_every_page_answers(self):
         for path in ["/", "/app.js", "/api/world", "/api/state", "/api/people", "/api/person?id=p1",
                      "/api/gossip", "/api/paper", "/api/case", "/api/welcome",
-                     "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
+                     "/api/program", "/api/wordsearch", "/api/flickbook", "/api/modelvillage", "/api/clocks", "/api/hideseek", "/api/schoolphoto", "/api/owls", "/api/birdtable", "/api/benches", "/api/marbles", "/api/library", "/api/library?key=soup", "/api/ancestors", "/api/roast", "/api/poster", "/api/barndance", "/api/locks", "/api/sampler", "/api/problems", "/api/handbells", "/api/quilt", "/api/balloon", "/api/bowls", "/api/carpark", "/api/detector", "/api/fences", "/api/camera", "/api/onfoot", "/api/papercraft", "/api/basic", "/api/adventure", "/api/foxgeese", "/api/conjuror", "/api/paperround", "/api/robot", "/api/maze", "/api/swaps", "/api/pottery", "/api/golf", "/api/villagesign", "/api/training", "/api/patience", "/api/dresser", "/api/pulpit", "/api/hours", "/api/batting", "/api/passage", "/api/skittles", "/api/flags", "/api/window", "/api/update", "/api/firstfoot", "/api/morris", "/api/milk", "/api/conkers", "/api/garden", "/api/guessing", "/api/spy", "/api/snails", "/api/forecast", "/api/resolutions", "/api/bees", "/api/company", "/api/cottage", "/api/exchange", "/api/marking", "/api/hapenny", "/api/tin", "/api/families", "/api/mole", "/api/dreams", "/api/valentines", "/api/lambs", "/api/nap", "/api/chorus", "/api/sweeping", "/api/ride", "/api/rainbow", "/api/traffic", "/api/washing", "/api/sticks", "/api/scrapbook", "/api/railway", "/api/knitting", "/api/households", "/api/fog", "/api/leaks", "/api/kite", "/api/favours", "/api/seaside", "/api/tune", "/api/raft", "/api/beast", "/api/darts", "/api/sheep", "/api/desk", "/api/walling", "/api/asking", "/api/yearahead", "/api/straw", "/api/bounds", "/api/jumble", "/api/sportsday", "/api/flood", "/api/treasure", "/api/bakeoff", "/api/pig", "/api/powercut", "/api/bestkept", "/api/breakfast", "/api/crib", "/api/drawing", "/api/concert", "/api/callers", "/api/band", "/api/horoscope", "/api/supper", "/api/stars", "/api/chart", "/api/register", "/api/bonds", "/api/league", "/api/notebook", "/api/stranger", "/api/presents", "/api/churchyard", "/api/others", "/api/you", "/api/quiz", "/api/sayable?id=p1", "/api/why?id=p1", "/api/visits", "/api/panto", "/api/allotments", "/api/listen", "/api/cats", "/api/council", "/api/fishing", "/api/wireless", "/api/wireless?tape=0", "/api/today", "/api/dominoes", "/api/letters", "/api/snowman", "/api/skating", "/api/fete", "/api/eggs", "/api/pancakes", "/api/diaries", "/api/jigsaw", "/api/museum", "/api/bells", "/api/football", "/api/wassail", "/api/counter", "/api/marsh", "/api/hopes", "/api/album", "/api/bonfire", "/api/maypole", "/api/crossword", "/api/annual", "/api/listen?place=pub"]:
             self.assertEqual(self.ask(path)[0], 200, path)
 
     def test_nonsense_is_refused_politely(self):

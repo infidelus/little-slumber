@@ -31,7 +31,7 @@ if sys.version_info < (3, 9):
     sys.exit("Little Slumber needs Python 3.9 or newer.")
 
 from slumber import VERSION
-from slumber import mine, update
+from slumber import mine, shortcut, update
 from slumber.server import Keeper, open_server
 from slumber.sim import Village
 
@@ -116,6 +116,7 @@ def main():
         again.append(True)
         server.shutdown()
     keeper.updater.restart = start_again
+    keeper.close = lambda: threading.Timer(.4, server.shutdown).start()          # after it has had time to say so
     threading.Thread(target=keeper.updater.keep_looking, args=(threading.Event(),), daemon=True).start()
     try:
         server.serve_forever()
@@ -186,24 +187,13 @@ def get_the_newest(address, save_file):
 
 
 def add_to_menu():
-    """Write the small file that Linux desktops use to describe an application."""
-    if not sys.platform.startswith("linux"):
-        sys.exit("Only Linux has the sort of menu this knows about.")
-    here = Path(__file__).resolve()
-    folder = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "applications"
-    folder.mkdir(parents=True, exist_ok=True)
-    entry = folder / "little-slumber.desktop"
-    entry.write_text(f"""[Desktop Entry]
-Type=Application
-Name=Little Slumber
-Comment=A small English village that lives on your computer
-Exec="{sys.executable}" "{here}"
-Path={here.parent}
-Icon={here.parent / 'slumber' / 'web' / 'icon.svg'}
-Terminal=true
-Categories=Game;Simulation;
-""", encoding="utf-8")
-    print(f"Added. Look for Little Slumber in your menu, under Games.\n(To remove it, delete {entry})")
+    """The same as the button on the page called "Starting and stopping"."""
+    try:
+        entry = shortcut.put("menu", Path(__file__).resolve().parent)
+    except ValueError as problem:
+        said = str(problem)
+        sys.exit(said[0].upper() + said[1:] + ".")
+    print(f"Added. Look for Little Slumber in your menu, under Games. It doesn't need a terminal any more.\n(To remove it, delete {entry})")
 
 
 def print_news(seed, days, day=None):

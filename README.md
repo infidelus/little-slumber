@@ -33,7 +33,9 @@ python3 village.py
 
 On Windows, type `py village.py` instead. The same goes for the other commands below.
 
-Your browser opens on the village. Press `Ctrl+C` in the terminal to stop. The
+Your browser opens on the village. **You only have to do that once, on Linux.** Click on *Starting and stopping*, at the
+top of the *News* page, and it will go in your applications menu, or on your desktop, without a terminal. You can stop it
+from the same page, or by pressing `Ctrl+C` in the terminal, if there is one. The
 village is saved in the `saves` folder, so keep the folder somewhere permanent.
 A spare copy is made every day or so, and is used if the first one is ever damaged.
 
@@ -45,7 +47,7 @@ A spare copy is made every day or so, and is used if the first one is ever damag
 | `python3 village.py --date 2026-10-31` | Found a village on a particular day |
 | `python3 village.py --version` | Say which version you have, which helps if something goes wrong |
 | `python3 village.py --update` | Get the newest version, and keep your village |
-| `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games |
+| `python3 village.py --menu` | Add Little Slumber to your applications menu, under Games. There’s a button for it in the village, too |
 | `python3 village.py --days 30` | No pictures, just thirty days of news in the terminal |
 
 ## What to do there
