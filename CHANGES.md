@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.80 (29 December 2026)
+
+- **The kaleidoscope**, under Making things. Choose what goes in it, turn it round, and save the patterns that you like. There’s nothing
+  to win, apart from the usual gold star.
+
 ## 1.79 (29 December 2026)
 
 - **The ghost walk**, under Lending a hand. Six visitors, six stops, and three things that you could say at each of them. Bring all six

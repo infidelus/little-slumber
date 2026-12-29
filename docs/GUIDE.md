@@ -40,6 +40,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Make a kaleidoscope**, out of things that you’ve found. Turn it round, save the patterns that you like, and let people have a look.
 - **Lead the ghost walk.** Choose what to tell six visitors at each stop. Look at them first, because they didn’t all come for the same
   thing, and anybody who runs out of patience will go home.
 - **Play bingo** at the village hall. Cross the numbers off, and shout before the next one’s called. The caller will wait for you, or
