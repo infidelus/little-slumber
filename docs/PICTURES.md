@@ -82,6 +82,7 @@
 | ![The car park](carpark.jpg) | ![Bowls, on the green](bowls.jpg) |
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
+| ![Sunday dinner, and a plan for it that’s nearly right](roast.jpg) | ![A travel poster, by the bus stop](busstop.jpg) |
 | ![The barn dance](barndance.jpg) | ![Eight travel posters](posters.jpg) |
 | ![The sampler](sampler.jpg) | ![The locks](locks.jpg) |
 | ![The camera club’s album](camera.jpg) | ![The exhibition in the village hall](hall3d.jpg) |

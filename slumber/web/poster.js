@@ -116,6 +116,14 @@ function posterOn(c, d, name) {
   c.restore(); return size;
 }
 
+/* On the map it's on a board by the bus stop, and it's a picture of itself, so that it needn't be painted again every time. */
+const smallPoster = { of: "", pic: null }, posterSpot = () => { const [x, y] = roadAt(.46); return [x + 56, y - 9]; }, posterOut = () => Boolean(state.poster && throughRoad().length);
+function posterAbout(c) {
+  const of = [state.poster.view, state.poster.light, state.poster.front, state.poster.sky, state.poster.style, state.poster.words, state.poster.foot, world.names.village, !document.fonts || document.fonts.status].join("|"); if (smallPoster.of !== of) { smallPoster.of = of; smallPoster.pic = el("canvas", { width: 400, height: 600 }); posterOn(smallPoster.pic.getContext("2d"), state.poster, world.names.village); }
+  const [x, y] = posterSpot(); c.save(); c.translate(x, y); c.fillStyle = "#0000002a"; c.beginPath(); c.ellipse(0, 0, 13, 2.4, 0, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.fillStyle = "#7a5638"; for (const a of [-10, 7.6]) { c.beginPath(); c.rect(a, -36, 2.4, 36); c.fill(); c.stroke(); } c.beginPath(); c.roundRect(-11.4, -38.4, 22.8, 32, 1); c.fill(); c.stroke(); c.imageSmoothingQuality = "high"; c.drawImage(smallPoster.pic, -9.6, -36.8, 19.2, 28.8); c.restore();
+}
+const posterUnder = (x, y) => { if (!posterOut()) return false; const [a, b] = posterSpot(); return Math.abs(x - a) < 13 && y < b + 3 && y > b - 40; };
+
 let posterDraft = null;
 async function drawPoster(said = "") {
   const d = await get("poster"), entering = tab !== "poster"; tab = "poster"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");

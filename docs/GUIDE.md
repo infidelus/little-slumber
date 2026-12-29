@@ -130,9 +130,12 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Cook Sunday dinner.** Everything has to be ready at one o’clock, and all of it hot. Drag each dish along to when it ought to go on. There
+  are only so many shelves and rings, you’ve one pair of hands, and nobody may open the oven while the Yorkshire puddings are in it.
+  There are eight dinners, and there’s no hurry about any of them.
 - **Make a travel poster.** It’s the sort that used to be up in railway stations. Choose the view, the light, what’s at the front and what
   it says, and it goes up at the bus stop with your village’s name on it. People will come because of it. You can also save it as a
-  picture that’s big enough to print, and send it to somebody.
+  picture that’s big enough to print, and send it to somebody. Go and look at it: it’s on a board by the bus stop.
 - **Call a barn dance.** The caller has got everybody through the first page, and has lost the second. Call the figures until all eight
   people are back on their own spots, with the person that they came with. Each figure has its own piece of the tune, so when you’ve
   done it, the band can play the whole dance right through. You can make up one of your own as well.

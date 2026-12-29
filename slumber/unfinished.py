@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, barndance, locks, sampler, swaps, window
+from . import adventure, batting, bowls, company, crossword, dresser, exchange, fences, flags, foxgeese, golf, milk, passage, patience, pulpit, quilt, roast, barndance, locks, sampler, swaps, window
 
 DAY = 1440
 
@@ -131,6 +131,13 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _roast(village):
+    book = village.roast
+    if not book or book["at"] is None or not any(book["starts"].values()) or book["at"] in book["done"]:
+        return None
+    return "Sunday dinner is half planned, and they’re coming at one."
+
+
 def _locks(village):
     game = locks.current(village)
     if not game or not village.canal["moves"] or locks.finished(game[1]):
@@ -190,6 +197,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "roast": _roast,
     "locks": _locks,
     "sampler": _sampler,
     "quilt": _quilt,

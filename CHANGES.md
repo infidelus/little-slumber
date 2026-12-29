@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.61 (29 December 2026)
+
+- **Sunday dinner**, under Puzzles. Everything has to be ready at one o’clock, and there’s only the one oven. There are eight dinners, from
+  a chicken to everything.
+- Your travel poster is now really up, on a board by the bus stop. You can see it on the map, and walk up to it when you’re down there.
+
 ## 1.60 (29 December 2026)
 
 - **The travel poster**, under Making things. Design one like the old railway posters, with your village’s name on it: eight views, six

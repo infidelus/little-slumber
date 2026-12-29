@@ -83,13 +83,23 @@ def put_up(village, design):
     return "It’s up, at the bus stop, and there’s another one at Upper Muttering. We’ll see who comes."
 
 
+def _came(village):
+    """Who has come because of it, so far."""
+    days = village.minute // DAY - village.poster["since"] // DAY
+    return next((text for after, text in reversed(CAME) if days >= after), "Nobody has come because of it yet. The bus is only once an hour.")
+
+
+def on_the_map(village):
+    """It's on a board by the bus stop, where anybody can go and look at it."""
+    return dict(village.poster["up"], came=_came(village)) if village.poster else None
+
+
 def tally(village):
     return (village.poster["number"], True) if village.poster else (0, False)
 
 
 def page(village):
     book = village.poster or dict(up=None, old=[], since=0, said=[])
-    since, days = village.date_of(book["since"]), village.minute // DAY - book["since"] // DAY
-    came = next((text for after, text in reversed(CAME) if days >= after), "Nobody has come because of it yet. The bus is only once an hour.") if book["up"] else ""
+    since, came = village.date_of(book["since"]), _came(village) if book["up"] else ""
     return dict(up=book["up"], old=book["old"], said=[dict(id=i, name=name, text=text) for i, name, text in book["said"] if i in village.people], since=f"{since.day} {since:%B %Y}" if book["up"] else "", came=came,
                 views={k: v[0] for k, v in VIEWS.items()}, lights=LIGHTS, skies=SKIES, fronts={k: v[0] for k, v in FRONTS.items()}, styles=STYLES, words=WORDS, feet=FEET, longest=LONGEST)
