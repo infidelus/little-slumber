@@ -82,6 +82,7 @@
 | ![The car park](carpark.jpg) | ![Bowls, on the green](bowls.jpg) |
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
+| ![The bird table, with a blackbird, a wren and a long-tailed tit](birds.jpg) | |
 | ![A marble run on the back of the hall door, with bells on](marbles.jpg) | ![A bench of your own, with somebody on it already](bench.jpg) |
 | ![Somebody’s family tree, in the vestry](cousin.jpg) | ![The twelve books on the library van](books.jpg) |
 | ![Sunday dinner, and a plan for it that’s nearly right](roast.jpg) | ![A travel poster, by the bus stop](busstop.jpg) |

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.66 (29 December 2026)
+
+- **The bird table**, under Looking for something. Choose what goes out, sit still, and see who comes. There are twenty-two real
+  birds, and when you don’t know one, you look it up in the bird book by what it looks like. The birds wait while you do.
+
 ## 1.65 (29 December 2026)
 
 - **A bench of your own**, under Making things. Choose the place, the colour and the words on the plaque, and it’s put up in the

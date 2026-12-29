@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Fill the bird table.** It’s outside the classroom window. Choose what goes in the feeder, on the table and on the grass, then sit still.
+  There are twenty-two birds to meet, and they come for the food that they’d really eat, at the time of year when they’d really be here.
+  The birds wait while you look them up. The squirrel doesn’t.
 - **Put up a bench.** Say where it goes, what it looks like, and what’s on the plaque. Then people will walk over and sit on it, when it’s
   dry, and some of them will have a favourite. Two people who aren’t speaking sometimes end up on the same one, which can help. You can
   have three, and if you go down there on foot, you can sit on them yourself.
