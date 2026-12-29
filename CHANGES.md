@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.72 (29 December 2026)
+
+- **The flick book**, under Making things. Draw in the corner of an old exercise book, and flick the pages. Somebody in the village
+  will do the ones in between, and you can save it as a moving picture (a GIF).
+
 ## 1.71 (29 December 2026)
 
 - **The model village**, under Looking for something. It’s a model of your own village, with a model village in it, and so on.

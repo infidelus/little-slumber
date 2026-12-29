@@ -5,7 +5,7 @@ Nothing is kept in this file. Every game, puzzle and good deed remembers how you
 and all this does is to go round and ask each of them. That means that the scrapbook is right
 from the first time that it is opened, even in a village that is years old.
 """
-from . import settling, modelvillage, clocks, hideseek, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
+from . import settling, flickbook, modelvillage, clocks, hideseek, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, balloon, bowls, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, camera, bicycle, passage, skittles, flags, window, firstfoot, milk, morris, conkers, counter, dreams, favours, forecast, garden, guessing, kite, lambs, leaks, mole, resolutions, snails, spy, tin, valentines, words
 
 
 def _many(n, one, more=""):
@@ -76,6 +76,7 @@ def entries(v):
         ("maze", *_said(maze.tally(v)[0], f"Got to the middle of the hedge maze {_many(maze.tally(v)[0], 'time')}", maze.tally(v)[1]), "for finding the middle, and everything that was lost in there", "Hedge, from a sleeve"),
         ("swaps", *_said(swaps.tally(v)[0], f"Swapped {_many(swaps.tally(v)[0], 'button')} for something much bigger", swaps.tally(v)[1]), "for getting there in the fewest swaps, without anybody saying no", "A button, which was where it started"),
         ("pottery", *_said(pottery.tally(v)[0], f"Made {_many(pottery.tally(v)[0], 'pot')}", pottery.tally(v)[1]), "for making one of everything that a pot can be", "Clay, which will come out in the wash"),
+        ("flickbook", *_said(flickbook.tally(v)[0], f"Showed somebody a flick book {_many(flickbook.tally(v)[0], 'time')}", flickbook.tally(v)[1]), "for making one that really goes", "The corner of an exercise book"),
         ("modelvillage", *_said(modelvillage.tally(v)[0], f"Got to the bottom of the model village {_many(modelvillage.tally(v)[0], 'time')}", modelvillage.tally(v)[1]), "for getting all the way down", "A very small church"),
         ("clocks", *_said(clocks.tally(v)[0], f"Mended {_many(clocks.tally(v)[0], 'clock')}", clocks.tally(v)[1]), "for mending all ten of the clocks", "A pocket watch that’s nearly right"),
         ("hideseek", *_said(hideseek.tally(v)[0], f"Found everybody in {_many(hideseek.tally(v)[0], 'game')} of hide and seek", hideseek.tally(v)[1]), "for finding all five in twelve looks", "A leaf. It was in somebody’s hair"),

@@ -159,6 +159,8 @@ There are [pictures](PICTURES.md) as well.
 - **Cook Sunday dinner.** Everything has to be ready at one o’clock, and all of it hot. Drag each dish along to when it ought to go on. There
   are only so many shelves and rings, you’ve one pair of hands, and nobody may open the oven while the Yorkshire puddings are in it.
   There are eight dinners, and there’s no hurry about any of them.
+- **Make a flick book.** Draw something, go to the next page, and move it a bit. Then flick it. There are things to stick in, if you can’t
+  draw a sheep, and somebody will do the pages in between for you. You can save it as a moving picture, and send it to people.
 - **Make a travel poster.** It’s the sort that used to be up in railway stations. Choose the view, the light, what’s at the front and what
   it says, and it goes up at the bus stop with your village’s name on it. People will come because of it. You can also save it as a
   picture that’s big enough to print, and send it to somebody. Go and look at it: it’s on a board by the bus stop.
