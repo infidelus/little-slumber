@@ -81,6 +81,6 @@
 | ![A snowball fight on the green](snow3d.jpg) | ![The metal detector](detector3d.jpg) |
 | ![The car park](carpark.jpg) | ![Bowls, on the green](bowls.jpg) |
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
-| ![The handbells](handbells.jpg) | |
+| ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
 | ![The camera club’s album](camera.jpg) | ![The exhibition in the village hall](hall3d.jpg) |
 | ![The real stars, over somebody’s chimney, in January](night3d.jpg) | ![The raft race, from the bank](raft3d.jpg) |

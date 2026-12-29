@@ -46,7 +46,7 @@ function openBroadsheet(p) {
     el("div", { className: "columns" }, ...[...p.articles.slice(1).map(a => el("section", {}, ...words(a))),
       p.match ? el("section", { className: "sums" }, el("h3", {}, `${p.match.sport === "cricket" ? "Cricket" : "Football"}: ${p.match.opponent}`), ...matchCard(p.match).filter(Boolean)) : null,
       p.league && p.league.length ? el("section", { className: "sums" }, el("h3", {}, "The league"), leagueTable(p.league)) : null,
-      block("Also in sport", p.sport), block("The stranger", p.stranger), block("Letters", p.letters), block("Corrections", p.corrections), block("Nature notes", p.nature),
+      block("Also in sport", p.sport), block("The stranger", p.stranger), block("Letters", p.letters), block("The problem page", p.problems), block("Corrections", p.corrections), block("Nature notes", p.nature),
       block("Small ads", p.ads, "ads"), block("Thought for the week", [`\u201c${p.thought[0]}\u201d`, p.thought[1]])].filter(Boolean)));
 
   const before = document.activeElement;

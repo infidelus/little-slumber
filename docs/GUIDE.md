@@ -130,6 +130,9 @@ There are [pictures](PICTURES.md) as well.
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
+- **Answer the problem page.** People write in about things that have really happened to them, and don’t sign it. There are always
+  three answers, and which of them is any good depends on who’s asking, so read the letter for what sort of person it is. They
+  do as you say, and it makes a real difference: feuds end, friends are made, and hats are bought. Your answers are in the Gazette.
 - **Teach the handbell ringers a tune.** There are eight bells, and ten tunes that you’ll know, three of them for Christmas. You
   hear a few notes, and ring them back. You can have the numbers on a card, or watch the bells, or do it by ear. When you’ve
   got to the end, four people from the village ring the whole of it, and one of them is late.

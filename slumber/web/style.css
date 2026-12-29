@@ -1333,3 +1333,6 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .handbells button:hover { border-color: var(--brass); }
 .handbells button:active { transform: translateY(2px); }
 .bellways [aria-pressed="true"] { background: var(--letter); color: var(--enamel-deep); }
+
+/* The problem page. */
+.replies { display: grid; gap: 7px; margin-top: 10px; }

@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.55 (29 December 2026)
+
+- **The problem page**, under Things to read, or overhear. Dorothea has gone on a cruise, so people’s letters to the Gazette come to
+  you. They’re about real quarrels, real rumours and people who’d like a friend, and nobody signs them.
+- They do as you tell them, and something comes of it. Good advice for one person is terrible advice for another, and there’s a
+  clue in every letter. The answers are printed in the Gazette on Saturday.
+
 ## 1.54 (29 December 2026)
 
 - **The noticeboard has been tidied.** Things had been pinned up wherever there was room, so the metal detector was in the pub and
