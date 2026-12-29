@@ -82,7 +82,7 @@
 | ![The car park](carpark.jpg) | ![Bowls, on the green](bowls.jpg) |
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
-| ![The school in 1990, with the names on](school.jpg) | |
+| ![The school in 1990, with the names on](school.jpg) | ![Hide and seek, with somebody peeping round the shop](seek.jpg) |
 | ![The bird table, with a blackbird, a wren and a long-tailed tit](birds.jpg) | ![A note in code, which is a scarf](scarf.jpg) |
 | ![A marble run on the back of the hall door, with bells on](marbles.jpg) | ![A bench of your own, with somebody on it already](bench.jpg) |
 | ![Somebody’s family tree, in the vestry](cousin.jpg) | ![The twelve books on the library van](books.jpg) |

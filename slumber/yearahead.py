@@ -8,7 +8,7 @@ It also says which of the other cards would be a wasted journey just now, and wh
 """
 from datetime import timedelta
 
-from . import firstfoot, bees, conkers, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
+from . import hideseek, firstfoot, bees, conkers, forecast, snails, spy, resolutions, exchange, lambs, hapenny, marking, mole, valentines, rainbow, sticks, sweeping, almanac, bells, bestkept, counter, crib, darts, desk, dominoes, fog, kite, leaks, marsh, sheep, stars, straw, walling
 
 # What the page is called, and how to recognise the day in the almanac.
 DAYS = {"wassail": "wassail", "pancakes": "pancake", "eggs": "eggs", "jumble": "jumble", "maypole": "mayday", "bounds": "bounds", "sportsday": "sportsday", "fete": "fete", "raft": "rafts", "seaside": "seaside",
@@ -82,6 +82,7 @@ SHUT = {
     "stars": lambda v: not stars.is_dark(v) and "After dark",
     "desk": lambda v: not desk.is_open(v) and "Back on Thursday",
     "counter": lambda v: counter._why_not(v) and "When the shop is open",
+    "hideseek": _light(hideseek._shut),
     "marsh": _light(marsh._why_not),
     "walling": _light(walling._why_not),
     "sheep": _light(lambda v: not sheep.is_open(v)),

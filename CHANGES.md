@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.69 (29 December 2026)
+
+- **Hide and seek, from above**, under Looking for something. You could already play it in the 3D view. Now you can play it on the
+  map, sitting still. They peep out, they giggle, and after a while somebody always loses their nerve and makes a run for it.
+
 ## 1.68 (29 December 2026)
 
 - **The old school photograph**, under Puzzles. There’s a box of them, and nobody wrote the names on. The children are people who

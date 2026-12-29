@@ -20,7 +20,7 @@ async function drawNap() {
 /* Some pages are about something that is months away, or shut until the morning. Offer to sleep until then. */
 const YEARLY = () => ANNUALS.map(([key]) => key);
 /* The same ones as in nap.py: some only shut at night, and some come and go. */
-const SHUT_AT_NIGHT = ["marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny", "forecast"], COME_AND_GO = ["conkers", "snails", "sweeping", "mole", "rainbow", "fog", "leaks", "kite", "sticks", "stars", "bells", "desk", "counter", "spy", "marking", "bees", "exchange"];
+const SHUT_AT_NIGHT = ["hideseek", "marsh", "walling", "sheep", "darts", "dominoes", "crib", "hapenny", "forecast"], COME_AND_GO = ["conkers", "snails", "sweeping", "mole", "rainbow", "fog", "leaks", "kite", "sticks", "stars", "bells", "desk", "counter", "spy", "marking", "bees", "exchange"];
 function putOffer(box) { const below = content.querySelector(".belownap, .meanwhile"); if (below) below.before(box); else content.append(box); }
 function offerNap() {
   const here = tab, first = content.firstElementChild; if (chosen || !first || !(YEARLY().includes(here) || SHUT_AT_NIGHT.includes(here) || COME_AND_GO.includes(here))) return;

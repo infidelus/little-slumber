@@ -131,6 +131,12 @@ def _barndance(village):
     return "There are eight people standing in a barn, waiting for you to call something."
 
 
+def _hideseek(village):
+    now = ((village.seek or {}).get("above") or {}).get("now")
+    left = len(now["hid"]) - len(now["found"]) if now else 0
+    return f"{'Somebody is' if left == 1 else 'There are people'} still hiding, and {'has' if left == 1 else 'they’ve'} got pins and needles." if left else None
+
+
 def _schoolphoto(village):
     photo = (village.schoolphoto or {}).get("now")
     if not photo or photo["done"]:
@@ -234,6 +240,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "hideseek": _hideseek,
     "schoolphoto": _schoolphoto,
     "owls": _owls,
     "marbles": _marbles,
