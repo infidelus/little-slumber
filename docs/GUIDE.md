@@ -42,6 +42,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Shake the snow globe.** It’s got the village in it, and everybody’s really in there. It doesn’t have to be snow that comes down.
 - **Get people speaking again.** When two people have fallen out, you can carry the messages. You’re allowed to leave words out, and there’s
   something nice hidden in every one of them.
 - **Wind yesterday back.** There’s a lost property box in the shop, and people remember where they saw things. You can see where everybody

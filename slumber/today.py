@@ -24,6 +24,7 @@ ANY_DAY = [                    # what it says, what the button says, and the pag
     ("There is a jar in the church porch, with people's wishes in it.", "Read a few", "hopes"), ("Two people are talking, and there is a tree that you could be looking at.", "Listen in", "listening"),
     ("About one person in three here keeps a diary, and they don't hide them very well.", "Be ashamed of yourself", "diaries"), ("The museum is open. It is a cabinet.", "Go round it", "museum"),
     ("Every cat in the village has more than one name.", "Find out where they go", "cats"), ("Somebody here can see the future, although only as far as Sunday.", "Read your stars", "horoscope"),
+    ("There’s a snow globe on the mantelpiece, and there’s somebody in it who looks just like the vicar.", "Shake it", "snowglobe"),
     ("Two people here aren’t speaking, and one of them has asked whether you’d mind passing something on. It isn’t very nice.", "Leave a word out", "gobetween"),
     ("There are three things in the lost property box, and it isn’t even lunchtime. One of them is ticking.", "Get the box out", "lostproperty"),
     ("Nobody’s ever found out what’s in the lardy cake. Somebody’s put out nine jars and an apron, in case you’d like to try.", "Find out", "lardycake"),

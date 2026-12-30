@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.90 (30 December 2026)
+
+- **The snow globe**, under Making things. It’s got the village in it, with everybody walking about. Choose which part you can see, and what
+  comes down, and give it a shake. They do notice.
+
 ## 1.89 (30 December 2026)
 
 - **Click on a place, and see what there is to do there.** Every building has got its own few cards from the noticeboard now, and so have the
