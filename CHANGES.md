@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.7 (30 December 2026)
+
+- **Somebody who lives there will show you round**, the first time that you visit a village. They point at things, and say what they’re for. If you’d
+  like to be shown round the one that you’ve got, there’s a button for it on the News page.
+
 ## 2.6 (30 December 2026)
 
 - There’s a **beetle drive** at the village hall. Shake two dice, use one of them, and draw a beetle a piece at a time. Whoever finishes first shouts.

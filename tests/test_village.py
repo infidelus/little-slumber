@@ -1114,6 +1114,19 @@ class TheStoryOfTheirLife(unittest.TestCase):
         self.assertLessEqual({p.coat for p in Village(1, date(2027, 6, 5), warm_up=0).living()}, set(lives.COAT))
 
 
+class BeingShownRound(unittest.TestCase):
+    def test_everything_they_point_at_is_there(self):
+        web = Path(slumber.__file__).with_name("web")
+        page, tour = web.joinpath("index.html").read_text(encoding="utf-8"), web.joinpath("tour.js").read_text(encoding="utf-8")
+        news = web.joinpath("app.js").read_text(encoding="utf-8")
+        wanted = set(re.findall(r'pointAt\("([^"]+)"\)', tour))
+        self.assertGreater(len(wanted), 4)
+        for one in wanted:
+            for part in one.split():
+                name = part.lstrip("#.")
+                self.assertTrue(f'id="{name}"' in page or f"<{name} " in page or re.search(rf'className: "[^"]*\b{name}\b', news), one)
+
+
 class TheBeetleDrive(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 6, 5), warm_up=0)

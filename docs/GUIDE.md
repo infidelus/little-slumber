@@ -42,6 +42,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Being shown round**: press *Show me round* on the News page, and somebody who lives there will tell you what everything’s for.
 - **The beetle drive**: shake two dice, use one of them, and draw a beetle a piece at a time. Up to four of you can play at one computer, and people from the village will fill up the table.
 - **Somebody you know**: bring in your friends and family. Say what they’re like, where they’ll live and what they do, and then watch what happens. Unless you say otherwise, nothing big ever happens to them.
 - **The story of their life**: what’s happened to everybody since they were born. Some of it happened to two people at once, and they don’t agree about it.

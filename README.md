@@ -56,6 +56,7 @@ Not sure where to start? The *News* page begins with a few things worth doing at
 and has a noticeboard with everything else on it, which remembers what you haven't tried yet, and what you've left half done.
 Or just watch.
 
+- **Be shown round.** Somebody who lives there will offer, the first time that you visit.
 - **Watch.** Drag to move, scroll to zoom, click on anybody to follow them. *Gallop* gets
   through a day in sixteen seconds.
 - **Have a nap.** The best days, such as the fete and the pantomime, come once a year. Go to sleep,
@@ -69,6 +70,8 @@ Or just watch.
   night and take it. Everyone tells the truth about where they were, except one.
 - **Move in yourself.** Choose a name, a hat and two failings, and you get a cottage. Then see
   what people say about you.
+- **Bring somebody you know.** Put your friends and family in the village. Nothing big ever happens
+  to them, unless you say that it can.
 - **Join in.** Mind the shop, play cribbage in the pub, ring the church bells, conduct the band,
   grow an enormous leek, or sit on the parish council.
 - **Follow the year.** There is a pantomime, a pancake race, a bake-off, a jumble sale, a school

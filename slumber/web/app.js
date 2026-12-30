@@ -101,7 +101,7 @@ function drawNews() {
     el("button", { className: "toboard", onclick: () => drawBoard() }, EMBLEMS.draw("board"), el("b", {}, "The noticeboard"), el("span", {}, notTried().length === everyNotice().length ? `Everything that there is to do: ${notTried().length} things for any day, and ${ANNUALS.length} that come once a year.` : notTried().length ? `Everything that there is to do. You haven't tried ${notTried().length} of the ${everyNotice().length} that are there on any day.` : "Everything that there is to do. You have tried all of it.")),
     el("button", { className: "toboard yourhome", onclick: () => drawYou().catch(() => {}) }, EMBLEMS.draw("you"), el("b", {}, state.you ? "Your life here" : "Move in yourself"), el("span", {}, state.you ? "Go somewhere, talk to somebody, or see what they think of you." : "Take a cottage and a hat, and live here like anybody else.")),
     el("button", { className: "toboard afoot", onclick: () => drawOnFoot().catch(() => {}) }, EMBLEMS.draw("onfoot"), el("b", {}, "Go down there"), el("span", {}, "Walk about in 3D, play hide and seek, or go up in the balloon.")),
-    links(`Little Slumber ${world.version}`, [[state.newer ? "There is a newer version" : "Look for a newer version", () => drawNewer()], ["How time passes", () => drawHours()], ["Starting and stopping", () => drawProgram()], ["Copies of the village", () => drawKeepsafe()]]),
+    links(`Little Slumber ${world.version}`, [[state.newer ? "There is a newer version" : "Look for a newer version", () => drawNewer()], ["Show me round", () => showMeRound()], ["How time passes", () => drawHours()], ["Starting and stopping", () => drawProgram()], ["Copies of the village", () => drawKeepsafe()]]),
     state.post || state.haunted ? el("div", { className: "also" }, state.post ? also(`There ${state.post === 1 ? "is a letter" : `are ${state.post} letters`} for you`, () => drawLetters()) : null, state.haunted ? also("The churchyard is restless", () => drawChurchyard()) : null) : null,
     el("h2", { className: "gap" }, "What's been going on"), newsByDay(lines),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
@@ -960,11 +960,11 @@ async function heartbeat() {
 
 function showIntroduction(v) {
   const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: () => drawPresents(), churchyard: () => drawChurchyard(), stranger: () => toTheStranger() }[tab] || (() => openTab(tab)))(); };
-  box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
-    ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
-    el("p", { className: "gap quiet" }, "Click on anybody to follow them, or on a building, the green or the bridge, to see what there is to do there. Drag and scroll to get about. The noticeboard, on the News page, has everything that there is to do. When you’re playing something, the clock waits. When you leave, the village carries on, gently. You can change both on the News page."),
-    el("button", { className: "action", onclick: () => box.close() }, "Have a look round"));
-  box.showModal(); box.scrollTop = 0; box.querySelector(".action").focus();
+  const mark = { case: "case", stranger: "stranger", presents: "presents", churchyard: "churchyard" }, some = [...figures.values()].filter(f => f.age >= 5).slice(0, 7);
+  box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("div", { className: "somefaces", "aria-hidden": "true" }, some.map(f => smallFace(f))), el("p", {}, `There are ${v.people} people living here, and they’ve been getting on with it for a fortnight without you.`),
+    ...v.going_on.map(g => el("div", { className: "line introduced" }, EMBLEMS.draw(mark[g.tab] || (g.tab === "gossip" ? "listening" : "board")), el("span", {}, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null))),
+    el("div", { className: "row" }, el("button", { className: "action", onclick: () => { box.close(); showMeRound().catch(() => {}); } }, "Show me round"), el("button", { className: "action plain", onclick: () => box.close() }, "I’ll find my own way")));
+  box.showModal(); box.scrollTop = 0; box.querySelector(".action").focus({ preventScroll: true });
 }
 
 function showWelcome(away) {
