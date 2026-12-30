@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, labels, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -1015,6 +1015,67 @@ class Cats(unittest.TestCase):
         cat["meals"] = {next(p.home for p in v.living()): 3}
         v.run(DAY)
         self.assertIn(cat["home"], {p.home for p in v.living()})
+
+
+class CatLabels(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(5, date(2026, 6, 1), warm_up=0)
+        self.v.run(8 * 60)
+        self.homes = sorted({p.home for p in self.v.living() if self.v.is_adult(p)})
+        self.cat = cats.tidy(self.v.cats[0])
+        self.cat.update(home=self.homes[0], known=False, aliases={self.homes[1]: "Kevin"}, meals=dict.fromkeys(self.homes[:2], 9), round=[])
+
+    def _at(self, home):
+        return next(p for p in self.v.living() if p.home == home and self.v.is_adult(p))
+
+    def test_what_people_write(self):
+        for asks in labels.QUESTIONS:
+            self.assertIn(self.cat["name"], labels.tie(self.v, 0, asks))
+            for n, home in enumerate(self.homes[:5]):
+                for dish in (words.CAT_DINNERS[n * 3 % len(words.CAT_DINNERS)], "another"):          # the second time, they've said it already
+                    labels.fed(self.v, self.cat, home, self._at(home), dish)
+            said = labels.page(self.v, self.cat)["said"]
+            self.assertEqual(len(said), 5)
+            self.assertFalse(any("{" in one["text"] for one in said))
+            if asks == "name":
+                self.assertIn("Kevin", said[1]["text"])
+
+    def test_showing_everybody(self):
+        labels.tie(self.v, 0, "owner")
+        labels.fed(self.v, self.cat, self.homes[0], self._at(self.homes[0]), "kippers")
+        self.assertFalse(labels.can_show(self.v, self.cat))
+        with self.assertRaises(ValueError):
+            labels.show(self.v, 0)
+        labels.fed(self.v, self.cat, self.homes[1], self._at(self.homes[1]), "kippers")
+        self.assertTrue(labels.can_show(self.v, self.cat))
+        self.assertIs(labels.news(self.v), self.cat)
+        labels.read(self.v, 0)
+        self.assertIsNone(labels.news(self.v))
+        labels.show(self.v, 0)
+        self.assertIn("“Kevin”", self.v.chronicle[-1]["text"])
+        self.assertFalse(labels.can_show(self.v, self.cat))
+        labels.take_off(self.v, 0)
+        self.assertIsNone(labels.page(self.v, self.cat))
+
+    def test_out_and_about(self):
+        """People do write on them, all by themselves, and there's only so much room."""
+        for n in range(5):
+            labels.tie(self.v, n, "owner")
+        self.v.run(8 * DAY)
+        again = Village.from_dict(json.loads(self.v.dumps()))
+        self.assertEqual(json.dumps(cats.board(again)), json.dumps(cats.board(self.v)))
+        for cat in self.v.cats:
+            said = labels.page(self.v, cat)["said"]
+            self.assertLessEqual(len(said), labels.FULL)
+            self.assertEqual(len({one["who"]["id"] for one in said}), len(said))
+        self.assertGreater(sum(len(cat["label"]["said"]) for cat in self.v.cats), 8)
+
+    def test_nonsense(self):
+        for number, asks in ((9, "owner"), (-1, "owner"), (True, "owner"), ("0", "owner"), (0, "rude"), (0, None), (0, [])):
+            with self.assertRaises(ValueError):
+                labels.tie(self.v, number, asks)
+        with self.assertRaises(ValueError):
+            labels.take_off(self.v, 1)
 
 
 class Snowman(unittest.TestCase):

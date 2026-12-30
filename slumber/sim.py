@@ -9,7 +9,7 @@ import json
 import random
 from datetime import date, timedelta
 
-from . import nicknames, benches, library, album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, firstfoot, football, gazette, ghosts, gossip, problems, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk, traffic, band, rainbow, sweeping, bees, conkers, exchange, forecast, garden, lambs, marking, resolutions, settling, snails, spy, tin, valentines
+from . import nicknames, labels, benches, library, album, allotments, almanac, annual, beast, bestkept, bonfire, breakfast, cats, chatter, christmas, council, diaries, jigsaw, dinner, eclipses, eggs, favours, fete, firstfoot, football, gazette, ghosts, gossip, problems, hopes, letters, marsh, maypole, meddling, mine, museum, mystery, pancakes, raft, resident, snowman, sport, stranger, stars, supper, horoscope, callers, concert, drawing, theatre, visiting, wildlife, wireless, words, wassail, powercut, pig, bakeoff, treasure, flood, sportsday, jumble, bounds, straw, tune, seaside, remarks, walling, desk, traffic, band, rainbow, sweeping, bees, conkers, exchange, forecast, garden, lambs, marking, resolutions, settling, snails, spy, tin, valentines
 from .mapmaker import VillageMap
 from .people import ESSENTIAL, JOBS, PeopleMaker, Person, compatibility
 
@@ -480,6 +480,7 @@ class Village:
             self._conversations()
             if now % 20 == 0:
                 cats.prowl(self)
+                labels.met(self)
         if self.incident_times and now >= self.incident_times[0]:
             self.incident_times.pop(0)
             self._incident()

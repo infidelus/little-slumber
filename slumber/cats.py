@@ -6,10 +6,11 @@ somebody is in, it may be fed, and a household that has fed a cat often enough
 gives it a name and starts to think of it as theirs. Sooner or later two of the
 households compare notes.
 """
-from . import beast, words
+from . import beast, labels, words
 
 DAY = 1440
 OURS_NOW = 6                   # this many meals, and they have given it a name
+LATELY = 3 * DAY               # as far back as anybody can remember where it was
 NEAR = 4                       # how many squares from a door counts as asking
 
 
@@ -57,6 +58,7 @@ def _feed(village, cat, place, people):
     cat["round"].append([village.minute, place, cook.id, dish])
     del cat["round"][:-14]
     cat["meals"][place] = cat["meals"].get(place, 0) + 1
+    labels.fed(village, cat, place, cook, dish)
     if place != cat["home"] and place not in cat["aliases"] and cat["meals"][place] >= OURS_NOW:
         taken = set(cat["aliases"].values()) | {c["name"] for c in village.cats}
         cat["aliases"][place] = village.rng.choice([n for n in words.CAT_ALIASES if n not in taken] or words.CAT_ALIASES)
@@ -81,10 +83,10 @@ def new_day(village):
                 village.tell(f"{cat['name']} the cat has moved in with {rng.choice(lived_in[new]).name}, bringing nothing.", "cat", 4)
         believers = [cat["home"], *cat["aliases"]]
         if not cat["known"] and len(believers) >= 3 and cat["home"] in lived_in and rng.random() < 1 / 25:
-            _found_out(village, cat, [rng.choice(lived_in[place]) for place in believers])
+            found_out(village, cat, [rng.choice(lived_in[place]) for place in believers])
 
 
-def _found_out(village, cat, people):
+def found_out(village, cat, people):
     """Several people discover that they have the same cat."""
     cat["known"] = True
     names = [cat["name"], *cat["aliases"].values()]
@@ -102,6 +104,11 @@ def _found_out(village, cat, people):
             village.recall(person, owner, 9, f"{owner.first} and {person.first} found they had been sharing a cat")
 
 
+def _day(village, minute):
+    ago = village.minute // DAY - minute // DAY
+    return ("today", "yesterday")[ago] if ago < 2 else f"on {village.date_of(minute):%A}"
+
+
 def board(village):
     """For the browser: every cat, and everybody it has taken in."""
     found, marks = [], beast.marks(village)
@@ -110,8 +117,9 @@ def board(village):
         homes = [dict(place=village.place_name(place), name=name, meals=cat["meals"].get(place, 0), official=place == cat["home"])
                  for place, name in [(cat["home"], cat["name"]), *sorted(cat["aliases"].items(), key=lambda a: -cat["meals"].get(a[0], 0))]]
         recent = [r for r in cat["round"] if village.minute - r[0] < DAY]
-        found.append(dict(number=number, name=cat["name"], colour=cat["colour"], marks=marks[number], text=beast.describe(marks[number]), homes=homes, known=cat["known"], dinners=len(recent),
+        lately = [r for r in cat["round"] if village.minute - r[0] < LATELY]
+        found.append(dict(at=[cat["x"], cat["y"]], start=village.map.places[cat["home"]]["door"], label=labels.page(village, cat), number=number, name=cat["name"], colour=cat["colour"], marks=marks[number], text=beast.describe(marks[number]), homes=homes, known=cat["known"], dinners=len(recent),
                           build=words.CAT_BUILDS[min(len(recent), len(words.CAT_BUILDS) - 1)],
-                          round=[dict(at=village.clock(t), day="today" if t // DAY == village.minute // DAY else "yesterday", dish=dish, place=village.place_name(place),
-                                      by=dict(id=who, name=village.people[who].name)) for t, place, who, dish in recent[::-1]]))
+                          round=[dict(at=village.clock(t), day=_day(village, t), dish=dish, place=village.place_name(place), door=village.map.places[place]["door"],
+                                      by=dict(id=who, name=village.people[who].name)) for t, place, who, dish in lately[::-1]]))
     return found

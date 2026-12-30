@@ -158,7 +158,7 @@ const NOTICES = [
     ["league", "The league", "How the football or the cricket is going, and who to blame.", () => drawLeague()],
     ["notebook", "Nature notebook", "Everything with fur, feathers or fins that has been seen.", () => drawNotebook()],
     ["register", "Parish register", "Who has arrived, who has married, who has gone, and who lives where.", () => drawRegister()],
-    ["cats", "The cats", "Where they really have their dinner, and how often.", () => drawCats()],
+    ["cats", "The cats", "Where they really have their dinner. Tie a label to one, and see what comes back.", () => drawCats()],
     ["blanket", "The weather blanket", "A row of knitting for every day, in the colour of the weather.", () => drawBlanket()],
     ["annual", "The year", "What happened, month by month, with prizes.", () => drawAnnual()],
   ]],
@@ -258,7 +258,7 @@ const ALSO_KNOWN_AS = {
   leaks: "rain drips music", council: "vote build politics", supper: "dinner seating table", breakfast: "marriage cake speech", band: "music tune compose", bells: "church ringing", drawing: "art picture portrait paint", quiz: "questions trivia", railway: "trains puzzle", fog: "sound hearing", stars: "telescope constellations astronomy sky moon planets", treasure: "dig spade",
   asking: "directions drivers car lost", kite: "wind fly", sheep: "dog farm", walling: "stones puzzle", marsh: "bog minesweeper", chorus: "birds song", ride: "bus memory", tin: "time capsule bury", mole: "dig green", sweeping: "autumn hedgehog broom", rainbow: "gold weather", washing: "clothes laundry", sticks: "bridge river race", fishing: "river fish", allotments: "garden vegetables grow",
   darts: "game", hapenny: "game coins halfpenny shove", dominoes: "game", crib: "cards game cribbage", jigsaw: "puzzle", wireless: "radio", horoscope: "fortune zodiac", hopes: "wishes church", letters: "mail write", listening: "gossip eavesdrop", diaries: "secrets", museum: "history", churchyard: "graves ghosts headstones", visits: "friend share twin", traffic: "bus times",
-  scrapbook: "achievements awards progress", pig: "animal", album: "photos pictures", map: "print poster", league: "football cricket sport", notebook: "animals wildlife birds", register: "births marriages deaths family tree", cats: "animals pets", annual: "history review calendar", panto: "christmas theatre play", bonfire: "fireworks november guy fawkes", callers: "halloween trick treat", football: "christmas penalties", wassail: "january cider singing", eggs: "chocolate", lambs: "spring sheep", valentines: "love february cards", bakeoff: "cakes baking recipe", flood: "rain sandbags", seaside: "beach", powercut: "electricity wires dark",
+  cats: "stroke purr label collar kitten pets animals", scrapbook: "achievements awards progress", pig: "animal", album: "photos pictures", map: "print poster", league: "football cricket sport", notebook: "animals wildlife birds", register: "births marriages deaths family tree", cats: "animals pets", annual: "history review calendar", panto: "christmas theatre play", bonfire: "fireworks november guy fawkes", callers: "halloween trick treat", football: "christmas penalties", wassail: "january cider singing", eggs: "chocolate", lambs: "spring sheep", valentines: "love february cards", bakeoff: "cakes baking recipe", flood: "rain sandbags", seaside: "beach", powercut: "electricity wires dark",
 };
 /* Every card that has all of these words on it, or something like them, with the ones that say so in the name first. */
 function lookFor(text) {

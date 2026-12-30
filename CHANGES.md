@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.98 (30 December 2026)
+
+- **You can tie a label to a cat**, with a question on it. Whoever feeds it will write an answer, and so might anybody who meets it.
+  If two people say that it’s theirs then you can show everybody, or say nothing.
+- **You can stroke the cats.** They’ve each got a favourite place, and most of them have got a place that you shouldn’t try.
+- Each cat has a map, with paw prints on it, of where it has been for its dinners.
+- The tune when somebody recognises your hedge was too low to hear.
+
 ## 1.97 (30 December 2026)
 
 - **The hedge** outside the village hall, and a pair of shears. Cut it into the shape of something, and ask whoever’s going past what it is.
