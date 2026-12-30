@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.93 (30 December 2026)
+
+- **Draughts**, in the pub, by the usual English rules. Play anybody in the village, some of whom are a good deal better than others, or
+  whoever’s sitting next to you.
+
 ## 1.92 (30 December 2026)
 
 - **The surprise party**, under Things to read or overhear. Somebody’s got a birthday coming. Tell as few people as you can, so that

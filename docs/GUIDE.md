@@ -42,6 +42,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Play draughts**, against anybody in the village, or whoever’s sitting next to you. If you can take one, you must.
 - **Arrange a surprise party.** Everybody has to hear about it, apart from the person it’s for. People tell other people, unless you make
   them promise.
 - **Scratch the pig.** She’s got an itch, and it moves about. Her tail will tell you how close you are.

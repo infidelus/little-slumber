@@ -4,7 +4,7 @@
 let backWay = null;                // where the Back at the top of a page goes, if it isn't to the noticeboard or the news
 /* Which cards belong where. Most things are only in one place, and anything that could be anywhere is on the noticeboard and nowhere else. */
 const AROUND = {
-  pub: ["darts", "dominoes", "crib", "hapenny", "skittles", "quiz", "patience", "jigsaw", "passage", "treasure", "conjuror", "listening"],
+  pub: ["darts", "draughts", "dominoes", "crib", "hapenny", "skittles", "quiz", "patience", "jigsaw", "passage", "treasure", "conjuror", "listening"],
   hall: ["surprise", "museum", "supper", "bingo", "auction", "barndance", "handbells", "band", "drawing", "pottery", "marbles", "leaks", "council", "quilt", "guessing"],
   church: ["bells", "window", "flags", "pulpit", "hopes", "aeroplane", "morris", "register"],
   shop: ["lostproperty", "counter", "exchange", "paperround", "letters", "swaps", "forecast", "crossword", "poster"],
