@@ -183,7 +183,7 @@ def repeat(village, chat):
         lines.append([speaker.id, rng.choice(AT_HOME if together else BYE[moods[last]]).format(o=other.first)])
     effects = [_effect(a, b, chat["change"][0]), _effect(b, a, chat["change"][1])]
     return dict(t=chat["t"], a=dict(id=a.id, name=a.name, first=a.first, coat=a.coat), b=dict(id=b.id, name=b.name, first=b.first, coat=b.coat),
-                place=village.place_name(chat["place"]), at=village.clock(chat["t"]), lines=lines, slips=slips,
+                place=village.place_name(chat["place"]), where=chat["place"], at=village.clock(chat["t"]), lines=lines, slips=slips,
                 effects=[e for e in effects if e] or ["Neither of them thinks any differently of the other."])
 
 

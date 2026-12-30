@@ -321,10 +321,84 @@ def on_the_map(village):
                 trail=[[x, y, way[i + 1][0] - x, way[i + 1][1] - y] for i, (x, y) in enumerate(way[:-1]) if village.map.get(x, y) in SOFT])
 
 
+# -- going to see her, when she's in --------------------------------------------------
+# She has got an itch, and it's somewhere else every day. She's seven squares long and three high, with her tail at the left.
+ITCHES = {(1, 0): "just above the tail", (2, 0): "on her back, at the tail end", (3, 0): "in the middle of her back", (4, 0): "behind her shoulders", (5, 0): "behind her ear", (1, 1): "on her hip", (2, 1): "on her side, low down",
+          (3, 1): "in the very middle", (4, 1): "on her shoulder", (5, 1): "under her chin", (2, 2): "on her knee, of all places", (3, 2): "on her tummy", (4, 2): "just behind her elbow"}
+LONG, HIGH, KNOWS = 7, 3, 5
+NEAR = [(1.1, "warm", ["Her tail has started going round.", "She’s leaning on the stick.", "She has shut one eye."]), (2.3, "cool", ["She’s being polite about it.", "One ear has moved.", "She says “hm”."]), (99, "cold", ["Nothing at all. She’s looking at your sandwiches.", "She’s wondering what you’re doing.", "She has moved a bit further up."])]
+FLOPS = ["That was it! It was {where}. She’s gone down all at once, like a deckchair.", "There! It was {where}. She has sat down with a bump, and is smiling at a wall.", "It was {where}. She said something very long and low, and lay down on your foot.", "It was {where}. You have just seen the happiest pig in the county, and she’s lying on your stick."]
+FOOD = {"apple": "An apple", "sprouts": "Sprouts", "gazette": "The Gazette", "crumpet": "A crumpet", "turnip": "A turnip", "custard": "Cold custard", "hat": "Somebody’s hat", "cheese": "Cheese, with a hole in it"}
+EATS = ["{it}: she’d walk to {rival} for that. That’s her favourite, and now you know.", "{it}: gone. She looked behind you, to see if there was another one.", "{it}: gone, and no remarks.", "{it}: she ate it, but slowly, and looked at you all the way through.", "{it}: she has put it back over the wall. You can have that one yourself."]
+FULL = 3                               # as many things as she'll have in a day
+
+
+def _sty(village):
+    book = dict(dict(day=None, done=False, tries=0, eaten=0, times=0, liked={}), **(village.sty or {}))
+    if book["day"] != village.minute // DAY:
+        book.update(day=village.minute // DAY, done=False, tries=0, eaten=0)
+    return book
+
+
+def _itch(village):
+    return random.Random(f"itch {village.seed} {village.minute // DAY}").choice(list(ITCHES))
+
+
+def scratch(village, x, y):
+    """Try the stick somewhere, and see what she thinks."""
+    if current(village):
+        raise ValueError("she isn’t in")
+    if type(x) is not int or type(y) is not int or not (0 <= x < LONG and 0 <= y < HIGH):
+        raise ValueError("that isn’t pig")
+    book, itch = _sty(village), _itch(village)
+    if book["done"]:
+        return dict(heat="there", note=f"{name(village)} hasn’t got an itch any more. She’s only being polite.", done=True)
+    book["tries"] += 1
+    dice, far = random.Random(f"scratch {village.seed} {book['day']} {book['tries']}"), ((x - itch[0]) ** 2 + (y - itch[1]) ** 2) ** 0.5
+    if far:
+        village.sty = book
+        heat, lines = next((heat, lines) for over, heat, lines in NEAR if far <= over)
+        return dict(heat=heat, note=dice.choice(lines), done=False)
+    book["done"], book["times"] = True, book["times"] + 1
+    village.sty = book
+    note = dice.choice(FLOPS).format(where=ITCHES[itch])
+    if book["times"] == KNOWS:
+        note += f" She knows your boots now. When she hears them, she comes to the gate."
+        village.tell(f"{name(village)} the pig has made a friend. She comes to the gate for them, and for nobody else.", "village", 5)
+    return dict(heat="there", note=note, done=True)
+
+
+def _likes(village):
+    """What she thinks of everything, from best to worst. No two pigs agree."""
+    order = list(FOOD)
+    random.Random(f"tastes {village.seed} {name(village)}").shuffle(order)
+    return {food: 0 if n == 0 else 4 if n == len(order) - 1 else 1 + (n - 1) // 2 for n, food in enumerate(order)}
+
+
+def feed(village, food):
+    if current(village):
+        raise ValueError("she isn’t in")
+    if type(food) is not str or food not in FOOD:
+        raise ValueError("you haven’t got one of those")
+    book = _sty(village)
+    if book["eaten"] >= FULL:
+        raise ValueError("she’s had three things already, and she’s got a figure to think about. Try her tomorrow")
+    likes = _likes(village)[food]
+    book["eaten"] += 1
+    book["liked"] = dict(book["liked"], **{food: likes})
+    village.sty = book
+    return dict(note=EATS[likes].format(it=FOOD[food], rival=village.names["rival"] if "rival" in village.names else "Upper Muttering"), likes=likes)
+
+
+def visiting(village):
+    book = _sty(village)
+    return dict(done=book["done"], times=book["times"], knows=book["times"] >= KNOWS, full=book["eaten"] >= FULL, food=[dict(key=key, name=text, likes=book["liked"].get(key, -1)) for key, text in FOOD.items()], long=LONG, high=HIGH)
+
+
 def page(village):
     now, past = current(village), [p if p["yours"] else dict(p, said=missed.line(village, "pig", _outing(int(p["day"][-4:]), 5 if "April" in p["day"] or "May" in p["day"] else 9))) for p in reversed(village.pig["past"])] if village.pig else []
     if not now:
-        return dict(on=False, name=name(village), past=past)
+        return dict(on=False, name=name(village), past=past, sty=visiting(village))
     n = now["field"]
     people = [dict(id=c["who"], name=village.people[c["who"]].name, text=c["text"]) for c in now["clues"]]
     return dict(on=True, name=name(village), past=past, found=bool(now["found"]), clues=people, farmer=_farmer(village), shoos=now["shoos"],

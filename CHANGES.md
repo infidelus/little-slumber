@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.91 (30 December 2026)
+
+- **The prize pig has got an itch.** It’s somewhere else every day. Find it with the stick, and she’ll lie down and smile. You can also find out what she
+  likes to eat, and what she’ll throw back.
+- When you listen in, you can see the two of them, from behind the hedge.
+- The parish council and the league have got pictures, and the league says what the other villages are like to play.
+
 ## 1.90 (30 December 2026)
 
 - **The snow globe**, under Making things. It’s got the village in it, with everybody walking about. Choose which part you can see, and what

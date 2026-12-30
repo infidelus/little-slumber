@@ -1256,7 +1256,8 @@ def pig_page(keeper, query):
 def after_the_pig(keeper, body):
     v = keeper.village
     try:
-        got = {"look": lambda: pig.look(v, body["spot"]), "shoo": lambda: pig.shoo(v, body["way"]), "again": lambda: pig.again(v), "ask": lambda: pig.ask(v)}[body["do"]]()
+        got = {"look": lambda: pig.look(v, body["spot"]), "shoo": lambda: pig.shoo(v, body["way"]), "again": lambda: pig.again(v), "ask": lambda: pig.ask(v),
+               "scratch": lambda: pig.scratch(v, body["x"], body["y"]), "feed": lambda: pig.feed(v, body["food"])}[body["do"]]()
         return dict(ok=True, **(got or {}))
     except ValueError as problem:
         said = str(problem)
@@ -1569,6 +1570,7 @@ def league(keeper, query):
     top = sorted(now["tally"].items(), key=lambda t: -t[1])[:5]
     return dict(sport=now["sport"], year=now["year"], home=v.names["village"], last=now["last"],
                 next=sport.next_opponent(v), top=[dict(id=i, name=v.people[i].name, score=n) for i, n in top],
+                about=[[name, sport.ABOUT[name]] for name in sorted(now["rivals"]) if name in sport.ABOUT],
                 table=[[name, r["played"], r["won"], r["drawn"], r["lost"], r["points"]] for name, r in sport.table(now)])
 
 

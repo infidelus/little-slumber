@@ -6880,6 +6880,75 @@ class ThePowerCut(unittest.TestCase):
             self.assertTrue(powercut.is_out(keeper.village))
 
 
+class ThePigAtHome(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(8, date(2027, 6, 5), warm_up=0)
+        self.v.run(9 * 60)
+
+    def find(self):
+        for y in range(pig.HIGH):
+            for x in range(pig.LONG):
+                got = pig.scratch(self.v, x, y)
+                if got["done"]:
+                    return got
+        self.fail("she hasn't got an itch")
+
+    def test_nonsense(self):
+        for x, y in ((None, 0), (True, 0), ("1", 0), (-1, 0), (pig.LONG, 0), (0, pig.HIGH), (1.0, 1)):
+            with self.assertRaises(ValueError):
+                pig.scratch(self.v, x, y)
+        for food in (None, "brick", ["apple"], 3):
+            with self.assertRaises(ValueError):
+                pig.feed(self.v, food)
+        self.assertIsNone(self.v.sty)
+
+    def test_getting_warmer(self):
+        itch = pig._itch(self.v)
+        self.assertIn(itch, pig.ITCHES)
+        for y in range(pig.HIGH):
+            for x in range(pig.LONG):
+                if (x, y) != itch:
+                    near = abs(x - itch[0]) + abs(y - itch[1]) == 1
+                    self.assertEqual(pig.scratch(self.v, x, y)["heat"] == "warm", near)
+        self.assertTrue(pig.scratch(self.v, *itch)["done"])
+
+    def test_every_day_until_she_knows_you(self):
+        for n in range(pig.KNOWS):
+            self.assertFalse(pig.page(self.v)["sty"]["done"])
+            self.assertEqual(pig.page(self.v)["sty"]["knows"], False)
+            self.find()
+            self.assertTrue(pig.page(self.v)["sty"]["done"])
+            pig.scratch(self.v, 1, 1)
+            self.assertEqual(self.v.sty["times"], n + 1)                         # only once a day
+            self.v = Village.from_dict(json.loads(self.v.dumps()))
+            self.v.run(24 * 60)
+        self.assertTrue(pig.page(self.v)["sty"]["knows"])
+        self.assertEqual(len([e for e in self.v.chronicle if "made a friend" in e["text"]]), 1)
+
+    def test_her_opinions(self):
+        likes = pig._likes(self.v)
+        self.assertEqual((sorted(likes.values())[0], sorted(likes.values())[1], sorted(likes.values())[-1]), (0, 1, 4))
+        self.assertTrue(set(likes.values()) <= set(range(len(pig.EATS))))
+        for food in list(pig.FOOD)[:pig.FULL]:
+            self.assertNotIn("{", pig.feed(self.v, food)["note"])
+        with self.assertRaises(ValueError):
+            pig.feed(self.v, "apple")
+        self.v.run(24 * 60)
+        pig.feed(self.v, "hat")
+        self.assertEqual(len(self.v.sty["liked"]), pig.FULL + 1)
+
+    def test_not_when_she_is_out(self):
+        v = Village(3, pig.first(3, 2027), warm_up=1)
+        v.run(7 * 60 + 1)
+        with self.assertRaises(ValueError):
+            pig.scratch(v, 1, 1)
+        with self.assertRaises(ValueError):
+            pig.feed(v, "apple")
+
+    def test_every_other_village_has_been_played(self):
+        self.assertEqual(set(sport.ABOUT), set(words.RIVALS))
+
+
 class ThePrizePig(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

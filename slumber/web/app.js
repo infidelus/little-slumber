@@ -386,7 +386,8 @@ async function drawLeague() {
     el("p", { className: "quiet" }, `Next: ${l.next}, on the green at two o'clock on Saturday, unless there is something better on.`), leagueTable(l.table),
     l.top.length ? el("h3", {}, "Top scorers") : null,
     l.top.map(p => el("div", { className: "line" }, link(p), `, ${p.score} ${l.sport === "cricket" ? "run" : "goal"}${p.score === 1 ? "" : "s"}`)),
-    l.last ? el("h3", {}, "Last match") : null, l.last ? matchCard(l.last) : null);
+    l.last ? el("h3", {}, "Last match") : null, l.last ? matchCard(l.last) : null,
+    l.about.length ? el("h3", { className: "gap" }, "What they’re like") : null, l.about.map(([name, text]) => el("div", { className: "line" }, el("b", {}, name), `. ${text}`)));
 }
 
 /* Everybody sits round a big table, next to the people they live with. */

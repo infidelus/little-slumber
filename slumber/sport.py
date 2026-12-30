@@ -69,6 +69,13 @@ def _crown(village, league):
     village.tell(text, "sport", 9 if place == 1 else 8)
 
 
+# What everybody else is like to play against. The names are words.RIVALS.
+ABOUT = {"Nether Grumbling": "They appeal for everything, including the tea.", "Upper Muttering": "They’ve got a new pavilion, and will tell you what it cost.", "Great Huffing": "They have to sit down every so often, and so does the umpire.",
+         "Long Sulking": "If they’re losing, they go very quiet. If they’re winning, they go very quiet.", "Much Fretting": "They bring eleven players, nine coats, and a man whose job is the sky.", "Little Bickering": "They’re all related, and it’s mostly about a will.",
+         "Old Scowling": "Nobody in the team is under sixty, and nobody has ever got past them.", "Lower Tutting": "They don’t cheat. They only sigh, just as you’re about to do something.", "Moping-in-the-Marsh": "They’re used to playing up to the knee. A dry field puts them right off.",
+         "Wrangle St Mary": "They’ve read the rules, and they’ve brought them."}
+
+
 def next_opponent(village):
     league = current_league(village)
     return league["rivals"][league["round"] % len(league["rivals"])]
