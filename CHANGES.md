@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.87 (30 December 2026)
+
+- **Lost property**, under Looking for something. Three things get handed in at the shop every day, with a label that says where they’ve
+  been, and you have to find out whose they are.
+- **You can wind yesterday back**, on the same page, and see where everybody was at any time of the day. Choose somebody, and you can see
+  everywhere that they went, and who they were with.
+
 ## 1.86 (29 December 2026)
 
 - **The secret of the lardy cake**, under Making things. Nobody will say what’s in it, so bake one, give them a piece, and work it out from

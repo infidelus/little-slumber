@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Wind yesterday back.** There’s a lost property box in the shop, and people remember where they saw things. You can see where everybody
+  was at any time yesterday, on a map, so you can work out whose they are. You can also just look.
 - **Find out what’s in the lardy cake.** Bake one, and the baker will tell you how many layers are right, but not which. Other people have
   got secret recipes too, and some of those are easier.
 - **Find out who’s called what.** Anybody who does the same daft thing twice, with somebody watching, gets a nickname. Nobody will say
