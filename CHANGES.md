@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.9 (30 December 2026)
+
+- **Which of us are you?** Answer ten questions, and find out which of the people in your village you’re most like, and why. You can save the answer as
+  a picture, and then do it again for anybody else who’s in the room. It’s on the noticeboard, under “At home”.
+
 ## 2.8 (30 December 2026)
 
 - **You can send a postcard from anybody in the village.** There’s a button on their page. They’ll write it themselves, about what they’ve really been

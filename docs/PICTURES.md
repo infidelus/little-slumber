@@ -91,6 +91,7 @@
 | ![Somebody’s life so far, with two people who don’t agree about what happened](life.jpg) | ![The prizes at the end of the year, with whoever won them](prizes.jpg) |
 | ![Choosing what somebody that you know looks like, before they move in](neighbour.jpg) | ![A beetle drive, with four beetles half finished](beetle.jpg) |
 | ![The nurse, showing somebody round a snowy village](tour.jpg) | ![A postcard from somebody who lives there](theircard.jpg) |
+| ![A card that says which of the villagers you are](alike.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

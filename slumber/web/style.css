@@ -1606,3 +1606,6 @@ canvas.portrait { margin: 10px 0 4px; }
 .somefaces { display: flex; gap: 8px; margin: 2px 0 12px; } .somefaces canvas { width: 46px; height: 46px; } .introduced { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; } .introduced .emblem { width: 40px; height: 40px; }
 /* A postcard from somebody. */
 .theircard { background: #f6f0df; } .cardform textarea { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.35; padding: 8px 10px; color: var(--letter); background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; resize: vertical; } #content .cardform label { grid-template-columns: 1fr; gap: 4px; }
+/* Which of us are you? */
+.alikeasks { min-height: 104px; } .alikeasks h3 { margin: 0; outline: none; } .alikeasks p { margin: 4px 0 0; } .alikeanswers { display: grid; gap: 8px; align-content: start; min-height: 300px; margin-top: 12px; } #content .alikeanswers button { text-align: left; }
+.alikewhy { margin: 0 0 9px; }
