@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.92 (30 December 2026)
+
+- **The surprise party**, under Things to read or overhear. Somebody’s got a birthday coming. Tell as few people as you can, so that
+  everybody hears about it in time, apart from them. Anybody you’ve told will tell somebody else, unless you make them promise.
+
 ## 1.91 (30 December 2026)
 
 - **The prize pig has got an itch.** It’s somewhere else every day. Find it with the stick, and she’ll lie down and smile. You can also find out what she

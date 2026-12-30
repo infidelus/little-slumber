@@ -83,6 +83,7 @@
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
 | ![The school in 1990, with the names on](school.jpg) | ![Hide and seek, with somebody peeping round the shop](seek.jpg) |
+| ![A surprise party being arranged, with arrows for who tells whom](surprise.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

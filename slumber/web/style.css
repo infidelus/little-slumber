@@ -1532,3 +1532,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 .globeshelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; padding-bottom: 6px; text-align: center; } #content .globeshelf .globeup { display: block; width: 100%; margin: 0; padding: 0; background: none; border: 0; border-bottom: 9px solid #7a5230; cursor: pointer; } .globeup canvas { display: block; width: 100%; height: auto; } #content .globeshelf .link { font-size: .82em; text-align: center; }
 
 .sty { touch-action: manipulation; }
+
+/* The surprise party. */
+.whotells { display: grid; gap: 6px; margin: 8px 0 12px; } .teller { display: grid; grid-template-columns: 1fr 9.6em; gap: 4px 12px; align-items: center; padding: 7px 10px; background: #1b332d; border-radius: 6px; } #content .teller p { margin: 0; line-height: 1.35; } #content .teller button { margin: 0; width: 100%; }
+#content .teller button[data-said="1"] { background: #4d8a52; color: #fff; } #content .teller button[data-said="2"] { background: var(--brass); color: #26302e; } .letsitout { color: #eb937a; font-weight: 400; }
