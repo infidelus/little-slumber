@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import labels, thoughts, topiary, draughts, surprise, gobetween, lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
+from . import introduce, labels, thoughts, topiary, draughts, surprise, gobetween, lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
 
 DAY = 1440
 
@@ -154,6 +154,11 @@ def _draughts(village):
 def _surprise(village):
     now = surprise.page(village)["now"]
     return None if not now or now["over"] else f"{now['x']['first']} is having a surprise party, and nobody has been told about it. Not even you, officially."
+
+
+def _introduce(village):
+    now = introduce.page(village)["now"]
+    return None if not now or now["over"] else f"{now['a']['first']} and {now['b']['first']} are still on that bench, and neither of them has said anything."
 
 
 def _gobetween(village):
@@ -358,6 +363,7 @@ LOOK = {
     "topiary": _topiary,
     "draughts": _draughts,
     "surprise": _surprise,
+    "introduce": _introduce,
     "gobetween": _gobetween,
     "lostproperty": _lostproperty,
     "lardycake": _lardycake,

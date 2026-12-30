@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.13 (30 December 2026)
+
+- **Introductions.** Some people in the village could do with a friend. They’ll tell you what sort of person they’d like, and you decide who they ought
+  to meet. Then you sit between the two of them, and bring something up whenever it goes quiet. If it goes well, they really are friends from then on,
+  and the page keeps up with what becomes of them. Some of them may get married. It’s on the noticeboard, under “Things to read, or overhear”.
+
 ## 2.12 (30 December 2026)
 
 - **The things that happen once a year have got pictures.** There are twenty-two new ones, from the wassail to the pantomime, so there’s something to

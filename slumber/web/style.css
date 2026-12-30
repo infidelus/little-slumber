@@ -1614,3 +1614,6 @@ canvas.portrait { margin: 10px 0 4px; }
 .regard > div { display: flex; flex-wrap: wrap; gap: 6px 4px; padding: 2px 0 12px; }
 .line.clue { align-items: center; }
 .sifting { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; } .sifting select { min-width: 0; font: inherit; padding: 8px 6px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
+/* Introductions. */
+.bringup { display: grid; gap: 8px; margin: 10px 0; } #content .bringup button { text-align: left; }
+.smalltalk { min-height: 172px; } .smalltalk .line { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; min-height: 58px; } .smalltalk canvas { width: 52px; height: 52px; border-radius: 6px; }
