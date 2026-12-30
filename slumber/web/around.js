@@ -6,7 +6,7 @@ let backWay = null;                // where the Back at the top of a page goes, 
 const AROUND = {
   pub: ["darts", "draughts", "limericks", "dominoes", "crib", "hapenny", "skittles", "quiz", "patience", "jigsaw", "passage", "treasure", "conjuror", "listening"],
   hall: ["topiary", "surprise", "museum", "supper", "bingo", "auction", "barndance", "handbells", "band", "drawing", "pottery", "marbles", "leaks", "council", "quilt", "guessing"],
-  church: ["bells", "window", "flags", "pulpit", "hopes", "aeroplane", "morris", "register"],
+  church: ["lives", "bells", "window", "flags", "pulpit", "hopes", "aeroplane", "morris", "register"],
   shop: ["lostproperty", "counter", "exchange", "paperround", "letters", "swaps", "forecast", "crossword", "poster"],
   school: ["marking", "schoolphoto", "adventure", "basic", "robot", "flickbook", "foldedpaper", "fences", "conkers", "kaleidoscope"],
   bakery: ["lardycake", "breakfast", "milk", "nicknames", "gobetween"],

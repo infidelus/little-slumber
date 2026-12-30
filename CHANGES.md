@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.3 (30 December 2026)
+
+- **The story of their life.** Everybody has a past now: what they said first, how they met, and where the coat came from. Births, weddings
+  and anything that’s been in the news are what really happened. There’s a button on everybody’s own page, or it’s on the noticeboard.
+- Some of it happened to two people at once, and **they don’t agree about it**. You can ask somebody who was there. You can print a life, too.
+
 ## 2.2 (30 December 2026)
 
 - **The news has faces in it.** You can see at a glance who did what, and it’s sorted into days. If it wasn’t anybody in particular, there’s a
