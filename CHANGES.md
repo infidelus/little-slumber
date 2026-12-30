@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.19 (30 December 2026)
+
+- **Yesterday, the comic.** Choose anybody, and you’ll get their day in half a dozen pictures. It’s drawn from what they really did: where they went,
+  when they went there, who was with them, and anything embarrassing. Only the talking is made up, and that depends on whether they like each other.
+- It’s on the noticeboard, and there’s a button for it on everybody’s own page. You can save it as a picture, too.
+
 ## 2.18 (30 December 2026)
 
 - **Choosing somebody is much easier.** Wherever there was a long list of names, like writing a letter, or saying who wrote a slip in the jar, you now
