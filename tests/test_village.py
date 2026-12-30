@@ -1017,6 +1017,26 @@ class Cats(unittest.TestCase):
         self.assertIn(cat["home"], {p.home for p in v.living()})
 
 
+class PicturesOnTheCards(unittest.TestCase):
+    def setUp(self):
+        web = Path(slumber.__file__).with_name("web")
+        self.board = web.joinpath("board.js").read_text(encoding="utf-8")
+        emblems = web.joinpath("emblems.js").read_text(encoding="utf-8")
+        self.drawn = re.findall(r"\b([a-z]+)\(\) \{", emblems[emblems.index("const it = {"):emblems.index("  return {")])
+
+    def test_every_card_has_one(self):
+        cards = re.findall(r'^ {2,4}\["(\w+)", "', self.board, re.M)
+        self.assertGreater(len(cards), 160)
+        self.assertEqual([card for card in cards if card not in self.drawn], [])
+        self.assertEqual(len(set(self.drawn)), len(self.drawn))
+
+    def test_and_so_does_everything_that_wont_last(self):
+        passing = self.board[self.board.index("const passing = "):self.board.index("let lookingFor")]
+        names = re.findall(r'\), "([a-z]+)"\]', passing)
+        self.assertGreater(len(names), 30)
+        self.assertEqual(set(names) - set(self.drawn), set())
+
+
 class Portraits(unittest.TestCase):
     """The pictures are drawn in the browser, and these are the things that they need to know."""
     def setUp(self):
@@ -15540,7 +15560,8 @@ class NothingToSeeHere(unittest.TestCase):
         app = (web / "app.js").read_text(encoding="utf-8")
         filling = next(line for line in app.split("\n") if line.startswith("function fill("))
         self.assertIn("meanwhile()", filling)
-        self.assertEqual(app.count("openSuggestion(t)"), 2)
+        self.assertEqual(app.count(".map(suggestionLine)"), 2)
+        self.assertEqual(app.count("openSuggestion(t)"), 1)
         style = (web / "style.css").read_text(encoding="utf-8")
         for name in ("meanwhile", "headstone", "catshow", "diary"):
             self.assertIn(f".{name} ", style)

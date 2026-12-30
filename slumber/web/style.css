@@ -369,7 +369,7 @@ div.option.wrong { text-decoration: line-through; }
 
 /* What is worth doing today */
 .todays:not(:empty) { margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--enamel-light); }
-.todo { padding: 7px 0; line-height: 1.4; }
+.todo { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 7px 0; line-height: 1.4; }
 .todo:first-of-type { margin-top: 6px; }
 
 /* The post */
@@ -582,9 +582,9 @@ canvas.sky.held { cursor: grabbing; }
 .notice.soon { background: #f6d98b; }
 .notice:hover, .notice:focus-visible { background: #fffaf0; }
 .lean0 { transform: rotate(-.8deg); } .lean1 { transform: rotate(.7deg); } .lean2 { transform: rotate(-.3deg); } .lean3 { transform: rotate(1deg); } .lean4 { transform: rotate(-1.1deg); }
-.toboard { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 8px 0 14px; padding: 11px 14px; font: inherit; text-align: left; color: #33241a; background: #f7efd9; border: 4px solid #a3713f; border-radius: 6px; cursor: pointer; }
+.toboard { display: grid; grid-template-columns: 48px 1fr; gap: 2px 12px; align-items: center; width: 100%; margin: 8px 0 14px; padding: 11px 14px; font: inherit; text-align: left; color: #33241a; background: #f7efd9; border: 4px solid #a3713f; border-radius: 6px; cursor: pointer; }
 .toboard b { font-family: Fell, Georgia, serif; font-weight: 400; font-size: 21px; line-height: 1.1; }
-.toboard span { font-size: 15px; }
+.toboard span { font-size: 15px; } .toboard .emblem { grid-row: span 2; }
 .toboard.yourhome { margin-top: -4px; border-color: #3d6690; }
 .toboard:hover { background: #fffaf0; }
 
@@ -1563,3 +1563,8 @@ canvas.cat.stroke { cursor: pointer; touch-action: pan-y; } canvas.cat.purring {
 canvas.portrait { margin: 10px 0 4px; }
 .facesof { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: start; margin-top: 12px; } .facesof > b { padding-top: 16px; font-weight: 400; color: var(--quiet); } .facesof > div { display: flex; flex-wrap: wrap; gap: 6px 4px; }
 .faceof { display: grid; justify-items: center; align-content: start; width: 68px; padding: 4px 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 15px; line-height: 1.25; cursor: pointer; } .faceof canvas { width: 50px; height: 50px; margin-bottom: 3px; } .faceof small { font-size: 13px; color: var(--quiet); } .faceof:hover { background: #2d4c46; }
+/* The small pictures on the noticeboard. */
+.emblem { display: block; width: 44px; height: 44px; } .notice .headed { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: center; margin-bottom: 3px; padding-right: 12px; } .notice .headed .emblem { margin-left: -2px; }
+.todo .emblem { box-sizing: border-box; padding: 4px; background: #f7efd9; border-radius: 6px; }
+.glance .cork { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px 8px; padding: 12px 9px; } .glance .notice { padding: 15px 4px 7px; } #content .atonce { margin-left: 6px; } .glance .notice .headed { grid-template-columns: 1fr; justify-items: center; gap: 4px; margin: 0; padding: 0; font-size: 16px; text-align: center; } .glance .notice .headed .emblem { margin: 0; } .glance .notice em { right: 4px; } .glance .fav { display: none; } .glance .notice:has(.shut) { opacity: .62; }
+.glance .notice > span, .glance .notice > i { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

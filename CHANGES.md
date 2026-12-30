@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.0 (30 December 2026)
+
+- **There’s a picture on every card on the noticeboard**, so you can find something without having to read them all. There are 165 of them,
+  and they’re also next to the things that are worth doing today, and on whatever there is to do in each building.
+- **Just the pictures** is a new button on the noticeboard. It puts everything in half the space, and it remembers that you like it that way.
+- Why 2.0? Only because it comes after 1.99. Your village will be exactly as you left it.
+
 ## 1.99 (30 December 2026)
 
 - **Everybody has got a portrait.** Click on somebody, and there’s a picture of them wherever they are just now, in whatever mood they’re in,
