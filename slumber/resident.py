@@ -235,6 +235,20 @@ def _hear(village, me, other):
     return f"\u201cYou didn't hear it from me,\u201d said {other.first}, \u201cbut {gossip.wording(village.people, story['versions'][version])}.\u201d"
 
 
+# Where you stand with people, from the fondest down: what they have to think of you, and what to call that.
+REGARD = [(40, "Would do anything for you"), (15, "Like you"), (5, "Nod to you in the road"), (-6, "Haven’t made up their minds"), (-999, "Have suddenly noticed something across the road")]
+TALKING = 3                         # anybody younger than this hasn't got a view
+
+
+def regard(village, views):
+    """Everybody who lives here, in the order of what they think of you, and sorted into those."""
+    today, out = village.today(), [dict(text=text, who=[]) for _, text in REGARD]
+    for view, p in views:
+        if not (p.guest or p.visiting) and p.age(today) >= TALKING:
+            out[next(n for n, (least, _) in enumerate(REGARD) if view >= least)]["who"].append(dict(id=p.id, name=p.name))
+    return [band for band in out if band["who"]]
+
+
 def standing(village):
     """For the browser: how you are getting on."""
     if not village.you:
@@ -264,6 +278,6 @@ def standing(village):
     return dict(id=me.id, name=me.name, away=not me.alive, home=village.place_name(me.home), days=(village.today() - since).days,
                 local=date(since.year + 25, 1, 1).year, rank=next(text for limit, text in words.STANDING if average >= limit),
                 doing=me.activity, dog=me.dog, place=village.place_name(me.place, me) if me.place else "", looking=village.people[errand["to"]].name if errand else "",
-                fond=[named(p) for v, p in views[:5] if v > 12], cool=[named(p) for v, p in views[::-1][:5] if v < -6],
+                regard=regard(village, views),
                 gossip=talk_of_you[:6], memories=[dict(by=named(p), text=what, good=amount > 0) for t, p, what, amount in recalled[:8]],
                 outings=[dict(place=k, name="Home" if k == "home" else village.place_name(k)) for k in OUTINGS])

@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.10 (30 December 2026)
+
+- **Your own page has been redone.** There’s a picture of you at the top, and pictures on the buttons, and you can see the faces of whoever’s about.
+- At the bottom is **where you stand**: everybody in the village, from the ones who would do anything for you down to the ones who have suddenly noticed
+  something across the road. Do things for people, talk to them or have them to tea, and they’ll move up.
+
 ## 2.9 (30 December 2026)
 
 - **Which of us are you?** Answer ten questions, and find out which of the people in your village you’re most like, and why. You can save the answer as

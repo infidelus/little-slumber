@@ -1114,6 +1114,23 @@ class TheStoryOfTheirLife(unittest.TestCase):
         self.assertLessEqual({p.coat for p in Village(1, date(2027, 6, 5), warm_up=0).living()}, set(lives.COAT))
 
 
+class WhereYouStand(unittest.TestCase):
+    def test_everybody_has_a_view_of_you_and_only_one(self):
+        v = Village(8, date(2027, 6, 5))
+        resident.move_in(v, MovingIn.FORM)
+        me, folk = resident.you(v), [p for p in v.living() if not (p.you or p.guest or p.visiting) and p.age(v.today()) >= resident.TALKING]
+        for view, p in zip((100, 40, 39, 15, 5, 4, -6, -7, -100), folk):
+            p.relations[me.id] = view
+        before = v.dumps()
+        bands = {band["text"]: [q["id"] for q in band["who"]] for band in resident.standing(v)["regard"]}
+        everybody = [who for band in bands.values() for who in band]
+        self.assertEqual((sorted(everybody), len(set(everybody))), (sorted(p.id for p in folk), len(folk)))
+        names = [text for _, text in resident.REGARD]
+        self.assertEqual([next(names.index(text) for text, who in bands.items() if p.id in who) for p in folk[:9]], [0, 0, 1, 1, 2, 3, 3, 4, 4])
+        self.assertEqual(bands[names[0]][0], folk[0].id)                                # the fondest comes first
+        self.assertEqual(v.dumps(), before)
+
+
 class WhichOfUsAreYou(unittest.TestCase):
     def test_the_questions_are_fair(self):
         ways = [way for _, answers in alike.QUESTIONS for answer in answers for way in answer[:-1]]

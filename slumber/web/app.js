@@ -219,31 +219,33 @@ function talker(p) {
   } }, label))));
   return box;
 }
+const regardOpen = new Set();
 async function drawYou(said) {
   const y = await get("you"); tab = "you"; chosen = null; content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const back = el("button", { className: "link", onclick: goBack }, "Back");
   if (!y.id) return drawMoveIn(y, back);
   if (y.away) return fill(back, el("h2", { className: "gap" }, y.name), el("p", {}, "You are away, staying in somebody else's village. People here have noticed the curtains."), el("button", { className: "action plain gap", onclick: () => drawVisits().catch(() => {}) }, "Your travel arrangements"));
-  followed = y.id;
+  const me = await get("person?id=" + y.id), tile = (key, name, open) => el("button", { className: "hometile", onclick: () => Promise.resolve(open()).catch(() => {}) }, EMBLEMS.draw(key), el("span", {}, name)); if (tab !== "you" || chosen) return; followed = y.id;
   const send = (place) => async () => { const r = await post("go", { place }).catch(() => ({ said: "" })); drawYou(r.said).catch(() => {}); };
   const pup = el("input", { type: "text", maxLength: 20, required: true, placeholder: "A name for a dog", "aria-label": "A name for a dog" });
   const walk = (name) => async () => { const r = await post("dog", { name }).catch(() => ({ said: "The dog would rather not." })); drawYou(r.said).catch(() => {}); };
   const leave = el("button", { className: "link quiet", onclick: async () => { if (leave.sure) { await post("moveout", {}).catch(() => {}); followed = null; openTab("news"); } else { leave.sure = true; leave.textContent = "Really pack up and leave?"; } } }, "Move out");
-  fill(back, el("h2", { className: "gap" }, y.name), el("p", { className: "quiet" }, `Of ${y.home}, for ${y.days ? `${y.days} day${y.days === 1 ? "" : "s"}` : "a few hours"}. You will be considered local in ${y.local}.`),
+  fill(back, el("h2", { className: "gap" }, y.name), el("p", { className: "quiet" }, `Of ${y.home}, for ${y.days ? `${y.days} day${y.days === 1 ? "" : "s"}` : "a few hours"}. You will be considered local in ${y.local}.`), likenessOf(me),
     el("p", { className: "gap" }, y.rank), said ? el("p", { className: "answer" }, said) : null,
     el("p", { id: "doing" }, y.looking ? `You are looking for ${y.looking}.` : `Now: ${y.doing}${y.doing === "asleep" ? "" : y.place ? `, at ${y.place}` : ", on the way"}.`),
-    el("p", {}, state.favour ? `${state.favour} is at your front door. ` : "Now and then somebody comes to the door and wants something. ", el("button", { className: "link", onclick: () => drawFavours() }, state.favour ? "Open it" : "Look at your mantelpiece")),
-    el("div", { className: "row gap" }, el("button", { className: "action", onclick: () => drawCottage().catch(() => {}) }, "Decorate your cottage"), el("button", { className: "action", onclick: () => drawGarden().catch(() => {}) }, "Plant your garden"), el("button", { className: "action", onclick: () => drawCompany().catch(() => {}) }, "Ask somebody to tea"), el("button", { className: "action plain", onclick: async () => drawDress(await get("person?id=" + y.id)).catch(() => {}) }, "Change what you’re wearing")),
+    state.favour ? el("p", {}, `${state.favour} is at your front door. `, el("button", { className: "link", onclick: () => drawFavours() }, "Open it")) : null,
+    el("div", { className: "hometiles" }, tile("cottage", "Decorate your cottage", () => drawCottage()), tile("garden", "Plant your garden", () => drawGarden()), tile("company", "Ask somebody to tea", () => drawCompany()), tile("favours", "Look at your mantelpiece", () => drawFavours()),
+      tile("neighbour", "Change what you’re wearing", () => drawDress(me)), tile("letters", "Send somebody a postcard", () => drawTheirCard(me))),
     doormat(y, send),
-    y.about.length ? [el("h3", { id: "aboutnow" }, "Have a word with somebody"), y.about.map(p => el("div", { className: "line" }, link(p), el("span", { className: "quiet" }, ` ${p.doing}${p.place ? `, at ${p.place}` : ", on the way somewhere"}`))), el("p", { className: "quiet" }, "Click on anybody, here or on the map, and choose what to say. You will go and find them. Once a day each is plenty.")] : null,
+    y.about.length ? [el("h3", { id: "aboutnow" }, "Have a word with somebody"), y.about.map(p => el("div", { className: "line withface" }, facesIn({ who: [p.id] }), el("div", {}, link(p), el("div", { className: "quiet" }, `${cap1(p.doing)}${p.place ? `, at ${p.place}` : ", on the way somewhere"}`)))), el("p", { className: "quiet" }, "Click on anybody, here or on the map, and choose what to say. You will go and find them. Once a day each is plenty.")] : null,
     el("h3", {}, "Go somewhere"), el("div", { className: "row" }, y.outings.map(o => el("button", { className: "action plain", onclick: send(o.place) }, o.name[0].toUpperCase() + o.name.slice(1)))),
     y.dog ? el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: walk(null) }, `Walk ${y.dog}`), el("button", { className: "action plain", onclick: () => drawTraining().catch(() => {}) }, `Teach ${y.dog} something`))
       : el("form", { className: "row gap", onsubmit: (e) => { e.preventDefault(); walk(pup.value)(); } }, pup, el("button", { className: "action plain", type: "submit" }, "Get a dog")),
     el("p", { className: "quiet gap" }, "Left to yourself, you will potter about."),
     el("h3", {}, "What they are saying about you"), y.gossip.length ? y.gossip.map(g => el("div", { className: "line" }, g.text + ".", el("div", { className: "quiet" }, `${g.believe} ${g.believe === 1 ? "person believes" : "people believe"} this. ${g.true ? "It is true." : g.innocent ? "It was nothing to do with you." : "It has grown a little."}`))) : el("p", { className: "quiet" }, "Nothing yet. Give it a day or two."),
-    y.fond.length ? [el("h3", {}, "They like you"), el("p", {}, ...listed(y.fond))] : null, y.cool.length ? [el("h3", {}, "They don't"), el("p", {}, ...listed(y.cool))] : null,
-    y.memories.length ? el("h3", {}, "They haven't forgotten") : null, y.memories.map(m => el("div", { className: "line" }, link(m.by), `, ${m.good ? "fondly" : "darkly"}: ${m.text}.`)),
+    el("h3", {}, "Where you stand"), y.regard.map(band => { const lot = el("details", { className: "regard", open: band.who.length < 7 || regardOpen.has(band.text) }, el("summary", {}, band.text, el("span", { className: "quiet" }, ` ${band.who.length}`)), el("div", {}, band.who.map(q => faceButton(q)))); lot.ontoggle = () => { regardOpen[lot.open ? "add" : "delete"](band.text); }; return lot; }),
+    y.memories.length ? el("h3", {}, "They haven't forgotten") : null, y.memories.map(m => el("div", { className: "line withface" }, facesIn({ who: [m.by.id] }), el("div", {}, link(m.by), `, ${m.good ? "fondly" : "darkly"}: ${m.text}.`))),
     el("p", { className: "gap" }, leave));
 }
 /* The list that somebody has pushed through your door. See settling.py. */

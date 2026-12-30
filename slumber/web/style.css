@@ -1609,3 +1609,6 @@ canvas.portrait { margin: 10px 0 4px; }
 /* Which of us are you? */
 .alikeasks { min-height: 104px; } .alikeasks h3 { margin: 0; outline: none; } .alikeasks p { margin: 4px 0 0; } .alikeanswers { display: grid; gap: 8px; align-content: start; min-height: 300px; margin-top: 12px; } #content .alikeanswers button { text-align: left; }
 .alikewhy { margin: 0 0 9px; }
+/* Your own page. */
+.hometiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; } .hometile { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border: 0; border-radius: 6px; background: var(--enamel-light); color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; } .hometile:hover { filter: brightness(1.12); } .hometile .emblem { flex: none; width: 40px; height: 40px; }
+.regard > div { display: flex; flex-wrap: wrap; gap: 6px 4px; padding: 2px 0 12px; }

@@ -95,6 +95,6 @@ def write(village, person, go=0):
 
 def page(village, who, go):
     person = village.people.get(who)
-    if not person or not person.alive or person.guest or person.visiting or person.id in seaside.away(village) or person.id in visiting.away(village):
+    if not person or not person.alive or person.guest or person.visiting or (person.id in seaside.away(village) and not person.you) or person.id in visiting.away(village):
         raise ValueError("they are not here to write one")
     return dict(id=person.id, name=person.name, first=person.first, text=write(village, person, go), longest=LONGEST, love="Love from" if village.is_adult(person) else "From", you=person.you)
