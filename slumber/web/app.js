@@ -377,8 +377,9 @@ async function drawLeague() {
 }
 
 /* Everybody sits round a big table, next to the people they live with. */
+const asking = ["", ""];
 async function drawBonds() {
-  const { people, ties } = await get("bonds"); tab = "bonds"; content.scrollTop = 0;
+  const entering = tab !== "bonds", { people, ties, watch, ask } = await get("bonds"); tab = "bonds"; if (entering) content.scrollTop = 0;
   const NS = "http://www.w3.org/2000/svg", R = 128, spot = {};
   const make = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
   const svg = make("svg", { viewBox: "-186 -186 372 372", class: "table", role: "img", "aria-label": "Friendships and feuds between villagers" });
@@ -404,8 +405,27 @@ async function drawBonds() {
     svg.append(g);
   }
   const key = (c, t) => { const s = el("span", { className: "key" }); s.style.background = c; return el("span", { className: "row" }, s, t); };
+  const pair = (q, ...said) => el("div", { className: "line twofaces" }, el("div", {}, smallFace(q.a), smallFace(q.b)), el("div", {}, el("p", {}, link(q.a), " and ", link(q.b), "."), el("p", { className: "quiet" }, ...said)));
+  const some = (kinds) => watch.ties.filter(t => kinds.includes(t.kind)), group = (title, about, list, ...more) => list.length ? [el("h3", { className: "gap" }, title), about ? el("p", { className: "quiet" }, about) : null, list, ...more] : null;
+  const sweet = some(["courting", "engaged"]), feuds = some(["feud"]), pals = some(["friends"]), few = pals.slice(0, 5).map(q => pair(q, `Friends ${q.long}.${q.cause ? ` It goes back to ${q.cause}.` : ""}`));
+  const rest = pals.length > 5 ? el("button", { className: "action plain small", onclick: (e) => { e.currentTarget.replaceWith(...pals.slice(5).map(q => pair(q, `Friends ${q.long}.${q.cause ? ` It goes back to ${q.cause}.` : ""}`))); } }, `And ${NUMBERED[pals.length - 5] || pals.length - 5} more`) : null;
+  // Two people, and what they think of each other. It's remembered, so that it's still there when you come back from one of them.
+  const asked = el("div", { role: "status" }), chooser = (n) => { const box = el("select", { "aria-label": n ? "The other person" : "One person", onchange: () => { asking[n] = box.value; box.blur(); tellMe().catch(() => {}); } }, el("option", { value: "" }, n ? "And somebody else" : "Somebody"), ask.map(p => el("option", { value: p.id, selected: p.id === asking[n] }, p.name))); return box; };
+  const tellMe = async () => {
+    if (!asking[0] || !asking[1]) return asked.replaceChildren(); const got = await get(`between?a=${encodeURIComponent(asking[0])}&b=${encodeURIComponent(asking[1])}`); if (got.trouble) return asked.replaceChildren(el("p", { className: "answer" }, got.trouble));
+    asked.replaceChildren(el("div", { className: "answer twofaces" }, el("div", {}, smallFace(got.a), smallFace(got.b)), el("div", {}, got.lines.map(t => el("p", {}, t)), got.remembers.map(m => el("p", { className: "quiet" }, el("b", {}, `${m.first}: `), m.text)))));
+  };
+  await tellMe().catch(() => {}); if (tab !== "bonds" || chosen) return;
   fill(el("button", { className: "link", onclick: () => openTab("people") }, "Back"), el("h2", { className: "gap" }, "Who likes whom"), svg,
-    el("div", { className: "row keys" }, key(colours.friends, "Friends"), key(colours.married, "Sweethearts"), key(colours.feud, "Not speaking")), el("div", { className: "caption" }, caption));
+    el("div", { className: "row keys" }, key(colours.friends, "Friends"), key(colours.married, "Sweethearts"), key(colours.feud, "Not speaking")), el("div", { className: "caption" }, caption),
+    el("h3", { className: "gap" }, "Ask about two people"), el("div", { className: "asktwo" }, chooser(0), chooser(1)), asked,
+    group("Sweethearts", "", sweet.map(q => pair(q, q.kind === "engaged" ? "They’re going to be married." : `Courting ${q.long}.`))),
+    group("Not speaking", "", feuds.map(q => pair(q, `It’s over ${q.cause || "something"}, and it’s been going on ${q.long}.`)), el("p", { className: "gap" }, el("button", { className: "link", onclick: () => drawGobetween().catch(() => {}) }, "Carry a message for them"))),
+    group("Friends", "", few, rest),
+    group("It won’t be long", "These aren’t quite friends yet, but nobody else is surprised.", watch.warming.map(q => pair(q, q.said))),
+    group("Give them some room", "These haven’t fallen out yet, but don’t mention the casserole dish.", watch.cooling.map(q => pair(q, q.said))),
+    group("One of them hasn’t noticed", "", watch.lopsided.map(q => pair(q, `${q.a.first} likes ${q.b.first} a good deal more than ${q.b.first} likes ${q.a.first}.`))),
+    el("p", { className: "gap" }, el("button", { className: "link", onclick: () => drawIntroduce().catch(() => {}) }, "Introduce two people")));
 }
 
 function drawGossip(stories) {

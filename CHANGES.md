@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.16 (30 December 2026)
+
+- **“Who likes whom” says a lot more.** Choose any two people, and it’ll tell you what each of them really thinks of the other, and what they haven’t
+  forgotten. There’s also a list of who’s friends and who isn’t speaking, with their faces, and why.
+- It’ll tell you who’s about to become friends as well, who might be about to fall out, and who likes somebody a good deal more than they’re liked back.
+  It’s on the People page.
+
 ## 2.15 (30 December 2026)
 
 - **Snakes and ladders.** There’s a different board every day, and it’s made out of your own village. Every ladder is something good that’s really
