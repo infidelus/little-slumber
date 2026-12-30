@@ -1017,6 +1017,31 @@ class Cats(unittest.TestCase):
         self.assertIn(cat["home"], {p.home for p in v.living()})
 
 
+class Portraits(unittest.TestCase):
+    """The pictures are drawn in the browser, and these are the things that they need to know."""
+    def setUp(self):
+        self.web = os.path.join(os.path.dirname(slumber.__file__), "web")
+        with open(os.path.join(self.web, "portraits.js"), encoding="utf-8") as file:
+            self.script = file.read()
+
+    def test_something_for_every_hobby(self):
+        for hobby in words.HOBBIES:
+            self.assertIn(f'"{hobby}"(c', self.script)
+
+    def test_somewhere_to_stand(self):
+        v = Village(8, date(2027, 6, 5), warm_up=0)
+        for kind in {place["kind"] for place in v.map.places.values()}:
+            self.assertRegex(self.script, rf"\n    {kind}\(\) {{")
+
+    def test_every_mood(self):
+        v = Village(8, date(2027, 6, 5), warm_up=0)
+        v.run(12 * 60)
+        for person in v.living():
+            got = slumber.server.person(types.SimpleNamespace(village=v), dict(id=[person.id]))
+            self.assertIn(f'"{got["mood"]}"', self.script)
+            self.assertIn(got["spot"], {""} | {place["kind"] for place in v.map.places.values()})
+
+
 class CatLabels(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 6, 1), warm_up=0)
@@ -8087,7 +8112,7 @@ class TheYearAhead(unittest.TestCase):
         self.assertEqual(yearahead.coming(v)[0]["date"], "This week")
 
     def test_every_card_is_on_the_board_and_every_page_exists(self):
-        with open(os.path.join(os.path.dirname(server.__file__), "web", "board.js"), encoding="utf-8") as file:
+        with open(os.path.join(os.path.dirname(slumber.__file__), "web", "board.js"), encoding="utf-8") as file:
             board = file.read()
         annual = board[board.index("const ANNUALS"):board.index("const noticed")]
         for card in yearahead.coming(Village(3, date(2026, 11, 18), warm_up=0)):
@@ -8107,7 +8132,7 @@ class TheYearAhead(unittest.TestCase):
             seen |= {(key, key in shut) for key in ("hideseek", "marsh", "walling", "sheep", "dominoes", "darts", "stars", "counter", "bells", "desk", "crib")}
             v.run(60)
         self.assertEqual(len(seen), 22)                     # each of them is open at some time, and shut at another
-        with open(os.path.join(os.path.dirname(server.__file__), "web", "board.js"), encoding="utf-8") as file:
+        with open(os.path.join(os.path.dirname(slumber.__file__), "web", "board.js"), encoding="utf-8") as file:
             board = file.read()
         first = json.loads(re.search(r"const FIRST = (\[.*?\]);", board).group(1))
         for key in {key for key, _ in seen} | set(first):

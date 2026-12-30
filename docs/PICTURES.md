@@ -86,6 +86,7 @@
 | ![A surprise party being arranged, with arrows for who tells whom](surprise.jpg) | ![A game of draughts, with what’s been taken in the lid of the tin](draughts.jpg) |
 | ![Somebody reciting a limerick in the pub](limericks.jpg) | ![The weather blanket, a year of it, with a gold stitch for any day when something happened](blanket.jpg) |
 | ![A hedge outside the village hall, cut into the shape of a teapot](topiary.jpg) | ![One of the cats, with a label tied round its neck](cats.jpg) |
+| ![Somebody’s own page, with a picture of them at the top, and the faces of everybody they’re fond of](villager.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

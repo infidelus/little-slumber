@@ -16,7 +16,7 @@ const conkerPicture = (one, whole, side = 60) => { const pic = el("canvas", { wi
 /* Somebody close up, with a face. The shoulders are at x, y, and a grown-up is the same size as a child would like to be. */
 function bustOf(c, o, x, y, size, look = 0, glum = false) {
   const child = o.age < 16, tall = (child ? .55 + o.age * .02 : { short: .88, middling: 1, tall: 1.13 }[o.height]) * 1.15, k = size * (child ? .88 : 1), f = sitter({ ...o, activity: "", inside: "" }), top = y - 2.9 * k; c.save(); c.translate(x, y + 11 * k); figureOn(c, f, k / tall); c.restore();
-  c.save(); c.fillStyle = c.strokeStyle = INK; c.lineCap = "round"; c.lineWidth = k * .2; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + (s * 1.05 + look) * k, top + .1 * k, .3 * k, 0, 7); c.fill(); } c.beginPath(); if (glum) c.arc(x + look * k, top + 2.1 * k, .85 * k, 3.7, 5.72); else c.arc(x + look * k, top + .7 * k, 1.05 * k, .5, 2.64); c.stroke(); c.restore(); return { k, f };
+  c.save(); c.fillStyle = c.strokeStyle = INK; c.lineCap = "round"; c.lineWidth = k * .2; for (const s of [-1, 1]) { c.beginPath(); if (o.shut) { c.arc(x + s * 1.05 * k, top, .42 * k, .3, 2.84); c.stroke(); } else { c.arc(x + (s * 1.05 + look) * k, top + .1 * k, .3 * k, 0, 7); c.fill(); } } c.beginPath(); if (glum) c.arc(x + look * k, top + 2.1 * k, .85 * k, 3.7, 5.72); else c.arc(x + look * k, top + .7 * k, 1.05 * k, .5, 2.64); c.stroke(); c.restore(); return { k, f };
 }
 /* How far from the middle theirs has swung, in pixels. The worse they are at holding it, the further and the faster. */
 const wobbleOf = (still, t) => { const far = [24, 36, 47, 58][still], fast = [1.7, 2.1, 2.4, 2.8][still]; return far * (Math.sin(t * fast) * .8 + Math.sin(t * fast * 1.62 + 1) * .2 * still); };

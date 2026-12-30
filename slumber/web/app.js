@@ -31,7 +31,6 @@ function el(tag, props = {}, ...children) {
 const theTrick = (...lines) => el("details", { className: "gap trick" }, el("summary", {}, "What’s the trick?"), lines.map(line => el("p", {}, line)));
 const link = (p) => el("button", { className: "link", onclick: () => showPerson(p.id) }, p.name);
 const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(p)]);
-const dot = (coat) => { const d = el("span", { className: "dot", title: coat + " coat" }); d.style.background = world.coats[coat]; return d; };
 
 /* ---- the panel ----------------------------------------------------------- */
 function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); offerNap(); sceneFor(tab); }
@@ -131,7 +130,7 @@ let search = "";
 function drawPeople(people) {
   const list = el("div");
   const show = () => list.replaceChildren(...people.filter(p => (p.name + p.title + p.hobby + p.coat).toLowerCase().includes(search.toLowerCase()))
-    .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, dot(p.coat), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
+    .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, smallFace(p), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
   const box = el("input", { type: "search", placeholder: "Search by name, job, hobby or coat", value: search, oninput: () => { search = box.value; show(); } });
   box.setAttribute("aria-label", "Search the villagers");
   show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), " ", el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, state.you ? "Your life here" : "Move in yourself"), box, list);
@@ -151,13 +150,12 @@ async function drawPerson() {
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));
   fill(el("button", { className: "link", onclick: async () => { chosen = followed = null; await render(); backTo(cameFrom); } }, "Back"),
-    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" || p.visiting ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`),
+    el("h2", { className: "gap" }, p.name), el("p", { className: "quiet" }, `${p.title[0].toUpperCase() + p.title.slice(1)}, ${p.age}. ${p.title === "stranger" || p.visiting ? "Staying" : p.alive ? "Lives" : "Lived"} at ${p.home}.`), likenessOf(p),
     p.alive ? el("p", { className: "gap" }, `Now: ${p.activity}${p.activity === "asleep" ? "" : ", " + p.place}. Feeling ${p.mood}. `, why ? null : whyBox(p, null)) : el("p", { className: "gap" }, p.moved ? `Has gone ${p.moved}.` : "Much missed."),
     why ? whyBox(p, why) : null,
     el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
       p.nick ? fact("Known as", `“${p.nick}”`) : [], fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.dog ? fact("Dog", p.dog) : [],
-      p.family.length ? fact("At home", ...p.family.flatMap((f, i) => [i ? ", " : "", link(f), ` (${f.how})`])) : [],
-      p.likes.length ? fact("Fond of", ...listed(p.likes)) : [], p.dislikes.length ? fact("Avoids", ...listed(p.dislikes)) : [], bonds.flat()),
+      bonds.flat()), facesOf("At home", p.family, f => f.how), facesOf("Fond of", p.likes), facesOf("Avoids", p.dislikes),
     /stars|get dark/.test(p.activity) ? el("button", { className: "action plain gap", onclick: () => { chosen = null; drawStars().catch(() => {}); } }, "Lie down as well") : null,
     p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
     state.cottage && p.alive && !p.you && p.age >= 18 && !p.visiting ? el("button", { className: "action plain gap", onclick: () => askToTea(p.id).catch(() => {}) }, "Ask to tea") : null,
@@ -481,7 +479,7 @@ function drawCase(data, people, visit) {
     adults.map(p => {
       const out = crossed.has(p.id) || c.accused.includes(p.id);
       return el("div", { className: "suspect" + (out ? " out" : "") },
-        el("div", { className: "top" }, dot(p.coat), el("span", {}, p.name, el("br"), el("small", {}, `${p.height}, ${p.coat} coat, ${p.hobby}`)),
+        el("div", { className: "top" }, smallFace(p), el("span", {}, p.name, el("br"), el("small", {}, `${p.height}, ${p.coat} coat, ${p.hobby}`)),
           el("button", { className: "link", onclick: () => { crossed.has(p.id) ? crossed.delete(p.id) : crossed.add(p.id); drawCase(data, people, visit); } }, out ? "Put back" : "Rule out")),
         statements[c.id + p.id] ? el("blockquote", {}, statements[c.id + p.id].join(" ")) : null,
         out ? null : el("div", { className: "row" },

@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.99 (30 December 2026)
+
+- **Everybody has got a portrait.** Click on somebody, and there’s a picture of them wherever they are just now, in whatever mood they’re in,
+  with their dog, and whatever it is that they like doing. If it’s late then they’ll be in bed.
+- Their family, their friends and the people they avoid are faces now, and you can click on any of them.
+- There are faces in the list of residents as well, and next to the suspects in the mystery.
+
 ## 1.98 (30 December 2026)
 
 - **You can tie a label to a cat**, with a question on it. Whoever feeds it will write an answer, and so might anybody who meets it.

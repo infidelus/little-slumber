@@ -446,7 +446,7 @@ def person(keeper, query):
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
     mood = p.mood
     return dict(tree=families.has_one(p, v), diarist=diaries.is_open_to(v, p), meddle=meddling.may_meddle(v), visiting=p.visiting, you=p.you, talk=[[k, o["label"]] for k, o in words.OPENINGS.items()] if v.you and p.alive and p.age(today) >= 5 and resident.may_talk(v, p) else [], adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
-                nick=nicknames.called(v, p), height=p.height, hobby=p.hobby, dog=p.dog, home=v.place_name(p.home),
+                nick=nicknames.called(v, p), height=p.height, hobby=p.hobby, dog=p.dog, spot=v.map.places[p.place]["kind"] if p.place in v.map.places and p.id not in seaside.away(v) and p.activity != traffic.IN_TOWN else "", home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
                 place="at the seaside" if p.id in seaside.away(v) else "somewhere in town" if p.activity == traffic.IN_TOWN else "at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
                 mood="delighted" if mood > 16 else "cheerful" if mood > 6 else "all right" if mood > -3
