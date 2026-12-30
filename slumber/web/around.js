@@ -20,7 +20,7 @@ const AROUND = {
   wood: ["birdtable", "chorus", "owls", "maze", "tangram", "conkers"],
   field: ["sheep", "walling", "carpark", "kite", "stars", "mole", "rainbow", "marsh"],
   allotments: ["allotments", "bees", "snails", "washing"],
-  churchyard: ["churchyard", "ghostwalk", "sweeping", "stars", "ancestors"],
+  churchyard: ["churchyard", "thoughts", "ghostwalk", "sweeping", "stars", "ancestors"],
 };
 const aroundIn = (p) => AROUND[state.cottage && p.id === state.cottage.place ? "mine" : p.kind] || AROUND.home;
 

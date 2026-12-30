@@ -53,7 +53,7 @@ const HOBBY_THINGS = {
 };
 let lastPortrait = { of: "", pic: null };
 function likenessOf(p) {
-  const asleep = p.activity === "asleep" && p.alive, where = asleep ? "bed" : p.spot || "road", glum = Boolean(MOOD_FACES[p.mood]), key = [p.id, p.alive, where, p.mood, p.coat, p.hat, p.hobby, p.dog, p.age, state.sky, state.season, state.snow > 1, Math.round(darkness() * 4), Boolean(document.fonts && document.fonts.status === "loaded")].join("|"); if (lastPortrait.of === key) return lastPortrait.pic;
+  const asleep = p.activity === "asleep" && p.alive, where = asleep ? "bed" : p.spot || "road", glum = Boolean(MOOD_FACES[p.mood]), key = [p.id, p.alive, where, p.mood, p.coat, p.hat, p.hobby, p.dog, p.age, p.thinking && JSON.stringify(p.thinking.pic), state.sky, state.season, state.snow > 1, Math.round(darkness() * 4), Boolean(document.fonts && document.fonts.status === "loaded")].join("|"); if (lastPortrait.of === key) return lastPortrait.pic;
   const pic = el("canvas", { width: 1488, height: 600, className: "bench portrait", role: "img", "aria-label": p.alive ? `${p.name}, ${p.activity}, and feeling ${p.mood}` : `A picture of ${p.name}` }), c = pic.getContext("2d"); c.scale(2, 2);
   const box = (k, x, y, w, h, r = 0) => { c.fillStyle = k; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.stroke(); }, oval = (k, x, y, w, h = w) => { c.fillStyle = k; c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 7); c.fill(); c.stroke(); }, who = (o, x, y, k) => { const mine = state.you; state.you = null; c.save(); try { bustOf(c, { ...o, moving: false }, x, y, k, 0, glum && p.alive && !asleep); } finally { state.you = mine; c.restore(); } };
   if (!p.alive) { c.fillStyle = "#b9a27a"; c.fillRect(0, 0, 744, 300); for (let x = 12; x < 744; x += 44) { c.fillStyle = "#b39a70"; c.fillRect(x, 0, 14, 300); } c.save(); c.strokeStyle = "#3a2a1e"; c.lineWidth = 18; c.beginPath(); c.ellipse(372, 150, 128, 138, 0, 0, 7); c.fillStyle = "#e6d8b8"; c.fill(); c.stroke(); c.clip(); who(p, 372, p.age < 16 ? 176 : 164, 16); c.globalCompositeOperation = "color"; c.fillStyle = "#a5835a"; c.fillRect(0, 0, 744, 300); c.restore(); return (lastPortrait = { of: key, pic }).pic; }
@@ -66,8 +66,9 @@ function likenessOf(p) {
     if (p.dog) { c.save(); c.translate(604, 284); c.scale(-1.75, 1.75); paintTrainee(c, p.id, "stay", 0, 0); c.restore(); }
     who(p, 372, p.age < 16 ? 150 : 128, 13.4);
     if (p.mood === "in a proper sulk") { c.save(); c.lineWidth = 3; c.strokeStyle = INK; c.fillStyle = "#77818c"; c.beginPath(); c.arc(462, 42, 18, 1.6, 4.6); c.arc(486, 28, 23, 3.4, 5.9); c.arc(514, 42, 18, 4.8, 1.5); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = "#5d86a8"; for (const x of [466, 486, 506]) { c.beginPath(); c.moveTo(x, 68); c.lineTo(x - 5, 82); c.stroke(); } c.restore(); }
-    if (p.mood === "delighted") { c.strokeStyle = "#e0ae4d"; c.lineWidth = 5; for (const a of [-2.75, -2.35, -.8, -.4]) { c.beginPath(); c.moveTo(372 + Math.cos(a) * 92, 104 + Math.sin(a) * 80); c.lineTo(372 + Math.cos(a) * 118, 104 + Math.sin(a) * 104); c.stroke(); } }
+    if (p.mood === "delighted") { c.strokeStyle = "#e0ae4d"; c.lineWidth = 5; for (const a of p.thinking ? [-.8, -.4] : [-2.75, -2.35, -.8, -.4]) { c.beginPath(); c.moveTo(372 + Math.cos(a) * 92, 104 + Math.sin(a) * 80); c.lineTo(372 + Math.cos(a) * 118, 104 + Math.sin(a) * 104); c.stroke(); } }
   }
+  const musing = p.thinking && thoughtPic(p.thinking.pic); if (musing) thoughtBubble(c, asleep ? 96 : 236, asleep ? 92 : 56, 104, 80, asleep ? 330 : 322, asleep ? 118 : 104, musing);
   return (lastPortrait = { of: key, pic }).pic;
 }
 /* A face, and one to click on, with a name under it. */

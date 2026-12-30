@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.1 (30 December 2026)
+
+- **You can see what people are thinking.** A thought goes up over somebody’s head on the map every so often, and there’s always one on their
+  own page. It’s all true, and it comes from their hobbies, their dogs, their hats, and whoever they’re hoping not to meet. If they’re asleep, it’s a dream.
+- **A penny for them** is a new puzzle, and there’s a different one every day. Six people are sitting on the churchyard wall, and there are six
+  thoughts. Look at what’s known about them, and work out whose is whose. Afterwards you can do something about one of them.
+
 ## 2.0 (30 December 2026)
 
 - **There’s a picture on every card on the noticeboard**, so you can find something without having to read them all. There are 165 of them,

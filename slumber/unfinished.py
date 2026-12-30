@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import labels, topiary, draughts, surprise, gobetween, lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
+from . import labels, thoughts, topiary, draughts, surprise, gobetween, lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
 
 DAY = 1440
 
@@ -129,6 +129,11 @@ def _barndance(village):
     if not game or not village.barndance["calls"] or barndance.finished(*game):
         return ""
     return "There are eight people standing in a barn, waiting for you to call something."
+
+
+def _thoughts(village):
+    game = thoughts._book(village)["game"]
+    return f"There are six people on the churchyard wall, and you know what {words.NUMBERS[len(game['right'])]} of them {'is' if len(game['right']) == 1 else 'are'} thinking." if game and not game["over"] else None
 
 
 def _cats(village):
@@ -348,6 +353,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "thoughts": _thoughts,
     "cats": _cats,
     "topiary": _topiary,
     "draughts": _draughts,
