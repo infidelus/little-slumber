@@ -43,6 +43,7 @@ There are [pictures](PICTURES.md) as well.
 - **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
 - **Being shown round**: press *Show me round* on the News page, and somebody who lives there will tell you what everything’s for.
+- **Snakes and ladders**: a different board every day, made out of what’s been going on. Throw two dice, and use one of them. Up to four of you can play, or people who live here will.
 - **Introductions**: somebody could do with a friend. Decide who they ought to meet, and bring something up whenever it goes quiet. What becomes of them after that is up to them, and the page will tell you.
 - **Which of us are you?**: ten questions, and then you find out which of the villagers you’re most like, and why. Do it again for anybody else who’s in the room.
 - **A postcard from somebody**: everybody has one on their page. It’s about what they’ve really been doing. Change what it says, save it as a picture, and send it to anybody you like.

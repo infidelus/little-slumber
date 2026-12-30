@@ -1619,3 +1619,7 @@ canvas.portrait { margin: 10px 0 4px; }
 .smalltalk { min-height: 172px; } .smalltalk .line { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; min-height: 58px; } .smalltalk canvas { width: 52px; height: 52px; border-radius: 6px; }
 /* Sorting out the residents. */
 .sortedby select { font: inherit; padding: 8px 6px; margin: 8px 0; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; } #content .sorted { margin: 16px 0 4px; } .villager .quiet { text-align: right; }
+/* Snakes and ladders. */
+.snakeboard { aspect-ratio: 1; } .snakesaid { min-height: 78px; } .snakethrow { display: flex; gap: 8px; align-items: center; min-height: 68px; } .snakethrow > canvas { flex: none; width: 56px; height: 56px; } .snakethrow .row { margin: 0 0 0 6px; }
+.climbers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } .climbers > div { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--enamel-deep); } .climbers > .lit { box-shadow: 0 0 0 3px var(--brass); } .climbers canvas { flex: none; width: 46px; height: 46px; } .climbers small { display: block; color: var(--quiet); font-size: 14.5px; } .climbers span { line-height: 1.25; }
+.snakekey .line { align-items: center; } .snakekey .line canvas { width: 46px; height: 46px; border-radius: 6px; }

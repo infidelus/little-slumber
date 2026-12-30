@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.15 (30 December 2026)
+
+- **Snakes and ladders.** There’s a different board every day, and it’s made out of your own village. Every ladder is something good that’s really
+  happened there lately, like buying the last iced bun, and every snake is something that wasn’t. You throw two dice, and choose which of them to use.
+  Up to four of you can play, or people who live there will. It’s on the noticeboard, under “At home”.
+
 ## 2.14 (30 December 2026)
 
 - **The People page can be sorted.** Choose “By where they are”, and it’ll tell you who’s in the pub at the moment, and what they’re doing there. You can
