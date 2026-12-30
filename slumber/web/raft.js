@@ -33,7 +33,7 @@ function drawRaft(c, layout, crew, kinds, o = {}) {
 /* Somebody on it, with a paddle, or something like one. */
 function raftHand(c, p, x, y, time, paddle = 0) {
   const old = pen, swing = paddle && !calm ? Math.sin(time / 260 + paddle * 2) * .5 : .15; c.save(); c.translate(x, y); c.scale(2.7, 2.7); pen = c;
-  try { drawFigure({ coat: p.coat, hat: p.hat, height: p.height, age: p.age, skin: ["#f0cfae", "#e8bd95", "#c99266", "#9a6844", "#f3d9c0"][Math.floor(scatter(Number(p.id.slice(1)), 5) * 5)], hair: "#5b3a24", seed: .5, id: "afloat", x: 0, y: 0, moving: false, dog: "" }, time); } finally { pen = old; }
+  try { drawFigure({ coat: p.coat, hat: p.hat, height: p.height, age: p.age, ...coloursOf(Number(p.id.slice(1))), seed: .5, id: "afloat", x: 0, y: 0, moving: false, dog: "" }, time); } finally { pen = old; }
   c.translate(3.4, -8); c.rotate(swing); c.strokeStyle = "#6f4a2a"; c.lineWidth = 1; c.beginPath(); c.moveTo(-1, -7); c.lineTo(2, 9); c.stroke(); c.fillStyle = "#c9a15f"; c.strokeStyle = INK; c.lineWidth = .5; c.beginPath(); c.ellipse(2.4, 11, 1.5, 3, -.15, 0, 7); c.fill(); c.stroke(); c.restore();
 }
 

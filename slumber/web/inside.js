@@ -72,15 +72,15 @@ class Room {
     if (sit && !extra.back) { this.box(-13, -40, 26, 30, "#8a6240"); this.box(-14, -17, 28, 6, "#a87c50"); this.box(-13, -11, 4, 11, "#8a6240"); this.box(9, -11, 4, 11, "#8a6240"); }
     c.strokeStyle = INK; c.lineWidth = 4.5; c.beginPath(); if (sit) { c.moveTo(-4, -12); c.lineTo(-5, -1); c.moveTo(4, -12); c.lineTo(5, -1); } else { c.moveTo(-4, -14); c.lineTo(-4, -1); c.moveTo(4, -14); c.lineTo(4, -1); } c.stroke(); c.lineWidth = 1.5;
     this.poly(coat, [-10, -12], [-8, -35], [8, -35], [10, -12]);
-    const hy = -44 + t * .5; this.disc(0, hy, 8.4, f.skin); const old = f.age > 62; c.fillStyle = f.age < 1 ? f.skin : old ? "#dcdad4" : f.hair; c.beginPath(); c.arc(0, hy - 1.6, 8.7, Math.PI * (f.seed % .2 + .96), Math.PI * 2.03); c.quadraticCurveTo(2, hy - 6, -8, hy - 1); c.fill(); c.stroke();
+    const hy = -44 + t * .5; this.disc(0, hy, 8.4, f.skin); const old = f.age > 62; c.fillStyle = f.age < 1 ? f.skin : hairOf(f); c.beginPath(); c.arc(0, hy - 1.6, 8.7, Math.PI * (f.seed % .2 + .96), Math.PI * 2.03); c.quadraticCurveTo(2, hy - 6, -8, hy - 1); c.fill(); c.stroke();
     if (extra.back) {          // seen from behind, looking at whatever is on
-      this.disc(0, hy, 8.6, old ? "#dcdad4" : f.hair); c.strokeStyle = coat; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 9, -31); c.lineTo(s * 11, -20); } c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5;
+      this.disc(0, hy, 8.6, hairOf(f)); c.strokeStyle = coat; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 9, -31); c.lineTo(s * 11, -20); } c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5;
       if (sit) { this.box(-13, -30, 26, 22, "#8a6240"); this.box(-13, -8, 4, 8, "#8a6240"); this.box(9, -8, 4, 8, "#8a6240"); }
       if (extra.hat) this.poly(extra.hat, [-6, hy - 6], [0, hy - 24], [6, hy - 6]);
       if (extra.paper) this.poly(extra.paper, [-8, hy - 4], [-9, hy - 14], [-5, hy - 9], [-2.5, hy - 15], [0, hy - 9], [2.5, hy - 15], [5, hy - 9], [9, hy - 14], [8, hy - 4]);
       c.restore(); this.spots.push([x, y - 26 * k, 17 * k, 30 * k, f.id]); return;
     }
-    if (f.coat.length % 3 === 0 && !old) { this.disc(0, hy - 10, 3.8, f.hair); }
+    if (f.coat.length % 3 === 0 && !old) { this.disc(0, hy - 10, 3.8, hairOf(f)); }
     c.fillStyle = INK; for (const s of [-3, 3]) { c.beginPath(); c.arc(s, hy + .5, 1.05, 0, 7); c.fill(); } c.lineWidth = 1.1; c.beginPath(); c.arc(0, hy + 2.6, 2.6, .3, Math.PI - .3); c.stroke(); c.lineWidth = 1.5;
     const held = HOLDING.find(([like]) => like.test(f.activity)), hand = -22 + t;
     c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(s * 8, -31); if (held) { c.lineTo(s * 11, -23); c.lineTo(s * 6, hand); } else c.lineTo(s * 11, -17); } c.stroke(); c.strokeStyle = coat; c.lineWidth = 3.8; c.stroke(); c.lineWidth = 1.4; c.strokeStyle = INK;
@@ -93,7 +93,7 @@ class Room {
   }
   bed(f, x, y, n) {
     const c = this.c, small = f.age < 12, w = small ? 54 : 68; this.box(x, y - 34, 6, 34, "#7a5535"); this.box(x + w, y - 24, 5, 24, "#7a5535"); this.box(x + 6, y - 17, w - 6, 11, "#f1e8d2"); this.box(x + 7, y - 24, 19, 8, "#fff");
-    this.disc(x + 18, y - 26, 7, f.skin); c.fillStyle = f.age < 1 ? f.skin : f.age > 62 ? "#dcdad4" : f.hair; c.beginPath(); c.arc(x + 17, y - 27.4, 7, Math.PI * .8, Math.PI * 1.9); c.fill(); c.lineWidth = 1; c.beginPath(); c.arc(x + 19.5, y - 26, 2, .3, 2.6); c.stroke(); c.lineWidth = 1.6;
+    this.disc(x + 18, y - 26, 7, f.skin); c.fillStyle = f.age < 1 ? f.skin : hairOf(f); c.beginPath(); c.arc(x + 17, y - 27.4, 7, Math.PI * .8, Math.PI * 1.9); c.fill(); c.lineWidth = 1; c.beginPath(); c.arc(x + 19.5, y - 26, 2, .3, 2.6); c.stroke(); c.lineWidth = 1.6;
     const up = calm || !state.speed ? 0 : Math.sin(performance.now() / 900 + n) * 1.4; this.poly(["#79446b", "#3d6690", "#4d7a45", "#a5533f", "#c08a2d"][n % 5], [x + 27, y - 6], [x + 27, y - 19], [x + 38, y - 28 - up], [x + w - 12, y - 25 - up], [x + w, y - 17], [x + w, y - 6]);
     c.fillStyle = "#f4f0e2"; c.font = "italic 15px Fell, Georgia, serif"; const z = calm || !state.speed ? .5 : (performance.now() / 2600 + n * .37) % 1; c.globalAlpha = Math.sin(z * Math.PI); c.fillText("z", x + 28 + z * 9, y - 36 - z * 16); c.globalAlpha = 1; this.spots.push([x + w / 2, y - 17, w / 2, 19, f.id]);
   }

@@ -5,7 +5,7 @@ let albumAt = 0, albumPrint = { key: "" };
 const PRINT = { w: 340, h: 238 };
 
 /* A person as they were on the day, wearing whatever they had on. */
-function sitter(p) { const n = Number(p.id.slice(1)); return { ...p, x: 0, y: 0, moving: false, dog: "", id: "sitter", seed: scatter(n, 3), skin: ["#f0cfae", "#e8bd95", "#c99266", "#9a6844", "#f3d9c0"][Math.floor(scatter(n, 5) * 5)], hair: ["#5b3a24", "#2f2622", "#b98a4a", "#8d4a2b"][Math.floor(scatter(n, 6) * 4)] }; }
+function sitter(p) { const n = Number(p.id.slice(1)); return { ...p, x: 0, y: 0, moving: false, dog: "", id: "sitter", seed: scatter(n, 3), ...coloursOf(n) }; }
 
 /* Anybody who cannot walk yet is held by the first grown-up, unless there is not one. */
 const carried = (p, photo) => p.age < 1 && photo.who.some(q => q.age >= 16);

@@ -89,6 +89,7 @@
 | ![Somebody’s own page, with a picture of them at the top, and the faces of everybody they’re fond of](villager.jpg) | ![The noticeboard, with nothing on it but a small picture of each thing and its name](pictures.jpg) |
 | ![Six people sitting on a churchyard wall, with thought bubbles over their heads](thoughts.jpg) | ![The gossip page, with everybody who passed a rumour on, and the words that they changed](rumour.jpg) |
 | ![Somebody’s life so far, with two people who don’t agree about what happened](life.jpg) | ![The prizes at the end of the year, with whoever won them](prizes.jpg) |
+| ![Choosing what somebody that you know looks like, before they move in](neighbour.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

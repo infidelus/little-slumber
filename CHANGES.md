@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.5 (30 December 2026)
+
+- **You can bring in somebody you know.** Put your friends and family in the village, and choose what they look like, where they live and what they do.
+  They can be married to each other, or to you, or be somebody’s mum or dad or children. If there isn’t an empty
+  cottage, then somebody can move away and make room. After that they’re like anybody else, and people will talk about them.
+- Nothing big ever happens to anybody that you bring in, unless you say that it can. That’s weddings, babies, moving away, and dying.
+- You can choose the colour of your skin and hair when you **move in yourself**.
+
 ## 2.4 (30 December 2026)
 
 - **The year has prizes that you can see.** The Golden Duck, the Muddy Boot and the others have been drawn, with whoever’s won them, and the three

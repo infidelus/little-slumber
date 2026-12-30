@@ -7,7 +7,7 @@ let performance_ = null;            // what is being watched at the moment, if a
 
 /* One actor, in costume over their own coat. (x, y) is where the feet go. */
 function actor(c, a, x, y, k, talking, time) {
-  const skin = ["#f0cfae", "#e8bd95", "#c99266", "#9a6844", "#f3d9c0"][Math.floor(scatter(Number(a.id.slice(1)), 5) * 5)], coat = world.coats[a.coat];
+  const skin = coloursOf(Number(a.id.slice(1))).skin, coat = world.coats[a.coat];
   const tall = a.age < 16 ? .78 : { short: .9, middling: 1, tall: 1.1 }[a.height], bob = talking && !calm ? Math.abs(Math.sin(time / 130)) * 1.2 : 0;
   c.save(); c.translate(x, y); c.scale(k * tall, k * tall);
   c.fillStyle = "rgba(20,10,10,.3)"; c.beginPath(); c.ellipse(0, 0, 6, 1.6, 0, 0, 7); c.fill();

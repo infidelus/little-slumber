@@ -42,6 +42,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Somebody you know**: bring in your friends and family. Say what they’re like, where they’ll live and what they do, and then watch what happens. Unless you say otherwise, nothing big ever happens to them.
 - **The story of their life**: what’s happened to everybody since they were born. Some of it happened to two people at once, and they don’t agree about it.
 - **A penny for them**: six people are sitting on the churchyard wall, and here are six thoughts. Work out whose is whose.
 - **Tie a label to a cat**, with a question on it, and see who writes back. You can stroke the cats as well. Mind where.

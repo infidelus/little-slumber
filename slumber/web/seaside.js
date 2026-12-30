@@ -1,7 +1,7 @@
 /* The outing to the seaside. Who is on the beach, and what they are doing there, comes from slumber/seaside.py. */
 "use strict";
 
-const faceOf = (n) => ({ x: 0, y: 0, moving: false, dog: "", id: "bather", seed: scatter(n, 3), skin: ["#f0cfae", "#e8bd95", "#c99266", "#9a6844", "#f3d9c0"][Math.floor(scatter(n, 5) * 5)], hair: ["#5b3a24", "#2f2622", "#b98a4a", "#8d4a2b"][Math.floor(scatter(n, 6) * 4)] });
+const faceOf = (n) => ({ x: 0, y: 0, moving: false, dog: "", id: "bather", seed: scatter(n, 3), ...coloursOf(n) });
 /* Draw one of the village's figures on somebody else's canvas. */
 function figureOn(c, f, k = 1.45) { const old = pen; c.save(); c.scale(k, k); pen = c; try { drawFigure(f, 0); } finally { pen = old; c.restore(); } }
 

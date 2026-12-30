@@ -95,9 +95,16 @@ def tidy_name(text):
     return text
 
 
+def part(village, person):
+    """Whoever is left behind is single again."""
+    if person.partner:
+        village.people[person.partner].partner = person.partner = ""
+
+
 def move_out(village):
     person = at_home(village)
     village._departs(person, words.GONE_HOME)
+    part(village, person)
     person.you, village.you = False, None
     village.tell(f"{person.name} has moved out, {words.GONE_HOME}. {village.rng.choice(words.LEFT_BEHIND)}", "departure", 8, [person])
 

@@ -32,7 +32,7 @@ function concertUpdate(s, now) {
 function drawCrowd(c, d, beat, now) {
   d.crowd.forEach((p, i) => {
     const back = i < 7, x = (back ? 36 : 62) + (i % 7) * 50 + (scatter(i, 3) - .5) * 14, child = p.age < 16, k = child ? .74 : 1, y = (back ? 246 : 276) + (scatter(i, 4) - .5) * 8 + (child ? 8 : 0) - (calm ? 0 : beat * 3 * scatter(i, 5)); c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = INK; c.lineWidth = 1.4;
-    c.fillStyle = world.coats[p.coat]; c.beginPath(); c.moveTo(-19, 44); c.quadraticCurveTo(-19, 13, 0, 12); c.quadraticCurveTo(19, 13, 19, 44); c.fill(); c.stroke(); const f = figures.get(p.id) || {}; c.fillStyle = p.age > 62 ? "#dcdad4" : f.hair || "#5a3d28"; c.beginPath(); c.arc(0, 1, 12, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = world.coats[p.coat]; c.beginPath(); c.moveTo(-19, 44); c.quadraticCurveTo(-19, 13, 0, 12); c.quadraticCurveTo(19, 13, 19, 44); c.fill(); c.stroke(); const f = figures.get(p.id) || {}; c.fillStyle = hairOf({ hair: "#5a3d28", ...f, age: p.age }); c.beginPath(); c.arc(0, 1, 12, 0, 7); c.fill(); c.stroke();
     if (p.hat === "a bobble hat") { c.fillStyle = "#c4553f"; c.beginPath(); c.arc(0, -1, 12.6, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -15, 4.4, 0, 7); c.fill(); c.stroke(); }
     if (p.hat === "a flat cap") { c.fillStyle = "#5c5548"; c.beginPath(); c.ellipse(0, -6, 14, 7.5, 0, 0, 7); c.fill(); c.stroke(); } if (p.hat === "a straw hat") { c.fillStyle = "#dcb964"; c.beginPath(); c.ellipse(0, -3, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-10, -16, 20, 13, 5); c.fill(); c.stroke(); }
     c.restore();

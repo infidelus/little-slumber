@@ -11,7 +11,7 @@ import random
 import re
 from datetime import date
 
-from . import people, words
+from . import neighbour, people, words
 
 TELLING = 5                          # how much something has to matter before it goes in somebody's life
 LATELY = 6                           # how many things like that there's room for
@@ -205,7 +205,8 @@ def of(village, p):
             add(year, f"Said something for the first time. It was {dealt('said', WORD)}.")
     else:
         add(born.year, f"Born on a {WEEKDAY[born.weekday()]}, somewhere else.", real=True, when=born)
-        add(born.year + 9, _dice(village, "away", p.id).choice(AWAY).format(place=_dice(village, "from", p.id).choice(words.RIVALS)))
+        if not neighbour.brought(village, p):            # nobody ought to be making things up about somebody that you know
+            add(born.year + 9, _dice(village, "away", p.id).choice(AWAY).format(place=_dice(village, "from", p.id).choice(words.RIVALS)))
     if first:
         year = when_they_were(4, 4, "school")
         if year and _dice(village, "went", p.id).random() < .4:
