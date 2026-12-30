@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.88 (30 December 2026)
+
+- **The go-between**, under Things to read or overhear. When two people in the village aren’t speaking, you can carry the messages. You can’t
+  add anything to them, but you can leave words out. If it goes well, they really do make it up.
+
 ## 1.87 (30 December 2026)
 
 - **Lost property**, under Looking for something. Three things get handed in at the shop every day, with a label that says where they’ve

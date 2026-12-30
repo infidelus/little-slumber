@@ -131,6 +131,7 @@ const NOTICES = [
     ["basic", "Side two of the tape", "The old computer will do as it’s told, in BASIC. Five programs to mend, and three blank tapes.", () => drawBasic()],
   ]],
   ["Things to read, or overhear", [
+    ["gobetween", "The go-between", "Two people aren’t speaking, so they’re doing it through you. You’re allowed to leave words out.", () => drawGobetween()],
     ["nicknames", "Nicknames", "Somebody here’s called Wobbles, and nobody will say who. You could work it out.", () => drawNicknames()],
     ["library", "The library van", "Twelve short books, and you can really read them. People have written in the margins.", () => drawLibrary()],
     ["problems", "The problem page", "People write in, and don’t sign it. They’ll do whatever you tell them.", () => drawProblems()],
@@ -187,12 +188,12 @@ const ANNUALS = [
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
 /* What has gone up most recently, with the newest first. Put anything new at the front. */
-const NEWEST = ["lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
+const NEWEST = ["gobetween", "lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
 const newThings = () => NEWEST.filter(key => !noticed.tried.has(key)).map(anyNotice);
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
   ["Something quick", "None of these will take you five minutes.", ["aeroplane", "foldedpaper", "wordsearch", "modelvillage", "marbles", "problems", "handbells", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "swaps", "golf", "dresser", "pulpit", "batting", "skittles", "conkers", "guessing", "spy", "snails", "forecast", "bees", "company", "exchange", "mole", "sticks", "asking", "washing", "sheep", "horoscope", "darts", "leaks", "sweeping", "rainbow", "fishing", "hopes"]],
-  ["A good puzzle", "You may want a pencil.", ["lostproperty", "lardycake", "ferry", "tangram", "auction", "ghostwalk", "wordsearch", "clocks", "schoolphoto", "owls", "marbles", "ancestors", "roast", "barndance", "locks", "sampler", "quilt", "basic", "adventure", "conjuror", "paperround", "robot", "maze", "swaps", "patience", "pulpit", "passage", "flags", "window", "morris", "milk", "forecast", "crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
+  ["A good puzzle", "You may want a pencil.", ["gobetween", "lostproperty", "lardycake", "ferry", "tangram", "auction", "ghostwalk", "wordsearch", "clocks", "schoolphoto", "owls", "marbles", "ancestors", "roast", "barndance", "locks", "sampler", "quilt", "basic", "adventure", "conjuror", "paperround", "robot", "maze", "swaps", "patience", "pulpit", "passage", "flags", "window", "morris", "milk", "forecast", "crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
   ["Somebody to play", "Most of them are in the pub, and one or two of them can’t count.", ["bingo", "foldedpaper", "hideseek", "bowls", "snowballs", "fences", "bicycle", "onfoot", "foxgeese", "golf", "skittles", "morris", "guessing", "dominoes", "crib", "hapenny", "darts"]],
   ["Making something", "It stays made.", ["kaleidoscope", "flickbook", "benches", "poster", "sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
   ["Other people’s business", "It is only taking an interest.", ["nicknames", "problems", "dresser", "flags", "diaries", "listening", "company", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
@@ -203,6 +204,7 @@ const MOODS = [
 const FOR_A_STAR = "A gold star";
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
+  gobetween: "feud quarrel argument peace messages words cross out delete falling out friends hedge apologise sorry",
   lostproperty: "lost found box umbrella detective who where yesterday rewind replay time map alibi deduce logic whereabouts day",
   lardycake: "recipe secret cake bake baking mastermind code guess layers logic deduce kitchen cooking",
   nicknames: "nickname name called known as who is guess people deduce",

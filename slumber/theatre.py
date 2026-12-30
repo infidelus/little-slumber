@@ -6,7 +6,7 @@ you like until the day. There is a script (see plays.py), but what happens on th
 night depends on who is playing whom: what each of them is like, whether they get
 on, and whether they are there at all.
 """
-from . import plays, resident
+from . import plays, resident, words
 from .almanac import WET
 from .people import compatibility
 
@@ -231,7 +231,7 @@ def curtain_falls(village, event):
 
 
 def _biscuits(show):
-    return f"{show['marks']} biscuit{'s' * (show['marks'] != 1)}"
+    return f"{words.NUMBERS[show['marks']] if show['marks'] else 'no'} biscuit{'s' * (show['marks'] != 1)}"
 
 
 def programme(village):

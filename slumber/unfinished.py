@@ -5,7 +5,7 @@ looks. Something counts if you have started it, and it can still be finished: no
 against somebody who isn't here any more.
 """
 
-from . import lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
+from . import gobetween, lostproperty, lardycake, ferry, tangram, auction, adventure, batting, bingo, bowls, clocks, company, crossword, dresser, exchange, fences, flags, foxgeese, ghostwalk, golf, milk, passage, patience, pulpit, quilt, marbles, owls, library, schoolphoto, ancestors, barndance, locks, sampler, swaps, window, words
 
 DAY = 1440
 
@@ -129,6 +129,13 @@ def _barndance(village):
     if not game or not village.barndance["calls"] or barndance.finished(*game):
         return ""
     return "There are eight people standing in a barn, waiting for you to call something."
+
+
+def _gobetween(village):
+    now = gobetween.page(village)["now"]
+    if not now or now["over"]:
+        return None
+    return f"{now['a']['first']} and {now['b']['first']} are standing on each side of a hedge, waiting for you to say something."
 
 
 def _lostproperty(village):
@@ -321,6 +328,7 @@ LOOK = {
     "foxgeese": _foxgeese,
     "swaps": _swaps,
     "barndance": _barndance,
+    "gobetween": _gobetween,
     "lostproperty": _lostproperty,
     "lardycake": _lardycake,
     "ferry": _ferry,

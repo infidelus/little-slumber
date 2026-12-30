@@ -125,8 +125,9 @@ def open_presents(village, swap):
             village.recall(to, giver, -9, f"{giver.first} gave {to.first} {g['gift']} for Christmas")
             tales.append((2, f"{to.name} was given {g['gift']} by {giver.name}. \u201c{g['said']},\u201d said {to.first}, after "
                              f"a pause.", [to, giver]))
-    village.tell(f"The Secret Santa presents have been opened. {sum(g['liked'] == 2 for g in swap['gifts'])} people were delighted, "
-                 f"and {sum(g['liked'] == 0 for g in swap['gifts'])} said \u2018you shouldn't have\u2019 and meant it.", "christmas", 7)
+    pleased, not_so = ((words.NUMBERS[n] if n < len(words.NUMBERS) else str(n)) for n in (sum(g["liked"] == how for g in swap["gifts"]) for how in (2, 0)))
+    village.tell(f"The Secret Santa presents have been opened. {pleased.capitalize()} of them went down very well, "
+                 f"and {not_so} got a \u2018you shouldn't have\u2019 that was meant.", "christmas", 7)
     rng.shuffle(tales)
     told = [next((t for t in tales if t[0] == sort), None) for sort in (3, 2, 1)]
     for tale in filter(None, told):

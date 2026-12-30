@@ -40,6 +40,8 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Get people speaking again.** When two people have fallen out, you can carry the messages. You’re allowed to leave words out, and there’s
+  something nice hidden in every one of them.
 - **Wind yesterday back.** There’s a lost property box in the shop, and people remember where they saw things. You can see where everybody
   was at any time yesterday, on a map, so you can work out whose they are. You can also just look.
 - **Find out what’s in the lardy cake.** Bake one, and the baker will tell you how many layers are right, but not which. Other people have
