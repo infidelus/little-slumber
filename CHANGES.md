@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.8 (30 December 2026)
+
+- **You can send a postcard from anybody in the village.** There’s a button on their page. They’ll write it themselves, about what they’ve really been
+  doing, and you can change any of it. Then save it as a picture, and send it to whoever you like. If you’ve brought in somebody you know, then try
+  sending them one from themselves.
+
 ## 2.7 (30 December 2026)
 
 - **Somebody who lives there will show you round**, the first time that you visit a village. They point at things, and say what they’re for. If you’d

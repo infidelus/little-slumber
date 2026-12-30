@@ -74,7 +74,7 @@ async function drawNeighbour(said = "") {
   };
   const big = el("input", { type: "checkbox", id: "bigthings", checked: d.big, onchange: async () => { const got = await send({ do: "big", big: big.checked }); if (tab !== "neighbour" || chosen) return; await drawNeighbour(got.said); const box = $("#bigthings"); if (box) box.focus({ preventScroll: true }); } });
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Somebody you know"), el("p", { className: "answer", role: "status", hidden: !said }, said),
-    d.people.length ? [el("h3", {}, "Who you’ve brought"), d.people.map(row),
+    d.people.length ? [el("h3", {}, "Who you’ve brought"), d.people.map(row), el("p", { className: "quiet" }, "If you’d like to tell somebody how they’re getting on, there’s a postcard on each of their pages. You can save it as a picture, and send it to the real one."),
       el("label", { className: "byitself bigthings" }, big, el("span", {}, "Big things can happen to them", el("small", {}, "Weddings, babies, moving away, and dying. If you leave this alone, then none of it will."))), el("h3", {}, "And somebody else")]
       : el("p", {}, "Bring in your friends, or your family, or anybody else that you’d like to see here. They’ll have a job, and opinions, and people will talk about them."),
     d.full ? el("p", {}, "The village is full. People are standing in the pond.") : [onTheStep(form, "Whoever it is, as they’ll look"), form],

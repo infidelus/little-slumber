@@ -67,6 +67,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/theircard.py` | What somebody would put on a postcard, from what they’ve really been doing |
 | `slumber/beetle.py` | The beetle drive at the hall, and who won it |
 | `slumber/neighbour.py` | Your friends and family, if you’ve brought them in, and what colour everybody is |
 | `slumber/lives.py` | The stories of people’s lives, and how each of them tells it |
