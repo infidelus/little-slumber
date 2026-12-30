@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.94 (30 December 2026)
+
+- **Limericks**, in the pub. Pick somebody who’s there, put the lines together, and stand up and recite it. They’re about what people are
+  really like, and not everybody enjoys that. You can write the last line yourself.
+
 ## 1.93 (30 December 2026)
 
 - **Draughts**, in the pub, by the usual English rules. Play anybody in the village, some of whom are a good deal better than others, or
