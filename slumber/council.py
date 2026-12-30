@@ -15,6 +15,7 @@ from . import almanac, words
 DAY = 1440
 NOTICE = 10                    # somebody else puts a motion down this many days before the meeting
 QUORUM = 4
+KINDS = dict(chatty="chatty", nosy="nosy", kind="kind", grumpy="grumpy", shy="shy", proud="proud", dreamy="dreamy", tidy="tidy", daring="daring", honest="honest", early="an early riser", nightowl="a night owl")
 SURE = 0.6                     # any less certain than this, and they are wavering
 
 # {motion} always begins with "that the village should"
@@ -95,6 +96,36 @@ def opinion(village, person, motion):
         view += -1 if "shy" in person.traits else 2
     proposer = village.you["id"] if motion["by"] == "you" and village.you else motion["by"]
     return view + person.relations.get(proposer, 0) / 45 + motion["words"].get(person.id, 0)
+
+
+def because(village, person, motion):
+    """Why somebody thinks what they do about it, to go after their name. It's whichever of the reasons counts for most."""
+    view, way = opinion(village, person, motion), -1 if motion["remove"] else 1
+    project = words.PROJECTS[motion["key"]]
+    proposer = village.people.get(village.you["id"] if motion["by"] == "you" and village.you else motion["by"])
+    if person is proposer:
+        return "thought of it"
+    if abs(view) <= SURE and person.id not in motion["words"]:
+        return "can see both sides of it"
+    name = "you" if motion["by"] == "you" else proposer.first if proposer else "somebody"
+    being = [KINDS[t] for t in person.traits if t in project["likes" if (view > 0) == (way > 0) else "hates"]]
+    being = f", being {being[0]}" if being else ""
+    keep = "would rather keep it" if motion["remove"] else "doesn’t like the idea"
+    reasons = [(_taste(village, person, motion["key"]) * way, (f"likes the idea{being}", keep + being)),
+               (person.relations.get(proposer.id, 0) / 45 if proposer else 0, (f"likes most things that {name} {'think' if name == 'you' else 'thinks'} of", f"doesn’t like it, because {name} thought of it")),
+               (motion["words"].get(person.id, 0), ("has been thinking about what you said", "didn’t like being talked to about it"))]
+    if motion["subject"] == person.id and not motion["remove"]:
+        reasons.append((-1, ("", "would rather not be a statue")) if "shy" in person.traits else (2, ("would like to be a statue", "")))
+    amount, said = max(reasons, key=lambda one: one[0] * (1 if view > 0 else -1))
+    return said[0 if view > 0 else 1] if amount else "can see both sides of it"
+
+
+def outlook(village, motion):
+    """How it would go if they voted now: how many ought to come, and what they'd say."""
+    folk = [p for p in _adults(village) if not p.you]
+    coming, leaning = sum(keenness(village, p) for p in folk), sum(keenness(village, p) * (1 if opinion(village, p, motion) > 0 else -1) for p in folk)
+    way = leaning / max(1, coming)
+    return dict(coming=round(coming), way="It looks like being carried easily." if way > 0.45 else "It ought to be carried, but it isn’t certain." if way > 0.12 else "It could go either way." if way > -0.12 else "It’s probably going to lose." if way > -0.45 else "It hasn’t got a hope, as things are.")
 
 
 def keenness(village, person):
@@ -272,10 +303,10 @@ def board(village):
             if p.you:
                 continue
             view = opinion(village, p, motion)
-            voters.append(dict(id=p.id, name=p.name, traits=p.traits, side="for" if view > SURE else "against" if view < -SURE else "wavering", asked=p.id in motion["words"]))
+            voters.append(dict(id=p.id, name=p.name, first=p.first, traits=[KINDS[t] for t in p.traits], leans=1 if view > 0 else -1, why=because(village, p, motion), comes=2 if keenness(village, p) >= 0.8 else 1 if keenness(village, p) >= 0.5 else 0, side="for" if view > SURE else "against" if view < -SURE else "wavering", asked=p.id in motion["words"]))
         proposer = village.people.get(motion["by"])
         found["motion"] = dict(text=wording(village, motion), mine=motion["by"] == "you", by=dict(id=proposer.id, name=proposer.name) if proposer else None,
-                               voters=sorted(voters, key=lambda v: v["name"]), arguments=[dict(key=k, text=a["text"]) for k, a in words.ARGUMENTS.items()])
+                               voters=sorted(voters, key=lambda v: v["name"]), outlook=outlook(village, motion), arguments=[dict(key=k, text=a["text"]) for k, a in words.ARGUMENTS.items()])
     return found
 
 

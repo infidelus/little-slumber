@@ -25,6 +25,7 @@ function builtAt(x, y) {
   return "";
 }
 
+let leaningOn = "";                               // whoever you were talking to last
 async function drawCouncil(said) {
   const d = await get("council"), m = d.motion, cap = (t) => t[0].toUpperCase() + t.slice(1); if (tab !== "council") content.scrollTop = 0; tab = "council"; chosen = null;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
@@ -32,16 +33,22 @@ async function drawCouncil(said) {
   const answer = said ? el("p", { className: "answer", role: "status" }, said) : null, when = d.away === 0 ? "this evening" : d.away === 1 ? "tomorrow evening" : `in ${d.away} days`;
   let middle;
   if (m) {
-    const by = (side) => m.voters.filter(v => v.side === side), who = el("select", { "aria-label": "Whom to have a word with" }), side = el("select", { "aria-label": "Which side you are on" });
-    for (const [key, name] of [["wavering", "Wavering"], ["against", "Against"], ["for", "For"]]) { const group = el("optgroup", { label: name }); group.append(...by(key).filter(v => !v.asked).map(v => el("option", { value: v.id }, `${v.name} (${v.traits.join(", ")})`))); if (group.children.length) who.append(group); }
-    side.append(el("option", { value: "1" }, "in favour"), ...(m.mine ? [] : [el("option", { value: "-1" }, "against")]));
-    middle = [el("h3", {}, "The motion"), el("p", { className: "motion" }, `${cap(m.text)}.`), el("p", { className: "quiet" }, "Proposed by ", m.mine ? "you" : m.by ? link(m.by) : "somebody who has left", "."), answer,
+    const by = (side) => m.voters.filter(v => v.side === side), seat = el("div", { className: `bending${d.spoken ? " done" : ""}`, role: "group", "aria-label": "Who you’re talking to" }), side = el("select", { "aria-label": "Which side you are on" }), seats = new Map();
+    side.append(el("option", { value: "1" }, "I’m in favour of it"), ...(m.mine ? [] : [el("option", { value: "-1" }, "I’m against it")]));
+    let v = m.voters.find(one => one.id === leaningOn) || by("wavering").find(one => !one.asked) || m.voters.find(one => !one.asked) || m.voters[0];
+    /* Whoever's been picked out: what they think, and whether they'll be there. The box stays the same size, or everything under it would jump about. */
+    const sit = (to) => {
+      v = to; leaningOn = v.id; for (const [id, b] of seats) b.setAttribute("aria-pressed", String(id === v.id));
+      const leans = v.side === "wavering" ? `Wavering, but leaning ${v.leans > 0 ? "towards it" : "against it"}.` : v.side === "for" ? "In favour." : "Against it.";
+      seat.replaceChildren(el("div", { className: "bent" }, smallFace(v), el("div", {}, el("p", {}, link(v), ` is ${v.traits.join(" and ")}.`), el("p", {}, el("b", {}, leans), ` ${v.first} ${v.why}.`), el("p", { className: "quiet" }, ["Might not bother to come.", "Will probably come.", "Will certainly be there."][v.comes]))),
+        d.spoken || v.asked ? el("p", {}, v.asked ? `You’ve had a word with ${v.first} about this already.` : "You’ve had your word for today. Try somebody else tomorrow.") : el("div", {}, el("div", { className: "word" }, side), el("div", { className: "row chores" }, m.arguments.map(a => el("button", { className: "action plain", onclick: () => send({ do: "speak", id: v.id, argument: a.key, side: Number(side.value) }) }, a.text)))));
+    };
+    const bench = (key, title) => by(key).length ? el("div", { className: `bench-of ${key}` }, el("b", {}, title), el("div", {}, by(key).map(one => { const b = el("button", { className: "faceof", onclick: () => { sit(one); seat.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); } }, smallFace(one), el("span", {}, one.first), one.asked ? el("small", {}, "asked") : null); seats.set(one.id, b); return b; }))) : null;
+    const hall = [bench("wavering", "Wavering"), bench("for", "In favour"), bench("against", "Against")]; if (v) sit(v);
+    middle = [el("h3", {}, "The motion"), el("p", { className: "motion" }, `${cap(m.text)}.`), el("p", { className: "quiet" }, "Proposed by ", m.mine ? "you" : m.by ? link(m.by) : "somebody who has left", "."),
       el("div", { className: "tally" }, ["for", "wavering", "against"].map(key => { const n = by(key).length; return n ? el("div", { className: key, style: `flex-grow:${n}` }, el("b", {}, String(n)), ` ${key}`) : null; })),
-      el("p", { className: "quiet" }, "Only those who turn up can vote, and the surer they are, the more likely they are to come."),
-      el("h3", {}, "Have a word with somebody"),
-      d.spoken ? el("p", {}, "You have had your word for today. Try somebody else tomorrow.") : who.children.length ? [el("p", {}, "One a day, and once each. What works depends on who they are."),
-        el("div", { className: "word" }, who, side), el("div", { className: "row chores" }, m.arguments.map(a => el("button", { className: "action plain", onclick: () => send({ do: "speak", id: who.value, argument: a.key, side: Number(side.value) }) }, a.text)))] : el("p", {}, "You have spoken to everybody. They have noticed."),
-      ["wavering", "for", "against"].map(key => by(key).length ? el("p", { className: "roll" }, el("b", {}, `${cap(key)}: `), by(key).map((v, i) => [i ? ", " : "", link(v), v.asked ? " (you've spoken)" : ""])) : null)];
+      el("p", {}, el("b", {}, m.outlook.way), ` ${m.outlook.coming === 1 ? "One person ought" : `About ${NUMBERED[m.outlook.coming] || m.outlook.coming} people ought`} to turn up, and only those who do can vote. The surer they are, the more likely they are to come.`),
+      el("h3", {}, "Have a word with somebody"), v ? [el("p", { className: "quiet" }, "One a day, and once each. What works depends on who they are."), said ? answer : null, seat, el("p", { className: "gap" }, "Or choose somebody else:"), hall] : el("p", {}, "There’s nobody to talk to.")];
   } else {
     const what = el("select", { "aria-label": "What to propose" }, d.options.map(o => el("option", { value: o.key }, cap(o.text.replace("of somebody", "of..."))))), whom = el("select", { "aria-label": "Whose statue" }, d.people.map(p => el("option", { value: p.id }, p.name)));
     const row = el("div", {}, "The statue should be of ", whom), look = () => { row.hidden = what.value !== "statue" || d.options.find(o => o.key === "statue").remove; }; what.onchange = look; look();

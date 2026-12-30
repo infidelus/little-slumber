@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.17 (30 December 2026)
+
+- **The parish council is easier to lean on.** Everybody with a vote is there to look at now, instead of being in a long list. Choose a face, and it’ll
+  tell you which way they’re leaning, why, and whether they’re likely to turn up.
+- It also says how the vote would go if they had it now, so that you know whether to worry.
+
 ## 2.16 (30 December 2026)
 
 - **“Who likes whom” says a lot more.** Choose any two people, and it’ll tell you what each of them really thinks of the other, and what they haven’t

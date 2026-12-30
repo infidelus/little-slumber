@@ -16391,6 +16391,24 @@ class ParishCouncil(unittest.TestCase):
     def setUp(self):
         self.v = Village(5, date(2026, 6, 10))       # the next meeting is on Monday 6 July
 
+    def test_everybody_has_a_reason(self):
+        for seed, day in ((5, date(2026, 6, 30)), (8, date(2027, 6, 2)), (3, date(2026, 11, 28))):
+            v = Village(seed, day)
+            now = council.current(v)
+            for key in words.PROJECTS:
+                for remove in (False, True):
+                    now["motion"] = None
+                    somebody = [p for p in council._adults(v) if not p.you][2]
+                    motion = council._table(v, key, remove, somebody.id, somebody.id if key == "statue" else "")
+                    before = v.dumps()
+                    page = council.board(v)["motion"]
+                    self.assertEqual(v.dumps(), before)
+                    for voter in page["voters"]:
+                        self.assertRegex(voter["why"], r"^(can|likes|would|doesn’t|thought) .*[^. ]$")
+                        self.assertEqual(voter["leans"] > 0, council.opinion(v, v.people[voter["id"]], motion) > 0)
+                    self.assertGreater(page["outlook"]["coming"], 0)
+        self.assertEqual(set(council.KINDS), set(words.TRAITS))
+
     def test_from_motion_to_gnome(self):
         v = self.v
         self.assertEqual(council.next_meeting(v), date(2026, 7, 6))
