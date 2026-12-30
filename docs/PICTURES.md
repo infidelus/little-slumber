@@ -87,7 +87,7 @@
 | ![Somebody reciting a limerick in the pub](limericks.jpg) | ![The weather blanket, a year of it, with a gold stitch for any day when something happened](blanket.jpg) |
 | ![A hedge outside the village hall, cut into the shape of a teapot](topiary.jpg) | ![One of the cats, with a label tied round its neck](cats.jpg) |
 | ![Somebody’s own page, with a picture of them at the top, and the faces of everybody they’re fond of](villager.jpg) | ![The noticeboard, with nothing on it but a small picture of each thing and its name](pictures.jpg) |
-| ![Six people sitting on a churchyard wall, with thought bubbles over their heads](thoughts.jpg) | |
+| ![Six people sitting on a churchyard wall, with thought bubbles over their heads](thoughts.jpg) | ![The gossip page, with everybody who passed a rumour on, and the words that they changed](rumour.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

@@ -69,7 +69,6 @@ async function render() {
 }
 
 /* Worked out afresh each time, because today does not stay today. */
-function whenabouts(l) { const gone = Math.floor(state.t / 1440) - Math.floor(l.t / 1440); return `${["today", "yesterday"][gone] || l.on}, ${l.at}`; }
 
 /* What is worth doing just now. It is kept between drawings, so that the page does not jump. */
 const todays = el("div", { className: "todays" }), fleeting = el("div");
@@ -104,7 +103,7 @@ function drawNews() {
     el("button", { className: "toboard afoot", onclick: () => drawOnFoot().catch(() => {}) }, EMBLEMS.draw("onfoot"), el("b", {}, "Go down there"), el("span", {}, "Walk about in 3D, play hide and seek, or go up in the balloon.")),
     links(`Little Slumber ${world.version}`, [[state.newer ? "There is a newer version" : "Look for a newer version", () => drawNewer()], ["How time passes", () => drawHours()], ["Starting and stopping", () => drawProgram()], ["Copies of the village", () => drawKeepsafe()]]),
     state.post || state.haunted ? el("div", { className: "also" }, state.post ? also(`There ${state.post === 1 ? "is a letter" : `are ${state.post} letters`} for you`, () => drawLetters()) : null, state.haunted ? also("The churchyard is restless", () => drawChurchyard()) : null) : null,
-    el("h2", { className: "gap" }, "What's been going on"), lines.map(l => el("div", { className: "line" + (l.weight >= 6 ? " big" : "") }, el("time", {}, whenabouts(l)), withNames(l))),
+    el("h2", { className: "gap" }, "What's been going on"), newsByDay(lines),
     el("div", { className: "row gap" }, el("button", { className: "action plain", onclick: newVillage }, "Found a new village"), world.others ? el("button", { className: "action plain", onclick: () => otherVillages().catch(() => {}) }, "Your other villages") : null));
 }
 
@@ -410,10 +409,10 @@ function drawGossip(stories) {
   fill(el("h2", {}, "They're saying..."), el("p", { className: "quiet" }, "Everything here began with something that really happened. Open one to see who changed what. ", el("button", { className: "link", onclick: () => openTab("people") }, "Choose somebody"), ", and you can start one of your own, once a day."),
     stories.map(s => {
       const d = el("details", { "data-id": s.id, open: open.has(String(s.id)) },
-        el("summary", {}, el("div", { className: "say" }, s.wildest + "."),
+        el("summary", { className: "withteller" }, facesIn({ who: s.who }), el("div", {}, el("div", { className: "say" }, s.wildest + "."),
           el("div", { className: "quiet" }, s.versions === 1 ? `${s.invented ? "Entirely your doing" : "True, for now"}. ${s.heard} of ${s.of} have heard.`
-            : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`), el("div", { className: "trace" }, s.versions === 1 ? "What happened" : "How it got like that")),
-        el("ol", { className: "chain" }, s.chain.map((c, i) => el("li", {}, el("div", { className: "quiet" }, i ? `${c.by} told ${c.to}, ${c.when}` : s.invented ? `You made this up, ${c.when}` : `What happened, ${c.when}`), withNames({ text: c.text + ".", who: s.who })))));
+            : `${s.believers} ${s.believers === 1 ? "person believes" : "people believe"} this. ${s.heard} of ${s.of} have heard one of ${s.versions} versions.`), el("div", { className: "trace" }, s.versions === 1 ? "What happened" : "How it got like that"))),
+        el("ol", { className: "chain" }, s.chain.map((c, i) => tellingOf(s, c, i))));
       return d;
     }));
 }
@@ -422,9 +421,9 @@ function drawPaper(p) {
   if (!p) return fill(el("p", {}, "The first Gazette comes out on Saturday."));
   seenPaper = Math.max(seenPaper, p.number); badges();
   const turn = (n, words) => el("button", { className: "link", disabled: n < p.first || n > p.last, onclick: async () => { drawPaper(await get("paper?n=" + n)); content.scrollTop = 0; } }, words);
-  const story = (a) => el("div", {}, el("h3", {}, a.head), el("p", {}, `${a.when}: ${a.text}`, a.quote ? ` \u201c${a.quote[0]}${/[?!]$/.test(a.quote[0]) ? "" : ","}\u201d said ${a.quote[1]}.` : ""));
+  const story = (a) => el("div", {}, el("h3", {}, a.head), el("p", {}, `${a.when}: ${a.text}`), a.quote ? quotedBy(a.quote) : null);
   const part = (title, items, cls = "") => items.length ? el("section", { className: cls }, el("h3", {}, title), items.map(i => el("p", {}, i))) : null;
-  const lead = story(p.articles[0] || { head: "NO NEWS", when: "All week", text: "Nothing happened." }); lead.className = "lead";
+  const lead = story(p.articles[0] || { head: "NO NEWS", when: "All week", text: "Nothing happened." }); lead.className = "lead"; lead.prepend(...[frontPhoto(p)].filter(Boolean));
   fill(el("div", { className: "pager" }, turn(p.number - 1, "Earlier issue"), el("button", { className: "link", onclick: () => openBroadsheet(p) }, "Open it out"), turn(p.number + 1, "Later issue")),
     el("div", { className: "masthead" }, el("h2", {}, p.title), el("p", {}, `${p.date}. No. ${p.number}. Price: one biscuit.`)),
     p.sales ? el("p", { className: "sales" }, `The front page was chosen by ${p.sales.editor}, and it sold ${p.sales.sold}. `, p.number === p.last ? el("button", { className: "link", onclick: () => drawDesk().catch(() => {}) }, "Who bought it") : null) : null, lead, p.number === p.last ? el("button", { className: "link", onclick: () => drawCrossword().catch(() => {}) }, "This week's crossword") : null, p.number === p.last ? el("p", {}, el("button", { className: "link", onclick: () => drawHoroscope().catch(() => {}) }, "Your stars")) : null, p.articles.slice(1).map(story),

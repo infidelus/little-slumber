@@ -33,6 +33,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/telescope.py` | What there is to see through the telescope |
 | `slumber/eclipses.py` | Eclipses, and who comes out to look at them |
 | `slumber/web/around.js` | What there is to do in each place, when you click on it |
+| `slumber/web/faces.js` | Who it was, next to what they did: in the news, the gossip and the Gazette |
 | `slumber/web/scenes.js` | The pictures at the top of pages that would only have had words on them, and the faces of people who’d like a game |
 | `slumber/web/board.js` | The noticeboard, and what you haven't tried |
 | `slumber/remarks.py` | What people say about the small things that happen to them |

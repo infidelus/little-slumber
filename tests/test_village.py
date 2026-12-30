@@ -1062,6 +1062,25 @@ class Portraits(unittest.TestCase):
             self.assertIn(got["spot"], {""} | {place["kind"] for place in v.map.places.values()})
 
 
+class FacesInTheNews(unittest.TestCase):
+    def test_who_told_who(self):
+        """The gossip page can put a face to everybody who passed it on."""
+        class Keeper:
+            village = Village(8, date(2027, 6, 5))
+        told = [step for story in server.rumours(Keeper, {}) for step in story["chain"]]
+        self.assertTrue(any(step["teller"] for step in told))
+        for step in told:
+            for who, name in ((step["teller"], step["by"]), (step["told"], step["to"])):
+                self.assertEqual(Keeper.village.people[who].name if who else "", name)
+
+    def test_what_sort_of_thing_it_was(self):
+        """Every sort of news that has a picture has one that's been drawn."""
+        web = Path(slumber.__file__).with_name("web")
+        drawn, faces = (web.joinpath(name).read_text(encoding="utf-8") for name in ("emblems.js", "faces.js"))
+        for key in re.findall(r': "(\w+)"', re.search(r"NEWS_PICTURES = \{(.*?)\}", faces).group(1)):
+            self.assertIn(f" {key}() {{", drawn)
+
+
 class APennyForThem(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 6, 5))

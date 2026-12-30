@@ -1512,7 +1512,7 @@ def rumours(keeper, query):
             version = story["versions"][index]
             chain.append(dict(text=gossip.wording(v.people, version), when=when(v, version["t"]),
                               by=v.people[version["by"]].name if version["by"] else "",
-                              to=v.people[version["to"]].name if version["to"] else ""))
+                              to=v.people[version["to"]].name if version["to"] else "", teller=version["by"], told=version["to"]))
             index = version["parent"]
         answer.append(dict(id=story["id"], who=[story["who"]], truth=chain[-1]["text"], wildest=chain[0]["text"], believers=believers, told=gossip.wording(v.people, story["versions"][told]),
                            chain=chain[::-1], heard=len(story["heard"]), of=len(v.living()),

@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.2 (30 December 2026)
+
+- **The news has faces in it.** You can see at a glance who did what, and it’s sorted into days. If it wasn’t anybody in particular, there’s a
+  picture of what sort of thing it was.
+- **You can see how gossip changes.** Open a rumour, and there’s everybody who passed it on, with the words that they changed picked out in yellow.
+- The Gazette has its photograph on the front without having to be opened out, and everybody who’s quoted in it has had their picture taken.
+
 ## 2.1 (30 December 2026)
 
 - **You can see what people are thinking.** A thought goes up over somebody’s head on the map every so often, and there’s always one on their
