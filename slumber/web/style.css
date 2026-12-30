@@ -1545,3 +1545,7 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* The nature notebook, with a little calendar for each creature. */
 .months { display: flex; gap: 2px; margin: 6px 0 2px; } .months span { width: 17px; text-align: center; font-size: 12px; line-height: 17px; border-radius: 3px; color: var(--quiet); background: var(--enamel-deep); } .months .on { background: #5d8f4e; color: #fff; } .months .now { outline: 2px solid var(--brass); }
 #content .chance { color: var(--brass); margin: 4px 0 0; } .aboutnow .page p { margin: 0 0 6px; }
+/* The weather blanket. */
+.blanketday { min-height: 7.25em; } canvas.blanket { cursor: pointer; }
+.wools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: 12px 0; font-size: 14px; color: var(--quiet); } .wools span { display: flex; align-items: center; gap: 7px; } .wools i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #26302e; }
+.blanketsheet { max-width: 190mm; margin: 0 auto; padding: 8mm; background: #fff; color: #222; text-align: center; } .blanketsheet h1 { margin: 0 0 4mm; font: 34px Fell, Georgia, serif; color: #222; } .blanketsheet canvas { width: 100%; height: auto; } .blanketsheet p { color: #222; }

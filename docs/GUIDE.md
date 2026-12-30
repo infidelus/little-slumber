@@ -42,6 +42,7 @@ There are [pictures](PICTURES.md) as well.
 - **Take the quiz.** Six questions a day about your own village.
 - **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
+- **Look at the weather blanket**, which has a row for every day of the year. You can print it, or knit a real one.
 - **Recite a limerick** in the pub, about somebody who’s there. The first line’s true, and you can write the last one yourself.
 - **Play draughts**, against anybody in the village, or whoever’s sitting next to you. If you can take one, you must.
 - **Arrange a surprise party.** Everybody has to hear about it, apart from the person it’s for. People tell other people, unless you make

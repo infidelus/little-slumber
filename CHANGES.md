@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.96 (30 December 2026)
+
+- **The weather blanket.** Somebody in the village knits a row every night, in the colour of whatever the weather was. Point at any day to see
+  what happened. There are four sorts of wool, you can print it, and there’s a pattern if you’d like to knit a real one.
+- The page about the year has got a scarf along the top.
+- Villages that are already going start their blanket from today, because nobody wrote down the weather before that.
+
 ## 1.95 (30 December 2026)
 
 - **The nature notebook** now tells you what’s about at the moment, and will show you where it is on the map. It also says which months to look

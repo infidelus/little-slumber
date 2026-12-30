@@ -4,10 +4,14 @@ The Review of the Year: a running tally, turned into a page on New Year's Day.
 Nothing in it is invented. Everything is counted as it happens, an hour at a
 time, and the prizes go to whoever really did spend the most hours at the pond.
 """
+import re
+
 from . import gossip
 
 DAY = 1440
 KEPT = 12                      # how many old reviews to keep
+WORTH_KNOWING = 6              # how much something has to matter before it gets a gold stitch in the blanket
+LABEL = 125                    # letters, about what happened that day
 
 # place: (the prize, what it was for). Nobody can win a prize for being at work.
 PRIZES = {
@@ -22,7 +26,7 @@ COUNTED = {"birth": ("baby", "babies"), "arrival": ("arrival", "arrivals"), "dep
 
 
 def blank(village):
-    return dict(year=village.today().year, since=village.minute, counts={}, names={}, hours={}, hot=None, cold=None, wet=0, snow=0, days=0, tale=None)
+    return dict(year=village.today().year, since=village.minute, counts={}, names={}, hours={}, hot=None, cold=None, wet=0, snow=0, days=0, tale=None, rows=[])
 
 
 def note(village, kind, who):
@@ -54,6 +58,7 @@ def new_day(village):
     skies = {sky["am"], sky["pm"]}
     year["wet"] += bool(skies & {"rain", "storm", "drizzle"})
     year["snow"] += "snow" in skies
+    year.setdefault("rows", []).append(_row(village, sky, yesterday, skies))
     for story in village.stories:
         top = gossip.wildest(story)
         wrong = gossip.how_wrong(story["versions"][top])
@@ -69,6 +74,35 @@ def new_day(village):
         adults = [p for p in village.living() if village.is_adult(p) and not p.guest]
         star = village.rng.choice(adults)
         village.tell(f"It is {village.year['year']}. {star.name} was in charge of the fireworks on the green, and most of them went upwards. Happy New Year.", "event", 6, [star])
+
+
+def _short(text):
+    """As many whole sentences as will go on a label."""
+    said = ""
+    for sentence in re.split(r"(?<=[.!?”]) (?=[A-Z“0-9])", text):
+        if said and len(said) + len(sentence) > LABEL:
+            break
+        said = f"{said} {sentence}".strip()
+    return said
+
+
+def _row(village, sky, day, skies):
+    """One row of the weather blanket: which day of the year it was, how warm, what fell out of the sky, and the most important thing that happened."""
+    since, best = village.minute - DAY, None
+    for line in reversed(village.chronicle):
+        if line["t"] < since:
+            break
+        if line["t"] < village.minute and line["weight"] >= WORTH_KNOWING and line["kind"] != "annual" and (not best or line["weight"] >= best["weight"]):
+            best = line
+    fell = "s" if "snow" in skies else "r" if skies & {"rain", "storm", "drizzle"} else "f" if "fog" in skies else ""
+    return [day.timetuple().tm_yday, sky["temp"], fell, _short(best["text"]) if best else ""]
+
+
+def blankets(village):
+    """Every year that somebody has knitted, with the one that isn't finished first. Villages from before there was a blanket haven't got the old ones."""
+    years = [dict(year=one["year"], rows=[dict(n=n, t=temp, sky=fell, head=head) for n, temp, fell, head in one.get("rows") or []]) for one in (village.year, *village.annuals[::-1])]
+    knitter = min((p for p in village.living() if p.hobby == "knitting" and village.is_adult(p) and not (p.you or p.guest or p.visiting)), key=lambda p: (p.born, p.id), default=None)
+    return dict(years=[one for n, one in enumerate(years) if one["rows"] or not n], knitter=dict(id=knitter.id, name=knitter.name) if knitter else None)
 
 
 def review(village):
@@ -111,7 +145,7 @@ def review(village):
     talked = [dict(id=p.id, name=p.name, n=n) for n, p in top(year["names"])[:3]]
     return dict(year=year["year"], days=year["days"], since=f"{first.day} {first:%B}", until=f"{last.day} {last:%B}", figures=figures, prizes=prizes, talked=talked,
                 friends=friends and dict(names=friends[1], cause=friends[2]), feud=feud and dict(names=feud[1], cause=feud[2]), tale=year["tale"], honours=honours,
-                hot=year["hot"], cold=year["cold"], wet=year["wet"], snow=year["snow"], people=len(village.living()))
+                hot=year["hot"], cold=year["cold"], wet=year["wet"], snow=year["snow"], people=len(village.living()), rows=year.get("rows") or [])
 
 
 def shelf(village):
