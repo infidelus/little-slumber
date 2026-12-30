@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.18 (30 December 2026)
+
+- **Choosing somebody is much easier.** Wherever there was a long list of names, like writing a letter, or saying who wrote a slip in the jar, you now
+  get everybody’s faces, with what they do and what they like. There’s a box to search in as well, so “knitting” finds everybody who knits.
+- It works in more than a dozen places, and you’ll see it whenever you press one of the old lists.
+
 ## 2.17 (30 December 2026)
 
 - **The parish council is easier to lean on.** Everybody with a vote is there to look at now, instead of being in a long list. Choose a face, and it’ll

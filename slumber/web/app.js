@@ -161,7 +161,7 @@ async function drawPerson() {
   if (!chosen) return;                  // the page was left while something else was still being fetched
   const p = await get("person?id=" + chosen);
   const why = p.alive && whyOpen === p.id ? await get("why?id=" + p.id) : null;
-  if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy")) return;
+  if (p.id !== chosen || content.querySelector(".meddle:focus-within, .meddle.busy") || document.querySelector(".chooser")) return;
   const fact = (k, ...v) => [el("dt", {}, k), el("dd", {}, ...v)];
   const bonds = p.bonds.filter(b => b.kind !== "friends" || b.cause).map(b =>
     fact({ friends: "Friend", feud: "Feud", courting: "Courting", engaged: "Engaged" }[b.kind], link(b), b.cause ? `, ${b.kind === "feud" ? "over" : "since"} ${b.cause}` : ""));

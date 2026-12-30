@@ -1142,6 +1142,17 @@ class WhereYouStand(unittest.TestCase):
         self.assertEqual(v.dumps(), before)
 
 
+class ChoosingSomebody(unittest.TestCase):
+    def test_the_page_of_faces_has_what_it_needs(self):
+        """It works on any list of people, so everybody has to have the right sort of id, and everything that it says or searches."""
+        script = (Path(server.__file__).parent / "web" / "choosing.js").read_text(encoding="utf-8")
+        folk = server.roll(SimpleNamespace(village=Village(8, date(2027, 6, 5), warm_up=0)), {})
+        for p in folk:
+            self.assertRegex(p["id"], r"^p\d+$")
+            for key in set(re.findall(r"\bp\.(\w+)", script)):
+                self.assertIn(key, p)
+
+
 class WhoLikesWhom(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 6, 5))

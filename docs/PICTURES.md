@@ -95,7 +95,7 @@
 | ![A mystery, with an outline of what’s missing and pictures of the clues](mystery.jpg) | ![Twelve of the pictures of things that happen once a year](yearly.jpg) |
 | ![Two people on a bench, who’ve only just met](introduce.jpg) | ![Everybody in the village, sorted by where they are](people.jpg) |
 | ![A snakes and ladders board, with a list of what each of them is for](snakes.jpg) | ![Who likes whom, and what two people think of each other](feelings.jpg) |
-| ![The parish council, with everybody who has a vote and which way they are leaning](voting.jpg) | |
+| ![The parish council, with everybody who has a vote and which way they are leaning](voting.jpg) | ![Choosing somebody from a page of faces](choosing.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |
