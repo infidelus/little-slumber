@@ -1576,12 +1576,18 @@ def league(keeper, query):
 
 def notebook(keeper, query):
     v = keeper.village
-    pages = []
-    for key, (name, _, _, _, _, _, text, hint) in wildlife.CREATURES.items():
+    pages, month = [], v.today().month
+    for key, (name, months, hours, _, _, _, text, hint) in wildlife.CREATURES.items():
         found = key in v.notebook
-        pages.append(dict(kind=key, found=found, name=name if found or key != "stag" else "", text=text if found else hint,
-                          when=when(v, v.notebook[key]) if found else ""))
-    return pages
+        page = dict(kind=key, found=found, name=name if found or key != "stag" else "", text=text if found else hint, when=when(v, v.notebook[key]) if found else "")
+        if found or key != "stag":                                               # nobody will tell you when to look for that
+            last = wildlife.last_seen(v, key)
+            page.update(months=sorted(months), when_to_look=hours, due="now" if wildlife.about_now(v, key) else "month" if month in months else "later",
+                        next=next(m for m in ((month + n) % 12 + 1 for n in range(12)) if m in months),
+                        last=dict(id=last[1].id, name=last[1].name, when=when(v, last[0]).split(",")[0]) if last else None)
+        pages.append(page)
+    keenest = wildlife.keenest(v, v.minute - 7 * 1440)
+    return dict(pages=pages, month=month, keenest=dict(id=keenest.id, name=keenest.name) if keenest else None)
 
 
 def spot(keeper, body):

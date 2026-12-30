@@ -686,6 +686,28 @@ class Wildlife(unittest.TestCase):
         self.assertIsNone(wildlife.spot(village, 999999))
         self.assertEqual(list(village.notebook), [creature["kind"]])
 
+    def test_when_to_look(self):
+        """What the notebook says about each of them, without giving the stag away, and without changing anything."""
+        village = Village(6, date(2027, 6, 5), warm_up=3)
+        before = village.dumps()
+        book = server.notebook(SimpleNamespace(village=village), {})
+        self.assertEqual(village.dumps(), before)
+        self.assertEqual((book["month"], len(book["pages"])), (6, len(wildlife.CREATURES)))
+        for page in book["pages"]:
+            if page["kind"] == "stag":
+                self.assertEqual(set(page), {"kind", "found", "name", "text", "when"})
+                continue
+            months = wildlife.CREATURES[page["kind"]][1]
+            self.assertEqual(page["months"], sorted(months))
+            self.assertEqual(page["due"] == "later", 6 not in months)
+            self.assertIn(page["next"], months)
+        self.assertEqual({page["kind"]: page["next"] for page in book["pages"] if page["kind"] in ("geese", "badger")}, {"geese": 10, "badger": 7})
+        village.nature = [[village.minute - 9, "fox", "p2"], [village.minute - 5, "stag", "p3"], [village.minute - 3, "fox", "p4"], [village.minute - 2, "owl", "p4"]]
+        self.assertEqual(wildlife.last_seen(village, "fox"), (village.minute - 3, village.people["p4"]))
+        self.assertIsNone(wildlife.last_seen(village, "stag"))
+        self.assertEqual(wildlife.keenest(village, 0).id, "p4")
+        self.assertIsNone(wildlife.keenest(village, village.minute))
+
 
 class Visits(unittest.TestCase):
     @classmethod

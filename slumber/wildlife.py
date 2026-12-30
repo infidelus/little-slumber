@@ -196,6 +196,19 @@ def notes(village, since):
     return lines
 
 
+def last_seen(village, key):
+    """When somebody last saw one of these, and who it was. The stag doesn't count, because they won't admit to it."""
+    if key == "stag":
+        return None
+    return next(((minute, village.people[who]) for minute, kind, who in reversed(village.nature) if kind == key and who in village.people and village.people[who].alive and not village.people[who].left), None)
+
+
+def keenest(village, since):
+    """Whoever has noticed the most."""
+    watchers = [who for minute, _, who in village.nature if minute >= since and who in village.people and village.people[who].alive and not village.people[who].left]
+    return village.people[max(sorted(set(watchers)), key=watchers.count)] if watchers else None
+
+
 def spot(village, creature_id):
     """You have clicked on something with a pulse. Write it down."""
     found = next((w for w in village.wild if w["id"] == creature_id), None)

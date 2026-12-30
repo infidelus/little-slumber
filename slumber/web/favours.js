@@ -39,7 +39,7 @@ function mantelpiece(shelf, spaces) {
 
 /* The front door, from the inside. */
 function doorway(p, holding) {
-  const pic = el("canvas", { width: 744, height: 300, className: "bench", role: "img", "aria-label": p ? `${p.name}, on the doorstep` : "The front door, shut" }), c = pic.getContext("2d"), began = performance.now();
+  const pic = el("canvas", { width: 744, height: 300, className: "bench", role: "img", "aria-label": p ? `${p.name}, on the doorstep` : "The front door, with nobody at it" }), c = pic.getContext("2d"), began = performance.now();
   requestAnimationFrame(function paint(now) {
     if (!pic.isConnected && now - began > 1000) return; c.setTransform(2, 0, 0, 2, 0, 0); c.strokeStyle = INK; c.lineWidth = 1.5; c.lineJoin = "round"; const box = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); };
     c.fillStyle = "#d9cfae"; c.fillRect(0, 0, 372, 150); c.fillStyle = "#a9835a"; c.fillRect(0, 132, 372, 18); box("#f3ecd8", 128, -6, 116, 140);
@@ -71,7 +71,7 @@ async function drawFavours(said = "") {
   // Things happen while you are looking at this: you find somebody, or somebody finds you.
   const seen = JSON.stringify(d); (async () => { while (tab === "favours") { await new Promise(r => setTimeout(r, 2500)); if (tab !== "favours" || !says.isConnected) return; const next = await get("favours").catch(() => null); if (next && says.isConnected && JSON.stringify(next) !== seen) return drawFavours().catch(() => {}); } })();
   if (d.away) return fill(head, el("p", {}, "You are away, staying in somebody else’s village. Whoever it was has gone home."), shelf);
-  if (!d.on) return fill(head, says, el("p", {}, "There is nobody at the door. Somebody will want something in a day or two."), shelf);
+  if (!d.on) return fill(head, says, doorway(null), el("p", {}, "There is nobody at the door. Somebody will want something in a day or two."), shelf);
   const by = d.by, days = `You have ${d.left === 1 ? "until this time tomorrow" : `${d.left} days`}.`;
   if (!d.yes) return fill(head, says, doorway(by), el("p", {}, link(by), " is on the doorstep, and ", { dish: `is holding ${d.what}. “I’ve had this for eleven years,” says ${by.first}, “and I can’t think whose it is. I can’t very well go round asking.”`,
     note: "has an envelope. “I’d take it myself,” they say, “but then I would have to be there when it was read. You won’t look inside, will you?”", secret: "looks both ways. “I’ve got to tell somebody,” they say. “You won’t say anything, will you? People are bound to ask.”", hens: "has a bucket. “It’s the hens,” they say. “We’re not speaking. It’s only for two days.”" }[d.kind].replace(/they say/g, `says ${by.first}`)),

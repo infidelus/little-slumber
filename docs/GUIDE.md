@@ -40,7 +40,7 @@ There are [pictures](PICTURES.md) as well.
   for each feud. Villagers remember who helped them out of the pond, and who stood there and
   laughed.
 - **Take the quiz.** Six questions a day about your own village.
-- **Keep a nature notebook.** Seventeen creatures come and go with the seasons, the hour and the
+- **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
 - **Recite a limerick** in the pub, about somebody who’s there. The first line’s true, and you can write the last one yourself.
 - **Play draughts**, against anybody in the village, or whoever’s sitting next to you. If you can take one, you must.

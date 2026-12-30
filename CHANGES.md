@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.95 (30 December 2026)
+
+- **The nature notebook** now tells you what’s about at the moment, and will show you where it is on the map. It also says which months to look
+  for each creature, whether now’s a good time, and who saw one last.
+
 ## 1.94 (30 December 2026)
 
 - **Limericks**, in the pub. Pick somebody who’s there, put the lines together, and stand up and recite it. They’re about what people are

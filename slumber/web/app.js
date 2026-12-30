@@ -210,23 +210,6 @@ function tableOf(rows, head, bold) {
 const leagueTable = (rows) => tableOf(rows, ["", "P", "W", "D", "L", "Pts"], world.names.village);
 const matchCard = (m) => [el("p", {}, `${m.date}. ${m.result}`), m.card.length ? tableOf(m.card, null, "Total") : null, m.notes ? el("p", {}, m.notes) : null];
 
-/* Your own record of the wildlife, with sketches. */
-async function drawNotebook(latest) {
-  const pages = await get("notebook"), n = pages.filter(p => p.found).length; tab = "notebook"; content.scrollTop = 0;
-  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  chosen = null;
-  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Your nature notebook"),
-    el("p", { className: "quiet" }, `${n} of ${pages.length} found. Click on a creature on the map to write it down.`),
-    [...pages].sort((a, b) => (b.kind === latest) - (a.kind === latest) || b.found - a.found).map(p => {
-      const art = el("canvas", { width: 128, height: 112, "aria-hidden": "true" }), c = art.getContext("2d"); c.translate(64, ({ geese: 56, swallow: 56, bat: 56, owl: 62, butterfly: 56 }[p.kind] || 92)); const k = { geese: .9, stag: 1.7, deer: 2, heron: 2.6, fox: 2.6, owl: 2.8 }[p.kind] || 4; c.scale(k, k); c.lineCap = "round";
-      if (p.kind === "geese") c.translate(26, 0);
-      CREATURE_ART[p.kind](c, p.kind === "butterfly" ? 160 : 60, 0);
-      if (!p.found) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#182e2a"; c.fillRect(0, 0, 128, 112); }
-      const name = p.name.replace(/^(a|the) /, "") || "?";
-      return el("div", { className: "page" + (p.found ? "" : " missing") }, art, el("div", {}, el("b", {}, name[0].toUpperCase() + name.slice(1)), p.when ? el("span", { className: "quiet" }, `, ${p.when}`) : null, el("p", {}, p.text)));
-    }));
-}
-
 /* Living here yourself. */
 function talker(p) {
   const box = el("div", { className: "meddle" });
@@ -375,7 +358,7 @@ async function spotCreature(w) {
     const note = $("#spotted"); note.textContent = "You saw nothing. Go to bed."; note.onclick = () => { note.hidden = true; };
     note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000); return;
   }
-  const found = await post("spot", { id: w.id }), note = $("#spotted"); if (found.gone) return;
+  const found = await post("spot", { id: w.id }), note = $("#spotted"); if (found.gone) return; pointedAt = null; if (found.new && tab === "notebook" && !chosen) drawNotebook(found.kind).catch(() => {});
   note.textContent = found.new ? `You spotted ${found.name}! It's in your notebook.` : `${found.name[0].toUpperCase() + found.name.slice(1)}. You've met before.`;
   note.onclick = () => { note.hidden = true; drawNotebook(found.kind); }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000);
 }
@@ -644,6 +627,7 @@ function frame(time) {
   if (painter.christmas) fairyLights(time, dark);
   // Creatures of the night are drawn by moonlight, on top of the dark.
   pen.globalAlpha = .88; for (const w of creatures.values()) if (NOCTURNAL.has(w.kind)) drawCreature(pen, w, time, calm || !state.speed); pen.globalAlpha = 1;
+  if (pointedAt) ringRound(pen, time);
   fireworks(time);
   haunt(time, dt);
   somebodyBusy(time, dt);
@@ -831,7 +815,7 @@ function under([x, y]) {
   for (const f of figures.values()) if (!f.inside && !hidingNow(f.id)) { const d = Math.hypot(f.x - x, f.y - 8 - y); if (d < near) { near = d; best = { person: f }; } }
   for (const g of spirits.values()) if (Math.hypot(g.x - x, g.y - 14 - y) < 18) return { creature: { ghost: g.id, name: g.name } };
   if (sleigh.on && Math.hypot(sleigh.x - x, sleigh.y - y) < 60) return { creature: { sleigh: true } };
-  for (const w of creatures.values()) { const d = Math.hypot(w.x - x, w.y - (FLYING[w.kind] || 6) - y); if (d < Math.min(near, w.kind === "geese" ? 50 : 14) || (w.kind === "geese" && d < 50)) { near = d; best = { creature: w }; } }
+  for (const w of creatures.values()) { const d = Math.hypot(w.x - x, w.y - (FLYING[w.kind] || 6) - y); if (d < Math.min(near, w.kind === "geese" ? 50 : pointedAt && pointedAt.id === w.id ? 24 : 14) || (w.kind === "geese" && d < 50)) { near = d; best = { creature: w }; } }
   if (best) return best;
   const wheels = trafficUnder(x, y); if (wheels) return { wheels };
   const cat = state.cats.findIndex(([, cx, cy]) => Math.hypot((cx + .5) * CELL - x, (cy + .8) * CELL - 4 - y) < 10); if (cat >= 0) return { cat };
