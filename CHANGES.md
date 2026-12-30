@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.97 (30 December 2026)
+
+- **The hedge** outside the village hall, and a pair of shears. Cut it into the shape of something, and ask whoever’s going past what it is.
+  There are sixteen things that they’ll recognise, and you can have some string put up to follow. It stays there, on the map, for everybody to look at.
+
 ## 1.96 (30 December 2026)
 
 - **The weather blanket.** Somebody in the village knits a row every night, in the colour of whatever the weather was. Point at any day to see

@@ -66,6 +66,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/topiary.py` | The hedge outside the hall, and what everybody thinks it is |
 | `slumber/limericks.py` | Limericks about the villagers, and what each of them thinks of theirs |
 | `slumber/draughts.py` | Draughts, by the English rules, and how the other side thinks |
 | `slumber/surprise.py` | The surprise party: who tells whom, and the fewest conversations that it takes |
