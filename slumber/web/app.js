@@ -127,14 +127,29 @@ async function otherVillages() {
   box.showModal(); box.scrollTop = 0;
 }
 
-let search = "";
+let search = "", sorting = "name", relist = null;
+/* The ways of sorting everybody out: what the headings are, what order they go in, and what it says at the end of each row. */
+const SORTINGS = {
+  name: ["By name", null, (p) => `${p.title}, ${p.age}`],
+  where: ["By where they are", (p) => [p.where.startsWith("on the way") ? "zz" : p.where, p.where.startsWith("on the way") ? "On the way somewhere" : cap1(p.where)], (p) => p.doing],
+  house: ["By house", (p) => [p.house, cap1(p.house)], (p) => `${p.title}, ${p.age}`],
+  hobby: ["By hobby", (p) => [p.hobby, cap1(p.hobby)], (p) => p.title],
+  mood: ["By mood", (p) => [String(p.level), cap1(p.spirits)], (p) => p.doing],
+  age: ["By age", (p) => { const n = p.age < 5 ? 0 : p.age < 18 ? 1 : p.age < 40 ? 2 : p.age < 65 ? 3 : 4; return [String(n), ["Very small", "Children", "Under forty", "Old enough to know better", "Sixty-five and over"][n]]; }, (p) => `${p.age}`],
+};
 function drawPeople(people) {
-  const list = el("div");
-  const show = () => list.replaceChildren(...people.filter(p => (p.name + p.title + p.hobby + p.coat).toLowerCase().includes(search.toLowerCase()))
-    .map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, smallFace(p), el("b", {}, p.name), el("span", { className: "quiet" }, `${p.title}, ${p.age}`))));
-  const box = el("input", { type: "search", placeholder: "Search by name, job, hobby or coat", value: search, oninput: () => { search = box.value; show(); } });
-  box.setAttribute("aria-label", "Search the villagers");
-  show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), " ", el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, state.you ? "Your life here" : "Move in yourself"), " ", el("button", { className: "action plain gap", onclick: () => drawNeighbour().catch(() => {}) }, "Bring in somebody you know"), box, list);
+  const list = el("div"), box = el("input", { type: "search", placeholder: "Search by name, house, hobby or coat", value: search, "aria-label": "Search the villagers", oninput: () => { search = box.value; show(); } });
+  const order = el("select", { "aria-label": "How to sort them", onchange: () => { sorting = order.value; show(); order.blur(); } }, Object.entries(SORTINGS).map(([key, [name]]) => el("option", { value: key, selected: key === sorting }, name)));
+  const show = () => {
+    const [, group, note] = SORTINGS[sorting], groups = new Map();
+    for (const p of people) if (`${p.name} ${p.title} ${p.hobby} ${p.coat} ${p.house} ${p.traits.join(" ")}`.toLowerCase().includes(search.trim().toLowerCase())) { const [key, name] = group ? group(p) : ["", ""]; if (!groups.has(key)) groups.set(key, { name, who: [] }); groups.get(key).who.push(p); }
+    const rows = (who) => (sorting === "age" ? [...who].sort((a, b) => a.age - b.age) : who).map(p => el("button", { className: "villager", onclick: () => showPerson(p.id) }, smallFace(p), el("b", {}, p.name), el("span", { className: "quiet" }, note(p))));
+    list.replaceChildren(...[...groups].sort((a, b) => a[0].replace(/^at (the )?/i, "").localeCompare(b[0].replace(/^at (the )?/i, ""))).flatMap(([, g]) => [...(g.name ? [el("h3", { className: "sorted" }, g.name, " ", el("span", { className: "quiet" }, g.who.length > 1 ? String(g.who.length) : ""))] : []), ...rows(g.who)]));
+    if (!groups.size) list.append(el("p", { className: "quiet gap" }, "Nobody like that lives here."));
+  };
+  // Where they are and how they feel don't stay the same for long, so those keep up, unless you're just about to press one.
+  relist = async () => { if (tab !== "people" || chosen || !["where", "mood"].includes(sorting) || !list.isConnected || list.matches(":hover, :focus-within")) return; const now = await get("people"); if (list.isConnected && !list.matches(":hover, :focus-within")) { people = now; const top = content.scrollTop; show(); content.scrollTop = top; } };
+  show(); fill(el("h2", {}, `${people.length} residents`), el("button", { className: "action plain gap", onclick: () => drawBonds().catch(() => {}) }, "Who likes whom?"), " ", el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, state.you ? "Your life here" : "Move in yourself"), " ", el("button", { className: "action plain gap", onclick: () => drawNeighbour().catch(() => {}) }, "Bring in somebody you know"), box, el("div", { className: "sortedby" }, order), list);
 }
 
 let cameFrom = 0, lastPlace = null;         // how far down the page you were, and which building you were looking into
@@ -989,6 +1004,7 @@ async function begin() {
   await update(); openTab("news"); requestAnimationFrame(frame); heartbeat();
   const away = await get("welcome"); if (changedOver()) await drawNewer(); else if (away) showWelcome(away);
   // Keep an open person's page up to date, without disturbing anybody mid-read.
+  setInterval(() => { if (relist) relist().catch(() => {}); }, 4000);
   setInterval(() => { if (chosen && content.scrollTop < 40) drawPerson().catch(() => {}); }, 3000);
 }
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => state && openTab(b.dataset.tab);

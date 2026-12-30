@@ -1277,6 +1277,28 @@ class WhichOfUsAreYou(unittest.TestCase):
         self.assertEqual(v.dumps(), before)
 
 
+class SortingOutTheResidents(unittest.TestCase):
+    def test_everybody_has_what_the_list_is_sorted_by(self):
+        v = Village(8, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        keeper = type("Keeper", (), dict(village=v))()
+        before, folk = v.dumps(), []
+        for minutes in (0, 600, 700):                                                   # the middle of the night, the morning and the evening
+            v.run(minutes)
+            folk = server.roll(keeper, {})
+            self.assertEqual(len(folk), len(v.living()))
+            for one in folk:
+                self.assertRegex(one["where"], r"^(at|somewhere in|on the way to) \S")
+                self.assertTrue(one["doing"] and one["house"] and one["traits"])
+                self.assertEqual(server.SPIRITS[one["level"]][1], one["spirits"])
+                page = server.person(keeper, {"id": [one["id"]]})
+                self.assertEqual((page["place"], page["mood"]), (one["where"], one["spirits"]))
+        self.assertNotEqual(before, v.dumps())
+        after = v.dumps()
+        server.roll(keeper, {})
+        self.assertEqual(v.dumps(), after)
+
+
 class ComingBackToAPage(unittest.TestCase):
     def test_every_page_can_be_come_back_to(self):
         web = Path(slumber.__file__).with_name("web")

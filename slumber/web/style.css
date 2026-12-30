@@ -1617,3 +1617,5 @@ canvas.portrait { margin: 10px 0 4px; }
 /* Introductions. */
 .bringup { display: grid; gap: 8px; margin: 10px 0; } #content .bringup button { text-align: left; }
 .smalltalk { min-height: 172px; } .smalltalk .line { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; min-height: 58px; } .smalltalk canvas { width: 52px; height: 52px; border-radius: 6px; }
+/* Sorting out the residents. */
+.sortedby select { font: inherit; padding: 8px 6px; margin: 8px 0; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; } #content .sorted { margin: 16px 0 4px; } .villager .quiet { text-align: right; }

@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.14 (30 December 2026)
+
+- **The People page can be sorted.** Choose “By where they are”, and it’ll tell you who’s in the pub at the moment, and what they’re doing there. You can
+  sort everybody by house, hobby, mood or age as well.
+- You can search it by the name of a house, too, or by what somebody’s like: try “grumpy”.
+
 ## 2.13 (30 December 2026)
 
 - **Introductions.** Some people in the village could do with a friend. They’ll tell you what sort of person they’d like, and you decide who they ought

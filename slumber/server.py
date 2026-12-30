@@ -408,11 +408,27 @@ def state(keeper, query):
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
 
+def whereabouts(v, p):
+    if p.id in seaside.away(v):
+        return "at the seaside"
+    if p.activity == traffic.IN_TOWN:
+        return "somewhere in town"
+    return "at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}"
+
+
+SPIRITS = [(16, "delighted"), (6, "cheerful"), (-3, "all right"), (-12, "out of sorts"), (-1000, "in a proper sulk")]
+
+
+def spirits(p):
+    return next(word for least, word in SPIRITS if p.mood > least)
+
+
 def roll(keeper, query):
     """Everybody, for the People tab."""
     v = keeper.village
     return [dict(id=p.id, name=p.name, title=p.title(v.today()), age=p.age(v.today()), coat=p.coat,
-                 height=p.height, hobby=p.hobby, adult=v.is_adult(p), guest=p.guest, home=p.home, first=p.first, last=p.last)
+                 height=p.height, hobby=p.hobby, adult=v.is_adult(p), guest=p.guest, home=p.home, first=p.first, last=p.last,
+                 traits=p.traits, house=v.place_name(p.home), doing=p.activity, where=whereabouts(v, p), spirits=spirits(p), level=next(n for n, (least, _) in enumerate(SPIRITS) if p.mood > least))
             for p in sorted(v.living(), key=lambda p: (p.last, -p.age(v.today())))]
 
 
@@ -444,13 +460,10 @@ def person(keeper, query):
             q = v.people[pair[0] if pair[1] == p.id else pair[1]]
             if q.alive:
                 bonds.append(dict(named(q), kind=bond["kind"], cause=bond.get("cause", "")))
-    mood = p.mood
     return dict(tree=families.has_one(p, v), dress=neighbour.may_dress(v, p), diarist=diaries.is_open_to(v, p), meddle=meddling.may_meddle(v), visiting=p.visiting, you=p.you, talk=[[k, o["label"]] for k, o in words.OPENINGS.items()] if v.you and p.alive and p.age(today) >= 5 and resident.may_talk(v, p) else [], adult=v.is_adult(p), id=p.id, name=p.name, first=p.first, age=p.age(today), title=p.title(today), alive=p.alive, moved=p.moved, coat=p.coat, hat=p.hat,
                 nick=nicknames.called(v, p), height=p.height, hobby=p.hobby, dog=p.dog, thinking=thoughts.thinking(v, p), spot=v.map.places[p.place]["kind"] if p.place in v.map.places and p.id not in seaside.away(v) and p.activity != traffic.IN_TOWN else "", home=v.place_name(p.home),
                 traits=[[t, words.TRAITS[t]] for t in p.traits], activity=p.activity,
-                place="at the seaside" if p.id in seaside.away(v) else "somewhere in town" if p.activity == traffic.IN_TOWN else "at " + v.place_name(p.place, p) if p.place else f"on the way to {v.place_name(p.going, p)}",
-                mood="delighted" if mood > 16 else "cheerful" if mood > 6 else "all right" if mood > -3
-                     else "out of sorts" if mood > -12 else "in a proper sulk",
+                place=whereabouts(v, p), mood=spirits(p),
                 family=family, likes=[named(q) for s, q in others[:3] if s > 10],
                 dislikes=[named(q) for s, q in others[::-1][:3] if s < -10], bonds=bonds,
                 memories=[dict(named(v.people[who]), good=amount > 0, text=what, when=when(v, t))
