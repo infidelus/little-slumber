@@ -83,7 +83,7 @@
 | ![The Flying Marrow, from above](marrow.jpg) | ![The patchwork quilt](quilt.jpg) |
 | ![The handbells](handbells.jpg) | ![The problem page](problems.jpg) |
 | ![The school in 1990, with the names on](school.jpg) | ![Hide and seek, with somebody peeping round the shop](seek.jpg) |
-| ![Passing on a message, with some of it left out](gobetween.jpg) | |
+| ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |
 | ![Somebody’s called something, and it’s one of these](nicknames.jpg) | ![Darts in the pub, and who’s about](pub.jpg) |
 | ![A crab, made out of a broken tile](tangram.jpg) | ![The ferry, with too many passengers](ferry.jpg) |

@@ -30,11 +30,16 @@ function whereThen(day, t) {
   for (let i = 0; i < day.length; i++) { const [place, since, until] = day[i]; if (t < since) return i ? { from: day[i - 1][0], to: place, part: (t - day[i - 1][2]) / Math.max(1, since - day[i - 1][2]) } : null; if (t < until) return { place }; } return null;
 }
 
+/* Straight to somebody's own day, from the page about them. */
+async function theirYesterday(id) {
+  windBack = { day: -2, t: 1080, who: id }; chosen = followed = null; tab = "news"; backWay = () => showPerson(id); await drawLostproperty(); const day = content.querySelector(".yesterday"); if (day) content.scrollTop = day.offsetTop - 60;
+}
+
 async function drawLostproperty(said = "", ok = true) {
   const d = await get("lostproperty"), entering = tab !== "lostproperty"; tab = "lostproperty"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Lost property")], send = (body) => post("lostproperty", body).catch(() => ({ ok: false, said: "The shop bell went. Try that again." }));
   if (!d.people.length) return fill(head, el("p", {}, "There’s a box under the counter in the shop, but nobody’s been here for long enough to lose anything. Come back tomorrow."));
-  if (windBack.day !== d.day) windBack = { day: d.day, t: 600, who: "" }; if (!d.box[whichLost]) whichLost = 0;
+  if (windBack.day !== d.day) windBack = { day: d.day, t: windBack.day === -2 ? windBack.t : 600, who: windBack.day === -2 ? windBack.who : "" }; if (!d.box[whichLost]) whichLost = 0;
   const time = (t) => `${Math.floor(t / 60) % 12 || 12}.${String(t % 60).padStart(2, "0")}${t % 1440 < 720 ? "am" : "pm"}`, named = new Map(d.people.map(p => [p.id, p])), K = 744 / (world.map[0].length * CELL), wide = 744, high = Math.round(world.map.length * CELL * K);
 
   // The map, with everybody on it.

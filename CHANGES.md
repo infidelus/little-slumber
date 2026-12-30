@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 1.89 (30 December 2026)
+
+- **Click on a place, and see what there is to do there.** Every building has got its own few cards from the noticeboard now, and so have the
+  green, the bridge, the pond, the wood and the fields, which didn’t do anything before.
+- Cottages say who lives in them.
+- On anybody’s page, you can see where they went yesterday, and carry a message for them if they aren’t speaking to somebody.
+
 ## 1.88 (30 December 2026)
 
 - **The go-between**, under Things to read or overhear. When two people in the village aren’t speaking, you can carry the messages. You can’t

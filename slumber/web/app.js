@@ -47,7 +47,7 @@ function meanwhile() {
 }
 
 function openTab(name) {
-  fromTheBoard = false; tab = name; chosen = null;
+  fromTheBoard = false; backWay = null; tab = name; chosen = null;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === name);
   content.scrollTop = 0;
   return render();
@@ -162,6 +162,8 @@ async function drawPerson() {
     p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
     state.cottage && p.alive && !p.you && p.age >= 18 && !p.visiting ? el("button", { className: "action plain gap", onclick: () => askToTea(p.id).catch(() => {}) }, "Ask to tea") : null,
     p.alive && !p.you && p.age >= 5 ? el("button", { className: "action plain gap", onclick: () => writeTo(p.id).catch(() => {}) }, `Write to ${p.first || p.name.split(" ")[0]}`) : null,
+    p.bonds.some(b => b.kind === "feud") && !p.you ? el("button", { className: "action plain gap", onclick: () => { chosen = followed = null; backWay = () => showPerson(p.id); drawGobetween().catch(() => {}); } }, "Carry a message for them") : null,
+    p.alive && !p.visiting ? el("button", { className: "action plain gap", onclick: () => theirYesterday(p.id).catch(() => {}) }, "See where they went yesterday") : null,
     p.tree ? el("button", { className: "action plain gap", onclick: () => { registerAt.view = "trees"; registerAt.who = p.id; drawRegister().catch(() => {}); } }, "Family tree") : null,
     p.diarist ? el("button", { className: "action plain gap", onclick: () => drawDiaries(p.id).catch(() => {}) }, "Read their diary") : null,
     p.talk.length ? talker(p) : null,
@@ -844,6 +846,7 @@ function under([x, y]) {
   if (gx > -26 && gx < 26 && gy > -10 && gy < 28) return { yard: true };
   if (x > 43 * CELL && x < 51 * CELL && y > 32 * CELL && y < 39 * CELL) return { plots: true };
   for (const p of Object.values(world.places)) if (!p.outdoors && x > p.x * CELL && x < (p.x + p.w) * CELL && y > p.y * CELL - 8 && y < (p.y + p.h) * CELL) return { place: p };
+  for (const p of Object.values(world.places)) if (p.outdoors && Math.hypot((p.x + .5) * CELL - x, (p.y + .5) * CELL - y) < Math.max(2, p.radius) * CELL) return { place: p };
   return null;
 }
 canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, e); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; });
@@ -868,7 +871,7 @@ function explain(e) {
   if (hit.place && seekGame && tab === "hideseek") tip.replaceChildren(el("b", {}, cap1(hit.place.name)), ". Click to look round the back");
   else if (hit.chat) tip.replaceChildren(el("b", {}, [hit.chat.a, hit.chat.b].map(i => (names.get(i) || "Somebody").split(" ")[0]).join(" and ")), " are talking. Click to listen in");
   else if (hit.cat !== undefined) tip.replaceChildren(el("b", {}, state.cats[hit.cat][0]), ", a cat. Click to see what it has been up to");
-  else if (hit.river) tip.replaceChildren(el("b", {}, "The bridge"), ". Click to fish from it");
+  else if (hit.river) tip.replaceChildren(el("b", {}, "The bridge"), ". Click to see what there is to do there");
   else if (hit.thing) tip.replaceChildren(el("b", {}, hit.thing[0].toUpperCase() + hit.thing.slice(1)), ", by order of the parish council");
   else if (hit.egg) tip.replaceChildren(el("b", {}, "An egg!"), " Click to pick it up");
   else if (hit.pig) tip.replaceChildren(el("b", {}, state.pig.name), hit.pig === "found" ? "! Click before she sees you" : state.pig.out ? "’s sty. She isn’t in" : ", the prize pig");
@@ -900,6 +903,7 @@ function explain(e) {
   else if (hit.creature && hit.creature.ghost) tip.replaceChildren(el("b", {}, hit.creature.name), ", deceased");
   else if (hit.creature) tip.replaceChildren(el("b", {}, "Something is moving"), ". Click to look closer");
   else if (hit.person) tip.replaceChildren(el("b", {}, hit.person.full), state.nicks[hit.person.id] ? ` (“${state.nicks[hit.person.id]}”)` : "", `, ${hit.person.activity}`);
+  else if (hit.place.outdoors) tip.replaceChildren(el("b", {}, cap1(hit.place.name)), ". Click to see what there is to do there");
   else { const n = [...figures.values()].filter(f => f.inside === hit.place.id).length; tip.replaceChildren(el("b", {}, hit.place.name[0].toUpperCase() + hit.place.name.slice(1)), n ? `, ${n} inside` : ", nobody in"); }
   const r = $("#stage").getBoundingClientRect(), half = tip.offsetWidth / 2;
   tip.style.left = Math.max(half + 4, Math.min(r.width - half - 4, e.clientX - r.left)) + "px"; tip.style.top = Math.max(34, e.clientY - r.top - 14) + "px";
@@ -911,7 +915,7 @@ function lift(e) {
 }
 /* Whatever is there has been clicked on. */
 function pick(e) {
-  const hit = under(toMap(e)); if (tab === "spy" && !chosen) thereItIs(toMap(e)).catch(() => {}); else if (tab === "hideseek" && !chosen && seekGame) lookBehind(toMap(e)); else if (hit && hit.marrow) drawBalloon().catch(() => {}); else if (hit && hit.seat) drawBenches("", hit.seat.spot).catch(() => {}); else if (hit && hit.poster) drawPoster().catch(() => {}); else if (hit && hit.tin) drawTin().catch(() => {}); else if (hit && hit.molehill) drawMole().catch(() => {}); else if (hit && hit.hive) drawBees().catch(() => {}); else if (hit && hit.lamb) drawLambs().catch(() => {}); else if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.rainbow) toTheEnd().catch(() => {}); else if (hit && hit.heap) drawSweeping().catch(() => {}); else if (hit && hit.wheels) (hit.wheels.kind === "library" ? drawLibrary : drawTraffic)().catch(() => {}); else if (hit && hit.line) drawWashing().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) drawFishing().catch(() => {}); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.sign) drawSignShed().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place);
+  const hit = under(toMap(e)); if (tab === "spy" && !chosen) thereItIs(toMap(e)).catch(() => {}); else if (tab === "hideseek" && !chosen && seekGame) lookBehind(toMap(e)); else if (hit && hit.marrow) drawBalloon().catch(() => {}); else if (hit && hit.seat) drawBenches("", hit.seat.spot).catch(() => {}); else if (hit && hit.poster) drawPoster().catch(() => {}); else if (hit && hit.tin) drawTin().catch(() => {}); else if (hit && hit.molehill) drawMole().catch(() => {}); else if (hit && hit.hive) drawBees().catch(() => {}); else if (hit && hit.lamb) drawLambs().catch(() => {}); else if (hit && hit.ewe) drawSheepdog().catch(() => {}); else if (hit && hit.rainbow) toTheEnd().catch(() => {}); else if (hit && hit.heap) drawSweeping().catch(() => {}); else if (hit && hit.wheels) (hit.wheels.kind === "library" ? drawLibrary : drawTraffic)().catch(() => {}); else if (hit && hit.line) drawWashing().catch(() => {}); else if (hit && hit.beast) drawBeastPage().catch(() => {}); else if (hit && hit.rafts) drawRaftPage().catch(() => {}); else if (hit && hit.van) drawAsking().catch(() => {}); else if (hit && hit.chat) drawListening(hit.chat).catch(() => {}); else if (hit && hit.cat !== undefined) drawCats(hit.cat).catch(() => {}); else if (hit && hit.river) showPlace(world.places.bridge); else if (hit && hit.egg) pickUpEgg(hit.egg).catch(() => {}); else if (hit && hit.pig) (hit.pig === "found" ? foundThePig() : drawPigPage()).catch(() => {}); else if (hit && hit.mess) pickUpMess(hit.mess).catch(() => {}); else if (hit && hit.straw) drawScarecrows(hit.straw.n).catch(() => {}); else if (hit && hit.judge) drawBestKept().catch(() => {}); else if (hit && hit.maypole) drawMaypole().catch(() => {}); else if (hit && hit.concert) drawConcert().catch(() => {}); else if (hit && hit.guy) drawBonfire().catch(() => {}); else if (hit && hit.sign) drawSignShed().catch(() => {}); else if (hit && hit.snowman) drawSnowman().catch(() => {}); else if (hit && hit.thing) drawCouncil().catch(() => {}); else if (hit && hit.plots) drawAllotments().catch(() => {}); else if (hit && hit.yard) drawChurchyard().catch(() => {}); else if (hit && hit.creature) spotCreature(hit.creature).catch(() => {}); else if (hit) hit.person ? showPerson(hit.person.id) : showPlace(hit.place);
 }
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("pointerleave", () => { $("#tip").hidden = true; });
@@ -922,10 +926,10 @@ function zoomAt(cx, cy, by) {
 canvas.addEventListener("wheel", e => { e.preventDefault(); if (painter) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); }, { passive: false });
 
 function showPlace(p) {
-  followed = null; chosen = null; tab = "place"; lastPlace = p;
+  followed = null; chosen = null; tab = "place"; lastPlace = p; fromTheBoard = false; backWay = null;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   content.scrollTop = 0;
-  fill(el("h2", {}, p.name[0].toUpperCase() + p.name.slice(1)), lookInside(p), el("button", { className: "action plain gap", onclick: () => goDownThere("", p.id).catch(() => {}) }, "Go in, in 3D"), " ", state.cottage && p.id === state.cottage.place ? [el("button", { className: "action gap", onclick: () => drawCottage().catch(() => {}) }, "Do something about the wallpaper"), " ", el("button", { className: "action plain gap", onclick: () => drawGarden().catch(() => {}) }, "The front garden")] : null, p.id === "pub" ? [el("button", { className: "action gap", onclick: () => drawDominoes().catch(() => {}) }, "A game of dominoes"), " ", el("button", { className: "action gap", onclick: () => drawDarts().catch(() => {}) }, "Darts"), " ", el("button", { className: "action plain gap", onclick: () => drawJigsaw().catch(() => {}) }, "The jigsaw on the corner table")] : p.id === "hall" ? el("button", { className: "action plain gap", onclick: () => drawMuseum().catch(() => {}) }, "The museum, at the back") : p.id === "church" ? [el("button", { className: "action plain gap", onclick: () => drawBells().catch(() => {}) }, "Up the bell tower"), " ", el("button", { className: "action plain gap", onclick: () => drawHopes().catch(() => {}) }, "The jar in the porch")] : p.id === "shop" ? el("button", { className: "action plain gap", onclick: () => drawCounter().catch(() => {}) }, "Mind the shop for a bit") : null);
+  fill(el("h2", {}, cap1(p.name)), p.outdoors ? outsideAt(p) : [lookInside(p), livesHere(p), el("button", { className: "action plain gap", onclick: () => goDownThere("", p.id).catch(() => {}) }, "Go in, in 3D")], aroundHere(p));
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */
@@ -985,7 +989,7 @@ function showIntroduction(v) {
   const box = $("#welcome"), go = (tab) => { box.close(); ({ presents: () => drawPresents(), churchyard: () => drawChurchyard(), stranger: () => toTheStranger() }[tab] || (() => openTab(tab)))(); };
   box.replaceChildren(el("h2", {}, `Welcome to ${v.name}`), el("p", {}, `${v.people} people live here, and they have been getting on with it for a fortnight without you.`),
     ...v.going_on.map(g => el("div", { className: "line" }, g.text, g.see ? [" ", el("button", { className: "link", onclick: () => go(g.tab) }, g.see)] : null)),
-    el("p", { className: "gap quiet" }, "Click on anybody to follow them, or on a building to look inside. Drag and scroll to get about. The noticeboard, on the News page, has everything that there is to do. When you’re playing something, the clock waits. When you leave, the village carries on, gently. You can change both on the News page."),
+    el("p", { className: "gap quiet" }, "Click on anybody to follow them, or on a building, the green or the bridge, to see what there is to do there. Drag and scroll to get about. The noticeboard, on the News page, has everything that there is to do. When you’re playing something, the clock waits. When you leave, the village carries on, gently. You can change both on the News page."),
     el("button", { className: "action", onclick: () => box.close() }, "Have a look round"));
   box.showModal(); box.scrollTop = 0; box.querySelector(".action").focus();
 }

@@ -4069,6 +4069,24 @@ class TheGoBetween(unittest.TestCase):
         self.assertIsNone(gobetween.page(Village.from_dict(old))["now"])
 
 
+class WhatThereIsToDoHere(unittest.TestCase):
+    ANYWHERE = {"you", "onfoot", "spy", "fog", "foxgeese", "wordsearch", "railway", "desk", "papercraft", "library", "visits", "scrapbook", "album", "map", "league", "annual"}
+
+    def test_everything_is_somewhere(self):
+        web = Path(gobetween.__file__).with_name("web")
+        around = web.joinpath("around.js").read_text(encoding="utf-8").split("const AROUND = {", 1)[1].split("};", 1)[0]
+        places = {place: re.findall(r'"(\w+)"', keys) for place, keys in re.findall(r"^  (\w+): \[(.*)\],$", around, re.M)}
+        cards = set(re.findall(r'^    \["(\w+)", "', web.joinpath("board.js").read_text(encoding="utf-8"), re.M))
+        for place, keys in places.items():
+            self.assertGreater(len(keys), 3, place)
+            self.assertEqual(len(set(keys)), len(keys), place)
+            self.assertEqual(set(keys) - cards, set(), place)
+        # A new card has to go in one of the places, or on the list of things that you can do anywhere.
+        self.assertEqual(cards - {key for keys in places.values() for key in keys}, self.ANYWHERE)
+        kinds = {place["kind"] for place in Village(8, date(2027, 6, 5), warm_up=0).map.places.values()}
+        self.assertEqual(kinds - set(places), set())
+
+
 class CopiesOfTheVillage(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

@@ -399,7 +399,7 @@ div.option.wrong { text-decoration: line-through; }
 .wallmap { display: block; width: min(100%, 160vh); height: auto; margin: 0 auto; box-shadow: 0 6px 30px #0009; }
 @page sideways { size: A4 landscape; margin: 0; }
 @media print { .wallmap { page: sideways; width: 297mm; height: 209.5mm; box-shadow: none; } }
-#content > .action.plain + .action.plain { margin-left: 8px; }
+#content > .action.plain { margin-right: 8px; }
 .jigsaw { touch-action: none; }
 .letter-paper.card { padding: 14px 20px 8px; }
 .letter-paper.card ~ .row { margin: 10px 0; }
@@ -1522,3 +1522,6 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 /* The go-between. */
 .messagepaper { margin: 6px 0 10px; padding: 14px 14px 12px; background: #fffaf0; border-radius: 3px; box-shadow: 0 2px 0 #0003; } #content .strikeout { margin: 0; line-height: 1.9; } #content .strikeout button { margin: 0; padding: 0 3px; border: 0; border-radius: 3px; background: none; color: #26302e; font: 1.32em/1.4 Fell, Georgia, serif; text-align: left; cursor: pointer; } #content .strikeout button:hover { background: #ecd6a4; } #content .strikeout button[aria-pressed="true"] { color: #8d8574; text-decoration: line-through #b3261e 3px; }
 #content .yousay { min-height: 3.1em; margin: 0 0 10px; font-size: 1.08em; } .passedon { margin: 8px 0; padding: 8px 12px; border-left: 4px solid #8fc7a4; background: #1b332d; border-radius: 0 5px 5px 0; } .passedon.badly { border-left-color: #eb937a; } #content .passedon p { margin: 3px 0; } #content .nearlysaid p { margin: 7px 0; } #content .conkers .notspeaking { grid-template-columns: 50px 1fr 50px; gap: 12px; } .notspeaking .action { margin-top: 6px; } #content .conkers .notspeaking canvas { width: 50px; height: 60px; }
+
+/* What there is to do, wherever you are. */
+#content .aroundhere h3 { color: var(--brass); }
