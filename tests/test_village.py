@@ -4299,8 +4299,11 @@ class PicturesOnPages(unittest.TestCase):
     def test_every_picture_belongs_to_a_page(self):
         web = Path(nicknames.__file__).with_name("web")
         pictures = re.findall(r"^  scene\.(\w+) = ", web.joinpath("scenes.js").read_text(encoding="utf-8"), re.M)
-        cards = re.findall(r'^    \["(\w+)", "', web.joinpath("board.js").read_text(encoding="utf-8"), re.M)
-        self.assertGreater(len(pictures), 40)
+        board = web.joinpath("board.js").read_text(encoding="utf-8")
+        yearly = re.findall(r'^  \["(\w+)", "', board.split("const ANNUALS = [")[1].split("\n];")[0], re.M)
+        cards = re.findall(r'^    \["(\w+)", "', board, re.M) + yearly
+        self.assertEqual(set(yearly) - set(pictures), {"bestkept", "lambs", "bakeoff"})         # they've always got a picture of their own
+        self.assertGreater(len(pictures), 60)
         self.assertEqual(len(set(pictures)), len(pictures))
         self.assertEqual(set(pictures) - set(cards), set())
 

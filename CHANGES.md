@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.12 (30 December 2026)
+
+- **The things that happen once a year have got pictures.** There are twenty-two new ones, from the wassail to the pantomime, so there’s something to
+  look at on each page while you’re waiting for the day to come round.
+
 ## 2.11 (30 December 2026)
 
 - **The Mystery page has got pictures.** You can see where it happened, with an outline of whatever has gone, and what was found there. If you get it
