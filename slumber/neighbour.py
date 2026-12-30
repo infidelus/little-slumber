@@ -94,7 +94,7 @@ def page(village):
     book, today = _book(village), village.today()
     people = [village.people[i] for i in book["who"] if village.people[i].alive]
     rows = [dict(id=p.id, name=p.name, first=p.first, title=p.title(today), age=p.age(today), home=village.place_name(p.home)) for p in people]
-    return dict(people=rows, big=book["big"], full=len(village.living()) >= FULL, homes=[dict(value=k, part=part, text=text) for k, (part, text) in homes(village).items()],
+    return dict(colours=book["looks"], people=rows, big=book["big"], full=len(village.living()) >= FULL, homes=[dict(value=k, part=part, text=text) for k, (part, text) in homes(village).items()],
                 jobs=[dict(value=k, text=text) for k, text in jobs(village).items()], traits=[[t, d] for t, d in words.TRAITS.items()],
                 hobbies=list(words.HOBBIES), coats=list(words.COATS), hats=words.HATS, heights=words.HEIGHTS)
 
@@ -114,6 +114,23 @@ def looking_like(village, person, picked):
     if picked:
         book = _book(village)
         village.brought = dict(book, looks={**book["looks"], person.id: picked})
+
+
+def may_dress(village, person):
+    """You can choose what you look like, and what anybody that you have brought looks like, and nobody else."""
+    return person.alive and (person.you or brought(village, person))
+
+
+def new_clothes(village, who, form):
+    person, picked = village.people.get(who) if isinstance(who, str) else None, looks(form)
+    if not person or not may_dress(village, person):
+        raise ValueError("they would rather choose for themselves")
+    if not (picked and form["coat"] in words.COATS and form["hat"] in words.HATS and form["height"] in words.HEIGHTS):
+        raise ValueError("that did not make sense")
+    for key in ("coat", "hat", "height"):
+        setattr(person, key, form[key])
+    looking_like(village, person, picked)
+    return "Very smart. It will be round the village by teatime."
 
 
 def bring(village, form):

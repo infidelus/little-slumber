@@ -40,6 +40,17 @@ function onTheStep(form, about) {
   return glass;
 }
 
+/* Something different to wear, for you, or for anybody that you've brought. */
+async function drawDress(p) {
+  const d = await get("neighbour"); tab = "neighbour"; chosen = null; content.scrollTop = 0; const n = Number(p.id.slice(1)), now = coloursOf(n), trouble = el("p", { className: "answer", role: "alert", hidden: true }), choose = (name, list, value) => { const box = pickFrom(name, list); box.value = value; return box; };
+  const form = el("form", { className: "movein", onsubmit: async (e) => {
+    e.preventDefault(); const got = await post("neighbour", { do: "looks", who: p.id, ...Object.fromEntries(new FormData(form)) }).catch(() => ({ ok: false, said: "That didn’t make sense to anybody." })); if (!form.isConnected) return; if (!got.ok) { trouble.hidden = false; trouble.textContent = got.said; return; }
+    await update(); const f = figures.get(p.id); if (f) Object.assign(f, coloursOf(n)); if (p.id === state.you) drawYou(got.said).catch(() => {}); else showPerson(p.id);
+  } }, swatches("skin", "Skin", SKIN_COLOURS, SKIN_NAMES, SKIN_COLOURS.indexOf(now.skin)), swatches("hair", "Hair", HAIR_COLOURS, HAIR_NAMES, !now.own && p.age > 62 ? 6 : HAIR_COLOURS.indexOf(now.hair)), formRow("Coat", choose("coat", d.coats, p.coat)), formRow("Hat", choose("hat", d.hats, p.hat)), formRow("Height", choose("height", d.heights, p.height)),
+    el("input", { type: "hidden", name: "age", value: p.age }), el("input", { type: "hidden", name: "dog", value: p.dog || "" }), trouble, el("div", { className: "row" }, el("button", { className: "action", type: "submit" }, "Wear that"), el("button", { className: "action plain", type: "button", onclick: () => p.id === state.you ? drawYou().catch(() => {}) : showPerson(p.id) }, "Leave it")));
+  fill(el("h2", {}, p.id === state.you ? "Something different to wear" : `What ${p.first} looks like`), onTheStep(form, `${p.first}, as they’ll look`), form);
+}
+
 async function drawNeighbour(said = "") {
   const d = await get("neighbour"), entering = tab !== "neighbour"; tab = "neighbour"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const send = async (body) => { const got = await post("neighbour", body).catch(() => ({ ok: false, said: "That didn’t make sense to anybody." })); if (tab !== "neighbour") return got; if (got.ok) await update(); return got; };

@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.6 (30 December 2026)
+
+- There’s a **beetle drive** at the village hall. Shake two dice, use one of them, and draw a beetle a piece at a time. Whoever finishes first shouts.
+  Up to four of you can play at one computer, and people from the village will fill up the rest of the table.
+- You can **change what you’re wearing**, and the colour of your skin and hair, even if you moved in years ago. It’s on the page about your life here.
+  You can do the same for anybody that you’ve brought in.
+
 ## 2.5 (30 December 2026)
 
 - **You can bring in somebody you know.** Put your friends and family in the village, and choose what they look like, where they live and what they do.
