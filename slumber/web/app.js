@@ -33,7 +33,7 @@ const link = (p) => el("button", { className: "link", onclick: () => showPerson(
 const listed = (people) => people.flatMap((p, i) => i ? [", ", link(p)] : [link(p)]);
 
 /* ---- the panel ----------------------------------------------------------- */
-function fill(...nodes) { content.className = tab === "paper" ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); offerNap(); sceneFor(tab); }
+function fill(...nodes) { content.className = tab === "paper" && !chosen ? "newsprint" : ""; content.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); meanwhile(); offerNap(); sceneFor(tab); }
 
 /* When there is nothing on a page but a sentence about why there is nothing on it, say what else is going on. */
 function meanwhile() {
@@ -65,7 +65,7 @@ async function render() {
   if (tab === "people") drawPeople(data);
   if (tab === "gossip") drawGossip(data);
   if (tab === "paper") drawPaper(data);
-  if (tab === "case") { if (content.querySelector(".stranger select:focus")) return; drawCase(data, await get("people"), await get("stranger")); };
+  if (tab === "case") { const folk = await get("people"), visit = await get("stranger"); if (visit && visit.here) visit.person = await get("person?id=" + visit.id).catch(() => null); if (was !== tab || chosen || content.querySelector(".stranger select:focus, .sifting select:focus")) return; drawCase(data, folk, visit); }
 }
 
 /* Worked out afresh each time, because today does not stay today. */
@@ -440,8 +440,8 @@ function strangerCard(v) {
     const pick = el("select", {}, el("option", { value: "", disabled: true, selected: !v.guess }, "I haven't decided"), v.choices.map(([k, t]) => el("option", { value: k, selected: k === v.guess }, t)));
     pick.setAttribute("aria-label", "Who you think the stranger is");
     pick.onchange = async () => { await post("theory", { key: pick.value }); v.guess = pick.value; pick.blur(); };
-    add(el("p", {}, link(v), ` took the room above ${world.names.pub} (${v.since}). ${v.leaving ? "All will be explained at eleven o'clock." : "Nobody knows why."}`),
-      el("h3", {}, "What has been seen"), v.clues.length ? el("ul", { className: "clues" }, v.clues.map(c => el("li", {}, `${c.by} saw ${c.text}, ${c.when}.`))) : el("p", { className: "quiet" }, "Nothing odd yet. Give it a day or two."),
+    add(el("p", {}, link(v), ` took the room above ${world.names.pub} (${v.since}). ${v.leaving ? "All will be explained at eleven o'clock." : "Nobody knows why."}`), v.person ? likenessOf(v.person) : null,
+      el("h3", {}, "What has been seen"), v.clues.length ? v.clues.map(c => el("div", { className: "line withface" }, facesIn({ who: [c.who] }), el("div", {}, `${c.by} saw ${c.text}, ${c.when}.`))) : el("p", { className: "quiet" }, "Nothing odd yet. Give it a day or two."),
       owedHint(v), el("h3", {}, "I think the stranger is..."), pick, el("p", { className: "quiet" }, "You can change your mind until it all comes out. Only one answer fits everything."));
   } else add(el("div", { className: "verdict" }, el("p", {}, v.answer)),
     v.guess ? el("p", { className: "gap" }, v.guess === v.truth ? "You had it right." : `You thought it was ${name(v.guess)}.`, ` You have been right about ${v.right} of ${v.guessed}.`) : null);
@@ -453,20 +453,24 @@ function strangerCard(v) {
 /* The stranger is on the same page as the theft, some way down. */
 async function toTheStranger() { await openTab("case"); const card = $(".stranger"); if (card) card.scrollIntoView({ block: "start" }); }
 
+/* Which of the suspects to show. It starts again with every case. */
+const sieve = { id: null };
 function drawCase(data, people, visit) {
   const c = data.case;
   const record = el("p", { className: "quiet" }, `Your record: ${data.solved} solved out of ${data.total}.`);
-  if (!c) return fill(el("h2", {}, "Nothing is missing"), el("p", {}, "Everything is where it should be. It won't last."), strangerCard(visit));
+  if (!c) return fill(el("h2", {}, "Nothing is missing"), CASEBOOK.scene({ id: "", item: "the big jar of humbugs", kind: "shop", status: "solved" }), el("p", {}, "Everything is where it should be. It won't last."), strangerCard(visit));
   seenCase = Math.max(seenCase, c.id); badges();
   const title = el("h2", {}, `The case of ${c.item}`);
-  if (c.status !== "open") return fill(title, el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
+  if (c.status !== "open") return fill(title, CASEBOOK.scene(c), el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
     el("p", { className: "gap" }, "Something else will go missing before long."), strangerCard(visit));
-  const adults = people.filter(p => p.adult);
-  fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
-    el("h3", {}, "Clues"), el("ul", { className: "clues" }, c.clues.map(x => el("li", {}, x))),
+  const adults = people.filter(p => p.adult); if (sieve.id !== c.id) Object.assign(sieve, { id: c.id, height: "", coat: "", hobby: "" });
+  const sift = (what, name) => { const box = el("select", { "aria-label": `Suspects by ${what}`, "data-sift": what, onchange: () => { sieve[what] = box.value; box.blur(); drawCase(data, people, visit); $(`[data-sift="${what}"]`).focus({ preventScroll: true }); $(`[data-sift="${what}"]`).blur(); } }, el("option", { value: "" }, name), [...new Set(adults.map(p => p[what]))].sort().map(v => el("option", { value: v, selected: v === sieve[what] }, cap1(v)))); return box; };
+  const fits = adults.filter(p => ["height", "coat", "hobby"].every(what => !sieve[what] || p[what] === sieve[what]));
+  fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, CASEBOOK.scene(c), el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
+    el("h3", {}, "Clues"), c.clues.map(x => el("div", { className: "line withface clue" }, el("div", { className: "whoin" }, CASEBOOK.clue(x)), el("div", {}, x))),
     el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} day${c.days_left === 1 ? "" : "s"} left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
-    owedHint(c), el("h3", {}, "Suspects"),
-    adults.map(p => {
+    owedHint(c), el("h3", {}, "Suspects"), el("div", { className: "sifting" }, sift("height", "Any height"), sift("coat", "Any coat"), sift("hobby", "Any hobby")), el("p", { className: "quiet" }, fits.length === adults.length ? `All ${adults.length} of them.` : fits.length ? `${fits.length} of ${adults.length}.` : "Nobody here is like that."),
+    fits.map(p => {
       const out = crossed.has(p.id) || c.accused.includes(p.id);
       return el("div", { className: "suspect" + (out ? " out" : "") },
         el("div", { className: "top" }, smallFace(p), el("span", {}, p.name, el("br"), el("small", {}, `${p.height}, ${p.coat} coat, ${p.hobby}`)),

@@ -1114,6 +1114,17 @@ class TheStoryOfTheirLife(unittest.TestCase):
         self.assertLessEqual({p.coat for p in Village(1, date(2027, 6, 5), warm_up=0).living()}, set(lives.COAT))
 
 
+class TheCasebook(unittest.TestCase):
+    def test_there_is_a_picture_of_everything(self):
+        book = Path(slumber.__file__).with_name("web").joinpath("casebook.js").read_text(encoding="utf-8")
+        gone, left = book.split("const loot = [")[1].split("const left = [")
+        for item, _ in words.LOOT:
+            self.assertEqual(sum(word in item for word in re.findall(r'^    \["([^"]+)", \(\) =>', gone, re.M)), 1, item)
+        left = re.findall(r'\["([^"]+)", \(\) =>', left.split("];")[0])
+        for hobby, (_, _, token) in words.HOBBIES.items():
+            self.assertEqual(sum(word in token for word in left), 1, token)
+
+
 class WhereYouStand(unittest.TestCase):
     def test_everybody_has_a_view_of_you_and_only_one(self):
         v = Village(8, date(2027, 6, 5))

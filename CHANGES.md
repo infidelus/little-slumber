@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.11 (30 December 2026)
+
+- **The Mystery page has got pictures.** You can see where it happened, with an outline of whatever has gone, and what was found there. If you get it
+  right, it’s put back. The stranger at the pub has a picture as well, and so does everybody who has seen them doing something odd.
+- You can **narrow down the suspects** by height, coat or hobby, instead of ruling them out one at a time.
+- If you clicked on somebody’s name in the Gazette, some of their page was too faint to read. It isn’t now.
+
 ## 2.10 (30 December 2026)
 
 - **Your own page has been redone.** There’s a picture of you at the top, and pictures on the buttons, and you can see the faces of whoever’s about.

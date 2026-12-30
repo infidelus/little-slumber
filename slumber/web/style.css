@@ -1612,3 +1612,5 @@ canvas.portrait { margin: 10px 0 4px; }
 /* Your own page. */
 .hometiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; } .hometile { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border: 0; border-radius: 6px; background: var(--enamel-light); color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; } .hometile:hover { filter: brightness(1.12); } .hometile .emblem { flex: none; width: 40px; height: 40px; }
 .regard > div { display: flex; flex-wrap: wrap; gap: 6px 4px; padding: 2px 0 12px; }
+.line.clue { align-items: center; }
+.sifting { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; } .sifting select { min-width: 0; font: inherit; padding: 8px 6px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
