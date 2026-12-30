@@ -38,7 +38,7 @@ async function drawAllotments(said, bad) {
   const night = el("select", { "aria-label": "Which plot to watch" }, d.rows.map(r => el("option", { value: r.plot }, r.yours ? "Your own plot" : `${r.name}'s plot`)));
   const who = el("select", { "aria-label": "Who to accuse", className: "gap" }, others.filter(r => !r.accused && !r.away).map(r => el("option", { value: r.who }, `${r.name}: ${r.looks}`)));
   const name = el("input", { type: "text", maxLength: 20, placeholder: "Gerald", value: d.named, "aria-label": `A name for your ${d.veg}` });
-  const rows = d.rows.map(r => el("div", { className: "weighin" + (r.yours ? " mine" : "") }, el("span", {}, r.yours ? r.name : el("button", { className: "link", onclick: () => showPerson(r.who) }, r.name), r.pests ? el("i", {}, d.pest) : null), el("b", {}, r.weight)));
+  const rows = d.rows.map(r => el("div", { className: "weighin withface" + (r.yours ? " mine" : "") }, r.yours ? el("div", { className: "whoin" }, state.you ? smallFace({ id: state.you }) : EMBLEMS.draw("allotments")) : facesIn({ who: [r.who] }), el("span", {}, r.yours ? r.name : el("button", { className: "link", onclick: () => showPerson(r.who) }, r.name), r.pests ? el("i", {}, d.pest) : null), el("b", {}, r.weight)));
   const results = d.results.map((r, i) => el("div", { className: "weighin" + (r.yours ? " mine" : "") + (r.out ? " out" : "") }, el("span", {}, r.name, el("i", {}, r.say)), el("b", {}, r.weight)));
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The allotments"),
     said ? el("p", { className: "answer" + (bad ? " bad" : "") }, said) : null,

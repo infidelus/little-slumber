@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.4 (30 December 2026)
+
+- **The year has prizes that you can see.** The Golden Duck, the Muddy Boot and the others have been drawn, with whoever’s won them, and the three
+  people who’ve been talked about the most are standing on boxes.
+- If nobody’s talking when you go to **listen in**, then you can stay where you are, and you’ll hear whoever’s first.
+- There are new pictures for the ferry, Fox and geese, and Nine Men’s Morris, and faces in the parish register, at the allotments, and next to
+  whoever might come to tea.
+
 ## 2.3 (30 December 2026)
 
 - **The story of their life.** Everybody has a past now: what they said first, how they met, and where the coat came from. Births, weddings

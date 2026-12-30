@@ -45,6 +45,11 @@ function familyTrees(head, trees) {
   const sought = content.querySelector(".sought"); if (sought) sought.scrollIntoView({ block: "center" });
 }
 
+/* Anybody who's named in it, as long as they're still here. */
+function namedIn(text) {
+  const who = [...figures.values()].filter(f => f.full && text.includes(f.full)).sort((a, b) => text.indexOf(a.full) - text.indexOf(b.full)).slice(0, 2);
+  return el("div", { className: "namedin", "aria-hidden": "true" }, who.map(f => { const pic = smallFace(f); pic.onclick = () => showPerson(f.id); return pic; }));
+}
 async function drawRegister() {
   const houses = registerAt.view === "houses", d = await get(houses ? "households" : registerAt.view === "trees" ? "families" : "register"), entering = tab !== "register"; tab = "register"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
@@ -57,5 +62,5 @@ async function drawRegister() {
       h.before.length ? el("p", { className: "quiet" }, h.before.map(wentWhere)) : null)));
   const lines = d.map(l => ({ ...l, chapter: CHAPTER_OF[l.kind] || "days" })), shown = lines.filter(l => registerAt.chapter === "all" || l.chapter === registerAt.chapter); let year = null;
   fill(head, choose("chapter", CHAPTERS),
-    shown.length ? el("article", { className: "ledger" }, shown.flatMap(l => [l.year !== year ? el("h3", {}, String(year = l.year)) : null, el("div", { className: "entry" }, marginMark(l.chapter), el("div", {}, el("time", {}, l.date), l.text))])) : el("p", {}, "Nothing has been written under this yet. Give them time."));
+    shown.length ? el("article", { className: "ledger" }, shown.flatMap(l => [l.year !== year ? el("h3", {}, String(year = l.year)) : null, el("div", { className: "entry" }, marginMark(l.chapter), el("div", {}, el("time", {}, l.date), l.text), namedIn(l.text))])) : el("p", {}, "Nothing has been written under this yet. Give them time."));
 }

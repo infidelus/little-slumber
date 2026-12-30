@@ -1114,6 +1114,13 @@ class TheStoryOfTheirLife(unittest.TestCase):
         self.assertLessEqual({p.coat for p in Village(1, date(2027, 6, 5), warm_up=0).living()}, set(lives.COAT))
 
 
+class PrizesForTheYear(unittest.TestCase):
+    def test_every_prize_has_been_made(self):
+        """Somebody has drawn all of the things that you can win, and nothing that you can't."""
+        drawn = re.findall(r'^  "(The [\w ]+)"\(c\) \{', Path(slumber.__file__).with_name("web").joinpath("annual.js").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(sorted(drawn), sorted(name for name, _ in annual.PRIZES.values()))
+
+
 class FacesInTheNews(unittest.TestCase):
     def test_who_told_who(self):
         """The gossip page can put a face to everybody who passed it on."""
