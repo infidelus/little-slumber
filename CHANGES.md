@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.24 (31 December 2026)
+
+- **The birthday book.** It says whose birthday is when, and you can make a card for anybody who’s got one this week. There are fifteen pictures, five
+  sorts of paper and six things to say, and you’ll have to decide whether to put the number on the front. What they think of it depends on what
+  they’re like. Not everybody wants to be told that they don’t look it.
+- **You’ve got a birthday too.** You can write in your real one, if you like. It stays on your computer. When it comes round, anybody who’s fond of
+  you will send you a card that they chose themselves.
+
 ## 2.23 (31 December 2026)
 
 - **The team sheet.** You can pick the side for Saturday’s football or cricket. Everybody will tell you that they can play anywhere, but it depends on
