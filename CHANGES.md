@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.22 (31 December 2026)
+
+- **Yesterday, from above.** Watch the whole village go about its day on a map, with a dot for everybody in the colour of their coat. You can slide the time
+  backwards and forwards, let it run, or click on somebody to follow them. The map keeps still, and only the dots move.
+- It’ll show you anything that happened, and a few things that nobody noticed, such as who walked the furthest, and who just missed a friend.
+
 ## 2.21 (31 December 2026)
 
 - **People write to you now, without being asked.** If something’s happened to them, one of them might send you a letter about it. You can say how pleased

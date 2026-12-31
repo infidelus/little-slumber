@@ -97,7 +97,7 @@
 | ![A snakes and ladders board, with a list of what each of them is for](snakes.jpg) | ![Who likes whom, and what two people think of each other](feelings.jpg) |
 | ![The parish council, with everybody who has a vote and which way they are leaning](voting.jpg) | ![Choosing somebody from a page of faces](choosing.jpg) |
 | ![Somebody’s day, as a comic](comic.jpg) | ![The quiz, with three other tables](quiz.jpg) |
-| ![A letter from somebody who wrote first](post.jpg) | |
+| ![A letter from somebody who wrote first](post.jpg) | ![Yesterday, from above](above.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |
