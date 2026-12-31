@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.46 (31 December 2026)
+
+- **Footprints in the mud.** Three of them have been through it, or four when you’ve got the hang of it. Say who they were from their feet, and what order they came in from who’s trodden on whom. It’s in the snow instead, if it’s snowing.
+- **The nature notebook** shows you what some of them leave behind.
+
 ## 2.45 (31 December 2026)
 
 - **The tug of war.** It’s the pub against the church, on the green, with a puddle in the middle. Choose five people, and leave out anybody who isn’t speaking to somebody else. Then watch the other captain’s face, and shout: heave, dig in, or breathe.

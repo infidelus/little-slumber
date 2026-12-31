@@ -233,6 +233,7 @@ There are [pictures](PICTURES.md) as well.
   can be worked out and tell you how they know. When it’s finished, give it to somebody, and look in at their window.
 - **Look round the hall.** The parish council’s page shows who’s in favour, who’s against, and who can’t decide, with a drawing of whatever it is. Click on somebody to have a word with them.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
+- **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Shout for a tug of war.** It’s the pub against the church. Choose five people who are on speaking terms, then watch the other captain’s face, and shout for them to heave, dig in or breathe.
 - **Mind somebody’s baby.** It has six noises, and each of them means something different. Find out what they are before the parents come home. Every baby has its own ideas, and it changes some of them as it gets older.
 - **Sort out the doctor’s waiting room.** Everybody says something about when they came in, and one of them is pushing in. Work out whose turn it is.

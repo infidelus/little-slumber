@@ -17,8 +17,8 @@ const AROUND = {
   green: ["tug", "stroll", "teamsheet", "kite", "bowls", "golf", "batting", "hideseek", "balloon", "tin", "modelvillage", "benches", "villagesign", "detector", "bicycle", "sweeping", "snowballs"],
   pond: ["ferry", "camera", "notebook", "snowballs", "listening"],
   bridge: ["fishing", "sticks", "ferry", "locks", "asking", "ride", "traffic"],
-  wood: ["stroll", "birdtable", "chorus", "owls", "maze", "tangram", "conkers"],
-  field: ["sheep", "walling", "carpark", "kite", "stars", "mole", "rainbow", "marsh"],
+  wood: ["footprints", "stroll", "birdtable", "chorus", "owls", "maze", "tangram", "conkers"],
+  field: ["footprints", "sheep", "walling", "carpark", "kite", "stars", "mole", "rainbow", "marsh"],
   allotments: ["allotments", "bees", "snails", "washing"],
   churchyard: ["churchyard", "thoughts", "ghostwalk", "sweeping", "stars", "ancestors"],
 };
