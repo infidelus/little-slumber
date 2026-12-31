@@ -290,21 +290,6 @@ function drawMoveIn(y, back) {
 }
 
 /* Six questions about your own village. */
-async function drawQuiz(q) {
-  q = q || await get("quiz"); tab = "quiz"; chosen = null;
-  const last = q.questions.length - 1; let busy = false;
-  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The quiz"), q.note ? el("p", { className: "answer", role: "status" }, q.note) : null,
-    q.finished ? el("p", { className: "answer" }, `${q.score} out of ${q.of}. ${q.verdict} There will be another tomorrow.`)
-      : el("p", { className: "quiet" }, `${cap1(NUMBERED[q.of] || String(q.of))} questions about this village, once a village day. Conferring is expected.${q.best ? ` Your best so far is ${q.best}.` : ""}`),
-    q.questions.map((k, i) => {
-      const done = k.right !== undefined;
-      return el("div", { className: "question", id: i === last ? "last-question" : "" }, el("h3", {}, `${i + 1}. ${k.text}`), k.options.map((o, n) => done
-        ? el("div", { className: "option" + (n === k.right ? " right" : n === k.yours ? " wrong" : "") }, o[0].toUpperCase() + o.slice(1), n === k.right ? el("b", {}, n === k.yours ? " Correct" : " It was this one") : null)
-        : el("button", { className: "option", onclick: async () => { if (busy) return; busy = true; const r = await post("quiz", { number: i, choice: n, day: q.day }).catch(() => null); if (tab === "quiz") drawQuiz(r).catch(() => {}); } }, o[0].toUpperCase() + o.slice(1))));
-    }));
-  if (q.finished) content.scrollTop = 0; else $("#last-question").scrollIntoView({ block: "nearest" });
-}
-
 /* A postcard of whatever is on the screen, saved as a picture. */
 async function postcard() {
   const w = 1500, h = 1000, card = el("canvas", { width: w, height: h }), c = card.getContext("2d"), edge = 44, iw = w - edge * 2, ih = h - edge * 2 - 96;

@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.20 (31 December 2026)
+
+- **The quiz is a proper quiz night now.** There are three other tables in the pub, with three villagers at each, and you can watch them getting things
+  wrong. They all know about themselves, and they’re guessing the rest.
+- If the answers are people, you get their faces. There are also some new sorts of question: who somebody is from their picture, where they were
+  yesterday, how old they are, who their friends are, what colour their coat is, and what the weather was doing.
+
 ## 2.19 (30 December 2026)
 
 - **Yesterday, the comic.** Choose anybody, and you’ll get their day in half a dozen pictures. It’s drawn from what they really did: where they went,

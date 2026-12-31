@@ -1,0 +1,21 @@
+/* The quiz: six questions, and three other tables to beat. slumber/quiz.py sets it, and does the marking. */
+"use strict";
+
+/* Everybody's marks so far, with yours at the top. */
+function quizBoard(q) {
+  const mine = q.questions.filter(k => k.right !== undefined).map(k => k.right === k.yours), marks = (right) => el("span", { className: "quizmarks", role: "img", "aria-label": `${right.filter(Boolean).length} right` }, Array.from({ length: q.of }, (_, i) => el("i", { className: i >= right.length ? "" : right[i] ? "yes" : "no" }, i >= right.length ? "" : right[i] ? "✓" : "✗")));
+  const row = (name, who, right, cls = "") => el("div", { className: "quiztable " + cls }, el("div", { className: "quizfaces" }, who), el("b", {}, name), marks(right));
+  return el("div", { className: "quizboard" }, row(q.questions.length && state.you ? names.get(state.you) || "You" : "You", state.you ? smallFace({ id: state.you }) : null, mine, "yours"), q.tables.map(t => row(t.name, t.who.map(p => { const pic = smallFace(p); pic.title = p.name; return pic; }), t.right)));
+}
+async function drawQuiz(q, first = false) {
+  q = q || await get("quiz"); tab = "quiz"; chosen = null; let busy = false; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
+  const done = q.questions.filter(k => k.right !== undefined), now = q.questions.find(k => k.right === undefined), last = done[done.length - 1], poser = (k) => k.pic ? el("div", { className: "quizpic" }, smallFace({ id: k.pic })) : null;
+  const marked = (k) => { const right = cap1(k.options[k.right]), good = k.right === k.yours; return el("div", { className: "quizmarked" }, k.faces ? smallFace({ id: k.faces[k.right] }) : k.pic ? smallFace({ id: k.pic }) : el("i", { className: good ? "yes" : "no" }, good ? "✓" : "✗"), el("div", {}, el("p", { className: "quiet" }, k.text), el("p", {}, el("b", {}, good ? `${right}. That’s right.` : `${right}.`), good ? "" : ` You said ${k.options[k.yours]}.`))); };
+  const ask = now ? [el("h3", {}, `${q.questions.indexOf(now) + 1}. ${now.text}`), poser(now), el("div", { className: "quizoptions" }, now.options.map((o, n) => el("button", { className: "option" + (now.faces ? " withone" : ""), onclick: async () => { if (busy) return; busy = true; const r = await post("quiz", { number: q.questions.indexOf(now), choice: n, day: q.day }).catch(() => null); if (r && sound.on && sound.audio) { const k = r.questions[done.length]; if (k && k.right === k.yours) sound.tone(660, 0, .3, .1, 990); else sound.plop(); } if (tab === "quiz" && !chosen) drawQuiz(r, true).catch(() => {}); } }, now.faces ? smallFace({ id: now.faces[n] }) : null, el("span", {}, cap1(o)))))] : null;
+  const where = q.place === 1 ? q.level ? "You were first, but you weren’t the only one." : "You beat everybody." : `You came ${["", "", "second", "third", "last"][q.place]}${q.level ? ", and so did somebody else" : ""}.`;
+  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The quiz"), q.note ? el("p", { className: "answer", role: "status" }, q.note) : null,
+    q.finished ? el("div", { className: "answer", role: "status" }, el("p", {}, el("b", {}, `${q.score} out of ${q.of}. `), q.tables.length ? where : ""), el("p", {}, q.verdict), el("p", { className: "quiet" }, "There’ll be another one tomorrow.")) : last ? el("div", { className: "answer", role: "status" }, marked(last))
+      : el("p", { className: "quiet" }, `${cap1(NUMBERED[q.of] || String(q.of))} questions about this village, once a village day.${q.tables.length ? " There are three other tables. They know about themselves, and they’re guessing the rest." : ""}${q.best ? ` Your best so far is ${q.best}.` : ""}`),
+    ask, el("h3", { className: "gap" }, q.finished ? "How everybody did" : "The scores"), quizBoard(q), q.finished ? [el("h3", { className: "gap" }, "The answers"), done.map(marked)] : done.length > 1 ? el("details", { className: "gap" }, el("summary", {}, "The ones before that"), done.slice(0, -1).reverse().map(marked)) : null);
+  if (first) { content.scrollTop = 0; const b = content.querySelector(".quizoptions button"); if (b) b.focus({ preventScroll: true }); }
+}

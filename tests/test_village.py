@@ -466,15 +466,45 @@ class Quiz(unittest.TestCase):
                 sheet = quiz.paper(village)
                 self.assertEqual(sheet["of"], quiz.ROUND)
                 self.assertNotIn("right", sheet["questions"][0])     # no peeping
+                self.assertEqual([len(t["who"]) for t in sheet["tables"]], [3, 3, 3])
+                self.assertEqual(len({p["id"] for t in sheet["tables"] for p in t["who"]}), 9)
                 for i in range(quiz.ROUND):
                     question = quiz.todays(village)["questions"][i]
                     self.assertEqual(len(set(question["options"])), 4)
+                    asked = quiz.paper(village)["questions"][-1]
+                    self.assertTrue(not (asked["pic"] and asked["faces"]))       # that would be giving it away
+                    if asked["faces"]:
+                        self.assertEqual([village.people[one].name for one in asked["faces"]], question["options"])
+                    self.assertTrue(all(len(t["right"]) == i for t in quiz.paper(village)["tables"]))
                     sheet = quiz.answer(village, i, question["right"])
                 self.assertEqual((sheet["score"], sheet["finished"]), (quiz.ROUND, True))
                 with self.assertRaises(ValueError):
                     quiz.answer(village, 0, 0)
                 village.run(DAY)
             self.assertEqual(quiz.paper(village)["best"], quiz.ROUND)
+
+    def test_what_can_be_asked(self):
+        village = Village(8, date(2027, 6, 5))
+        folk = [p for p in village.living() if village.is_adult(p) and not p.guest]
+        pal = next(p for p in folk[1:] if p.home != folk[0].home and not village.related(folk[0], p))
+        village.bonds["|".join(sorted((folk[0].id, pal.id)))] = dict(kind="friends", since=0)
+        possible = quiz._possible(village)
+        self.assertLessEqual({"face", "coat", "age", "friend", "where", "weather", "home", "hobby"}, {q[0] for q in possible})
+        for kind, text, right, wrong, *pic in possible:
+            self.assertRegex(text, r"^[A-Z].*\?$")
+            if kind == "friend":
+                friend = next(p for p in village.living() if p.name == right)
+                asked = next(p for p in village.living() if text.endswith(f" {p.name}?"))
+                self.assertEqual(village.bonds["|".join(sorted((friend.id, asked.id)))]["kind"], "friends")
+            if kind == "face":
+                self.assertEqual(village.people[pic[0]].name, right)
+
+    def test_a_quiz_from_before_there_were_tables(self):
+        village = Village(8, date(2027, 6, 5))
+        quiz.todays(village).pop("tables")
+        for i in range(quiz.ROUND):
+            sheet = quiz.answer(village, i, 0)
+        self.assertEqual((sheet["finished"], sheet["tables"]), (True, []))
 
 
 class MyVillage(unittest.TestCase):
