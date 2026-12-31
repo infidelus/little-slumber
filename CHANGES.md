@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.36 (31 December 2026)
+
+- **The marsh** looks like a marsh. There’s mist, which lifts as you get near, and pools, and bulrushes, and the way that you’ve come turns into a path.
+- There’s something odd sticking out of a dry bit of it every day. It’s yours, if you can get to it. There are ten to find.
+- The people behind you have got a lot to say.
+
 ## 2.35 (31 December 2026)
 
 - **A bedtime story.** Somebody small won’t go to sleep, and it’s your turn to go up. You make up a story, a page at a time, about somebody in the village

@@ -3435,6 +3435,49 @@ class TheMarsh(unittest.TestCase):
         with self.assertRaises(ValueError):
             marsh.step(v, bog)
 
+    def test_something_sticking_out_of_it(self):
+        found, day = {}, self.v.minute // DAY
+        for later in range(60):
+            bogs = marsh._lay(self.v, day + later)
+            cell, key = marsh._leave(self.v, day + later, bogs, [])
+            self.assertIn(cell, marsh._reached(set(bogs)))              # you can always get to it
+            self.assertNotIn(cell, [marsh.GOAL, marsh.START, *bogs])
+            found[key] = found.get(key, 0) + 1
+        self.assertEqual(set(found), set(marsh.FINDS))
+        self.assertIsNone(marsh._leave(self.v, day, marsh._lay(self.v, day), list(marsh.FINDS)))
+        v = self.copy()
+        there, key = marsh.page(v)["find"]
+        bogs, edge, came = set(marsh.current(v)["bogs"]), [marsh.START], {marsh.START: None}
+        while there not in came:
+            cell = edge.pop(0)
+            for n in marsh.around(cell, corners=False):
+                if n not in came and n not in bogs and n != marsh.GOAL:
+                    came[n] = cell
+                    edge.append(n)
+        path = [there]
+        while came[path[-1]] is not None:
+            path.append(came[path[-1]])
+        for cell in path[::-1][1:]:
+            said = marsh.step(v, cell)["said"]
+        self.assertIn(marsh.FINDS[key][1], said)
+        self.assertEqual((marsh.page(v)["find"], marsh.page(v)["got"]), (None, [[key, *marsh.FINDS[key]]]))
+        self.assertNotIn(marsh.FINDS[key][1], marsh.step(v, there)["said"])
+        v.run(DAY)
+        self.assertEqual([one[0] for one in marsh.page(v)["got"]], [key])
+        self.assertNotEqual(marsh.page(v)["find"][1], key)
+        art = (Path(__file__).parent.parent / "slumber/web/marsh.js").read_text(encoding="utf-8")
+        for key in marsh.FINDS:
+            self.assertIn(f"    {key}() {{", art)
+
+    def test_a_walk_that_was_already_going(self):
+        v = self.copy()
+        marsh.current(v)
+        for key in ("find", "got"):                                     # it was started before there was anything to find
+            v.marsh.pop(key, None)
+        for cell in self.way(v):
+            marsh.step(v, cell)
+        self.assertEqual((marsh.page(v)["done"], marsh.page(v)["got"], marsh.page(v)["find"]), (True, [], None))
+
     def test_the_dog_is_never_wrong(self):
         v = self.copy()
         for cell in self.way(v)[:-1]:

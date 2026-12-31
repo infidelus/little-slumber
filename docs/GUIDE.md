@@ -325,7 +325,8 @@ There are [pictures](PICTURES.md) as well.
   one on two, and two on one: if the joints line up there will be a crack, and too many of those will bring it down in the
   night. What stays up stays on the map.
 - **Lead a walk across the marsh.** It is the short way to the pub, and it is different every day. The
-  ground tells you how many bogs it is next to. Each mistake costs somebody a wellington.
+  ground tells you how many bogs it is next to. Each mistake costs somebody a wellington. There is also something odd sticking out
+  of the ground every day, always on a dry bit, and you can keep it if you go and fetch it.
 - **Look in the jar in the church porch.** People leave slips in it about things they would like and would
   never ask for. Work out whose they are, and see to it quietly. If somebody wants a different hat, they
   will wear it.
