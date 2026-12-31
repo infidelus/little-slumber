@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.31 (31 December 2026)
+
+- **Fishing from the bridge** has a proper river to look at. There’s a far bank, which changes with the seasons, and rain, ice and lilies, and a duck. The
+  shadows in the water are whichever fish are really about, so it’s worth looking before you choose your bait.
+- If somebody’s on the bridge, they’ll tell you what to try. If they aren’t, somebody’s left a note. Everything that you pull out that isn’t a fish goes on a shelf.
+- The picture had been squashed ever since the ferry arrived, and so had the shelf of things for catching drips. They’ve both been put right.
+
 ## 2.30 (31 December 2026)
 
 - **A crossed line.** You pick up the telephone, and there’s somebody on it already. You know the voice, but you can only hear one end. Everything that’s

@@ -355,7 +355,10 @@ div.option.wrong { text-decoration: line-through; }
 .roll { font-size: 16px; line-height: 1.5; }
 
 /* Fishing */
-.river { max-width: 372px; cursor: pointer; }
+.fromthebridge { max-width: 372px; cursor: pointer; }
+.riverbed { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; } .riverbed div { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 6px; background: var(--enamel-light); font-size: 14px; line-height: 1.2; text-align: center; } .riverbed .unfound { background: none; box-shadow: inset 0 0 0 1.5px var(--enamel-light); color: var(--quiet, #a9bdb6); } .riverbed canvas { width: 72px; height: 54px; } .riverbed b { font: 34px/54px Fell; }
+.fromthebridge + .answer { box-sizing: border-box; min-height: 72px; } .bait { min-height: 92px; align-content: flex-start; }
+.anglertip { display: flex; gap: 12px; align-items: center; margin: 12px 0; } .anglertip canvas { flex: none; width: 52px; height: 52px; } #content .anglertip p { margin: 0; }
 .pull { min-width: 180px; font-size: 21px; }
 .catch { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--enamel-light); }
 .small-fish { flex: none; width: 80px; height: 38px; padding: 4px 0; background: #dfe6d6; border-radius: 5px; box-sizing: content-box; }
@@ -711,7 +714,7 @@ canvas.sky.held { cursor: grabbing; }
 summary .trace { color: var(--brass); font-size: 15px; }
 summary .trace::before { content: "\203A\00A0"; }
 details[open] > summary .trace::before { content: "\2304\00A0"; }
-.wall { cursor: pointer; touch-action: manipulation; }
+.stonewall { cursor: pointer; touch-action: manipulation; }
 .heap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin: 12px 0; min-height: 44px; }
 .stone { padding: 5px; background: none; border: 2px solid transparent; border-radius: 6px; cursor: pointer; line-height: 0; }
 .stone:hover { background: var(--enamel-light); }
@@ -814,7 +817,7 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 /* The hall roof */
 .drips { position: relative; height: 40px; margin: 6px 0 10px; }
 #content .drips .action { position: absolute; top: 0; min-width: 44px; padding: 6px 4px; text-align: center; transform: translateX(-50%); }
-.shelfful { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.leakshelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
 #content .potful { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 6px 2px 8px; background: #efe5c8; border: 2px solid transparent; border-radius: 6px; color: #33241a; font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
 #content .potful[aria-pressed=true] { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
 #content .potful:disabled { cursor: default; opacity: .75; }

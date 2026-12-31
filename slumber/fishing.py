@@ -56,6 +56,36 @@ def chances(village, bait):
     return found
 
 
+# What somebody who knew about it would say, for each of them. It's worth listening to.
+TIPS = {
+    "minnow": "It’s all minnows today. You want maggots, and a small frying pan.", "roach": "There’s roach about. Bread does it. It always has.", "perch": "It’s perch weather, this. Put a worm on.",
+    "chub": "That’s chub, sulking under the bank. They’ll do anything for cheese.", "grayling": "Can you smell thyme? That’s grayling. Try them with maggots.", "trout": "Something’s rising. That’s trout, and they’ll be wanting a worm.",
+    "bream": "There’s a tea tray going round down there, and it’s not a tea tray. Bread, for bream.", "eel": "It’s an eel sort of evening. Put a worm on, and don’t wear anything nice.",
+    "barbel": "You see that one with the moustache? It likes cheese.", "bishop": "Don’t lean over. There’s something down there, and it’s longer than you are. My grandad said cheese.",
+}
+SHADOWS = 4                    # how many of them you can make out from up here
+
+
+def about(village):
+    """Whichever fish are most likely to be there at the moment, whatever's on the hook. The Bishop only ever comes up when it suits him."""
+    odds, month = chances(village, None), village.today().month
+    order = sorted((k for k in words.FISH if k != "bishop"), key=lambda k: -odds[k])[:SHADOWS]
+    return order + (["bishop"] if month in words.FISH["bishop"]["months"] and (village.is_dark() or village.minute % DAY >= 18 * 60) else [])
+
+
+def tip(village):
+    """What to try, from whoever's leaning on the bridge, or else in a note from somebody who usually is."""
+    folk = [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if village.is_adult(p) and not (p.guest or p.you or p.visiting)]
+    here = [p for p in folk if p.place == "bridge" and p.activity != "asleep"]
+    keen = [p for p in folk if p.hobby == "fishing"]
+    if not here and not keen:
+        return None
+    who = next((p for p in here if p in keen), here[0]) if here else keen[village.minute // DAY % len(keen)]
+    seen, book = about(village), current(village)["book"]
+    fish = "bishop" if "bishop" in seen and "bishop" not in book else next((k for k in seen if k not in book), seen[0])
+    return dict(id=who.id, first=who.first, name=who.name, here=bool(here), says=TIPS[fish])
+
+
 def cast(village, bait):
     if bait not in words.BAIT:
         raise ValueError("the shop does not sell that")
@@ -154,4 +184,4 @@ def board(village):
                           season=month in fish["months"], record=dict(name=record["name"], who=record["who"] if record["who"] in village.people else "", weight=in_words(record["ounces"]), year=record["year"]) if record else None,
                           hint=fish["hint"]))
     return dict(bait=[dict(key=k, name=n) for k, n in words.BAIT.items()], pages=pages, casts=book["casts"], dark=village.is_dark(),
-                found=[words.RIVERBED[t]["name"] for t in book["found"]], left=len(words.RIVERBED) - len(book["found"]))
+                about=about(village), tip=tip(village), bed=[dict(key=t, name=item["name"]) if t in book["found"] else None for t, item in words.RIVERBED.items()])

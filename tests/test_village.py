@@ -5209,6 +5209,19 @@ class Nicknames(unittest.TestCase):
         self.assertIn(me.first, v.chronicle[-1]["text"])
 
 
+class OneNameEach(unittest.TestCase):
+    def test_no_two_pages_have_the_same_style(self):
+        """The ferry once had a river, and so did the fishing, and one of them came out squashed. The few here are the same thing twice on purpose."""
+        sheet = re.sub(r"/\*.*?\*/", lambda one: "\n" * one[0].count("\n"), (Path(__file__).parent.parent / "slumber/web/style.css").read_text(encoding="utf-8"), flags=re.S)
+        places = collections.defaultdict(list)
+        for rule in re.finditer(r"([^{}]+)\{", sheet):
+            for name in rule[1].split(","):
+                if re.fullmatch(r"(#content )?\.[\w-]+", name.strip()):
+                    places[name.strip().split(".")[-1]].append(sheet[:rule.end()].count("\n") + 1)
+        self.assertGreater(len(places), 200)
+        self.assertEqual({name for name, lines in places.items() if max(lines) - min(lines) > 12}, {"answer", "broadsheet", "entry", "line", "page"})
+
+
 class PicturesOnPages(unittest.TestCase):
     def test_every_picture_belongs_to_a_page(self):
         web = Path(nicknames.__file__).with_name("web")
@@ -17260,7 +17273,7 @@ class Fishing(unittest.TestCase):
         for thing in words.RIVERBED:
             self.assertNotIn("{", self.catch(thing)["said"])
         board = json.loads(json.dumps(fishing.board(self.v)))
-        self.assertEqual((len(board["found"]), board["left"]), (len(words.RIVERBED), 0))
+        self.assertEqual([one["key"] for one in board["bed"]], list(words.RIVERBED))
         self.assertTrue(all(p["caught"] and p["record"]["name"] == "You" for p in board["pages"] if p["kind"] != "bishop"))
         self.assertTrue(any("the Bishop" in l["text"] for l in self.v.chronicle))
         again = Village.from_dict(json.loads(self.v.dumps()))
@@ -17271,6 +17284,25 @@ class Fishing(unittest.TestCase):
             self.assertLessEqual(set(fish["bait"]), set(words.BAIT))
             wrong = next(b for b in words.BAIT if b not in fish["bait"])
             self.assertGreater(fishing.chances(self.v, fish["bait"][0])[kind], 3 * fishing.chances(self.v, wrong)[kind])
+
+    def test_what_somebody_who_knew_would_say(self):
+        """The bait that they tell you is one that the fish really does like, and it's the fish that's there."""
+        for kind, fish in words.FISH.items():
+            self.assertTrue(any({"bread": "bread", "worm": "worm", "maggots": "maggots", "cheese": "cheese"}[b] in fishing.TIPS[kind].lower() for b in fish["bait"]), kind)
+        before = self.v.dumps()
+        for day in range(2):
+            for _ in range(8):
+                self.v.run(180)
+                seen, said = fishing.about(self.v), fishing.tip(self.v)
+                self.assertEqual(len([k for k in seen if k != "bishop"]), fishing.SHADOWS)
+                self.assertIn(said["says"], [fishing.TIPS[k] for k in seen])
+                self.assertEqual(said["here"], self.v.people[said["id"]].place == "bridge")
+        self.assertNotEqual(self.v.dumps(), before)
+        self.v = Village.from_dict(json.loads(before))
+        self.v.run((21 * 60 - self.v.minute) % DAY)
+        self.assertEqual(fishing.tip(self.v)["says"], fishing.TIPS["bishop"])          # it's December, and it's dark
+        self.catch("bishop", 500)
+        self.assertNotEqual(fishing.tip(self.v)["says"], fishing.TIPS["bishop"])
 
     def test_it_changes_nothing_else(self):
         state = self.v.rng.getstate()
