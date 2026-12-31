@@ -153,6 +153,7 @@ const NOTICES = [
     ["horoscope", "Your stars", "They come true, unless you interfere.", () => drawHoroscope()],
     ["hopes", "The jar in the porch", "Wishes that nobody has signed. You could see to one.", () => drawHopes()],
     ["listening", "Listen in", "Stand near two people, and look at a tree.", () => drawListening()],
+    ["shoes", "In their shoes", "Wake up as somebody else, and get to bedtime without anybody noticing.", () => drawShoes()],
     ["diaries", "Other people's diaries", "You know that you shouldn't.", () => drawDiaries()],
     ["museum", "The museum", "One cabinet. All of it was found in the village.", () => drawMuseum()],
     ["churchyard", "The churchyard", "Everybody who was here before. You can bring some flowers.", () => drawChurchyard()],
@@ -207,7 +208,7 @@ const ANNUALS = [
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
 /* What has gone up most recently, with the newest first. Put anything new at the front. */
-const NEWEST = ["napkins", "pinball", "birthdays", "teamsheet", "above", "comic", "snakes", "introduce", "alike", "beetle", "neighbour", "lives", "thoughts", "topiary", "blanket", "limericks", "draughts", "surprise", "snowglobe", "gobetween", "lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
+const NEWEST = ["shoes", "napkins", "pinball", "birthdays", "teamsheet", "above", "comic", "snakes", "introduce", "alike", "beetle", "neighbour", "lives", "thoughts", "topiary", "blanket", "limericks", "draughts", "surprise", "snowglobe", "gobetween", "lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
 const newThings = () => NEWEST.filter(key => !noticed.tried.has(key)).map(anyNotice);
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
@@ -215,7 +216,7 @@ const MOODS = [
   ["A good puzzle", "You may want a pencil.", ["napkins", "teamsheet", "thoughts", "surprise", "gobetween", "lostproperty", "lardycake", "ferry", "tangram", "auction", "ghostwalk", "wordsearch", "clocks", "schoolphoto", "owls", "marbles", "ancestors", "roast", "barndance", "locks", "sampler", "quilt", "basic", "adventure", "conjuror", "paperround", "robot", "maze", "swaps", "patience", "pulpit", "passage", "flags", "window", "morris", "milk", "forecast", "crossword", "treasure", "walling", "marsh", "railway", "jigsaw", "supper", "knitting", "bees", "marking", "counter", "quiz", "washing", "ride"]],
   ["Somebody to play", "Most of them are in the pub, and one or two of them can’t count.", ["snakes", "beetle", "draughts", "bingo", "foldedpaper", "hideseek", "bowls", "snowballs", "fences", "bicycle", "onfoot", "foxgeese", "golf", "skittles", "morris", "guessing", "dominoes", "crib", "hapenny", "darts"]],
   ["Making something", "It stays made.", ["birthdays", "topiary", "snowglobe", "kaleidoscope", "flickbook", "benches", "poster", "sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
-  ["Other people’s business", "It is only taking an interest.", ["above", "comic", "introduce", "lives", "thoughts", "limericks", "nicknames", "problems", "dresser", "flags", "diaries", "listening", "company", "neighbour", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
+  ["Other people’s business", "It is only taking an interest.", ["shoes", "above", "comic", "introduce", "lives", "thoughts", "limericks", "nicknames", "problems", "dresser", "flags", "diaries", "listening", "company", "neighbour", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
   ["Something to listen to", "You will want the sound on.", ["barndance", "handbells", "wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
   ["Hardly anything at all", "Sit down. It will all go on without you.", ["blanket", "snowglobe", "kaleidoscope", "birdtable", "library", "detector", "onfoot", "pottery", "training", "patience", "spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
 ];
@@ -223,6 +224,7 @@ const MOODS = [
 const FOR_A_STAR = "A gold star";
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
+  shoes: "swap bodies pretend role play somebody else disguise act story adventure choices",
   napkins: "origami folding paper fold napkin serviette cloth shapes puzzle table supper",
   pinball: "pinball arcade machine flippers bumpers ball score table bagatelle",
   birthdays: "birthday card calendar age when mantelpiece present post envelope",

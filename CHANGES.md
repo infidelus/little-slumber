@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.28 (31 December 2026)
+
+- **In their shoes.** Choose any grown-up in the village, and wake up as them. There are six things to get through, from the bathroom mirror to the pub, and if
+  you do what they’d really do then nobody notices. When three people have noticed, that’s the end of it.
+- Three times in the day you can do something kind instead, like saying sorry to somebody who they don’t get on with. They’d hardly ever do it, so it
+  usually gets noticed, but it has really happened, and the village remembers it afterwards.
+
 ## 2.27 (31 December 2026)
 
 - **The napkins.** Somebody folds the napkins for every supper in the hall, and won’t say how it’s done. There are twenty-four of them, from the corner
