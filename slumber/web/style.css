@@ -1154,6 +1154,8 @@ button.rumour { cursor: pointer; } button.rumour:hover { background: #fffaf0; }
 
 /* The potter's wheel */
 .bench.clay { touch-action: none; cursor: grab; }
+.potorder { display: flex; gap: 12px; align-items: center; margin: 12px 0; } .potorder canvas { flex: none; width: 52px; height: 52px; } #content .potorder p { margin: 0; } #content .potted .action { width: 100%; margin: 0 0 6px; padding: 6px 4px; font-size: 14px; text-align: center; }
+.potkinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 8px 0 12px; } .potkinds div { font-size: 14px; line-height: 1.2; text-align: center; } .potkinds canvas { display: block; width: 100%; height: auto; margin-bottom: 4px; background: #d9cdb4; border-bottom: 5px solid #8a6240; } .potkinds div:nth-child(n+6) { margin-top: 10px; } .potkinds .yet { color: var(--quiet); }
 .potshelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .potted canvas { display: block; width: 100%; height: auto; background: #d9cdb4; border-bottom: 5px solid #8a6240; border-radius: 5px 5px 0 0; } .potted p { margin: 5px 0; font-size: 15px; line-height: 1.25; }
 .potted select { width: 100%; font: inherit; font-size: 14px; padding: 5px 4px; color: inherit; background: var(--enamel-deep); border: 1px solid var(--enamel-light); border-radius: 5px; }
 .givenpot { display: flex; gap: 12px; align-items: center; margin: 8px 0; } .givenpot .potted { flex: 0 0 64px; } .givenpot p { margin: 0; }

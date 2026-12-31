@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.32 (31 December 2026)
+
+- **The potter’s wheel** has customers. Every few days somebody would like a particular sort of pot, in a particular colour, for a particular reason. If
+  you get it right they won’t forget it.
+- It tells you what you’re making while you’re still making it, and there’s a shelf with all ten sorts of pot on it to show you what they look like.
+
 ## 2.31 (31 December 2026)
 
 - **Fishing from the bridge** has a proper river to look at. There’s a far bank, which changes with the seasons, and rain, ice and lilies, and a duck. The

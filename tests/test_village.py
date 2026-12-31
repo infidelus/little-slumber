@@ -12638,6 +12638,31 @@ class ThePottersWheel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pottery.give(v, *wrong)
 
+    def test_somebody_wants_one(self):
+        v = self.village()
+        saved, want = v.dumps(), pottery.wanted(v)
+        self.assertEqual((set(pottery.WANTS), pottery.page(v)["want"], v.dumps()), (set(pottery.KINDS), want, saved))
+        rings, extra = self.shapes()[want["kind"]]
+        right, wrong = dict(self.PAINT, rings=[int(r) for r in rings], extra=extra, one=want["one"]), next(g for g in pottery.GLAZES if g != want["one"])
+        pottery.fire(v, dict(right, one=wrong))
+        pottery.fire(v, right)
+        self.assertEqual([p["wanted"] for p in pottery.page(v)["shelf"]], [True, False])
+        self.assertIn("just what they wanted", pottery.give(v, 1, want["id"]))             # it's polite, but it isn't what they asked for
+        self.assertEqual(pottery.page(v)["orders"], 0)
+        want = pottery.wanted(v)                                                           # so somebody else is asking now
+        rings, extra = self.shapes()[want["kind"]]
+        self.assertIn("exactly what they meant", pottery.give(v, 2, want["id"]))
+        v = Village.from_dict(json.loads(v.dumps()))
+        self.assertEqual((pottery.page(v)["orders"], pottery.wanted(v)), (1, None))
+        v.run(pottery.WAITS * DAY)
+        asked = set()
+        for _ in range(6):
+            want = pottery.wanted(v)
+            self.assertNotIn(want["id"], [p["id"] for p in pottery.page(v)["given"]])
+            asked.add(want["id"])
+            v.minute += pottery.WAITS * DAY
+        self.assertGreater(len(asked), 3)
+
     def test_what_will_not_go_in_the_kiln(self):
         v = self.village()
         saved = v.dumps()

@@ -39,6 +39,15 @@ USES = {
     "mug": ["It has been used every day since. It’s “the good one”.", "It’s at the back of the cupboard, for when the plumber comes."], "jug": ["It’s for gravy, on Sundays, and is spoken of during the week.", "They’ve put wooden spoons in it, and it looks like a magazine."],
     "teapot": ["It does two cups, or one and a half and a tablecloth.", "It’s too good to use. It has a doily."], "trophy": ["They’ve had their name put on it.", "It’s for the best marrow. They grow the only marrow."],
 }
+# What people come round and ask for, and why.
+WANTS = {
+    "plate": ["the cat has got the other one, and won’t give it back", "it’s for one biscuit at a time, and that’s been agreed"], "bowl": ["the last one is on the head of a snowman, or it was", "there’s a tortoise coming to stay"],
+    "beaker": ["it’s for teeth, and that’s all that anybody’s saying", "it’s for measuring, and it doesn’t matter what"], "flowerpot": ["something has come up in a wellington, and it can’t stay there", "there’s a cactus that’s outgrown the egg cup"],
+    "vase": ["somebody might bring flowers, and it’s as well to be ready", "there’s a mark on the windowsill, and something’s got to stand on it"], "bottle": ["it’s for the elderflower, which has already got out of two others", "it’s for a ship, if one can be got in"],
+    "mug": ["the good one has been dropped, and nobody’s owned up", "it’s got to hold more than the last one, but look as if it doesn’t"], "jug": ["it’s for custard, and there’s a lot of custard", "there are people coming, and you can’t put a carton on the table"],
+    "teapot": ["the old one pours backwards", "there are five people coming, and four of them don’t like coffee"], "trophy": ["it’s for the runner-up, and they’re planning on being the runner-up", "nobody’s ever given them one, so they’ll see to it themselves"],
+}
+WAITS = 4                                            # how many days somebody will wait for it
 SHELF = 12                                           # how many of them there's room for, and how many that you gave away are remembered
 
 
@@ -63,6 +72,26 @@ def kind(rings, extra):
     if tall < widest * 1.7:
         return "bowl"
     return "flowerpot" if top >= rings[0] * 1.15 else "beaker"
+
+
+def wanted(village):
+    """Somebody who'd like a pot, and what sort. It's a different person every few days, and nobody asks again if they've got one of yours."""
+    turn, had = village.minute // 1440 // WAITS, {one["id"] for one in _book(village)["given"]}
+    book = _book(village)
+    if book.get("filled") == turn:
+        return None
+    people = [p for p in village.living() if village.is_adult(p) and p.home and not p.guest and not p.you and not p.visiting]
+    if not people:
+        return None
+    # Everybody has a number of their own, so that somebody else being born doesn't change whose turn it is.
+    who = min(people, key=lambda p: (p.id in had, random.Random(f"wants {village.seed} {turn} {p.id}").random()))
+    dice = random.Random(f"a pot {village.seed} {turn}")
+    what, glaze = dice.choice(list(KINDS)), dice.choice(list(GLAZES))
+    return dict(id=who.id, first=who.first, name=who.name, kind=what, one=glaze, pot=KINDS[what][0], glaze=GLAZES[glaze][0], why=dice.choice(WANTS[what]), left=WAITS - village.minute // 1440 % WAITS)
+
+
+def _just_right(want, pot, who):
+    return bool(want and want["id"] == who and pot["kind"] == want["kind"] and pot["one"] == want["one"])
 
 
 def _tidy(pot):
@@ -100,7 +129,7 @@ def fire(village, pot):
     new = what not in book["made"]
     made = book["made"] + [what] if new else book["made"]
     shelf = [dict(pot, n=number, kind=what, when=f"{today.day} {today:%B %Y}")] + book["shelf"]
-    village.pots = dict(number=number, shelf=shelf, given=book["given"], made=made)
+    village.pots = dict(book, number=number, shelf=shelf, made=made)
     said = f"{teacher(village).first} opens the kiln. {dice.choice(KINDS[what][1])}"
     if new and len(made) == ALL:
         said += " That’s one of everything. There’s nothing left that a pot can be."
@@ -118,11 +147,16 @@ def give(village, number, who):
     person = village.people.get(who) if type(who) is str else None
     if not person or not person.alive or person.you or person not in village.living():
         raise ValueError("there’s nobody of that name to give it to")
+    asked = _just_right(wanted(village), pot, who)
     use = random.Random(f"use {village.seed} {number} {who}").choice(USES[pot["kind"]])
     what = KINDS[pot["kind"]][0]
     book = dict(book, shelf=[p for p in book["shelf"] if p is not pot], given=([dict(pot, id=person.id, who=person.name, use=use)] + book["given"])[:SHELF])
+    if asked:
+        book = dict(book, filled=village.minute // 1440 // WAITS, orders=book.get("orders", 0) + 1)
     village.pots = book
-    resident.noticed(village, person, 8, f"{{me}} made them {what}")
+    resident.noticed(village, person, 18 if asked else 8, f"{{me}} made them {what}" + (", when they’d asked for one" if asked else ""))
+    if asked:
+        return f"{person.first} turns it round, twice, and doesn’t say anything for a bit. Then {person.first} says that it’s exactly what they meant, and that nobody’s ever got it right before."
     return f"{person.first} says that it’s just what they wanted, and asks which way up it goes."
 
 
@@ -152,6 +186,7 @@ def _house(village, who):
 
 def page(village):
     book = _book(village)
-    return dict(shelf=[dict(p, name=KINDS[p["kind"]][0]) for p in book["shelf"]], given=[dict(p, name=KINDS[p["kind"]][0], here=p["id"] in village.people, house=_house(village, p["id"])) for p in book["given"]], full=len(book["shelf"]) >= SHELF, teacher=teacher(village).first,
-                kinds=[dict(name=name, made=key in book["made"]) for key, (name, _) in KINDS.items()], extras=EXTRAS, glazes={key: name for key, (name, _) in GLAZES.items()}, ways=WAYS,
+    want = wanted(village)
+    return dict(want=want, orders=book.get("orders", 0), shelf=[dict(p, name=KINDS[p["kind"]][0], wanted=bool(want) and _just_right(want, p, want["id"])) for p in book["shelf"]], given=[dict(p, name=KINDS[p["kind"]][0], here=p["id"] in village.people, house=_house(village, p["id"])) for p in book["given"]], full=len(book["shelf"]) >= SHELF, teacher=teacher(village).first,
+                kinds=[dict(key=key, name=name, made=key in book["made"]) for key, (name, _) in KINDS.items()], extras=EXTRAS, glazes={key: name for key, (name, _) in GLAZES.items()}, ways=WAYS,
                 people=sorted(([p.id, p.name] for p in village.living() if not p.you), key=lambda who: who[1]))

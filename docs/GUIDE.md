@@ -173,7 +173,7 @@ There are [pictures](PICTURES.md) as well.
   other people have lost. When you’ve finished it, you can have it clipped into a different one.
 - **Play at swaps.** You begin with a button. Everybody has something to get rid of, and wants a certain sort of thing for it,
   and there’s always a way through to something enormous.
-- **Have a go on the potter’s wheel.** Press on the clay and pull it in or out, then stick on a handle, glaze it and put it in
+- **Have a go on the potter’s wheel.** Every few days somebody’s after a particular pot in a particular colour, and will be very pleased if you make it. Press on the clay and pull it in or out, then stick on a handle, glaze it and put it in
   the kiln. Keep it on the shelf or give it to somebody, and you’ll hear what they use it for.
 - **Go round the crazy golf,** which is behind the hall. There are nine holes, and somebody comes round with you. Pull back
   from the ball and let go. The windmill, the pond and the sheep are all in the way on purpose.
