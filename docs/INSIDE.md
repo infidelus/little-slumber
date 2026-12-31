@@ -16,6 +16,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/plays.py` | The scripts, and everything that can go wrong with them |
 | `slumber/council.py` | The parish council: motions, opinions, votes and what gets built |
 | `slumber/letters.py` | The post |
+| `slumber/penfriends.py` | The people who write to you first |
 | `slumber/bells.py` | Who is on the other ropes in the bell tower |
 | `slumber/counter.py` | Minding the shop |
 | `slumber/marsh.py` | The way across the marsh |

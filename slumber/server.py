@@ -586,6 +586,9 @@ def correspond(keeper, body):
         if body["do"] == "read":
             letters.opened(v, int(body["id"]))
             return dict(ok=True, said="")
+        if body["do"] == "reply":
+            letters.reply(v, int(body["id"]), body["what"])
+            return dict(ok=True, said="It’s in the box. They’ll have it by tomorrow.")
         letters.write(v, v.people[body["to"]], body["topic"], v.people.get(body.get("about")))
         return dict(ok=True, said="It has gone in the box. You heard it land.")
     except ValueError as problem:

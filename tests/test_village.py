@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, comic, feelings, snakes, introduce, alike, theircard, beetle, neighbour, lives, thoughts, labels, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, penfriends, comic, feelings, snakes, introduce, alike, theircard, beetle, neighbour, lives, thoughts, labels, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS, compatibility
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -16392,6 +16392,55 @@ class ThePost(unittest.TestCase):
         self.assertLessEqual(set(words.LETTER_JOB), set(JOBS))
         for part in (words.LETTER_CHILD,):
             self.assertEqual(set(part), set(words.POST_TOPICS))
+
+    def test_somebody_writes_first(self):
+        v = self.v
+        v.run(12 * DAY)
+        self.assertIsNone(v.post)                        # nobody has any reason to
+        letters.write(v, self.anybody(), "how")
+        seen = {}
+        for _ in range(60):
+            v.run(DAY)
+            first = [l for l in letters.pile(v)["letters"] if l["replies"] and not l["read"]]
+            self.assertLessEqual(len(first), 1)
+            for l in first:
+                self.assertEqual(len(l["replies"]), 3)
+                self.assertEqual(l["mine"], "")
+                with self.assertRaises(ValueError):
+                    letters.reply(v, l["id"], "poem")
+                self.assertFalse(l["replies"][0]["key"] == "sorry" and l["replies"][-1]["key"] == "better")
+                key = l["replies"][len(seen) % 3]["key"]
+                letters.reply(v, l["id"], key)
+                seen[l["id"]] = key
+                with self.assertRaises(ValueError):
+                    letters.reply(v, l["id"], key)
+        self.assertGreater(len(seen), 5)
+        v = Village.from_dict(json.loads(v.dumps()))
+        v.run(3 * DAY)
+        for l in letters.pile(v)["letters"]:
+            self.assertNotRegex(" ".join(filter(None, [l["asked"], l["mine"], *l["answer"]["lines"]])), r"[{}]|None|  |\bI me\b")
+        with self.assertRaises(ValueError):
+            letters.reply(v, 9999, "joke")
+        self.assertEqual(sum(l["topic"] == "reply" and bool(l["answer"]) for l in v.post["letters"]), len(seen))
+
+    def test_only_one_of_them_while_you_are_away(self):
+        letters.write(self.v, self.anybody(), "how")
+        self.v.run(50 * DAY)
+        self.assertEqual(sum(l["topic"] == "first" for l in self.v.post["letters"]), 1)
+
+    def test_how_it_goes_down(self):
+        v = self.v
+        me = resident.move_in(v, MovingIn.FORM) or resident.you(v)
+        for traits, key, better in ((["proud"], "joke", False), (["chatty"], "joke", True), (["grumpy"], "pleased", True), (["shy"], "advise", False)):
+            p = next(p for p in v.living() if v.is_adult(p) and not (p.you or p.guest) and p.id != resident.you(v).id)
+            p.traits, before = traits, p.relations.get(resident.you(v).id, 0)
+            letters._answer(v, dict(id=1, to=p.id, topic="reply", about=key))
+            self.assertEqual(p.relations[resident.you(v).id] > before, better, key)
+        self.assertEqual(set(penfriends.MINE), set(words.POST_TOPICS))
+        for key, one in penfriends.REPLIES.items():
+            self.assertTrue(penfriends.BACK[key][True])
+            self.assertEqual(bool(penfriends.BACK[key][False]), one["likes"] is not None)
+            self.assertLessEqual(one["likes"] or set(), set(words.TRAITS))
 
     def test_no_post_on_sundays_or_at_christmas(self):
         for day in range(300):

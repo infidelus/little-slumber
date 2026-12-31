@@ -881,6 +881,9 @@ POST_TOPICS = {
     "neighbour": dict(label="Ask what they think of somebody", wrote="You asked about {name}."),
     "admire":    dict(label="Admire their hobby", wrote="You said something nice about their hobby."),
     "advice":    dict(label="Ask for advice", wrote="You asked for some advice."),
+    "yesterday": dict(label="Ask what they did yesterday", wrote="You asked what they did yesterday."),
+    "young":     dict(label="Ask what they were like when they were young", wrote="You asked what they were like when they were young."),
+    "gossip":    dict(label="Ask if there’s any gossip", wrote="You asked if there was any gossip."),
     "complain":  dict(label="Complain about the ducks", wrote="You complained about the ducks."),
 }
 LETTER_DEAR = {
@@ -967,6 +970,9 @@ LETTER_CHILD = {
     "neighbour": ["That is all I know."],
     "admire": ["Thank you. I am very good at it. I am better than the grown ups.", "Thank you for my letter. It is my first one so I ate the stamp."],
     "advice": ["If you are sad you should have a biscuit. If you are not sad you should have a biscuit.", "You should ask a grown up. Not my ones."],
+    "yesterday": ["I did lots of things.", "I will tell you but it is long."],
+    "young": ["I am still young. Ask me again when I am a hundred.", "When I was little I was smaller."],
+    "gossip": ["I am not allowed to say. I will say it small.", "Grown ups stop talking when I come in so I have to hide."],
     "complain": ["The ducks are my friends. I told them what you said. They know where you live.", "You are wrong about the ducks."],
 }
 LETTER_CLOSE = {

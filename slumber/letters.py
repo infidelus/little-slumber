@@ -8,11 +8,13 @@ worked out when the answer is written, so a good deal can change overnight.
 
 The words are chosen with dice of their own, so that a village nobody writes to
 goes on exactly as it always would have.
+
+Now and then somebody writes to you first. All of that is in penfriends.py.
 """
 import random
 import re
 
-from . import words
+from . import penfriends, words
 
 DAY = 1440
 ROUND = 8 * 60 + 30            # when the post comes
@@ -77,10 +79,14 @@ def write(village, person, topic, about=None):
                   due=next_post(village), answer=None, came=0, read=False)
     box["next"] += 1
     box["letters"].append(letter)
-    # Old ones go in the drawer, and then the drawer is cleared out.
+    _tidy(box)
+    return letter
+
+
+def _tidy(box):
+    """Old ones go in the drawer, and then the drawer is cleared out."""
     while len(box["letters"]) > KEPT and box["letters"][0]["answer"]:
         box["letters"].pop(0)
-    return letter
 
 
 def watch(village):
@@ -88,6 +94,44 @@ def watch(village):
     for letter in waiting(village):
         if village.minute >= letter["due"]:
             _answer(village, letter)
+    if village.minute % DAY == ROUND and next_post_day(village) and penfriends.knows_you(village):
+        _from_somebody(village)
+
+
+def next_post_day(village):
+    """Whether there's any post today."""
+    date = village.today()
+    return date.weekday() != 6 and (date.month, date.day) != (12, 25)
+
+
+def _from_somebody(village):
+    """Somebody may have written to you, without being asked."""
+    box = current(village)
+    found = penfriends.watch(village, box)
+    if not found:
+        return
+    person, kind, sort, lines, dice = found
+    before = box["written"].get(person.id, 0)
+    letter = dict(id=box["next"], to=person.id, topic="first", about=sort, kind=kind, sent=village.minute, due=village.minute, came=village.minute, read=False, replied="")
+    letter["answer"] = _sheet(village, person, before, lines, dice)
+    box["next"] += 1
+    box["written"][person.id] = before + 1
+    box["letters"].append(letter)
+    _tidy(box)
+
+
+def reply(village, number, what):
+    """Send something back to somebody who wrote to you first. It doesn't need one of your stamps: they put one in."""
+    letter = _find(village, number)
+    if not letter or letter["topic"] != "first":
+        raise ValueError("there is no such letter")
+    if letter["replied"]:
+        raise ValueError("you have already answered that one")
+    if what not in penfriends.replies(letter["about"]):
+        raise ValueError("that is not something one can put in a letter")
+    box, letter["replied"], letter["read"] = current(village), what, True
+    box["letters"].append(dict(id=box["next"], to=letter["to"], topic="reply", about=what, sent=village.minute, due=next_post(village), answer=None, came=0, read=False))
+    box["next"] += 1
 
 
 def _answer(village, letter):
@@ -100,6 +144,12 @@ def _answer(village, letter):
     before = box["written"].get(person.id, 0)
     letter["answer"] = _compose(village, letter, person, before)
     box["written"][person.id] = before + 1
+    if letter["topic"] == "reply":
+        well, me = penfriends.goes_down_well(person, letter["about"]), village.people[village.you["id"]] if village.you else None
+        person.mood += 5 if well else -4
+        if me and me.alive:
+            village.adjust(person, me, 8 if well else -5)
+        return
     person.mood += {"admire": 6, "how": 3, "complain": -4}.get(letter["topic"], 1)
     if not before:
         village.tell(f"{person.name} has had a letter, and has read out {'the best of it' if letter['topic'] != 'complain' else 'all of it, twice,'} to anybody who would stand still.", "post", 2, [person])
@@ -142,11 +192,13 @@ def _mood(person):
 
 def _compose(village, letter, person, before):
     dice = random.Random(f"letter {village.seed} {letter['id']} {person.id}")
-    today, you = village.today(), village.people[village.you["id"]] if village.you else None
-    small = person.age(today) < 11
-    dear = f"Dear {you.first}" if you and you.alive else dice.choice(words.LETTER_DEAR["again" if before else "first"])
-    lines, topic = [], letter["topic"]
-    if small:
+    small = person.age(village.today()) < 11
+    lines = []
+    if letter["topic"] == "reply":
+        lines.append(penfriends.answer_to(village, letter, person, dice))
+        if not small and dice.random() < .5:
+            lines += [news for news in [_news(village, person, dice)] if news]
+    elif small:
         lines += _from_a_child(village, letter, person, dice)
     elif person.guest and not person.visiting:
         lines.append(dice.choice(words.LETTER_STRANGER))
@@ -155,6 +207,13 @@ def _compose(village, letter, person, before):
         news = _news(village, person, dice, skip=letter["about"])
         if news:
             lines.append(news)
+    return _sheet(village, person, before, lines, dice)
+
+
+def _sheet(village, person, before, lines, dice):
+    """What they've got to say, with everything that goes round it."""
+    you, small = village.people[village.you["id"]] if village.you else None, person.age(village.today()) < 11
+    dear = f"Dear {you.first}" if you and you.alive else dice.choice(words.LETTER_DEAR["again" if before else "first"])
     hand = "child" if small else dice.choice(person.traits) if person.traits else "kind"
     close = words.LETTER_CLOSE["child"] if small else words.LETTER_CLOSE["warm" if before > 1 else "known" if before else "new"]
     # A postscript is a matter of character.
@@ -167,6 +226,8 @@ def _on_the_subject(village, letter, person, dice):
     topic = letter["topic"]
     if topic == "neighbour":
         return _on_a_neighbour(village, person, village.people[letter["about"]], dice)
+    if topic in penfriends.HERE:
+        return penfriends.on(village, topic, person, dice)
     if topic == "how":
         mood = _mood(person)
         said = dice.choice(words.LETTER_HOW[mood])
@@ -223,6 +284,8 @@ def _from_a_child(village, letter, person, dice):
         other = village.people[letter["about"]]
         lines = [f"{other.first} is {'nice' if person.relations.get(other.id, 0) >= 0 else 'not nice'}. "
                  + dice.choice(["I drew them but it went wrong.", f"{other.first} has a good hat.", "That is all I know."])]
+    if letter["topic"] in penfriends.HERE:
+        lines += [said for said in [penfriends.on(village, letter["topic"], person, dice)] if said]
     lines.append(dice.choice([f"I am {person.age(village.today())}.", "I can nearly do joined up.", "This is a duck."]))
     return lines
 
@@ -235,16 +298,25 @@ def pile(village):
     letters = []
     for l in reversed(current(village)["letters"]):
         to = village.people[l["to"]]
-        letters.append(dict(id=l["id"], to=dict(id=to.id, name=to.name), asked=words.POST_TOPICS[l["topic"]]["wrote"].format(name=village.people[l["about"]].first if l["about"] else ""),
+        letters.append(dict(id=l["id"], to=dict(id=to.id, name=to.name), asked=_asked(village, l), mine=penfriends.what_you_put(village, l), hand=to.traits[0] if to.traits else "kind",
+                            replies=[dict(key=k, label=penfriends.REPLIES[k]["label"], wrote=penfriends.REPLIES[k]["wrote"]) for k in penfriends.replies(l["about"])] if l["topic"] == "first" and not l["replied"] else [],
                             sent=_when(village, l["sent"]), came=_when(village, l["came"]) if l["answer"] else "", answer=l["answer"], read=l["read"],
                             duck=bool(l["answer"]) and "This is a duck." in l["answer"]["lines"],
                             paws=bool(l["answer"]) and any("has walked on this page" in line for line in l["answer"]["lines"])))
     due = village.date_of(next_post(village))
     postie = next((p for p in village.living() if p.job == "postie"), None)
     people = sorted((p for p in village.living() if not p.you and p.age(village.today()) >= 5), key=lambda p: (p.last, p.first))
-    return dict(letters=letters, topics=[dict(key=k, label=t["label"]) for k, t in words.POST_TOPICS.items()], next=f"{due:%A}", stamps=STAMPS - len(waiting(village)),
+    return dict(letters=letters, you=village.people[village.you["id"]].first if village.you else "", topics=[dict(key=k, label=t["label"], text=penfriends.MINE[k]) for k, t in words.POST_TOPICS.items()], next=f"{due:%A}", stamps=STAMPS - len(waiting(village)),
                 postie=dict(id=postie.id, name=postie.name) if postie else None,
-                people=[dict(id=p.id, name=p.name, no=why_not(village, p)) for p in people], everybody=[dict(id=p.id, name=p.name) for p in people])
+                people=[dict(id=p.id, name=p.name, first=p.first, hobby=p.hobby, no=why_not(village, p)) for p in people], everybody=[dict(id=p.id, name=p.name) for p in people])
+
+
+def _asked(village, letter):
+    if letter["topic"] == "first":
+        return f"You {penfriends.REPLIES[letter['replied']]['past']}." if letter["replied"] else "You haven’t answered this one."
+    if letter["topic"] == "reply":
+        return f"You {penfriends.REPLIES[letter['about']]['past']}."
+    return words.POST_TOPICS[letter["topic"]]["wrote"].format(name=village.people[letter["about"]].first if letter["about"] else "")
 
 
 def _when(village, minute):

@@ -12,7 +12,7 @@ const NOTICES = [
     ["company", "Somebody to tea", "They won’t say what they want. Watch the eyes.", () => drawCompany()],
     ["training", "Teach a dog", "It learns from biscuits. Mind what you give them for.", () => drawTraining()],
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
-    ["letters", "The post", "People here will write to you, and they like an answer.", () => drawLetters()],
+    ["letters", "The post", "Write to people, and they’ll write back. Some of them will write to you first.", () => drawLetters()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
     ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
   ]],

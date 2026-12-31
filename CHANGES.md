@@ -6,6 +6,14 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.21 (31 December 2026)
+
+- **People write to you now, without being asked.** If something’s happened to them, one of them might send you a letter about it. You can say how pleased
+  you are, or make a joke of it, or tell them what they should have done, and not everybody likes a joke.
+- There are three more things to ask people about in a letter: what they did yesterday, what they were like when they were young, and whether
+  there’s any gossip. If they tell you a story with somebody else in it, try asking the other one.
+- You can see your own letter before you post it, everybody has their own paper and handwriting, and you can look at just the letters from one person.
+
 ## 2.20 (31 December 2026)
 
 - **The quiz is a proper quiz night now.** There are three other tables in the pub, with three villagers at each, and you can watch them getting things
