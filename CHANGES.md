@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.37 (31 December 2026)
+
+- **A parcel for next door.** They’re out, so you’ve taken it in. You can’t open it, but you could give it a little shake. You’ve got time for three things before they come round for it, and then you can tell them what it is.
+
 ## 2.36 (31 December 2026)
 
 - **The marsh** looks like a marsh. There’s mist, which lifts as you get near, and pools, and bulrushes, and the way that you’ve come turns into a path.

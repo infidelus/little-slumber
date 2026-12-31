@@ -10,6 +10,7 @@ const NOTICES = [
     ["napkins", "The napkins", "There are twenty-four ways to fold one, and somebody won’t tell you any of them.", () => drawNapkins()],
     ["cottage", "Your cottage", "Wallpaper, curtains, and something for that corner.", () => drawCottage()],
     ["garden", "Your front garden", "Six spaces, and twelve months to fill. It comes up by itself.", () => drawGarden()],
+    ["nextdoor", "A parcel for next door", "They’re out, so you’ve taken it in. You can’t open it. You could give it a little shake.", () => drawNextdoor()],
     ["bedtime", "A bedtime story", "Somebody small won’t go to sleep. Make up a story as you go along, about somebody that they really know.", () => drawBedtime()],
     ["company", "Somebody to tea", "They won’t say what they want. Watch the eyes.", () => drawCompany()],
     ["training", "Teach a dog", "It learns from biscuits. Mind what you give them for.", () => drawTraining()],
@@ -211,7 +212,7 @@ const ANNUALS = [
   ["bakeoff", "The bake-off", "Four practice cakes, and a recipe that somebody has spilt something on.", () => drawBakeoff()],
 ];
 /* What has gone up most recently, with the newest first. Put anything new at the front. */
-const NEWEST = ["bedtime", "stroll", "crossed", "shoes", "napkins", "pinball", "birthdays", "teamsheet", "above", "comic", "snakes", "introduce", "alike", "beetle", "neighbour", "lives", "thoughts", "topiary", "blanket", "limericks", "draughts", "surprise", "snowglobe", "gobetween", "lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
+const NEWEST = ["nextdoor", "bedtime", "stroll", "crossed", "shoes", "napkins", "pinball", "birthdays", "teamsheet", "above", "comic", "snakes", "introduce", "alike", "beetle", "neighbour", "lives", "thoughts", "topiary", "blanket", "limericks", "draughts", "surprise", "snowglobe", "gobetween", "lostproperty", "lardycake", "nicknames", "ferry", "tangram", "auction", "kaleidoscope", "ghostwalk", "bingo", "aeroplane", "foldedpaper", "wordsearch", "flickbook", "modelvillage", "clocks", "hideseek", "schoolphoto", "owls", "birdtable", "benches", "marbles", "library", "ancestors", "roast", "poster", "barndance", "locks", "sampler", "problems", "handbells", "quilt", "balloon", "bowls", "carpark", "detector", "snowballs", "fences", "bicycle", "camera", "onfoot", "papercraft", "basic", "adventure", "foxgeese", "conjuror", "paperround", "robot", "maze", "swaps", "pottery", "golf", "villagesign", "training", "patience", "dresser", "pulpit", "batting", "passage", "skittles", "flags", "window", "morris", "milk", "conkers", "garden", "guessing", "spy", "snails", "forecast", "bees"];
 const newThings = () => NEWEST.filter(key => !noticed.tried.has(key)).map(anyNotice);
 /* What you might be in the mood for. Everything is under one of these at least, and some things are under two. */
 const MOODS = [
@@ -221,12 +222,13 @@ const MOODS = [
   ["Making something", "It stays made.", ["bedtime", "birthdays", "topiary", "snowglobe", "kaleidoscope", "flickbook", "benches", "poster", "sampler", "quilt", "camera", "papercraft", "robot", "pottery", "villagesign", "window", "milk", "cottage", "garden", "band", "drawing", "breakfast", "allotments", "desk", "tin", "knitting", "stars"]],
   ["Other people’s business", "It is only taking an interest.", ["stroll", "crossed", "shoes", "above", "comic", "introduce", "lives", "thoughts", "limericks", "nicknames", "problems", "dresser", "flags", "diaries", "listening", "company", "neighbour", "you", "favours", "letters", "hopes", "council", "marking", "exchange", "register", "pig", "visits", "cats"]],
   ["Something to listen to", "You will want the sound on.", ["barndance", "handbells", "wireless", "chorus", "bells", "band", "fog", "leaks", "listening"]],
-  ["Hardly anything at all", "Sit down. It will all go on without you.", ["bedtime", "stroll", "blanket", "snowglobe", "kaleidoscope", "birdtable", "library", "detector", "onfoot", "pottery", "training", "patience", "spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
+  ["Hardly anything at all", "Sit down. It will all go on without you.", ["nextdoor", "bedtime", "stroll", "blanket", "snowglobe", "kaleidoscope", "birdtable", "library", "detector", "onfoot", "pottery", "training", "patience", "spy", "nap", "dreams", "museum", "churchyard", "album", "annual", "notebook", "traffic", "scrapbook", "stars", "map", "kite", "fishing", "league", "horoscope"]],
 ];
 /* And one more, which is only for whatever there is still a star for. */
 const FOR_A_STAR = "A gold star";
 /* Other words that somebody might look for, when the card doesn't use them. */
 const ALSO_KNOWN_AS = {
+  nextdoor: "parcel post package delivery van neighbour shake guess present box wrapped mystery",
   bedtime: "story book read child children sleep night fairy tale once upon a time dragon write make",
   stroll: "walk walking wander talk chat favourite place secret friend quiet gentle restful relax hints",
   crossed: "telephone phone call eavesdrop overhear listen secret guess who deduce logic detective party line",
