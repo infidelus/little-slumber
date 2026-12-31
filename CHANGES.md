@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.27 (31 December 2026)
+
+- **The napkins.** Somebody folds the napkins for every supper in the hall, and won’t say how it’s done. There are twenty-four of them, from the corner
+  turned down to the hot cross bun, and all you get is what it looks like when it’s finished. They’re red on one side and cream on the other.
+- You can use a mouse, a finger or the keyboard. You see each fold before you make it, you can undo as much as you like, and you can ask to be shown.
+- You can also fold one of your own, and ask somebody what it looks like. What they see depends on what they’re always thinking about.
+
 ## 2.26 (31 December 2026)
 
 - **The churchyard remembers people.** When somebody dies, they’re given a page of their own, with a picture of them and what people say. Whoever

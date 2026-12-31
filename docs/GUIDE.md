@@ -230,6 +230,7 @@ There are [pictures](PICTURES.md) as well.
 - **Make a patchwork quilt.** It’s sudoku, with nine sorts of cloth in place of the numbers. There are four sizes and sorts, from a
   cushion to a quilt for somebody fussy. You never have to guess, and if you’re stuck, somebody will show you the next patch that
   can be worked out and tell you how they know. When it’s finished, give it to somebody, and look in at their window.
+- **Fold the napkins.** Somebody does them for every supper in the hall, and won’t say how. Look at a finished one and work out the folds. Drag a corner to where you’d like it, or use the arrow keys and Space. There are twenty-four, from one fold to four, and you can fold one of your own and ask somebody what it looks like.
 - **Play pinball.** It’s in the hall, and it’s called Quiet Please. Five people from the village are asleep on it, and you’ve got a ball bearing. Hold the down arrow and let go to start, and use the left and right arrows for the bats, or do it all with a mouse or a finger. If it’s too quick for you, there’s a way to slow it down.
 - **Play bowls.** Three woods each, and whoever’s nearest the small white ball gets the points. None of them will go in a
   straight line, so you have to aim to one side. In the winter it’s on a long carpet in the hall.
