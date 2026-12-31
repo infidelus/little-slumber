@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.35 (31 December 2026)
+
+- **A bedtime story.** Somebody small won’t go to sleep, and it’s your turn to go up. You make up a story, a page at a time, about somebody in the village
+  that they really know, and it’s drawn as you tell it. If it’s too quiet then they get bored, and if it’s too exciting they’ll be up all night.
+- The stories that you’ve told are kept, so that you can read them again.
+
 ## 2.34 (31 December 2026)
 
 - **The cats** used to sit on five mats, all looking the same way. Now they’re doing things: asleep in the good chair, in a box that’s too small, up a tree,
