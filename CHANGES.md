@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.45 (31 December 2026)
+
+- **The tug of war.** It’s the pub against the church, on the green, with a puddle in the middle. Choose five people, and leave out anybody who isn’t speaking to somebody else. Then watch the other captain’s face, and shout: heave, dig in, or breathe.
+
 ## 2.44 (31 December 2026)
 
 - **Start a nickname yourself.** Somebody’s done something daft, but only the once. Tell three people what they ought to be called, and if two of them pass it on, it’ll stick. Choose carefully, because nobody will do it to a friend.

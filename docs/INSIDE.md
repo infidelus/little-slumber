@@ -68,6 +68,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/tugofwar.py` | The tug of war: who pulls how hard, what the other captain’s about to do, and what it looks like |
 | `slumber/babysitting.py` | Minding the baby: what each noise means, to whom, and what there is to look at while it’s quiet |
 | `slumber/waitingroom.py` | The doctor’s waiting room: who came in when, what they say about it, and making sure that there’s only one answer |
 | `slumber/haircut.py` | Haircuts: what everybody asks for, and what they think of it when the towel comes off |

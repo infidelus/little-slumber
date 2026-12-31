@@ -106,7 +106,7 @@
 | ![Telling somebody a bedtime story](bedtime.jpg) | ![A parcel for next door, on the hall table](nextdoor.jpg) |
 | ![A haircut, in your kitchen](haircut.jpg) | ![The league, and the highlights](league.jpg) |
 | ![The doctor’s waiting room](waitingroom.jpg) | ![The parish council, and what it’s arguing about](councilhall.jpg) |
-| ![Minding the baby](babysitting.jpg) | |
+| ![Minding the baby](babysitting.jpg) | ![The tug of war, with the pub at one end](tug.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |
