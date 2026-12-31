@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.33 (31 December 2026)
+
+- **A walk with somebody.** Everybody in the village has somewhere that they’d rather be. They won’t say where, but they’ll come for a walk. You choose the
+  way, and they let something slip whenever you stop. If you end up in the right place, they’ll tell you why it’s theirs.
+- On the way they’ll tell you what they think of whoever works there, and it’s what they really think.
+
 ## 2.32 (31 December 2026)
 
 - **The potter’s wheel** has customers. Every few days somebody would like a particular sort of pot, in a particular colour, for a particular reason. If

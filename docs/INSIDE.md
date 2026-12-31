@@ -68,6 +68,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/strolling.py` | A walk with somebody: which place is theirs, what they let slip about it, and what they say on the way |
 | `slumber/crossed.py` | A crossed line: who rings whom, the true things that get said, and how they narrow six people down to one |
 | `slumber/shoes.py` | In their shoes: a day as somebody else, what each sort of person would do, who notices, and the kind things that really happen |
 | `slumber/napkins.py` | The napkins: what happens to the cloth when it’s folded, and the twenty-four that somebody knows (`web/napkins.js` does the same sums) |

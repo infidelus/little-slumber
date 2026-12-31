@@ -105,9 +105,9 @@ function sceneFor(page) {
 }
 
 /* Whoever would like a game, with their faces. What to say about them comes from the game that's asking. */
-function rivals(people, about, play, name = (p) => p.first || p.name.split(" ")[0]) {
+function rivals(people, about, play, name = (p) => p.first || p.name.split(" ")[0], verb = "Play") {
   return el("div", { className: "conkers" }, people.map(p => {
     const pic = el("canvas", { width: 100, height: 120, "aria-hidden": "true" }), c = pic.getContext("2d"), looks = figures.get(p.id); c.scale(2, 2); if (looks) bustOf(c, { ...looks, id: p.id }, 25, 47, 5.6);
-    return el("div", { className: "found" }, pic, el("p", {}, el("b", {}, link(p)), ...[about(p)].flat()), el("div", { className: "row" }, el("button", { className: "action small", onclick: () => play(p) }, `Play ${name(p)}`)));
+    return el("div", { className: "found" }, pic, el("p", {}, el("b", {}, link(p)), ...[about(p)].flat()), el("div", { className: "row" }, el("button", { className: "action small", onclick: () => play(p) }, `${verb} ${name(p)}`)));
   }));
 }
