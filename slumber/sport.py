@@ -5,7 +5,7 @@ Every ordinary Saturday the village plays one of its five neighbours. The side
 is picked from whoever has actually turned up on the green, so a wet week or a
 bout of feuding really can cost you the match.
 """
-from . import words
+from . import teamsheet, words
 
 SIDE = 11
 STAND_INS = ["A. Labrador", "the scarecrow", "a passing cyclist", "somebody's uncle", "the roller", "a tall child",
@@ -103,6 +103,9 @@ def play(village, event, there):
     rng.shuffle(spare)
     # Each player is (person or None, name, skill).
     team = [(p, p.name, skill(p, today)) for p in side] + [(None, n, 0.2) for n in spare[:SIDE - len(side)]]
+    picked, before = bool(teamsheet.will_come(village)), dict(league["teams"][home])
+    if picked:
+        team = teamsheet.field(village, there, spare)
 
     match = dict(sport=league["sport"], opponent=opponent, date=f"{today:%A} {today.day} {today:%B}", card=[], notes="")
     if village.sky() == "storm":
@@ -113,7 +116,7 @@ def play(village, event, there):
     elif league["sport"] == "cricket":
         _cricket(village, league, match, team, home, opponent)
     else:
-        _football(village, league, match, team, home, opponent)
+        _football(village, league, match, team, home, opponent, teamsheet.eager(team) if picked else None)
 
     # The other four villages play each other on their own greens.
     others = [r for r in league["rivals"] if r != opponent]
@@ -129,6 +132,8 @@ def play(village, event, there):
     league["round"] += 1
     league["last"] = match
     village.tell(match["result"], "sport", 5, [match_star] if (match_star := village.people.get(match.get("star"))) else [])
+    if picked:
+        teamsheet.write_up(village, league, match, team, opponent, before)
 
 
 def _goals(rng, expected):
@@ -156,13 +161,13 @@ def _aftermath(village, team, star, culprit, won, opponent, blame):
                 village.recall(p, culprit, -9, f"{culprit.first} {blame} against {opponent}")
 
 
-def _football(village, league, match, team, home, opponent):
+def _football(village, league, match, team, home, opponent, eager=None):
     rng = village.rng
     strength = sum(s for _, _, s in team) / SIDE
     lean = strength - league["strength"][opponent] - 0.13
     ours, theirs = _goals(rng, 1.7 + lean * 3.5), _goals(rng, 1.4 - lean * 3.5)
     minutes = sorted(rng.sample(range(2, 91), ours))
-    scorers = rng.choices(team[:10], [0.2 + s * s for _, _, s in team[:10]], k=ours)
+    scorers = rng.choices(team[:10], eager or [0.2 + s * s for _, _, s in team[:10]], k=ours)
     ways = ["a header, possibly intentional", "from two yards", "from the halfway line, meaning to pass", "in off a duck",
             "a penalty", "while the goalkeeper was waving to his mother", "off the shin", "a rather good one, actually",
             "after everybody had stopped for a cat", "through a gap where the hedge used to be"]

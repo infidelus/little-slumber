@@ -241,6 +241,7 @@ There are [pictures](PICTURES.md) as well.
   round, swapped, or gone altogether. You can be wrong three times, and after that they are put away.
 - **Find the vicar’s missing word.** There is a new notice outside the church every morning, with a five-letter word
   left out. You have six goes, and are told which letters are right. After three, you can see the rest of the notice.
+- **The team sheet**: pick the side for Saturday, football or cricket, and say where everybody plays. It depends on what they’re like, so look at the marks afterwards, and do better next week. Try not to pick two people who aren’t speaking.
 - **Play cricket,** on the green from May to September, and in the hall with a bucket the rest of the year. You bat for three overs. Watch where the ball bounces, choose a
   stroke, and hit it where nobody is standing. There’s a ring that shows you when, if you want one.
 - **Go behind the barrels.** There is a draught in the pub cellar. Follow it, pick things up, and use them on other things, until you get to the end. It’s different in every

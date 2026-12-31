@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.23 (31 December 2026)
+
+- **The team sheet.** You can pick the side for Saturday’s football or cricket. Everybody will tell you that they can play anywhere, but it depends on
+  what they’re like: somebody daring won’t stay at the back, and somebody dreamy shouldn’t be in goal. Everybody gets a mark out of ten afterwards,
+  so you’ll do better the week after. If you don’t pick anybody, it’s whoever turns up, the same as it’s always been.
+- It’s a real match in the league, so your side can win it. There’s a gold star for five wins, and the top scorers have got faces now.
+
 ## 2.22 (31 December 2026)
 
 - **Yesterday, from above.** Watch the whole village go about its day on a map, with a dot for everybody in the colour of their coat. You can slide the time
