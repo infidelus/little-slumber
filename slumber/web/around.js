@@ -10,7 +10,7 @@ const AROUND = {
   shop: ["lostproperty", "counter", "exchange", "paperround", "letters", "swaps", "forecast", "crossword", "poster"],
   school: ["marking", "schoolphoto", "adventure", "basic", "robot", "flickbook", "foldedpaper", "fences", "conkers", "kaleidoscope"],
   bakery: ["lardycake", "breakfast", "milk", "nicknames", "gobetween"],
-  surgery: ["problems", "clocks", "horoscope", "forecast", "dreams"],
+  surgery: ["waitingroom", "problems", "clocks", "horoscope", "forecast", "dreams"],
   farm: ["sheep", "pig", "walling", "carpark", "snails", "mole"],
   home: ["haircut", "nextdoor", "bedtime", "crossed", "shoes", "birthdays", "snakes", "neighbour", "roast", "surprise", "snowglobe", "washing", "gobetween", "dresser", "diaries", "cats", "knitting", "sampler", "ancestors", "wireless"],
   mine: ["cottage", "snowglobe", "garden", "company", "favours", "letters", "training", "roast", "wireless", "dreams", "nap"],

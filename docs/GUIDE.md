@@ -232,6 +232,7 @@ There are [pictures](PICTURES.md) as well.
   cushion to a quilt for somebody fussy. You never have to guess, and if you’re stuck, somebody will show you the next patch that
   can be worked out and tell you how they know. When it’s finished, give it to somebody, and look in at their window.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
+- **Sort out the doctor’s waiting room.** Everybody says something about when they came in, and one of them is pushing in. Work out whose turn it is.
 - **Cut somebody’s hair.** They’ve brought a picture out of a magazine. Draw the scissors through the hair until it looks like the picture. You can always take a bit more off, but you can’t put any back.
 - **Take in a parcel for next door.** It isn’t yours, so you can’t open it. You’ve got time to lift it, shake it, squeeze it, sniff it or listen to it before they come round, but only three of those. There’s always a way to be sure what it is, if you pick the right three.
 - **Tell somebody a bedtime story.** You make it up as you go along, and it’s about somebody that they really know. Quiet bits make them sleepy, but too many are boring. Exciting bits keep them listening, and wake them up. Every story that you tell is kept, so that you can read it again.

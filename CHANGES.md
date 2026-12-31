@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.41 (31 December 2026)
+
+- **The doctor’s waiting room.** The list of who came in when has gone into the fish tank. Everybody will tell you something about it, and one of them is pushing in. Work out whose turn it is, and try not to be tutted at.
+
 ## 2.40 (31 December 2026)
 
 - **The league** has got the highlights. You can see how every goal went in, or how everybody was out, including the one that went in off a duck.
