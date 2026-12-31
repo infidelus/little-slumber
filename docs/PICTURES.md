@@ -102,7 +102,7 @@
 | ![Pinball, at three in the morning](pinball.jpg) | ![Somebody who’s remembered, and by whom](resting.jpg) |
 | ![A napkin, partly folded](napkins.jpg) | ![Being somebody else, and nearly getting away with it](shoes.jpg) |
 | ![Six people, and one of them’s on the telephone](crossed.jpg) | ![Fishing from the bridge, with somebody who knows about it](fishing.jpg) |
-| ![Out for a walk with somebody](stroll.jpg) | |
+| ![Out for a walk with somebody](stroll.jpg) | ![Nine of the things that a cat does](catwatch.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

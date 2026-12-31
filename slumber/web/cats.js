@@ -69,14 +69,15 @@ function catLabel(cat, changed) {
 }
 
 async function drawCats(number) {
-  const cats = await get("cats"), cat = cats[number], cap = (t) => t[0].toUpperCase() + t.slice(1); tab = "cats"; chosen = null; content.scrollTop = 0;
+  if (number !== undefined) await post("cats", { do: "look", cat: number }).catch(() => {});
+  const cats = await get("cats"), all = await get("catwatch"), cat = cats[number], cap = (t) => t[0].toUpperCase() + t.slice(1); tab = "cats"; chosen = null; content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const choose = cats.map((c, i) => i === number ? null : el("button", { className: "link", onclick: () => drawCats(i).catch(() => {}) }, c.name));
   if (!cat) return fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The cats"),
-    el("p", {}, "There are five cats in the village. If you add up everybody who owns one, there are rather more. ", el("span", { className: "quiet" }, "Press one, to stroke it, or to tie a label to it.")),
-    el("div", { className: "catshow" }, cats.map((c, i) => el("button", { onclick: () => drawCats(i).catch(() => {}) }, catPortrait(c), el("b", {}, c.name), c.label && c.label.new ? el("small", { className: "written" }, "Somebody has written on its label") : null, el("small", {}, `${c.dinners || "no"} dinner${c.dinners === 1 ? "" : "s"} since yesterday`)))));
-  const others = cat.homes.slice(1), me = strokeable(cat);
-  fill(el("button", { className: "link", onclick: () => drawCats().catch(() => {}) }, "All the cats"), el("h2", { className: "gap" }, cat.name), me.parts,
+    el("p", {}, "There are five cats in the village. If you add up everybody who owns one, there are rather more. ", el("span", { className: "quiet" }, "Press one, to go over to it.")),
+    el("div", { className: "catshow" }, cats.map((c, i) => el("button", { onclick: () => drawCats(i).catch(() => {}) }, catBusy(c), el("b", {}, c.name), el("small", {}, c.doing.name), c.label && c.label.new ? el("small", { className: "written" }, "Somebody has written on its label") : null, el("small", {}, `${c.dinners || "no"} dinner${c.dinners === 1 ? "" : "s"} since yesterday`)))), catAlbum(cats, all));
+  const others = cat.homes.slice(1), me = strokeable(cat), going = el("div", {}, catBusy(cat), el("p", { className: "catsays" }, cat.doing.text), el("button", { className: "action", onclick: () => { going.replaceChildren(...me.parts); going.querySelector("button").focus({ preventScroll: true }); } }, `Stroke ${cat.name}`));
+  fill(el("button", { className: "link", onclick: () => drawCats().catch(() => {}) }, "All the cats"), el("h2", { className: "gap" }, cat.name), going,
     el("p", {}, `Officially of ${cat.homes[0].place}. ${cat.build} ${cat.text}`),
     others.length ? [el("h3", {}, "Also answers to"), others.map(o => el("div", { className: "weighin" }, el("span", {}, `\u201c${o.name}\u201d`, el("i", {}, `at ${o.place}`)), el("b", {}, `${o.meals} dinners`))),
       el("p", { className: "quiet gap" }, cat.known ? "This has all come out. It has made no difference." : others.length === 1 ? "Neither household knows about the other. Nobody has asked the cat." : "None of them know about the rest. Nobody has asked the cat.")]

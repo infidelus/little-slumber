@@ -6,7 +6,7 @@ somebody is in, it may be fed, and a household that has fed a cat often enough
 gives it a name and starts to think of it as theirs. Sooner or later two of the
 households compare notes.
 """
-from . import beast, labels, words
+from . import beast, catwatch, labels, words
 
 DAY = 1440
 OURS_NOW = 6                   # this many meals, and they have given it a name
@@ -118,7 +118,7 @@ def board(village):
                  for place, name in [(cat["home"], cat["name"]), *sorted(cat["aliases"].items(), key=lambda a: -cat["meals"].get(a[0], 0))]]
         recent = [r for r in cat["round"] if village.minute - r[0] < DAY]
         lately = [r for r in cat["round"] if village.minute - r[0] < LATELY]
-        found.append(dict(at=[cat["x"], cat["y"]], start=village.map.places[cat["home"]]["door"], label=labels.page(village, cat), number=number, name=cat["name"], colour=cat["colour"], marks=marks[number], text=beast.describe(marks[number]), homes=homes, known=cat["known"], dinners=len(recent),
+        found.append(dict(doing=catwatch.doing(village, number), at=[cat["x"], cat["y"]], start=village.map.places[cat["home"]]["door"], label=labels.page(village, cat), number=number, name=cat["name"], colour=cat["colour"], marks=marks[number], text=beast.describe(marks[number]), homes=homes, known=cat["known"], dinners=len(recent),
                           build=words.CAT_BUILDS[min(len(recent), len(words.CAT_BUILDS) - 1)],
                           round=[dict(at=village.clock(t), day=_day(village, t), dish=dish, place=village.place_name(place), door=village.map.places[place]["door"],
                                       by=dict(id=who, name=village.people[who].name)) for t, place, who, dish in lately[::-1]]))

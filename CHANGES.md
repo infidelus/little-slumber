@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.34 (31 December 2026)
+
+- **The cats** used to sit on five mats, all looking the same way. Now they’re doing things: asleep in the good chair, in a box that’s too small, up a tree,
+  or behind a curtain with their feet showing. It depends on the time, the weather, and who’s let them in.
+- There are fourteen things to see them do, and the ones that you’ve seen are kept.
+
 ## 2.33 (31 December 2026)
 
 - **A walk with somebody.** Everybody in the village has somewhere that they’d rather be. They won’t say where, but they’ll come for a walk. You choose the

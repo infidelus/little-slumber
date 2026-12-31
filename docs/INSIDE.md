@@ -214,6 +214,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/today.py` | What is worth doing just now |
 | `slumber/fishing.py` | Fishing: what is in the river, what it eats and who holds the record |
 | `slumber/labels.py` | The labels that you can tie to the cats, and what people write on them |
+| `slumber/catwatch.py` | What each of the cats is doing, and which things you’ve seen them do |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |
 | `slumber/annual.py` | The Review of the Year, and who wins what |
 | `slumber/chatter.py` | What people say to each other, when anybody is listening |

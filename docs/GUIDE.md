@@ -54,7 +54,7 @@ There are [pictures](PICTURES.md) as well.
 - **The story of their life**: what’s happened to everybody since they were born. Some of it happened to two people at once, and they don’t agree about it.
 - **The churchyard**: the old stones are there to be read. Anybody who dies while you’re here has a page of their own, with what people say about them. You can bring flowers, and decide what goes on the stone. Look out for somebody going up there on a Sunday afternoon.
 - **A penny for them**: six people are sitting on the churchyard wall, and here are six thoughts. Work out whose is whose.
-- **Tie a label to a cat**, with a question on it, and see who writes back. You can stroke the cats as well. Mind where.
+- **Tie a label to a cat**, with a question on it, and see who writes back. You can stroke the cats as well. Mind where. Each of them is always doing something, and it depends on the time and the weather. There are fourteen things to see.
 - **Cut the hedge** outside the village hall into the shape of something, and ask people what it is. It’ll be there on the map.
 - **Look at the weather blanket**, which has a row for every day of the year. You can print it, or knit a real one.
 - **Recite a limerick** in the pub, about somebody who’s there. The first line’s true, and you can write the last one yourself.
