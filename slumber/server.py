@@ -1641,7 +1641,8 @@ def league(keeper, query):
     v = keeper.village
     now = sport.current_league(v)
     top = sorted(now["tally"].items(), key=lambda t: -t[1])[:5]
-    return dict(sport=now["sport"], year=now["year"], home=v.names["village"], last=now["last"],
+    return dict(sport=now["sport"], year=now["year"], home=v.names["village"], log=now.get("log", [])[::-1],
+                last=dict(now["last"], score=sport.score(v.names["village"], now["last"]), highlights=sport.highlights(v, now["last"])) if now["last"] else None,
                 next=sport.next_opponent(v), top=[dict(id=i, name=v.people[i].name, score=n) for i, n in top],
                 about=[[name, sport.ABOUT[name]] for name in sorted(now["rivals"]) if name in sport.ABOUT],
                 table=[[name, r["played"], r["won"], r["drawn"], r["lost"], r["points"]] for name, r in sport.table(now)])

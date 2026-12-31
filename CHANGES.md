@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.40 (31 December 2026)
+
+- **The league** has got the highlights. You can see how every goal went in, or how everybody was out, including the one that went in off a duck.
+- Every village has a badge, and you can see how the season has gone so far.
+
 ## 2.39 (31 December 2026)
 
 - **Haircuts, in your kitchen.** Somebody’s brought a towel, and a picture out of a magazine, and you’ve got the scissors. You can always take a bit more off. You can’t put any back. Everybody that you’ve done goes up on the wall, whether they like it or not.

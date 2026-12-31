@@ -329,16 +329,6 @@ async function spotCreature(w) {
   note.onclick = () => { note.hidden = true; drawNotebook(found.kind); }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 6000);
 }
 
-async function drawLeague() {
-  const l = await get("league"); tab = "league"; content.scrollTop = 0;
-  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, `The ${l.sport} league, ${l.year}`),
-    el("p", { className: "quiet" }, `Next: ${l.next}, on the green at two o'clock on Saturday, unless there is something better on.`), el("button", { className: "action", onclick: () => drawTeamsheet().catch(() => {}) }, "Pick the team"), leagueTable(l.table),
-    l.top.length ? el("h3", {}, "Top scorers") : null,
-    l.top.map(p => el("div", { className: "line topscorer" }, smallFace(p), link(p), `, ${p.score} ${l.sport === "cricket" ? "run" : "goal"}${p.score === 1 ? "" : "s"}`)),
-    l.last ? el("h3", {}, "Last match") : null, l.last ? matchCard(l.last) : null,
-    l.about.length ? el("h3", { className: "gap" }, "What they’re like") : null, l.about.map(([name, text]) => el("div", { className: "line" }, el("b", {}, name), `. ${text}`)));
-}
-
 /* Everybody sits round a big table, next to the people they live with. */
 const asking = ["", ""];
 async function drawBonds() {

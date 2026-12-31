@@ -298,6 +298,31 @@ class League(unittest.TestCase):
             self.assertEqual(sum(row[2] or 0 for row in card[:-1]), card[-1][2])
             self.assertEqual(len(card), 13)
 
+    def test_the_highlights(self):
+        art = (Path(__file__).parent.parent / "slumber/web/league.js").read_text(encoding="utf-8")
+        for how in sport.WAYS + sport.OUTS:
+            key = re.search(f'"{re.escape(how)}": "([a-z]+)"', art)
+            self.assertTrue(key, how)
+            self.assertRegex(art, rf"[ ,]{key[1]}\(\) {{")
+        for name in words.RIVALS:
+            self.assertIn(f'"{name}": ["#', art)
+        for name in sport.STAND_INS:
+            self.assertIn(f'"{name}": ', art)
+        for day, kind in ((date(2026, 10, 3), "football"), (date(2027, 5, 3), "cricket")):
+            village = self.check(day, kind)
+            log, home = village.league["log"], village.names["village"]
+            self.assertEqual(len(log), village.league["round"])
+            row = village.league["teams"][home]
+            self.assertEqual(sum(m["score"][0] for m in log if m["score"]), row["scored"])
+            self.assertEqual(sum(m["score"][0] > m["score"][1] for m in log if m["score"]), row["won"])
+            for one in sport.highlights(village, village.league["last"]):
+                self.assertTrue(one["name"])
+                self.assertTrue(one["how"] in sport.WAYS + sport.OUTS or one.get("six"))
+        self.assertIsNone(sport.score("Here", dict(opponent="There", result="Here v There: abandoned. The pitch has joined the pond.")))
+        del village.league["log"]                                       # a season that was already going
+        village.run(14 * DAY)
+        self.assertTrue(village.league["log"])
+
     def test_the_season_is_settled(self):
         village = Village(9, date(2027, 9, 1), warm_up=1)
         village.run(45 * DAY)

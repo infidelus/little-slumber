@@ -5,11 +5,21 @@ Every ordinary Saturday the village plays one of its five neighbours. The side
 is picked from whoever has actually turned up on the green, so a wet week or a
 bout of feuding really can cost you the match.
 """
+import re
+
 from . import teamsheet, words
 
 SIDE = 11
 STAND_INS = ["A. Labrador", "the scarecrow", "a passing cyclist", "somebody's uncle", "the roller", "a tall child",
              "the man who came about the boiler", "a deckchair", "the other vicar", "A. N. Other", "a small horse"]
+
+# How a goal went in, and how somebody was out. Each of them has a picture in web/league.js.
+WAYS = ["a header, possibly intentional", "from two yards", "from the halfway line, meaning to pass", "in off a duck",
+        "a penalty", "while the goalkeeper was waving to his mother", "off the shin", "a rather good one, actually",
+        "after everybody had stopped for a cat", "through a gap where the hedge used to be"]
+OUTS = ["bowled", "caught at the bridge", "lbw", "caught behind", "run out, by a wide margin", "stumped",
+        "caught, one-handed, by a man holding a sandwich", "hit wicket", "run out, stopped to greet a dog",
+        "caught in the churchyard", "bowled round the legs", "lost interest"]
 
 
 def skill(person, today):
@@ -81,6 +91,28 @@ def next_opponent(village):
     return league["rivals"][league["round"] % len(league["rivals"])]
 
 
+def score(home, match):
+    """Ours and theirs, or None if it was called off."""
+    found = re.match(re.escape(f"{home} ") + r"(\d+), " + re.escape(match["opponent"]) + r" (\d+)\.", match["result"])
+    return [int(found[1]), int(found[2])] if found else None
+
+
+def highlights(village, match):
+    """The bits that are worth seeing again: every goal, or whoever made the most, and then everybody who was out."""
+    known, reel = {p.name: p.id for p in village.living()}, []
+    for row in match["card"]:
+        if match["sport"] == "football" and row[2] in WAYS:
+            reel.append(dict(id=known.get(row[1], ""), name=row[1], how=row[2], clock=row[0]))
+        elif match["sport"] == "cricket" and row[1] in OUTS:
+            reel.append(dict(id=known.get(row[0], ""), name=row[0], how=row[1], runs=row[2]))
+    if match["sport"] == "cricket":
+        bats = [row for row in match["card"] if type(row[2]) is int and row[0] not in ("Extras", "Total")]
+        best = max(bats, key=lambda row: row[2], default=None)
+        if best and best[2]:
+            reel.insert(0, dict(id=known.get(best[0], ""), name=best[0], how=best[1], runs=best[2], six=True))
+    return reel
+
+
 def _record(teams, a, b, x, y):
     for name, mine, theirs in ((a, x, y), (b, y, x)):
         row = teams[name]
@@ -131,6 +163,7 @@ def play(village, event, there):
         _record(league["teams"], a, b, x, y)
     league["round"] += 1
     league["last"] = match
+    league["log"] = [*league.get("log", []), dict(opponent=opponent, date=match["date"], score=score(home, match))][-30:]
     village.tell(match["result"], "sport", 5, [match_star] if (match_star := village.people.get(match.get("star"))) else [])
     if picked:
         teamsheet.write_up(village, league, match, team, opponent, before)
@@ -168,9 +201,7 @@ def _football(village, league, match, team, home, opponent, eager=None):
     ours, theirs = _goals(rng, 1.7 + lean * 3.5), _goals(rng, 1.4 - lean * 3.5)
     minutes = sorted(rng.sample(range(2, 91), ours))
     scorers = rng.choices(team[:10], eager or [0.2 + s * s for _, _, s in team[:10]], k=ours)
-    ways = ["a header, possibly intentional", "from two yards", "from the halfway line, meaning to pass", "in off a duck",
-            "a penalty", "while the goalkeeper was waving to his mother", "off the shin", "a rather good one, actually",
-            "after everybody had stopped for a cat", "through a gap where the hedge used to be"]
+    ways = WAYS
     for minute, (person, name, _), how in zip(minutes, scorers, rng.sample(ways, len(minutes)) if ours <= len(ways) else ways * 2):
         match["card"].append([f"{minute} min", name, how])
         _credit(league, person, 1)
@@ -196,9 +227,7 @@ def _cricket(village, league, match, team, home, opponent):
     """Twenty overs, one ball at a time."""
     rng = village.rng
     bowling = league["strength"][opponent]
-    outs = ["bowled", "caught at the bridge", "lbw", "caught behind", "run out, by a wide margin", "stumped",
-            "caught, one-handed, by a man holding a sandwich", "hit wicket", "run out, stopped to greet a dog",
-            "caught in the churchyard", "bowled round the legs", "lost interest"]
+    outs = OUTS[:]
     rng.shuffle(outs)
     card = [[name, "did not bat", 0, person] for person, name, _ in team]
     striker, other, following, wickets, balls, extras = 0, 1, 2, 0, 0, rng.randint(2, 14)
