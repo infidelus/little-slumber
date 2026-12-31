@@ -13862,7 +13862,7 @@ class ANewerVersion(unittest.TestCase):
                 if next(tries) == stuck:
                     raise PermissionError("somebody is using it")
                 return rename(path, to)
-            with mock.patch.object(Path, "rename", sticky):
+            with mock.patch.object(update, "TRIES", 1), mock.patch.object(Path, "rename", sticky):
                 try:
                     update.install(self.here, self.zipped())
                 except update.NoGood:
@@ -13871,6 +13871,24 @@ class ANewerVersion(unittest.TestCase):
                     break
             self.assertEqual(self.everything(), before, stuck)
         self.assertGreater(stuck, 4)
+
+    def test_it_waits_for_the_virus_checker(self):
+        """Every one of them is refused twice, and then allowed, which is what Windows is like."""
+        rename, asked, waits = Path.rename, collections.Counter(), []
+
+        def busy(path, to):
+            asked[path, to] += 1
+            if asked[path, to] < 3:
+                raise PermissionError("somebody is looking at it")
+            return rename(path, to)
+        with mock.patch.object(update, "TRIES", 9), mock.patch.object(update.time, "sleep", waits.append), mock.patch.object(Path, "rename", busy):
+            self.assertTrue(update.install(self.here, self.zipped()))
+            self.assertEqual(len(waits), 2 * len(asked))
+            with self.assertRaises(PermissionError):
+                update.patiently(mock.Mock(side_effect=PermissionError))
+        self.assertTrue(5 < sum(waits[-8:]) < 10)
+        with mock.patch.object(update, "TRIES", 1), self.assertRaises(PermissionError):
+            update.patiently(mock.Mock(side_effect=[PermissionError, "well"]))
 
     def github(self, order, good=None, files=None):
         """Something that answers like GitHub. The newest is first."""
@@ -13974,7 +13992,7 @@ class ANewerVersion(unittest.TestCase):
                 if next(tries) == stuck:
                     raise PermissionError("somebody is using it")
                 return rename(path, to)
-            with mock.patch.object(Path, "rename", sticky):
+            with mock.patch.object(update, "TRIES", 1), mock.patch.object(Path, "rename", sticky):
                 try:
                     update.go_back(self.here)
                 except update.NoGood:

@@ -38,6 +38,7 @@ YOURS = {"saves", "my_village.py"}               # these belong to whoever lives
 BEFORE, AFTER = "old-version", "new-version"     # the folders that it uses. The second is only there for a moment
 EVERY = 24 * 60 * 60                             # seconds between one look and the next, if it has been told to look by itself
 MOST_NEWS = 12                                   # things to say about what is new
+TRIES = 9 if os.name == "nt" else 1              # see patiently()
 NEEDED = {"village.py", "slumber/sim.py", "slumber/server.py", "slumber/web/index.html"}
 
 
@@ -83,6 +84,18 @@ def unpack(data):
     return files
 
 
+def patiently(do, *what):
+    """Windows won't let you move anything that somebody else is looking at, and as soon as a file is new the virus checker has a look at it.
+    It's only ever for a moment, so wait for a moment. Nobody else has to: if they're told no, then it means no."""
+    for go in range(TRIES):
+        try:
+            return do(*what)
+        except PermissionError:
+            if go == TRIES - 1:
+                raise
+            time.sleep(.05 * 2 ** min(go, 5))             # six seconds or so altogether
+
+
 def install(here, data):
     """Change it over. Returns False if there was nothing newer. If anything goes wrong, everything goes back."""
     here = Path(here)
@@ -102,14 +115,14 @@ def install(here, data):
             if runs:
                 path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
         if old.exists():
-            shutil.rmtree(old)
+            patiently(shutil.rmtree, old)
         old.mkdir()
         for top in sorted({name.split("/")[0] for name in files}):
             had = (here / top).exists()
             if had:
-                (here / top).rename(old / top)
+                patiently((here / top).rename, old / top)
             moved.append((top, had))
-            (new / top).rename(here / top)
+            patiently((new / top).rename, here / top)
     except OSError as problem:
         for top, had in reversed(moved):
             if (here / top).is_dir():
@@ -117,7 +130,7 @@ def install(here, data):
             elif (here / top).exists():
                 (here / top).unlink()
             if had:
-                (old / top).rename(here / top)
+                patiently((old / top).rename, here / top)
         raise NoGood(f"This computer wouldn't let the files be changed ({problem}). Everything has been put back.") from None
     finally:
         shutil.rmtree(new, ignore_errors=True)
@@ -287,19 +300,19 @@ def _swap(here):
         aside.mkdir()
         for top in sorted(path.name for path in old.iterdir() if path.name not in YOURS):
             if (here / top).exists():
-                (here / top).rename(aside / top)
+                patiently((here / top).rename, aside / top)
                 done.append((aside / top, here / top))
-            (old / top).rename(here / top)
+            patiently((old / top).rename, here / top)
             done.append((here / top, old / top))
         for path in list(old.iterdir()):         # there shouldn't be anything, but it might be somebody's
-            path.rename(aside / path.name)
+            patiently(path.rename, aside / path.name)
             done.append((aside / path.name, path))
-        old.rmdir()
-        aside.rename(old)
+        patiently(old.rmdir)
+        patiently(aside.rename, old)
     except OSError as problem:
         old.mkdir(exist_ok=True)
         for now, was in reversed(done):
-            now.rename(was)
+            patiently(now.rename, was)
         raise NoGood(f"This computer wouldn't let the files be changed ({problem}). Everything has been put back.") from None
 
 

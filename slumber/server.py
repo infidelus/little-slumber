@@ -210,10 +210,10 @@ class Keeper:
             return
         for newer, older in reversed(list(zip(spares, spares[1:]))):
             if newer.exists():
-                os.replace(newer, older)
+                update.patiently(os.replace, newer, older)
         temporary = self.save_file.with_suffix(".tmp")
         shutil.copyfile(self.save_file, temporary)
-        os.replace(temporary, spares[0])
+        update.patiently(os.replace, temporary, spares[0])
 
     def save(self):
         """Write to a temporary file first, so that a power cut cannot spoil the real one. It keeps the lock until the end, because
@@ -226,7 +226,7 @@ class Keeper:
                 file.write(text)
                 file.flush()
                 os.fsync(file.fileno())              # really on the disk, and not only on its way there
-            os.replace(temporary, self.save_file)
+            update.patiently(os.replace, temporary, self.save_file)
             self.unsaved = ""
             self._keep_a_spare()
 

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.29 (31 December 2026)
+
+- **Updating on Windows is more patient.** If the virus checker was looking at the files at that moment, the update gave up and put everything back.
+  Now it waits a few seconds and tries again. It does the same when it’s saving your village.
+
 ## 2.28 (31 December 2026)
 
 - **In their shoes.** Choose any grown-up in the village, and wake up as them. There are six things to get through, from the bathroom mirror to the pub, and if
