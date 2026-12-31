@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.25 (31 December 2026)
+
+- **Pinball.** There’s a table in the hall called Quiet Please. It’s three in the morning, and five people from your village are asleep on it, a different
+  five every day. Whoever you hit wakes up, and they’ve got something to say about it. Get the whole lane up, put out the candles, and see
+  if you can get to the top of the scores on the wall, where there’s a gold star.
+- You can play it with the arrow keys, a mouse or a finger, and you can slow it down if it’s too quick. Nothing moves except the ball and the bats.
+
 ## 2.24 (31 December 2026)
 
 - **The birthday book.** It says whose birthday is when, and you can make a card for anybody who’s got one this week. There are fifteen pictures, five

@@ -99,6 +99,7 @@
 | ![Somebody’s day, as a comic](comic.jpg) | ![The quiz, with three other tables](quiz.jpg) |
 | ![A letter from somebody who wrote first](post.jpg) | ![Yesterday, from above](above.jpg) |
 | ![The team sheet](teamsheet.jpg) | ![A birthday card, being made](birthdays.jpg) |
+| ![Pinball, at three in the morning](pinball.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |
