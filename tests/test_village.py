@@ -499,6 +499,36 @@ class Quiz(unittest.TestCase):
             if kind == "face":
                 self.assertEqual(village.people[pic[0]].name, right)
 
+    def test_looking_at_somebody_elses(self):
+        village = Village(8, date(2027, 6, 5))
+        first = quiz.paper(village)
+        self.assertEqual((first["can_look"], first["looked"], [t["put"] for t in first["tables"]]), (True, None, [[], [], []]))
+        for number, table in [(1, 0), (0, 3), (0, -1)]:
+            with self.assertRaises(ValueError):
+                quiz.look(village, number, table)
+        sheet = quiz.look(village, 0, 1)
+        peeped = sheet["looked"]["put"]
+        self.assertFalse(sheet["can_look"])
+        self.assertNotIn("right", sheet["questions"][0])
+        with self.assertRaises(ValueError):
+            quiz.look(village, 0, 1)
+        village = Village.from_dict(json.loads(village.dumps()))
+        self.assertEqual(quiz.paper(village)["looked"], sheet["looked"])
+        heard = []
+        for i in range(quiz.ROUND):
+            sheet = quiz.answer(village, i, 0)
+            self.assertIsNone(sheet["looked"])                          # it was only for the one question
+            asked = sheet["questions"][i]
+            heard.append(asked["heard"])
+            for table in sheet["tables"]:
+                self.assertEqual(table["put"][i] == asked["right"], table["right"][i])
+        self.assertEqual(sheet["tables"][1]["put"][0], peeped)          # and it's what they really put
+        self.assertEqual(len(set(heard)), quiz.ROUND)
+        self.assertNotRegex(" ".join(heard), r"[{}]")
+        for kind, lines in quiz.HEARD.items():
+            for line in lines:
+                line.format(a="Enid", right="Tuesday")
+
     def test_a_quiz_from_before_there_were_tables(self):
         village = Village(8, date(2027, 6, 5))
         quiz.todays(village).pop("tables")

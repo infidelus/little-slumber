@@ -39,7 +39,8 @@ There are [pictures](PICTURES.md) as well.
 - **See who likes whom.** It's under *People*: friends, sweethearts and feuds, with the reason
   for each feud. Villagers remember who helped them out of the pond, and who stood there and
   laughed.
-- **Take the quiz.** Six questions a day about your own village, and three other tables to beat.
+- **Take the quiz.** Six questions a day about your own village, and three other tables to beat. You can
+  have one look at what somebody else has put, but it might be wrong.
 - **Keep a nature notebook.** It tells you what’s about, and will point to it on the map. Seventeen creatures come and go with the seasons, the hour and the
   weather. Click on one to write it down. One of them does not exist.
 - **Being shown round**: press *Show me round* on the News page, and somebody who lives there will tell you what everything’s for.

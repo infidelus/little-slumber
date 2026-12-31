@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.38 (31 December 2026)
+
+- **The quiz** is in the pub now. You can see who’s at the other tables, and what they put when they got it wrong, and hear what they thought about it.
+- You can have one look at somebody else’s answer in each quiz. It might be wrong, and they might see you.
+
 ## 2.37 (31 December 2026)
 
 - **A parcel for next door.** They’re out, so you’ve taken it in. You can’t open it, but you could give it a little shake. You’ve got time for three things before they come round for it, and then you can tell them what it is.

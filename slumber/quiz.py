@@ -5,11 +5,12 @@ The answers are all things you could have found out by watching, clicking on
 people, or reading the news. Nobody has written them down for you.
 
 There are three other tables in the pub, with three people at each. They know
-about themselves, and they guess the rest.
+about themselves, and they guess the rest. Once in each quiz you can have a look
+at what one of them has put. That doesn't mean that it's right.
 """
 import random
 
-from . import ghosts, gossip, lostproperty, words
+from . import ghosts, gossip, lostproperty, resident, words
 from .people import JOBS
 
 DAY = 1440
@@ -17,6 +18,16 @@ ROUND = 6
 TABLES = ["The Don’t Knows", "Two Pints and a Pencil", "We Were Told There’d Be Pie", "Is It Haddock?", "The Table by the Door", "The Wrong Glasses", "Quite Possibly", "The Back Row", "Has It Started?", "One of Us Is a Doctor", "The Second Opinions", "Nobody Told Us"]
 WEATHER = dict(clear="sunny", cloud="cloudy", drizzle="drizzle", rain="rain", storm="thunder", fog="fog", snow="snow", wind="windy")
 TIMES = {600: "ten o’clock yesterday morning", 900: "three o’clock yesterday afternoon", 1170: "half past seven yesterday evening"}
+
+# What you can hear from another table when the answer's read out. {a} is somebody at it, and {right} is what it was.
+HEARD = {
+    "right": ["“I said that,” says {a}. “Didn’t I say that?”", "{a} has written it down twice, to be on the safe side.", "“One more like that,” says {a}, “and we’ll be on seven.” They’re not on six.", "“Don’t look round,” says {a}. “They’ll want to know how we knew.”",
+              "{a} does a small dance, sitting down.", "“That was a guess,” says {a}. Somebody kicks {a} under the table.", "“Easy,” says {a}, who’d gone quite white.", "“It’s all in the wrist,” says {a}, putting the pencil down."],
+    "wrong": ["“I SAID it was {right},” says {a}. “Nobody ever writes down what I say.”", "“It’s a trick question,” says {a}.", "{a} would like to know who’s marking this.", "“That’s what I put,” says {a}. It isn’t what {a} put.", "“It was {right} in my day,” says {a}. It still is.",
+              "“We’re only here for the pie,” says {a}.", "{a} is rubbing something out, very slowly, with an elbow over it.", "“It’s the pencil,” says {a}. “It’s never been the same since Christmas.”"],
+    "knew": ["{a} did know that one. {a} would have been worried otherwise.", "“I’m in the quiz!” says {a}, and has to be asked to sit down."],
+}
+SEEN = ["Nobody saw.", "You drop a pencil, and it takes you quite a long time to find it.", "You say that you’re admiring the wallpaper."]
 
 
 def _choices(rng, right, wrong):
@@ -121,6 +132,45 @@ def _tables(village, questions):
     return out
 
 
+def _put(village, quiz, table, number):
+    """Which answer they wrote down. If they've got it wrong, then it's one of the others."""
+    question = quiz["questions"][number]
+    if quiz["tables"][table]["right"][number]:
+        return question["right"]
+    return random.Random(f"put {village.seed} {quiz['day']} {table} {number}").choice([n for n in range(len(question["options"])) if n != question["right"]])
+
+
+def _heard(village, quiz, number):
+    """What somebody at another table has to say about it."""
+    dice, question = random.Random(f"heard {village.seed} {quiz['day']} {number}"), quiz["questions"][number]
+    tables = [t for t in quiz.get("tables", []) if all(i in village.people for i in t["who"])]
+    if not tables:
+        return ""
+    table = dice.choice(tables)
+    who, right = [village.people[i] for i in table["who"]], question["options"][question["right"]]
+    mine = [p for p in who if p.name in question["text"]]
+    kind = "knew" if mine and table["right"][number] else "right" if table["right"][number] else "wrong"
+    # Six answers, and eight things to say, so that nobody says the same thing twice in a night.
+    lines = random.Random(f"heard {village.seed} {quiz['day']} {kind}").sample(HEARD[kind], len(HEARD[kind]))
+    return lines[number % len(lines)].format(a=(mine[0] if kind == "knew" else dice.choice(who)).first, right=right)
+
+
+def look(village, number, table):
+    """Have a look at what somebody else has put. You only get the one."""
+    quiz = todays(village)
+    if number != len(quiz["answers"]) or number >= len(quiz["questions"]) or not 0 <= table < len(quiz.get("tables", [])):
+        raise ValueError("there’s nothing to look at")
+    if quiz.get("looked"):
+        raise ValueError("you’ve had your look")
+    dice, there = random.Random(f"look {village.seed} {quiz['day']}"), [village.people[i] for i in quiz["tables"][table]["who"] if i in village.people]
+    sharp = [p for p in there if {"nosy", "honest"} & set(p.traits)]
+    seen = bool(sharp) and dice.random() < .6
+    if seen:
+        resident.noticed(village, sharp[0], -2, "{me} had a look at our answers, in the quiz")
+    quiz["looked"] = dict(number=number, table=table, said=f"{sharp[0].first} saw you, and has put an arm round the paper." if seen else dice.choice(SEEN))
+    return paper(village)
+
+
 def _in_the_middle(name):
     """What a table is called, if it isn't at the beginning of the sentence."""
     return name.replace("The ", "the ", 1) if name.startswith("The ") else f"“{name}”"
@@ -134,7 +184,7 @@ def _faces(village, question):
 
 def _how_they_did(village, quiz, done, score):
     """The other tables, so far, and where that leaves you."""
-    tables = [dict(name=t["name"], who=[dict(id=i, name=village.people[i].name) for i in t["who"] if i in village.people], right=t["right"][:done]) for t in quiz.get("tables", [])]
+    tables = [dict(name=t["name"], who=[dict(id=i, name=village.people[i].name) for i in t["who"] if i in village.people], right=t["right"][:done], put=[_put(village, quiz, n, i) for i in range(done)]) for n, t in enumerate(quiz.get("tables", []))]
     return dict(tables=tables, place=1 + sum(sum(t["right"]) > score for t in tables), level=sum(sum(t["right"]) == score for t in tables))
 
 
@@ -142,11 +192,13 @@ def paper(village):
     """What the browser may see: right answers only for the questions already answered."""
     quiz = todays(village)
     done = len(quiz["answers"])
-    questions = [dict(text=q["text"], options=q["options"], **(dict(right=q["right"], yours=quiz["answers"][i]) if i < done else {}), pic=q.get("pic", ""), faces=None if q.get("pic") and i >= done else _faces(village, q))
+    questions = [dict(text=q["text"], options=q["options"], **(dict(right=q["right"], yours=quiz["answers"][i], heard=_heard(village, quiz, i)) if i < done else {}), pic=q.get("pic", ""), faces=None if q.get("pic") and i >= done else _faces(village, q))
                  for i, q in enumerate(quiz["questions"][:done + 1])]
     score = sum(q["right"] == a for q, a in zip(quiz["questions"], quiz["answers"]))
     finished = done == len(quiz["questions"])
-    return dict(questions=questions, of=len(quiz["questions"]), score=score, finished=finished, best=quiz["best"],
+    looked, host = quiz.get("looked"), next((p for p in village.living() if p.job == "landlord"), None)
+    shown = dict(table=looked["table"], put=_put(village, quiz, looked["table"], looked["number"]), said=looked["said"]) if looked and looked["number"] == done and not finished else None
+    return dict(host=host.id if host else "", looked=shown, can_look=bool(quiz.get("tables")) and not looked and not finished, questions=questions, of=len(quiz["questions"]), score=score, finished=finished, best=quiz["best"],
                 **_how_they_did(village, quiz, done, score), verdict=words.QUIZ_VERDICTS[min(score, len(words.QUIZ_VERDICTS) - 1)] if finished else "")
 
 

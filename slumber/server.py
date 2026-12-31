@@ -1727,6 +1727,8 @@ def quiz_paper(keeper, query):
 def quiz_answer(keeper, body):
     if too_late(keeper, body):
         return dict(quiz_paper(keeper, body), note="Midnight struck while you were thinking, so this is another day's quiz.")
+    if "look" in body:
+        return dated(keeper, quiz.look(keeper.village, int(body["number"]), int(body["look"])))
     return dated(keeper, quiz.answer(keeper.village, int(body["number"]), int(body["choice"])))
 
 
