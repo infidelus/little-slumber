@@ -26,7 +26,7 @@ def _book(village):
 def in_bed(village):
     """Whose turn it is not to get any sleep."""
     today = village.today()
-    folk = [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.you or p.guest or p.visiting or p.dog) and p.age(today) > 5]
+    folk = [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.you or p.guest or p.visiting) and p.age(today) > 5]
     return random.Random(f"in bed {village.seed} {today}").sample(folk, min(BEDS, len(folk)))
 
 
@@ -34,7 +34,7 @@ def wall(village):
     """Everybody's best, and yours among them. Whoever is young, daring or up all night has had more practice."""
     today, rows = village.today(), []
     for p in village.living():
-        if p.you or p.guest or p.visiting or p.dog or not 8 <= p.age(today) <= 85:
+        if p.you or p.guest or p.visiting or not 8 <= p.age(today) <= 85:
             continue
         dice = random.Random(f"pinball {village.seed} {p.id}")
         knack = 1 + .7 * ("daring" in p.traits) + .8 * ("nightowl" in p.traits) + .5 * ("early" in p.traits) - .3 * ("dreamy" in p.traits) + .5 * (p.age(today) < 30)

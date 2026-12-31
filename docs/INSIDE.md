@@ -68,6 +68,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/resting.py` | Anybody who has died, who remembers them, and who brings the flowers |
 | `slumber/pinball.py` | Pinball: who’s asleep on the table, and the scores on the wall (`web/pinball.js` works out where the ball goes) |
 | `slumber/birthdays.py` | The birthday book: whose is when, and what they think of the card |
 | `slumber/teamsheet.py` | The team sheet: who suits which place, and marks out of ten |

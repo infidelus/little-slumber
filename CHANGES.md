@@ -6,6 +6,15 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.26 (31 December 2026)
+
+- **The churchyard remembers people.** When somebody dies, they’re given a page of their own, with a picture of them and what people say. Whoever
+  was fondest of them goes up there on a Sunday afternoon with some flowers, and you’ll see them on the map. They take it in turns.
+- If you live in the village, you can take some flowers up yourself, once a day. They’re whatever is out at the time of year. You can also choose
+  what goes on the stone, or write something of your own.
+- **Put right:** anybody who had a dog was being left out of the birthday book, the team sheet, the comic, Who likes whom, introductions, the go-between,
+  pinball, surprise parties and the snow globe. They’re all back in, and so are the dogs.
+
 ## 2.25 (31 December 2026)
 
 - **Pinball.** There’s a table in the hall called Quiet Please. It’s three in the morning, and five people from your village are asleep on it, a different

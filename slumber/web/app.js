@@ -304,28 +304,6 @@ async function postcard() {
   const note = $("#spotted"); note.textContent = "Postcard saved in your Downloads folder."; note.onclick = () => { note.hidden = true; }; note.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => note.hidden = true, 5000);
 }
 
-/* The churchyard: headstones to read, and on Hallowe'en, their owners. */
-async function drawChurchyard(who, answer) {
-  const yard = await get("churchyard"), people = await get("people"); tab = "churchyard"; chosen = null; followed = null;
-  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
-  const stones = [...yard.stones].sort((a, b) => (b.id === who) - (a.id === who) || b.up - a.up);
-  fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The churchyard"),
-    el("p", { className: "quiet" }, yard.tonight ? "Some of them are up. Each wants one sort of villager: look people up under People to see what they are like, then come back and bring somebody." : "Mostly quiet. They say it is different on Hallowe'en."),
-    answer ? el("p", { className: "answer" }, answer) : null,
-    el("div", { className: "graves" }, stones.map(s => {
-      const pick = s.up ? el("select", { "aria-label": `Somebody for ${s.name}` }, el("option", { value: "" }, "Who should come?"), people.filter(p => !p.guest).map(p => el("option", { value: p.id }, p.name))) : null;
-      const n = Number(s.id.slice(5)) || 0;
-      return el("div", { className: "grave" + (s.up ? " up" : "") }, el("div", { className: `headstone shape${n % 3}`, style: `rotate: ${(scatter(n, 4) - .5) * 3}deg` }, el("h3", {}, s.name), el("div", { className: "years" }, s.years), el("div", { className: "epitaph" }, `${s.epitaph}.`)),
-        s.rest ? el("div", { className: "quiet" }, s.rest) : null,
-        s.up ? [el("p", { className: "says" }, `\u201c${s.says}\u201d`), pick, el("div", { className: "row" }, el("button", { className: "action", onclick: async () => {
-          if (!pick.value) return pick.focus();
-          const r = await post("bring", { stone: s.id, id: pick.value }).catch(() => ({ text: "They had already gone." }));
-          drawChurchyard(s.id, r.text).catch(() => {});
-        } }, "Bring them"), el("span", { className: "quiet" }, `${s.tries} ${s.tries === 1 ? "try" : "tries"} left`))] : null);
-    })));
-  content.scrollTop = 0;
-}
-
 /* Secret Santa: the shapes of the parcels beforehand, and the whole truth afterwards. */
 async function drawPresents(p) {
   p = p || await get("presents"); if (!p) return; tab = "presents"; chosen = null; content.scrollTop = 0;

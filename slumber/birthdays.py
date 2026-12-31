@@ -48,7 +48,7 @@ def _book(village):
 
 
 def able(village):
-    return [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.guest or p.visiting or p.dog)]
+    return [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.guest or p.visiting)]
 
 
 def next_one(person, today):

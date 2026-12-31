@@ -40,7 +40,7 @@ def headstones(village):
         if not p.alive and not p.moved and not p.guest:
             years = f"{p.born[:4]} to {village.date_of(p.left).year}" if p.left else f"born {p.born[:4]}"
             stones.append(dict(id=p.id, name=p.name, years=years, want=p.hobby,
-                               epitaph=f"Remembered for {words.HOBBIES[p.hobby][1]}"))
+                               epitaph=(village.resting or {}).get(p.id, {}).get("words") or f"Remembered for {words.HOBBIES[p.hobby][1]}"))
     return stones
 
 

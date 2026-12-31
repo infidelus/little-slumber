@@ -206,7 +206,7 @@ def _key(a, b):
 def pairs(village):
     """Who isn't speaking. If everybody is, then it's the people who only just are."""
     def about(p):
-        return p and p.alive and not (p.dog or p.you or p.guest or p.visiting or p.left)
+        return p and p.alive and not (p.you or p.guest or p.visiting or p.left)
     found = []
     for key, bond in sorted(village.bonds.items(), key=lambda pair: (-pair[1]["since"], pair[0])):
         a, b = (village.people.get(who) for who in key.split("|"))

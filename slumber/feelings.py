@@ -15,7 +15,7 @@ TOGETHER = {"friends": "They’re friends", "feud": "They aren’t speaking", "c
 
 
 def _talks(village, p):
-    return bool(p and p.alive and not (p.left or p.dog or p.guest or p.visiting)) and p.age(village.today()) >= FROM
+    return bool(p and p.alive and not (p.left or p.guest or p.visiting)) and p.age(village.today()) >= FROM
 
 
 def view(a, b):

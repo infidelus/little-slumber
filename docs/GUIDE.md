@@ -52,6 +52,7 @@ There are [pictures](PICTURES.md) as well.
 - **The beetle drive**: shake two dice, use one of them, and draw a beetle a piece at a time. Up to four of you can play at one computer, and people from the village will fill up the table.
 - **Somebody you know**: bring in your friends and family. Say what they’re like, where they’ll live and what they do, and then watch what happens. Unless you say otherwise, nothing big ever happens to them.
 - **The story of their life**: what’s happened to everybody since they were born. Some of it happened to two people at once, and they don’t agree about it.
+- **The churchyard**: the old stones are there to be read. Anybody who dies while you’re here has a page of their own, with what people say about them. You can bring flowers, and decide what goes on the stone. Look out for somebody going up there on a Sunday afternoon.
 - **A penny for them**: six people are sitting on the churchyard wall, and here are six thoughts. Work out whose is whose.
 - **Tie a label to a cat**, with a question on it, and see who writes back. You can stroke the cats as well. Mind where.
 - **Cut the hedge** outside the village hall into the shape of something, and ask people what it is. It’ll be there on the map.

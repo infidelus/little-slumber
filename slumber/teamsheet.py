@@ -67,7 +67,7 @@ def _league(village):
 def able(village):
     """Everybody who could be asked."""
     today, gone = village.today(), set(seaside.away(village)) | set(visiting.away(village))
-    return [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if YOUNG <= p.age(today) <= OLD and not (p.guest or p.visiting or p.dog) and p.id not in gone]
+    return [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if YOUNG <= p.age(today) <= OLD and not (p.guest or p.visiting) and p.id not in gone]
 
 
 def reasons(person, role):

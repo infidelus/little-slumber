@@ -47,7 +47,7 @@ def choose(village, place, stand, fall):
 def shake(village):
     """Shake it. Somebody will have something to say, and once a day it gets into the news."""
     book = _book(village)
-    here = [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.dog or p.you) and p.activity != "asleep"]
+    here = [p for p in sorted(village.living(), key=lambda p: int(p.id[1:])) if not (p.you) and p.activity != "asleep"]
     dice = random.Random(f"shaken {village.seed} {book['shakes']}")
     near = [p for p in here if p.place == book["place"]]
     book["shakes"] += 1

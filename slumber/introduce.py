@@ -61,7 +61,7 @@ def _book(village):
 
 
 def _about(village, p):
-    return bool(p and p.alive and not (p.dog or p.you or p.guest or p.visiting or p.left)) and village.is_adult(p)
+    return bool(p and p.alive and not (p.you or p.guest or p.visiting or p.left)) and village.is_adult(p)
 
 
 def _key(a, b):

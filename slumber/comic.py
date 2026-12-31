@@ -56,7 +56,7 @@ SLEPT = {"good": ["I’ll tell them all about it again tomorrow.", "I’d do it 
 
 
 def _reads(p, village):
-    return p.alive and not p.dog and p.age(village.today()) >= SMALL
+    return p.alive and p.age(village.today()) >= SMALL
 
 
 def _kind(village, place):

@@ -36,7 +36,7 @@ def _book(village):
 
 
 def _about(village, p):
-    return p and p.alive and not (p.dog or p.you or p.guest or p.visiting or p.left) and p.age(village.today()) >= 6
+    return p and p.alive and not (p.you or p.guest or p.visiting or p.left) and p.age(village.today()) >= 6
 
 
 def _days_off(village, p):

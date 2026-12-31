@@ -35,7 +35,7 @@ from unittest import mock
 
 import slumber
 from slumber import album, allotments, almanac, annual, bells, bonfire, cats, chatter, constellations, council, counter, crossword, diaries, dinner, dominoes, eclipses, eggs, fete, fishing, football, christmas, ghosts, gossip, heavens, hopes, jigsaw, letters, marsh, resident, skating, snowman, maypole, meddling, mystery, mine, museum, pancakes, quiz, plays, sport, stars, stranger, supper, telescope, theatre, today, visiting, wassail, wildlife, wireless, words
-from slumber import shortcut, pinball, birthdays, teamsheet, penfriends, fromabove, comic, feelings, snakes, introduce, alike, theircard, beetle, neighbour, lives, thoughts, labels, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
+from slumber import shortcut, resting, pinball, birthdays, teamsheet, penfriends, fromabove, comic, feelings, snakes, introduce, alike, theircard, beetle, neighbour, lives, thoughts, labels, topiary, limericks, draughts, surprise, snowglobe, gobetween, lostproperty, lardycake, nicknames, ferry, tangram, auction, kaleidoscope, ghostwalk, keepsafe, bingo, aeroplane, foldedpaper, wordsearch, flickbook, modelvillage, clocks, schoolphoto, owls, birdtable, benches, marbles, library, ancestors, roast, poster, barndance, locks, sampler, problems, handbells, quilt, bakeoff, bowls, bicycle, camera, band, bestkept, breakfast, callers, concert, crib, drawing, horoscope, pig, powercut, programmes, server, treasure, flood, sportsday, jumble, bounds, straw, yearahead, remarks, asking, walling, desk, sheep, darts, beast, raft, tune, seaside, favours, kite, leaks, fog, knitting, railway, scrapbook, sticks, missed, washing, traffic, rainbow, busride, sweeping, chorus, nap, lambs, valentines, dreams, mole, tin, hapenny, marking, exchange, settling, cottage, company, bees, resolutions, forecast, snails, spy, guessing, garden, conkers, milk, morris, batting, pulpit, dresser, patience, training, villagesign, golf, pottery, swaps, maze, robot, paperround, conjuror, fences, foxgeese, carpark, detector, snowballs, adventure, basic, papercraft, onfoot, hideseek, balloon, hours, unfinished, passage, skittles, flags, window, firstfoot, update, families, mapmaker
 from slumber.people import JOBS, compatibility
 from slumber.server import Keeper, open_server
 from slumber.sim import DAY, Village
@@ -602,6 +602,96 @@ def what_next(person, now):
         village = Village.from_dict(saved)
         self.assertNotIn(incident["key"], [s["versions"][0]["key"] for s in village.stories])
         village.run(DAY)
+
+
+class PeopleWithDogs(unittest.TestCase):
+    def test_nobody_is_left_out_for_having_a_dog(self):
+        v = Village(8, date(2027, 6, 5), warm_up=0)
+        v.run(20)
+        for p in v.living():                                        # everybody's been given one
+            p.dog = p.dog or "Gravy"
+        self.assertEqual(len(birthdays.able(v)), len(v.living()))
+        self.assertGreater(len(teamsheet.able(v)), 11)
+        self.assertEqual(len(pinball.in_bed(v)), pinball.BEDS)
+        self.assertTrue(pinball.wall(v) and introduce.lonely(v) and gobetween.pairs(v) and surprise.whose(v) and comic.page(v, ""))
+        self.assertTrue(all(feelings._talks(v, p) for p in v.living() if v.is_adult(p) and not p.guest))
+
+
+class Remembered(unittest.TestCase):
+    def setUp(self):
+        self.v = Village(3, date(2027, 1, 5), warm_up=3)                # a Tuesday
+        self.p = max((p for p in self.v.living() if not p.guest), key=lambda p: p.age(self.v.today()))
+        self.fond = {q.id for q in self.v.living() if q.relations.get(self.p.id, 0) >= resting.FOND}
+
+    def test_the_words(self):
+        for some in (resting.STONE, resting.SAID):
+            self.assertEqual(set(some), set(words.TRAITS))
+        self.assertEqual(set(resting.HOBBY), set(words.HOBBIES))
+        for text in list(resting.STONE.values()) + list(resting.HOBBY.values()):
+            self.assertLessEqual(len(text), resting.LONGEST)
+        for month in range(1, 13):
+            self.assertGreaterEqual(sum(month in months for _, months in resting.FLOWERS.values()), 2)
+        script = (Path(__file__).parent.parent / "slumber/web/churchyard.js").read_text(encoding="utf-8")
+        for key in resting.FLOWERS:
+            self.assertRegex(script, rf"[ {{]{key}: \[")
+
+    def test_whoever_was_fond_of_them_is_asked(self):
+        self.assertEqual(resting.page(self.v)["ours"], [])
+        self.v._farewell(self.p, 90)
+        before = self.v.dumps()
+        one = resting.page(self.v)["ours"][0]
+        self.assertEqual((one["id"], self.v.dumps()), (self.p.id, before))
+        self.assertTrue(one["said"])
+        self.assertLessEqual({q["who"] for q in one["said"]}, self.fond)
+        self.assertEqual(len({q["text"] for q in one["said"]}), len(one["said"]))
+        self.assertFalse([q["text"] for q in one["said"] if "{" in q["text"]])
+        self.assertNotIn(self.p.id, [s["id"] for s in resting.page(self.v)["stones"]])
+
+    def test_somebody_comes_on_a_sunday(self):
+        self.v._farewell(self.p, 90)
+        self.v = Village.from_dict(json.loads(self.v.dumps()))
+        came = {}
+        for _ in range(40 * 144):
+            self.v.run(10)
+            for q in self.v.living():
+                if q.activity == resting.TAKING.format(first=self.p.first) and q.place == "churchyard":
+                    came.setdefault(self.v.today(), set()).add(q.id)
+        self.assertGreaterEqual(len(came), 2)
+        self.assertEqual({day.weekday() for day in came}, {6})
+        self.assertTrue(all(len(who) == 1 for who in came.values()))
+        self.assertGreater(len(set.union(*came.values())), 1)
+        self.assertTrue(resting.page(self.v)["ours"][0]["flowers"])
+
+    def test_flowers_and_a_stone(self):
+        self.v._farewell(self.p, 90)
+        kind = resting.in_flower(self.v)[0]
+        with self.assertRaises(ValueError):
+            resting.leave(self.v, self.p.id, kind)                         # nobody would know who they were from
+        resident.move_in(self.v, MovingIn.FORM)
+        self.assertIn("snowdrops", resting.leave(self.v, self.p.id, "snowdrops"))
+        with self.assertRaises(ValueError):
+            resting.leave(self.v, self.p.id, "snowdrops")
+        resting.inscribe(self.v, self.p.id, "  Liked   a biscuit. ")
+        one = resting.page(self.v)["ours"][0]
+        self.assertEqual((one["words"], one["been"], one["flowers"][0]["you"]), ("Liked a biscuit", True, True))
+        self.assertEqual(next(s for s in ghosts.churchyard(self.v)["stones"] if s["id"] == self.p.id)["epitaph"], "Liked a biscuit")
+        self.v.run(DAY)
+        resting.leave(self.v, self.p.id, "jar")
+        for who, kind in ((self.p.id, "roses"), (self.p.id, None), (self.p.id, []), ("p9999", "jar"), (None, "jar"), ([], "jar"), (resident.you(self.v).id, "jar")):
+            with self.assertRaises(ValueError):
+                resting.leave(self.v, who, kind)
+        for text in ("", "   ", None, 7, "a" * 61, "a" * 5000, "<b>bold</b>"):
+            with self.assertRaises(ValueError):
+                resting.inscribe(self.v, self.p.id, text)
+
+    def test_somebody_who_went_before_this_was_written(self):
+        self.v._farewell(self.p, 90)
+        old = json.loads(self.v.dumps())
+        del old["resting"]
+        v = Village.from_dict(old)
+        one = resting.page(v)["ours"][0]
+        self.assertEqual((one["words"], one["flowers"], len(one["said"])), (one["choices"][0], [], 1))
+        v.run(7 * DAY)
 
 
 class Churchyard(unittest.TestCase):

@@ -154,7 +154,7 @@ const NOTICES = [
     ["listening", "Listen in", "Stand near two people, and look at a tree.", () => drawListening()],
     ["diaries", "Other people's diaries", "You know that you shouldn't.", () => drawDiaries()],
     ["museum", "The museum", "One cabinet. All of it was found in the village.", () => drawMuseum()],
-    ["churchyard", "The churchyard", "Everybody who was here before, and what became of them.", () => drawChurchyard()],
+    ["churchyard", "The churchyard", "Everybody who was here before. You can bring some flowers.", () => drawChurchyard()],
     ["visits", "Other people's villages", "Twin with a friend's village, and swap visitors.", () => drawVisits()],
   ]],
   ["Things to look up", [
