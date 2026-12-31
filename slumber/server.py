@@ -3285,7 +3285,8 @@ def bedside(keeper, query):
 
 def and_then_i_woke_up(keeper, body):
     try:
-        return {"tell": lambda: dreams.tell(keeper.village, body["n"])}[body["do"]]()
+        v = keeper.village
+        return {"tell": lambda: dreams.tell(v, body["n"]), "ask": lambda: dreams.ask(v), "whose": lambda: dreams.whose(v, body.get("picks")), "pass": lambda: dreams.pass_on(v, body.get("n"))}[body["do"]]() or dict(ok=True)
     except ValueError as problem:
         said = str(problem)
         return dict(ok=False, said=said[0].upper() + said[1:] + ".")

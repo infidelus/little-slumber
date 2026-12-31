@@ -16722,7 +16722,7 @@ class Dreams(unittest.TestCase):
 
     def test_every_sort_is_drawn(self):
         drawn = (Path(__file__).parent.parent / "slumber" / "web" / "dreams.js").read_text(encoding="utf-8")
-        for key in dreams.SCENES:
+        for key in [*dreams.SCENES, *(key for sorts in dreams.NIGHTS.values() for key, _ in sorts)]:
             self.assertIn(f"    {key}() {{", drawn)
         self.assertEqual(set(dreams.TOLD), set(words.TRAITS))
 
@@ -16741,6 +16741,49 @@ class Dreams(unittest.TestCase):
         self.assertFalse(dreams.page(v)["past"][0]["tell"])
         with self.assertRaises(ValueError):
             dreams.tell(v, one["n"])                                             # they were there the first time
+
+    def test_what_everybody_else_dreamt(self):
+        v = Village(4, date(2027, 5, 12), warm_up=3)
+        for do in (lambda: dreams.whose(v, ["p1", "p2", "p3"]), lambda: dreams.pass_on(v, 0)):
+            with self.assertRaises(ValueError):
+                do()
+        for n in range(4):
+            dreams.ask(v)
+            with self.assertRaises(ValueError):
+                dreams.ask(v)
+            night = v.dreams["night"]
+            shown = dreams.page(v)["night"]
+            for dream, one in zip(shown["dreams"], night["dreams"]):
+                about = v.people[one["who"][0]["id"]]
+                self.assertFalse({"by", "about", "told", "tell"} & set(dream))
+                self.assertNotIn(about.first, json.dumps([dream["text"], dream["who"]]))
+                self.assertEqual(next(p["on"] for p in night["people"] if p["id"] == one["by"]), about.id)
+            self.assertEqual(len({(d["key"], d["who"][0]["id"]) for d in night["dreams"]}), 3)
+            self.assertEqual(len({p["on"] for p in night["people"]}), 4)
+            right, other = [d["by"] for d in night["dreams"]], next(p["id"] for p in night["people"] if p["id"] not in {d["by"] for d in night["dreams"]})
+            for wrong in (None, right[:2], [right[0]] * 3, [*right[:2], "p9999"], [*right[:2], [right[2]]], "p1"):
+                with self.assertRaises(ValueError):
+                    dreams.whose(v, wrong)
+            v = Village.from_dict(json.loads(v.dumps()))
+            dreams.whose(v, right if n else [other, *right[1:]])
+            with self.assertRaises(ValueError):
+                dreams.whose(v, right)
+            page = dreams.page(v)
+            self.assertEqual((page["nights"], page["right"], page["had"]), (n + 1, n, 0))
+            can = next(i for i, d in enumerate(page["night"]["dreams"]) if d["tell"])
+            by, about = v.people[page["night"]["dreams"][can]["by"]], v.people[page["night"]["dreams"][can]["about"]["id"]]
+            before = about.relations.get(by.id, 0)
+            self.assertIn(about.first, dreams.pass_on(v, can)["said"])
+            self.assertNotEqual(about.relations[by.id], before)
+            for wrong in (can, 3, -1, True, None, "0"):
+                with self.assertRaises(ValueError):
+                    dreams.pass_on(v, wrong)
+            v.run(DAY)
+            self.assertIsNone(dreams.page(v)["night"])
+        dreams.remember(v, dreams.begin(v))
+        self.assertEqual((dreams.page(v)["nights"], dreams.page(v)["had"]), (4, 1))         # one of your own doesn't rub out theirs
+        v.dreams = {k: v.dreams[k] for k in ("seen", "past", "had")}                         # a book from before anybody else had any
+        self.assertEqual((dreams.page(v)["night"], dreams.page(v)["had"]), (None, 1))
 
     def test_getting_up_before_it_starts(self):
         v = Village(4, date(2027, 5, 12), warm_up=1)

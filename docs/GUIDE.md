@@ -303,6 +303,8 @@ There are [pictures](PICTURES.md) as well.
 - **Have a nap.** The best days come once a year, so go to sleep and be woken in time for whichever one you like. Even one that is
   months away takes less than a minute, and you are told what happened in the meantime. The button is on the page for each of them, and on the noticeboard.
   You will have a dream as well, about somebody you know. There are sixteen sorts, and you can go round afterwards and tell them.
+- **Ask what everybody else dreamt.** It’s in the dream book, once a day. Work out whose dream is whose from where they were yesterday, and who’s on their mind. Then you can tell
+  whoever was in it, if you think that’s wise.
 - **Learn the dawn chorus.** There are five birds on a tape every morning, and twelve altogether, though not all at the same time of year.
   Each song is drawn as well as played, so you can do it with the sound off.
 - **Sweep up the leaves.** In October and November there is a broom, a minute, and a wind that is not on your side. Going slowly works better

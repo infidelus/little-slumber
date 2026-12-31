@@ -19,7 +19,7 @@ const NOTICES = [
     ["favours", "Small favours", "Once you live here, people will come to the door and want things.", () => drawFavours()],
     ["letters", "The post", "Write to people, and they’ll write back. Some of them will write to you first.", () => drawLetters()],
     ["nap", "Have a nap", "Be woken in the morning, or in time for the fete.", () => drawNap()],
-    ["dreams", "The dream book", "What you dreamt about, before you forget it, and who was in it.", () => drawDreams()],
+    ["dreams", "The dream book", "What you dreamt about, and what everybody else did, if you can tell whose is whose.", () => drawDreams()],
   ]],
   ["Out and about", [
     ["onfoot", "Go down there", "Put your boots on, and walk round the village yourself. Nine gnomes are missing.", () => drawOnFoot()],

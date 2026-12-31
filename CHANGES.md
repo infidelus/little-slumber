@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.49 (31 December 2026)
+
+- **The dream book** has everybody else’s dreams in it as well. Ask in the morning, and three of them will tell you, but they won’t say who it was about. Work out whose is whose from where they were yesterday, and who’s on their mind.
+
 ## 2.48 (31 December 2026)
 
 - **Hopscotch.** The children have chalked it on the ground, and each of them has made up a rule. Get home without breaking any. When you’ve got the hang of it, one of them has a rule and won’t tell you what it is.
