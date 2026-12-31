@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.48 (31 December 2026)
+
+- **Hopscotch.** The children have chalked it on the ground, and each of them has made up a rule. Get home without breaking any. When you’ve got the hang of it, one of them has a rule and won’t tell you what it is.
+- **On the map of the year,** things that happened in the same place aren’t all under one dot any more.
+
 ## 2.47 (31 December 2026)
 
 - **The year, on a map.** Click on one of the numbers in the year, such as the mishaps, and there’s a map with a dot for every one of them. You can read what happened, and see which place and which person it happens to most.
