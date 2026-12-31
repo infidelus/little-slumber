@@ -71,7 +71,7 @@ There are [pictures](PICTURES.md) as well.
 - **Find out what’s in the lardy cake.** Bake one, and the baker will tell you how many layers are right, but not which. Other people have
   got secret recipes too, and some of those are easier.
 - **Find out who’s called what.** Anybody who does the same daft thing twice, with somebody watching, gets a nickname. Nobody will say
-  who it belongs to, but you’ll be told enough to work it out. After that it’s on their page, and on the map when you point at them.
+  who it belongs to, but you’ll be told enough to work it out. After that it’s on their page, and on the map when you point at them. You can start one of your own, too, if you know who can’t keep a secret.
 - **Row the ferry.** Get everybody across the river, without leaving the fox with the goose. If two people in the village really aren’t
   speaking, they’ll be on the bank as well.
 - **Pick up the broken tile.** It’s in seven pieces. Cover the shadow with all of them, and then you’ll find out what it is.

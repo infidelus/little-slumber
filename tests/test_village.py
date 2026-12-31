@@ -5819,6 +5819,41 @@ class Nicknames(unittest.TestCase):
             self.assertEqual(nicknames.tally(v)[0], right)
         self.assertIsNone(nicknames.page(v)["now"])
 
+    def test_starting_one(self):
+        v = self.village
+        self.assertEqual(set(nicknames.PASSES) | set(nicknames.KEEPS), set(words.TRAITS))
+        self.assertFalse(set(nicknames.PASSES) & set(nicknames.KEEPS))
+        resident.move_in(v, MovingIn.FORM)
+        v.nicknames = nicknames._empty()
+        for tried in ("tell", "keep"):
+            v.minute += (nicknames.WEEK + 1) * DAY
+            v.nicknames["names"] = []
+            who = next(p for p in v.living() if v.is_adult(p) and not p.you and sum(nicknames._passes(v, q, p) for q in nicknames._tellable(v, p)) > 2)
+            nicknames.noted(v, who, nicknames.INCIDENTS["pond"], [])
+            before = v.dumps()
+            start = nicknames.page(v)["start"]
+            self.assertEqual(v.dumps(), before)
+            deed = next(d for d in start["deeds"] if d["who"] == who.id)
+            self.assertEqual((deed["nick"], len(deed["about"]), start["wait"]), ("Puddleduck", 6, 0))
+            will = [p["id"] for p in deed["about"] if nicknames._passes(v, v.people[p["id"]], who)]
+            wont = [q.id for q in nicknames._tellable(v, who) if not nicknames._passes(v, q, who)]
+            self.assertGreaterEqual(len(will), nicknames.CATCHES)
+            told = will[:2] + wont[:1] if tried == "tell" else will[:1] + wont[:2]
+            me = v.you["id"]
+            for bad in [(who.id, "bun", told), ("p999", "pond", told), ([who.id], "pond", told), (who.id, None, told), (who.id, "pond", told[:2]), (who.id, "pond", [told[0]] * 3), (who.id, "pond", told[:2] + [who.id]), (who.id, "pond", told[:2] + [me]), (who.id, "pond", told[:2] + [["p1"]]), (who.id, "pond", "p1p")]:
+                with self.assertRaises(ValueError):
+                    nicknames.spread(v, *bad)
+            got = nicknames.spread(v, who.id, "pond", told)
+            self.assertEqual((got["right"], nicknames.called(v, who)), (True, "Puddleduck") if tried == "tell" else (False, ""))
+            self.assertNotRegex(" ".join([got["said"], *got["lines"]]), r"[{}]")
+            v = Village.from_dict(json.loads(v.dumps()))
+            page = nicknames.page(v)
+            self.assertEqual((page["start"]["started"], page["start"]["wait"], page["start"]["deeds"], page["first"]), (1, nicknames.WEEK, [], 0))
+            if tried == "tell":
+                self.assertIn("only the once", page["known"][0]["why"])
+            with self.assertRaises(ValueError):
+                nicknames.spread(v, who.id, "pond", told)
+
     def test_it_can_be_you(self):
         v = self.village
         resident.move_in(v, MovingIn.FORM)

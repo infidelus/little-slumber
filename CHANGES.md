@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.44 (31 December 2026)
+
+- **Start a nickname yourself.** Somebody’s done something daft, but only the once. Tell three people what they ought to be called, and if two of them pass it on, it’ll stick. Choose carefully, because nobody will do it to a friend.
+- **Nicknames over the garden wall.** You can see who’s telling you, and the back of whoever it’s about, and they turn round if you’ve got it right.
+
 ## 2.43 (31 December 2026)
 
 - **Minding the baby.** Somebody would like to go out for the evening. A baby has six noises, and each of them means something, and it’s different for every baby. Find out what they are, and get the baby to sleep before ten o’clock.

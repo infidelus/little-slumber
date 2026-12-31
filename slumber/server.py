@@ -2280,7 +2280,7 @@ def called_names(keeper, query):
 
 def call_out(keeper, body):
     try:
-        return dict(ok=True, **{"guess": lambda: nicknames.guess(keeper.village, body.get("number"), body.get("who"))}[body["do"]]())
+        return dict(ok=True, **{"guess": lambda: nicknames.guess(keeper.village, body.get("number"), body.get("who")), "spread": lambda: nicknames.spread(keeper.village, body.get("who"), body.get("key"), body.get("told"))}[body["do"]]())
     except ValueError as problem:
         said = str(problem)
         return dict(ok=False, right=False, said=said[0].upper() + said[1:] + ".")

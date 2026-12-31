@@ -8,7 +8,7 @@ you who a nickname belongs to, but they'll tell you enough to work it out.
 """
 import random
 
-from . import words
+from . import resident, words
 
 DAY = 24 * 60
 SOON = 120 * DAY                                 # how long people remember the first time
@@ -39,6 +39,11 @@ NATURES = {"chatty": "They’ll talk to anybody.", "nosy": "They’re nosy.", "k
            "daring": "They’re daring.", "honest": "They’re honest, whether or not you’ve asked.", "early": "They’re up early.", "nightowl": "They’re up half the night."}
 OPENING = ["“I’m not saying who it is,” says {who}. “It wouldn’t be fair.” There was a pause of about a second.", "“My lips are sealed,” says {who}, and leans over.", "“You won’t get it out of me,” says {who}, who’s been hoping that somebody would ask.",
            "“I couldn’t possibly,” says {who}, looking both ways."]
+# Starting one yourself. Who'll pass it on, and what everybody else does with it.
+WEEK, TELL, CATCHES, FOND = 7, 3, 2, 30
+PASSES = {"chatty": "{a} told everybody in the shop, and then went back in for the bread.", "nosy": "{a} went round asking who else had heard it, and by teatime everybody had.", "daring": "{a} shouted it right across the green."}
+KEEPS = {"kind": "{a} thought that it wasn’t very kind.", "grumpy": "{a} didn’t think that it was funny.", "shy": "{a} went pink, and hasn’t told anybody.", "proud": "{a} doesn’t repeat things, unless they’re about {a}.", "dreamy": "{a} had forgotten it by the gate.",
+         "tidy": "{a} would rather that people were called what they’re called.", "honest": "{a} went and asked {b} about it, and that was the end of that.", "early": "{a} meant to tell somebody, but nobody else was up.", "nightowl": "{a} told an owl."}
 INCIDENTS = {incident["key"]: incident for incident in words.INCIDENTS}
 
 
@@ -51,7 +56,7 @@ def _around(village):
 
 
 def _empty():
-    return dict(seen={}, names=[], first=0, number=0)
+    return dict(seen={}, names=[], first=0, number=0, tried=None, started=0)
 
 
 def _visible(p):
@@ -150,6 +155,8 @@ def noted(village, person, incident, witnesses):
 def _why(village, one):
     incident, who, by = INCIDENTS[one["key"]], village.people[one["who"]], village.people[one["by"]]
     first, second = (f"{incident['did'][n]} {incident['thing'][n]}" for n in (0, 1))
+    if one.get("told"):                                                          # that was you
+        return f"{who.first} {first}, and only the once, but you told {' and '.join(village.people[i].first for i in one['told'])}."
     if one["before"]:
         return f"It was years ago. {who.first} {second}, and {by.first} saw."
     return f"{who.first} {first}, and then went and did it again with {by.first} watching."
@@ -177,12 +184,91 @@ def guess(village, number, who):
     book["names"] = [changed if other is one else other for other in book["names"]]
     if who != one["who"]:
         village.nicknames = book
-        return dict(right=False, said=f"You called out “{one['nick']}!” as {person.first} went by. {person.first} looked round to see who you meant.")
+        return dict(right=False, who=person.id, nick=one["nick"], said=f"You called out “{one['nick']}!” as {person.first} went by. {person.first} looked round to see who you meant.")
     was, book["first"] = book["first"], book["first"] + (not one["wrong"])
     village.nicknames = book
     if was < ENOUGH <= book["first"]:
         village.tell("There’s somebody in the village who knows what everybody’s called, and why, and is being very decent about it.", "village", 4, [])
-    return dict(right=True, said=f"You called out “{one['nick']}!” and {person.first} turned round. {_why(village, one)} {LIKES[person.traits[0]].format(first=person.first)}")
+    return dict(right=True, who=person.id, nick=one["nick"], said=f"You called out “{one['nick']}!” and {person.first} turned round. {_why(village, one)} {LIKES[person.traits[0]].format(first=person.first)}")
+
+
+def _deeds(village, book):
+    """Things that people have only done once, so far, and might never have been called anything for."""
+    taken, named = {one["nick"] for one in book["names"] if village.people[one["who"]].alive}, {one["who"] for one in book["names"]}
+    found = []
+    for who, did in book["seen"].items():
+        p = village.people.get(who)
+        if p and _could(village, p) and not p.you and who not in named:
+            able = [(t, key) for key, t in did.items() if key in NAMES and NAMES[key] not in taken and village.minute - t <= SOON]
+            if able and sum(_passes(village, q, p) for q in _tellable(village, p)) >= CATCHES:
+                found.append((*max(able), who))
+    return sorted(found, reverse=True)[:3]
+
+
+def _tellable(village, person):
+    return [q for q in _around(village) if village.is_adult(q) and not q.you and q is not person]
+
+
+def _fond(village, q, person):
+    return village.related(q, person) or q.relations.get(person.id, 0) >= FOND
+
+
+def _passes(village, q, person):
+    """Some people can't keep anything to themselves, but they'd make an exception for a friend."""
+    return bool(set(q.traits) & set(PASSES)) and not _fond(village, q, person)
+
+
+def _about(village, person):
+    """Six people who you might tell. There are always enough who'd pass it on, and always somebody who ought to but won't, if there is anybody."""
+    dice = random.Random(f"telling {village.seed} {person.id} {village.minute // DAY // WEEK}")
+    able = _tellable(village, person)
+    will = [q for q in able if _passes(village, q, person)]
+    wont = [q for q in able if q not in will]
+    trap = [q for q in wont if set(q.traits) & set(PASSES)]
+    some = dice.sample(will, min(TELL, len(will)))
+    some += dice.sample(trap, min(1, len(trap)))
+    some += dice.sample([q for q in wont if q not in some], min(6 - len(some), len([q for q in wont if q not in some])))
+    dice.shuffle(some)
+    return some
+
+
+def _wait(village, book):
+    """How many days it is until you could start another."""
+    return max(0, book["tried"] + WEEK - village.minute // DAY) if book["tried"] is not None else 0
+
+
+def spread(village, who, key, told):
+    """Tell three people what somebody ought to be called, and see if it gets anywhere."""
+    book = _book(village)
+    if _wait(village, book):
+        raise ValueError("people would start to wonder who it was")
+    if type(who) is not str or type(key) is not str or not any((k, w) == (key, who) for _, k, w in _deeds(village, book)):
+        raise ValueError("everybody’s forgotten about that")
+    person = village.people[who]
+    able = {q.id: q for q in _tellable(village, person)}
+    if type(told) is not list or len(told) != TELL or not all(type(i) is str and i in able for i in told) or len(set(told)) != TELL:
+        raise ValueError("it’s got to be three people")
+    said, passed, again = [], [], {"chatty": "{a} told the bus driver, and he’s told Upper Muttering.", "nosy": "{a} said that you hadn’t heard it from {a}, and said so to everybody.", "daring": "{a} wrote it in the dust on the back of the van."}
+    for q in (able[i] for i in told):
+        if _passes(village, q, person):
+            passed.append(q)
+            line = PASSES[next(t for t in q.traits if t in PASSES)].format(a=q.first)
+            said.append(line if len(passed) < 2 else again[next(t for t in q.traits if t in PASSES)].format(a=q.first) if len(passed) == 2 else f"{q.first} told everybody who was left.")
+        elif _fond(village, q, person):
+            said.append(f"{q.first} wouldn’t repeat it. {q.first}’s fond of {person.first}." if not village.related(q, person) else f"{q.first} wouldn’t repeat it. {q.first} and {person.first} are family.")
+        else:
+            said.append(KEEPS[next(t for t in q.traits if t in KEEPS)].format(a=q.first, b=person.first))
+    book["tried"], nick = village.minute // DAY, None
+    if len(passed) >= CATCHES:
+        nick = _stick(village, book, person, key, passed[0], village.minute)
+    if nick:
+        book["names"][-1].update(found=True, told=[q.id for q in passed])
+        book["started"] += 1
+        village.tell(f"People have started calling {person.name} “{nick}”, and nobody can remember who it was that began it.", "village", 3, [person])
+        resident.noticed(village, person, -4 if set(person.traits) & {"grumpy", "shy"} else 5, "{me} got everybody calling me “" + nick + "”")
+        said.append(LIKES[person.traits[0]].format(first=person.first))
+    village.nicknames = book
+    return dict(right=bool(nick), who=person.id, nick=NAMES[key], lines=said, said=f"It’s caught on. {person.first} is “{nick}” now." if nick else f"It hasn’t caught on. {person.first} is still {person.first}.")
 
 
 def called(village, person):
@@ -207,8 +293,13 @@ def page(village):
         one = waiting[0]
         opening = OPENING[one["n"] % len(OPENING)].format(who=village.people[one["by"]].first)
         line = [village.people[i] for i in one["line"] if village.people[i].alive and not village.people[i].moved]
-        now = dict(number=one["n"], nick=one["nick"], by=dict(id=one["by"], name=village.people[one["by"]].name), opening=opening, clues=one["clues"], wrong=one["wrong"],
+        now = dict(number=one["n"], nick=one["nick"], by=dict(id=one["by"], name=village.people[one["by"]].name), opening=opening, clues=one["clues"], seen=next(([sort, value] for p in line for sort, value, text in _visible(p) if text == one["clues"][0]), None), wrong=one["wrong"],
                    line=[dict(id=p.id, first=p.first, name=p.name, age=p.age(today), coat=p.coat, hat=p.hat, height=p.height) for p in line])
     known = [one for one in book["names"][::-1] if one["found"]]
-    return dict(now=now, more=max(0, len(waiting) - 1), first=book["first"], enough=ENOUGH,
+    deeds = []
+    for t, key, who in _deeds(village, book) if not _wait(village, book) else []:
+        p = village.people[who]
+        deeds.append(dict(who=who, key=key, first=p.first, name=p.name, nick=NAMES[key], did=f"{INCIDENTS[key]['did'][0]} {INCIDENTS[key]['thing'][0]}", ago=(village.minute - t) // DAY,
+                          about=[dict(id=q.id, first=q.first, name=q.name, traits=[words.TRAITS[t] for t in q.traits]) for q in _about(village, p)]))
+    return dict(start=dict(deeds=deeds, wait=_wait(village, book), started=book["started"], tell=TELL), now=now, more=max(0, len(waiting) - 1), first=book["first"], enough=ENOUGH,
                 known=[dict(id=one["who"], name=village.people[one["who"]].name, nick=one["nick"], why=_why(village, one)) for one in known])
