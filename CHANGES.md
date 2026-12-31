@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.30 (31 December 2026)
+
+- **A crossed line.** You pick up the telephone, and there’s somebody on it already. You know the voice, but you can only hear one end. Everything that’s
+  said about whoever’s at the other end is true, so work out which of six people it is, without making a noise.
+- When you’re right, you can read both ends of it. What they rang about is out of their own lives, so it’s worth getting to the bottom of.
+
 ## 2.29 (31 December 2026)
 
 - **Updating on Windows is more patient.** If the virus checker was looking at the files at that moment, the update gave up and put everything back.
