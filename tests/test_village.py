@@ -17749,6 +17749,11 @@ class ParishCouncil(unittest.TestCase):
                         self.assertRegex(voter["why"], r"^(can|likes|would|doesn’t|thought) .*[^. ]$")
                         self.assertEqual(voter["leans"] > 0, council.opinion(v, v.people[voter["id"]], motion) > 0)
                     self.assertGreater(page["outlook"]["coming"], 0)
+                    self.assertEqual((page["key"], page["remove"]), (key, remove))
+                    sides = {voter["id"]: voter["side"] for voter in page["voters"]}
+                    for said in page["said"]:
+                        self.assertEqual(sides[said["id"]], "for" if said["way"] > 0 else "against")
+                        self.assertIn(said["text"], words.PROJECTS[key]["for" if (said["way"] > 0) != remove else "against"])
         self.assertEqual(set(council.KINDS), set(words.TRAITS))
 
     def test_from_motion_to_gnome(self):
@@ -17763,6 +17768,8 @@ class ParishCouncil(unittest.TestCase):
         v.run(28 * DAY)
         minutes = v.council["minutes"][-1]
         self.assertTrue(minutes["passed"])
+        self.assertEqual((len(minutes["hands"]["ayes"]), len(minutes["hands"]["noes"])), (minutes["ayes"], minutes["noes"]))
+        self.assertNotIn(minutes["hands"]["chair"], minutes["hands"]["ayes"] + minutes["hands"]["noes"])
         self.assertLess(minutes["noes"], minutes["ayes"] / 2)     # newcomers have not been got at
         v.run(12 * DAY)
         self.assertIn(["gnome", "a six-foot gnome"], council.on_the_map(v))

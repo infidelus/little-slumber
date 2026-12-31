@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.42 (31 December 2026)
+
+- **The parish council** meets in a proper hall now, with everybody sitting on whichever side they’re on, and a drawing of what they’re arguing about. You can click on somebody to have a word with them.
+- After a vote, you can see who put their hand up, and for what.
+
 ## 2.41 (31 December 2026)
 
 - **The doctor’s waiting room.** The list of who came in when has gone into the fish tank. Everybody will tell you something about it, and one of them is pushing in. Work out whose turn it is, and try not to be tutted at.

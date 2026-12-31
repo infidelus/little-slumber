@@ -231,6 +231,7 @@ There are [pictures](PICTURES.md) as well.
 - **Make a patchwork quilt.** It’s sudoku, with nine sorts of cloth in place of the numbers. There are four sizes and sorts, from a
   cushion to a quilt for somebody fussy. You never have to guess, and if you’re stuck, somebody will show you the next patch that
   can be worked out and tell you how they know. When it’s finished, give it to somebody, and look in at their window.
+- **Look round the hall.** The parish council’s page shows who’s in favour, who’s against, and who can’t decide, with a drawing of whatever it is. Click on somebody to have a word with them.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Sort out the doctor’s waiting room.** Everybody says something about when they came in, and one of them is pushing in. Work out whose turn it is.
 - **Cut somebody’s hair.** They’ve brought a picture out of a magazine. Draw the scissors through the hair until it looks like the picture. You can always take a bit more off, but you can’t put any back.

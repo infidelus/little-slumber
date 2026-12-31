@@ -120,6 +120,16 @@ def because(village, person, motion):
     return said[0 if view > 0 else 1] if amount else "can see both sides of it"
 
 
+def saying(village, motion):
+    """What the keenest person on each side has been telling everybody in the shop."""
+    folk, project, found = [p for p in _adults(village) if not p.you and p.id != motion["by"]], words.PROJECTS[motion["key"]], []
+    for way, lines in ((1, project["against" if motion["remove"] else "for"]), (-1, project["for" if motion["remove"] else "against"])):
+        keen = max(folk, key=lambda p: (opinion(village, p, motion) * way, p.id), default=None)
+        if keen and opinion(village, keen, motion) * way > SURE:
+            found.append(dict(id=keen.id, name=keen.name, way=way, text=random.Random(f"saying {village.seed} {motion['t']} {way}").choice(lines)))
+    return found
+
+
 def outlook(village, motion):
     """How it would go if they voted now: how many ought to come, and what they'd say."""
     folk = [p for p in _adults(village) if not p.you]
@@ -249,7 +259,7 @@ def meet(village, there):
     verdict = f"{'Carried' if passed else 'Lost'}, by {max(len(ayes), len(noes))} to {min(len(ayes), len(noes))}" if not casting else \
         f"{len(ayes)} each, so {chair.name} had the casting vote, and it was {'carried' if passed else 'lost'}"
     by = "you" if motion["by"] == "you" else village.people[motion["by"]].name if motion["by"] in village.people else "somebody who has left"
-    now["minutes"].append(dict(t=village.minute, key=motion["key"], text=text, by=by, ayes=len(ayes), noes=len(noes), passed=passed, verdict=verdict, chair=chair.name,
+    now["minutes"].append(dict(t=village.minute, key=motion["key"], remove=motion["remove"], text=text, by=by, ayes=len(ayes), noes=len(noes), hands=dict(ayes=ayes, noes=noes, chair=chair.id), passed=passed, verdict=verdict, chair=chair.name,
                                remarks=remarks, other=rng.choice(words.OTHER_BUSINESS)))
     del now["minutes"][:-12]
     village.tell(f"The parish council voted on the motion {text}. {verdict}.", "council", 6, [chair])
@@ -293,8 +303,8 @@ def board(village):
     found = dict(meets=f"{day:%A} {day.day} {day:%B}", away=away, motion=None, spoken=now["word"] == village.minute // DAY,
                  options=[dict(key=k, remove=r, text=wording(village, dict(key=k, remove=r, subject=_subject(now, k)))) for k, r in possible(village)],
                  people=sorted((dict(id=p.id, name=p.name) for p in _adults(village)), key=lambda p: p["name"]),
-                 works=[dict(text=(the if w["remove"] else str)(label(village, w["key"], w["subject"])), remove=w["remove"], days=max(1, w["due"] - village.minute // DAY)) for w in now["works"]],
-                 built=[dict(text=label(village, b["key"], b["subject"]), by=b["by"], on=_date(village, b["t"])) for b in now["built"]],
+                 works=[dict(text=(the if w["remove"] else str)(label(village, w["key"], w["subject"])), key=w["key"], remove=w["remove"], days=max(1, w["due"] - village.minute // DAY)) for w in now["works"]],
+                 built=[dict(key=b["key"], text=label(village, b["key"], b["subject"]), by=b["by"], on=_date(village, b["t"])) for b in now["built"]],
                  minutes=[dict(m, on=_date(village, m["t"])) for m in now["minutes"][::-1]])
     motion = now["motion"]
     if motion:
@@ -305,7 +315,7 @@ def board(village):
             view = opinion(village, p, motion)
             voters.append(dict(id=p.id, name=p.name, first=p.first, traits=[KINDS[t] for t in p.traits], leans=1 if view > 0 else -1, why=because(village, p, motion), comes=2 if keenness(village, p) >= 0.8 else 1 if keenness(village, p) >= 0.5 else 0, side="for" if view > SURE else "against" if view < -SURE else "wavering", asked=p.id in motion["words"]))
         proposer = village.people.get(motion["by"])
-        found["motion"] = dict(text=wording(village, motion), mine=motion["by"] == "you", by=dict(id=proposer.id, name=proposer.name) if proposer else None,
+        found["motion"] = dict(key=motion["key"], remove=motion["remove"], said=saying(village, motion), text=wording(village, motion), mine=motion["by"] == "you", by=dict(id=proposer.id, name=proposer.name) if proposer else None,
                                voters=sorted(voters, key=lambda v: v["name"]), outlook=outlook(village, motion), arguments=[dict(key=k, text=a["text"]) for k, a in words.ARGUMENTS.items()])
     return found
 
