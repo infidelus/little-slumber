@@ -363,7 +363,7 @@ class Village:
         self.chronicle.append(dict(id=self.new_id("line"), t=self.minute, kind=kind, text=text,
                                    weight=weight, who=[p.id for p in who]))
         del self.chronicle[:-900]
-        annual.note(self, kind, who)
+        annual.note(self, kind, who, text)
         if kind in ("romance", "farewell", "birth", "arrival", "departure", "event", "sport", "stranger") and weight >= 7:
             self.annals.append(dict(t=self.minute, kind=kind, text=text))
         for p in who:

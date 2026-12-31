@@ -27,6 +27,41 @@ function onTheBoxes(talked) {
 /* Two people's names, with their faces, if they're still here. */
 const pairOf = (text) => { const who = text.split(" and ").map(name => [...figures.values()].find(f => f.full === name)).filter(Boolean); return who.length === 2 ? el("div", { className: "lifewith" }, who.map(f => faceButton({ id: f.id, name: f.full }))) : null; };
 
+/* A small picture for each thing that gets counted. They're all about forty across, with nought in the middle. */
+const COUNTPICS = {
+  incident(c, go) { go("#e8c23e", () => { c.moveTo(-2, -14); c.quadraticCurveTo(-4, 2, -18, 9); c.quadraticCurveTo(-14, 13, -4, 7); c.quadraticCurveTo(-2, 16, 2, 16); c.quadraticCurveTo(5, 14, 4, 7); c.quadraticCurveTo(15, 13, 18, 8); c.quadraticCurveTo(5, 2, 4, -14); c.closePath(); }); go("#6b4a2f", () => c.rect(-2, -18, 6, 5)); },
+  birth(c, go) { go("#8fb5c9", () => { c.moveTo(-17, -4); c.lineTo(13, -4); c.quadraticCurveTo(12, 9, -2, 9); c.quadraticCurveTo(-16, 9, -17, -4); }); go("#3d6690", () => { c.moveTo(-17, -4); c.quadraticCurveTo(-17, -18, -2, -18); c.lineTo(-2, -4); c.closePath(); }); go(null, () => { c.moveTo(13, -4); c.lineTo(19, -12); }); for (const x of [-10, 7]) go("#fbf8ef", () => c.arc(x, 14, 4.5, 0, 7)); },
+  arrival(c, go) { go("#9a5a2e", () => c.roundRect(-17, -8, 34, 23, 3)); go(null, () => c.roundRect(-6, -15, 12, 8, 3)); for (const x of [-10, 10]) go("#6b3b1c", () => c.rect(x - 2, -8, 4, 23), 1); },
+  departure(c, go) { go("#c0392b", () => c.roundRect(-18, -11, 36, 20, 4)); for (const x of [-12, -2, 8]) go("#d8ecee", () => c.rect(x - 2, -7, 7, 7), 1.2); for (const x of [-10, 10]) go("#33302c", () => c.arc(x, 11, 4.5, 0, 7)); },
+  farewell(c, go) { go(null, () => { c.moveTo(0, 16); c.quadraticCurveTo(2, 4, 0, -6); }); go("#6d9b4a", () => c.ellipse(6, 7, 6, 3, -.6, 0, 7), 1.2); for (let i = 0; i < 5; i++) go("#fffaf0", () => c.ellipse(Math.sin(i * 1.2566) * 7, -8 - Math.cos(i * 1.2566) * 7, 4.5, 4.5, 0, 0, 7), 1.4); go("#e6b93c", () => c.arc(0, -8, 3.6, 0, 7), 1.2); },
+  feud(c, go) { for (const s of [-1, 1]) { c.save(); c.translate(s * 9, 0); c.rotate(s * .22); go("#fbf8ef", () => { c.moveTo(-s * 5, -11); c.lineTo(s * 7, -11); c.lineTo(s * 5, 11); c.lineTo(-s * 5, 11); c.lineTo(-s * 1, 5); c.lineTo(-s * 7, 0); c.lineTo(-s * 2, -5); c.closePath(); }); c.restore(); } go(null, () => c.arc(17, 1, 5, -1.3, 1.6)); },
+  friendship(c, go) { for (const [s, t] of [[-1, "#c4553f"], [1, "#4c7a4a"]]) { go(null, () => c.arc(s * 16, 3, 5, s < 0 ? 1.6 : -1.4, s < 0 ? 4.6 : 1.5)); go(t, () => c.roundRect(s * 9 - 7, -6, 14, 18, 3)); go(null, () => { c.moveTo(s * 9, -10); c.quadraticCurveTo(s * 9 - 3, -13, s * 9, -17); }, 1.6); } },
+  gossip(c, go) { go("#fffaf0", () => { c.ellipse(-5, -5, 14, 10, 0, 0, 7); }); go("#e8c8c0", () => { c.ellipse(8, 7, 11, 8, 0, 0, 7); }); for (const x of [-11, -5, 1]) go(INK, () => c.arc(x, -5, 1.2, 0, 7), 0); go(null, () => { c.moveTo(8, 2); c.lineTo(8, 8); c.moveTo(8, 11); c.lineTo(8, 11.500); }); },
+  wedding(c, go) { for (const x of [-7, 7]) { c.beginPath(); c.arc(x, 2, 10, 0, 7); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.strokeStyle = "#e6b93c"; c.lineWidth = 3.500; c.stroke(); } },
+};
+function yearSign(kind) { const pic = el("canvas", { width: 88, height: 84, "aria-hidden": "true" }), c = pic.getContext("2d"); c.translate(44, 43); c.scale(1.400, 1.400); c.lineCap = c.lineJoin = "round"; if (COUNTPICS[kind]) COUNTPICS[kind](c, (fill, draw, wide = 2) => { c.beginPath(); draw(); if (fill) { c.fillStyle = fill; c.fill(); } if (wide) { c.strokeStyle = INK; c.lineWidth = wide; c.stroke(); } }); return pic; }
+/* Where they all were. There's a dot for every one, and a flag in whichever you're reading about. */
+function happenings(r, f) {
+  const box = el("div", { className: "happened", role: "group", "aria-label": cap1(f.what) }), lines = f.lines, on = lines.filter(l => l[2] >= 0).length, words = el("div", { className: "answer", role: "status" }); let at = lines.length - 1;
+  const base = on ? paleMap() : null, pic = on ? el("canvas", { width: base.width, height: base.height, className: "yearmap", role: "img", "aria-label": `A map of the village, with ${f.spots.length / 2} dots on it.` }) : null, K = on ? base.width / (painter.w * CELL) : 1, spot = (x, y, i) => [(x + .5) * CELL * K + scatter(i, 13) - 6, (y + .6) * CELL * K + scatter(i + 31, 13) - 6];
+  const paint = () => {
+    if (!on) return; const c = pic.getContext("2d"); c.drawImage(base, 0, 0); c.strokeStyle = "#fffaf0"; c.lineWidth = 2; for (let i = 0; i < f.spots.length; i += 2) { const [x, y] = spot(f.spots[i], f.spots[i + 1], i); c.fillStyle = "#b8302acc"; c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill(); c.stroke(); }
+    const l = lines[at]; if (l[2] < 0) return; const x = (l[2] + .5) * CELL * K, y = (l[3] + .6) * CELL * K, s = x > base.width - 90 ? -1 : 1; c.lineJoin = c.lineCap = "round"; for (const [t, w] of [[INK, 11], ["#8a5a35", 5]]) { c.strokeStyle = t; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 86); c.stroke(); } c.fillStyle = "#ffd34d"; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y - 88); c.lineTo(x + s * 58, y - 68); c.lineTo(x, y - 46); c.closePath(); c.fill(); c.stroke();
+  };
+  const back = el("button", { className: "action plain small", onclick: () => { at--; show(); } }, "Before that"), later = el("button", { className: "action plain small", onclick: () => { at++; show(); } }, "After that");
+  const show = () => { const [when, text] = lines[at]; words.replaceChildren(el("b", {}, `${when}. `), text); back.disabled = !at; later.disabled = at === lines.length - 1; paint(); };
+  if (pic) pic.onclick = (e) => { const b = pic.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * base.width, y = (e.clientY - b.top) / b.height * base.height; let best = -1, near = 1e9; lines.forEach((l, i) => { if (l[2] < 0) return; const far = Math.hypot((l[2] + .5) * CELL * K - x, (l[3] + .6) * CELL * K - y) - i * .01; if (far < near) { near = far; best = i; } }); if (best >= 0) { at = best; show(); } };
+  box.append(el("h3", {}, cap1(f.what)), ...(pic ? [pic] : []), words, el("div", { className: "row" }, back, later), el("p", { className: "quiet" }, f.place ? `The likeliest place is ${f.place[0]}, with ${f.place[1]}. ` : "", ...(f.who ? [names.has(f.who[0]) ? link({ id: f.who[0], name: f.who[1] }) : f.who[1], ` has been in ${f.who[2]} of them. `] : []), lines.length < f.n ? `You can read about the last ${lines.length}.` : "", pic ? " Click on the map to see what happened there." : "")); show(); return box;
+}
+
+/* The numbers. Reviews from before there was a map only have the numbers. */
+function countedUp(r) {
+  const below = el("div"), row = el("div", { className: "figures" }); let open = "";
+  const show = () => { for (const b of row.children) if (b.dataset.kind) b.setAttribute("aria-expanded", String(b.dataset.kind === open)); const f = r.figures.find(f => f.kind === open); below.replaceChildren(...(f ? [happenings(r, f)] : [])); };
+  for (const f of r.figures) { const inside = [f.kind ? yearSign(f.kind) : null, el("b", {}, f.n), el("span", {}, f.what)], can = f.lines && f.lines.length, b = can ? el("button", { onclick: () => { open = open === f.kind ? "" : f.kind; show(); } }, ...inside) : el("div", {}, ...inside); if (can) b.dataset.kind = f.kind; row.append(b); } show();
+  return [r.figures.some(f => f.lines && f.lines.length) ? el("p", { className: "quiet gap" }, "Click on one of these to see what they were.") : null, row, below];
+}
+
 async function drawAnnual(year) {
   const shelf = await get("annual"), latest = shelf.old[0], fresh = year === undefined && latest && state.month === 1;
   const r = fresh ? latest : shelf.old.find(o => o.year === year) || shelf.now, sofar = r === shelf.now; tab = "annual"; chosen = null; content.scrollTop = 0;
@@ -36,7 +71,7 @@ async function drawAnnual(year) {
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, sofar ? `${r.year} so far` : `Review of the Year ${r.year}`),
     el("p", { className: "quiet" }, r.days ? `${world.names.village}, from ${r.since} to ${r.until}. Every figure has been counted, by somebody who was not asked to.` : "The year has only just started. Give it a chance."),
     r.rows && r.rows.length ? [yearScarf({ year: r.year, rows: r.rows.map(([n, t]) => ({ n, t })) }), el("button", { className: "action plain gap", onclick: () => drawBlanket(r.year).catch(() => {}) }, "See it as a blanket")] : null,
-    el("div", { className: "figures" }, r.figures.map(f => el("div", {}, el("b", {}, f.n), el("span", {}, f.what)))),
+    r.figures.length ? countedUp(r) : null,
     r.tale ? [el("h3", {}, "Tallest story"), el("p", {}, `People were saying that ${r.tale.told}.`), el("p", { className: "quiet" }, `What happened was that ${r.tale.truth}.`)] : null,
     r.prizes.length ? [el("h3", {}, "The prizes"), el("div", { className: "prizes" }, r.prizes.map(p => prizeGiven(p, person(p))))] : null,
     r.talked.length ? [el("h3", {}, "Most talked about"), onTheBoxes(r.talked), r.talked.map(p => el("div", { className: "weighin" }, el("span", {}, person(p)), el("b", {}, `in the news ${p.n} time${p.n === 1 ? "" : "s"}`)))] : null,

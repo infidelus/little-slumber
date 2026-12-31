@@ -11,6 +11,9 @@ from . import gossip
 DAY = 1440
 KEPT = 12                      # how many old reviews to keep
 WORTH_KNOWING = 6              # how much something has to matter before it gets a gold stitch in the blanket
+MOST = 40                      # how many of each sort of thing to remember the words of
+OLD = 12                       # and how many of them once the year is over
+NEAR = 5                       # squares, from a front door, before it might as well have been on the road
 LABEL = 125                    # letters, about what happened that day
 
 # place: (the prize, what it was for). Nobody can win a prize for being at work.
@@ -26,15 +29,52 @@ COUNTED = {"birth": ("baby", "babies"), "arrival": ("arrival", "arrivals"), "dep
 
 
 def blank(village):
-    return dict(year=village.today().year, since=village.minute, counts={}, names={}, hours={}, hot=None, cold=None, wet=0, snow=0, days=0, tale=None, rows=[])
+    return dict(year=village.today().year, since=village.minute, counts={}, names={}, hours={}, hot=None, cold=None, wet=0, snow=0, days=0, tale=None, rows=[], lines={}, spots={}, places={}, whose={})
 
 
-def note(village, kind, who):
+def _whereabouts(village, p):
+    """The place that somebody's in, or next to."""
+    if p.place in village.map.places:
+        return p.place
+    far, key = min((abs(place["door"][0] - p.x) + abs(place["door"][1] - p.y), key) for key, place in village.map.places.items())
+    return key if far <= NEAR else "road"
+
+
+def note(village, kind, who, text=""):
     """Called whenever anything is written in the village chronicle."""
     year = village.year
     year["counts"][kind] = year["counts"].get(kind, 0) + 1
     for person in who:
         year["names"][person.id] = year["names"].get(person.id, 0) + 1
+    if kind in COUNTED:
+        _pin(village, kind, who, text)
+
+
+def _pin(village, kind, who, text):
+    """Where it happened, for the map, and whose fault it was."""
+    year, p = village.year, next((p for p in who if p.alive), None)
+    x, y = (p.x, p.y) if p else (-1, -1)
+    lines = year.setdefault("lines", {}).setdefault(kind, [])
+    lines.append([village.minute, _short(text), x, y])
+    del lines[:-MOST]
+    if p:
+        year.setdefault("spots", {}).setdefault(kind, []).extend((x, y))
+        places, whose = year.setdefault("places", {}).setdefault(kind, {}), year.setdefault("whose", {}).setdefault(kind, {})
+        place = _whereabouts(village, p)
+        places[place] = places.get(place, 0) + 1
+        whose[p.id] = whose.get(p.id, 0) + 1
+
+
+def _pinned(village, kind, lines):
+    """Everything of one sort that there is to say about the year. A village from before there was a map only knows what was said."""
+    year = village.year
+    lines = lines or [[l["t"], _short(l["text"]), -1, -1] for l in village.chronicle if l["kind"] == kind and l["t"] >= year["since"]][-MOST:]
+    places, whose = year.get("places", {}).get(kind, {}), year.get("whose", {}).get(kind, {})
+    place = max(places, key=lambda k: (places[k], k), default=None)
+    who = max((i for i in whose if i in village.people), key=lambda i: (whose[i], i), default=None)
+    return dict(lines=[[f"{village.date_of(t).day} {village.date_of(t):%B}", text, x, y] for t, text, x, y in lines], spots=year.get("spots", {}).get(kind, []),
+                place=[village.place_name(place) if place != "road" else "the road", places[place]] if place and places[place] > 1 else None,
+                who=[who, village.people[who].name, whose[who]] if who and whose[who] > 1 else None)
 
 
 def watch(village):
@@ -67,7 +107,10 @@ def new_day(village):
     if village.today().year != year["year"]:
         # Too little to say about a village that was only founded last week.
         if year["days"] >= 7:
-            village.annuals.append(review(village))
+            done = review(village)
+            for figure in done["figures"]:
+                figure["lines"] = figure["lines"][-OLD:]
+            village.annuals.append(done)
             del village.annuals[:-KEPT]
             village.tell(f"The Review of the Year {year['year']} is out. Several people have turned straight to the back to look for themselves.", "annual", 7)
         village.year = blank(village)
@@ -115,11 +158,12 @@ def review(village):
     def top(table):
         return sorted(((n, people[i]) for i, n in table.items() if i in people), key=lambda x: (-x[0], x[1].name))
 
-    figures = [dict(n=year["counts"][kind], what=words[year["counts"][kind] != 1]) for kind, words in COUNTED.items() if year["counts"].get(kind)]
+    lines = year.get("lines", {})
+    figures = [dict(n=year["counts"][kind], what=words[year["counts"][kind] != 1], kind=kind, **_pinned(village, kind, lines.get(kind))) for kind, words in COUNTED.items() if year["counts"].get(kind)]
     # A wedding goes in the register, but so do engagements and umbrellas, so weddings are counted from there.
-    weddings = [l["text"] for l in village.annals if l["t"] >= year["since"] and l["kind"] == "romance" and "married today" in l["text"]]
+    weddings = [l for l in village.annals if l["t"] >= year["since"] and l["kind"] == "romance" and "married today" in l["text"]]
     if weddings:
-        figures.insert(0, dict(n=len(weddings), what="wedding" if len(weddings) == 1 else "weddings"))
+        figures.insert(0, dict(n=len(weddings), what="wedding" if len(weddings) == 1 else "weddings", kind="wedding", lines=[[f"{village.date_of(l['t']).day} {village.date_of(l['t']):%B}", _short(l["text"]), -1, -1] for l in weddings], spots=[], place=None, who=None))
     prizes, taken = [], set()
     for place, (prize, reason) in PRIZES.items():
         # One prize each, or the same three people would have the lot.

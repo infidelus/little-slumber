@@ -35,6 +35,11 @@ async function theirYesterday(id) {
   windBack = { day: -2, t: 1080, who: id }; chosen = followed = null; tab = "news"; backWay = () => showPerson(id); await drawLostproperty(); const day = content.querySelector(".yesterday"); if (day) content.scrollTop = day.offsetTop - 60;
 }
 
+/* The whole village, seen from above, and faded a bit so that you can write on it. It’s 1488 across. */
+function paleMap() {
+  const high = Math.round(1488 * painter.h / painter.w); const look = `${world.seed} ${state.season} ${state.built.length}`; if (boardUnder.key !== look) { const p = new Painter(world), sheet = el("canvas", { width: 1488, height: high }), c = sheet.getContext("2d"); p.refresh({ ...state, snow: 0, frozen: false, decor: [] }); c.imageSmoothingQuality = "high"; c.drawImage(p.sheet, 0, 0, 1488, high); p.sheet.width = p.sheet.height = 0; c.fillStyle = "#fff6df55"; c.fillRect(0, 0, 1488, high); boardUnder = { key: look, sheet }; } return boardUnder.sheet;
+}
+
 async function drawLostproperty(said = "", ok = true) {
   const d = await get("lostproperty"), entering = tab !== "lostproperty"; tab = "lostproperty"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Lost property")], send = (body) => post("lostproperty", body).catch(() => ({ ok: false, said: "The shop bell went. Try that again." }));
@@ -43,7 +48,7 @@ async function drawLostproperty(said = "", ok = true) {
   const time = (t) => `${Math.floor(t / 60) % 12 || 12}.${String(t % 60).padStart(2, "0")}${t % 1440 < 720 ? "am" : "pm"}`, named = new Map(d.people.map(p => [p.id, p])), K = 744 / (world.map[0].length * CELL), wide = 744, high = Math.round(world.map.length * CELL * K);
 
   // The map, with everybody on it.
-  const look = `${world.seed} ${state.season} ${state.built.length}`; if (boardUnder.key !== look) { const p = new Painter(world), sheet = el("canvas", { width: wide * 2, height: high * 2 }), c = sheet.getContext("2d"); p.refresh({ ...state, snow: 0, frozen: false, decor: [] }); c.imageSmoothingQuality = "high"; c.drawImage(p.sheet, 0, 0, wide * 2, high * 2); p.sheet.width = p.sheet.height = 0; c.fillStyle = "#fff6df55"; c.fillRect(0, 0, wide * 2, high * 2); boardUnder = { key: look, sheet }; }
+  paleMap();
   const pic = el("canvas", { width: wide * 2, height: high * 2, className: "bench yesterday", role: "img", "aria-label": "The village, and where everybody was. It’s all written down underneath." }), c = pic.getContext("2d"), clockFace = el("b", {}), slide = el("input", { type: "range", min: 300, max: 1435, step: 5, value: windBack.t, "aria-label": "What time it is" }), list = el("div", { className: "whowhere" }), dayOf = el("div", { className: "theirday" }), spots = [];
   const at = (key) => { const [, , , x, y] = d.places[key]; return [(x + .5) * CELL * K, (y + .9) * CELL * K]; };
   const paint = () => {

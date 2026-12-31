@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.47 (31 December 2026)
+
+- **The year, on a map.** Click on one of the numbers in the year, such as the mishaps, and there’s a map with a dot for every one of them. You can read what happened, and see which place and which person it happens to most.
+
 ## 2.46 (31 December 2026)
 
 - **Footprints in the mud.** Three of them have been through it, or four when you’ve got the hang of it. Say who they were from their feet, and what order they came in from who’s trodden on whom. It’s in the snow instead, if it’s snowing.

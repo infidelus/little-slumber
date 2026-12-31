@@ -18234,6 +18234,31 @@ class ReviewOfTheYear(unittest.TestCase):
         self.assertGreater(len(winners), 3)
         self.assertEqual(sum(l["kind"] == "annual" for l in v.chronicle), 1)
 
+    def test_where_it_all_happened(self):
+        v = Village(8, date(2026, 12, 1), warm_up=2)
+        v.run(40 * DAY)
+        old, now = v.annuals[-1], annual.review(v)
+        for review in (old, now):
+            for f in review["figures"]:
+                self.assertTrue(0 < len(f["lines"]) <= min(f["n"], annual.OLD if review is old else annual.MOST))
+                if f["kind"] != "wedding":
+                    self.assertLessEqual(len(f["spots"]) // 2, f["n"])
+                for x, y in zip(f["spots"][::2], f["spots"][1::2]):
+                    self.assertIsNotNone(v.map.get(x, y))
+        mishaps = next(f for f in old["figures"] if f["kind"] == "incident")
+        self.assertEqual(len(mishaps["spots"]) // 2, mishaps["n"])
+        self.assertTrue(mishaps["place"][1] > 1 and mishaps["who"][1])
+        before = v.dumps()
+        annual.shelf(v)
+        self.assertEqual(v.dumps(), before)
+        for key in ("lines", "spots", "places", "whose"):                       # a village from before there was a map
+            del v.year[key]
+        v = Village.from_dict(json.loads(v.dumps()))
+        for f in annual.review(v)["figures"]:
+            self.assertEqual((f["spots"], f["place"], f["who"]), ([], None, None))
+        v.run(3 * DAY)
+        self.assertTrue(any(f["spots"] for f in annual.review(v)["figures"]))
+
     def test_nobody_wins_for_being_at_work(self):
         v = Village(5, date(2026, 6, 1), warm_up=8)
         landlord = next(p for p in v.living() if p.job == "landlord")

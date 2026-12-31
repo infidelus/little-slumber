@@ -223,7 +223,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/labels.py` | The labels that you can tie to the cats, and what people write on them |
 | `slumber/catwatch.py` | What each of the cats is doing, and which things you’ve seen them do |
 | `slumber/cats.py` | The cats, and how many dinners each is getting |
-| `slumber/annual.py` | The Review of the Year, and who wins what |
+| `slumber/annual.py` | The Review of the Year, who wins what, and where it all happened |
 | `slumber/chatter.py` | What people say to each other, when anybody is listening |
 | `slumber/visiting.py` | Visits between villages |
 | `slumber/allotments.py` | Giant vegetables, and who has been at them with a fork |
