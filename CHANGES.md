@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.43 (31 December 2026)
+
+- **Minding the baby.** Somebody would like to go out for the evening. A baby has six noises, and each of them means something, and it’s different for every baby. Find out what they are, and get the baby to sleep before ten o’clock.
+
 ## 2.42 (31 December 2026)
 
 - **The parish council** meets in a proper hall now, with everybody sitting on whichever side they’re on, and a drawing of what they’re arguing about. You can click on somebody to have a word with them.
