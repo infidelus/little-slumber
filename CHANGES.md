@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.59 (1 January 2027)
+
+- **Somebody’s sitting there.** There’s a new puzzle on the noticeboard. It’s a tea party, and most of the guests are imaginary friends, so you can’t see them. You’ll be told who’s next to whom. Work out which chair is really empty, and try not to sit on anybody.
+- **Everybody in the village has got an imaginary friend, or had one once.** When you’ve met it, it’s on their own page.
+
 ## 2.58 (1 January 2027)
 
 - **The Mystery page is much shorter.** All the suspects are on one board of faces, instead of a very long list. Click on somebody to question them, accuse them or rule them out.
