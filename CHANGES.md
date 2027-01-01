@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.65 (1 January 2027)
+
+- **One torch.** Everybody’s been out to look at the bats, and now there’s a stream to get back over in the dark. The plank holds two, nobody will go over it without the torch, and the battery won’t last. Some people are quicker than others, some of them will stop and talk, and some of them aren’t speaking at all.
+- **The end of the rainbow** has moved on the noticeboard. It’s under “Looking for something” now.
+- **Put right:** anybody who was staying at the pub had a “Look inside their house” button that didn’t do anything.
+
 ## 2.64 (1 January 2027)
 
 - **The drawing class** is easier to work out. The people who were there stay at the top, so you can see what each of them is like while you look at the pictures. Click on somebody, and then on the picture that they drew. There aren’t any lists to choose from, and you don’t have to scroll up and down.

@@ -71,6 +71,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
 | `slumber/web/persons.js` | The parts of somebody’s own page: where they’ve been, what you can do, and what they haven’t forgotten |
 | `slumber/web/stranger.js` | The stranger’s half of the Mystery page: a picture of everything that they’ve been seen doing, and everything that they might be |
+| `slumber/onetorch.py` | Who’s been to look at the bats, how long each of them takes over a plank, and the quickest way to get them all home |
 | `slumber/doorframe.py` | How tall every child is, was and will be, and what they’ll try when they’re being measured |
 | `slumber/wrongcoats.py` | Who went home in whose coat, who won’t go round to whom, and the fewest swaps that would put it right |
 | `slumber/imaginary.py` | Everybody’s imaginary friend, and the tea party |
