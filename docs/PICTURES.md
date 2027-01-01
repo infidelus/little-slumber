@@ -113,7 +113,7 @@
 | ![The family tree of a rumour](rumour.jpg) | ![Somebody’s winking](winking.jpg) |
 | ![The caption competition](captions.jpg) | ![A family tree](familytree.jpg) |
 | ![Pass it on](passiton.jpg) | ![A cottage with the front off](dollshouse.jpg) |
-| ![A tea party, with imaginary friends](imaginary.jpg) | |
+| ![A tea party, with imaginary friends](imaginary.jpg) | ![Somebody’s own page](person.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

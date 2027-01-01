@@ -408,6 +408,23 @@ def state(keeper, query):
                 stranger=[visit["who"], visit["id"] * 100 + len(visit["clues"])] if (visit := stranger.current(v)) else None)
 
 
+def last_day(v, p):
+    """Where somebody's been since this time yesterday: when they got there, and how long it was before they got to the next place."""
+    start, found = v.minute - DAY, []
+    if not p.alive or p.visiting or not p.log or p.log[0][0] > start and len(p.log) >= 60:
+        return []
+    for i, (t, place) in enumerate(p.log):
+        end = p.log[i + 1][0] if i + 1 < len(p.log) else v.minute
+        if end <= start or place not in v.map.places:
+            continue
+        t = max(t, start)
+        if found and found[-1]["place"] == place:                          # out of the door, and back in again
+            found[-1]["long"] += end - t
+        else:
+            found.append(dict(place=place, kind="own" if place == p.home else v.map.places[place]["kind"], name="home" if place == p.home else v.place_name(place, p), at=v.clock(t), since=t - start, long=end - t))
+    return found if sum(f["long"] for f in found) > DAY // 2 else []
+
+
 def whereabouts(v, p):
     if p.id in seaside.away(v):
         return "at the seaside"
@@ -466,6 +483,7 @@ def person(keeper, query):
                 place=whereabouts(v, p), mood=spirits(p),
                 family=family, likes=[named(q) for s, q in others[:3] if s > 10],
                 dislikes=[named(q) for s, q in others[::-1][:3] if s < -10], bonds=bonds,
+                house=p.home if p.home in v.map.places else "", ribbon=last_day(v, p), now=v.minute % DAY,
                 memories=[dict(named(v.people[who]), good=amount > 0, text=what, when=when(v, t))
                           for t, who, amount, what in p.memories[::-1] if v.people[who].alive][:6],
                 diary=[dict(when=when(v, t), text=text) for t, text in p.diary[::-1][:12]])

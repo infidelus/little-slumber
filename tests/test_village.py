@@ -2571,6 +2571,27 @@ class APennyForThem(unittest.TestCase):
             self.assertEqual(self.v.people[b].relations.get(a, 0) + self.v.people[a].relations.get(b, 0) > before, bool(game["thoughts"][0]["who"]))
 
 
+class TheLastDay(unittest.TestCase):
+    def test_it_adds_up(self):
+        v, some = Village(8, date(2027, 6, 5), warm_up=3), 0
+        before = v.dumps()
+        for p in v.living():
+            found = server.last_day(v, p)
+            some += bool(found)
+            for one, after in zip(found, found[1:]):
+                self.assertNotEqual(one["place"], after["place"])
+                self.assertEqual(one["since"] + one["long"], after["since"])              # no gaps, and nobody in two places
+            if found:
+                self.assertEqual(found[-1]["since"] + found[-1]["long"], DAY)
+                self.assertGreaterEqual(found[0]["since"], 0)
+                self.assertTrue(all((f["kind"] == "own") == (f["place"] == p.home) for f in found))
+        self.assertGreater(some, 25)
+        self.assertEqual(v.dumps(), before)
+        p = v.living()[0]
+        p.log = []
+        self.assertEqual(server.last_day(v, p), [])
+
+
 class ImaginaryFriends(unittest.TestCase):
     def setUp(self):
         self.v = Village(8, date(2027, 6, 5), warm_up=2)

@@ -172,21 +172,10 @@ async function drawPerson() {
     el("dl", { className: "facts" }, p.traits.flatMap(([t, d]) => fact({ early: "Early bird", nightowl: "Night owl" }[t] || t[0].toUpperCase() + t.slice(1), d)),
       p.nick ? fact("Known as", `“${p.nick}”`) : [], fact("Looks", `${p.height}, ${p.coat} coat, ${p.hat}`), fact("Hobby", p.hobby), p.imagined ? fact("Imaginary friend", `${cap1(p.imagined.name)}${p.imagined.still ? "" : ", a long time ago"}`) : [], p.dog ? fact("Dog", p.dog) : [],
       bonds.flat()), facesOf("At home", p.family, f => f.how), facesOf("Fond of", p.likes), facesOf("Avoids", p.dislikes),
-    /stars|get dark/.test(p.activity) ? el("button", { className: "action plain gap", onclick: () => { chosen = null; drawStars().catch(() => {}); } }, "Lie down as well") : null,
-    p.you ? el("button", { className: "action plain gap", onclick: () => drawYou().catch(() => {}) }, "Your life here") : null,
-    state.cottage && p.alive && !p.you && p.age >= 18 && !p.visiting ? el("button", { className: "action plain gap", onclick: () => askToTea(p.id).catch(() => {}) }, "Ask to tea") : null,
-    p.alive && !p.you && p.age >= 5 ? el("button", { className: "action plain gap", onclick: () => writeTo(p.id).catch(() => {}) }, `Write to ${p.first || p.name.split(" ")[0]}`) : null,
-    p.bonds.some(b => b.kind === "feud") && !p.you ? el("button", { className: "action plain gap", onclick: () => { chosen = followed = null; backWay = () => showPerson(p.id); drawGobetween().catch(() => {}); } }, "Carry a message for them") : null,
-    p.alive && !p.visiting ? el("button", { className: "action plain gap", onclick: () => theirYesterday(p.id).catch(() => {}) }, "See where they went yesterday") : null,
-    p.alive && !p.visiting && p.title !== "stranger" && !/seaside|somewhere in town/.test(p.place) ? el("button", { className: "action plain gap", onclick: () => drawTheirCard(p).catch(() => {}) }, p.you ? "Send somebody a postcard" : `A postcard from ${p.first}`) : null, p.dress ? el("button", { className: "action plain gap", onclick: () => drawDress(p).catch(() => {}) }, p.you ? "Change what you’re wearing" : `Change what ${p.first} looks like`) : null, !p.you && !p.visiting && p.title !== "stranger" ? el("button", { className: "action plain gap", onclick: () => drawLives(p.id).catch(() => {}) }, "The story of their life") : null, !p.you && !p.visiting && p.title !== "stranger" && p.age >= 4 && p.alive ? el("button", { className: "action plain gap", onclick: () => drawComic(p.id).catch(() => {}) }, "Yesterday, as a comic") : null,
-    p.tree ? el("button", { className: "action plain gap", onclick: () => { registerAt.view = "trees"; registerAt.who = p.id; drawRegister().catch(() => {}); } }, "Family tree") : null,
-    p.diarist ? el("button", { className: "action plain gap", onclick: () => drawDiaries(p.id).catch(() => {}) }, "Read their diary") : null,
+    thingsToDo(p),
     p.talk.length ? talker(p) : null,
     p.alive ? meddler(p) : null,
-    p.memories.length ? el("h3", {}, "Hasn't forgotten") : null,
-    p.memories.map(m => el("div", { className: "line" }, el("time", {}, `${m.good ? "Fondly" : "Darkly"}, ${m.when}`), m.text[0].toUpperCase() + m.text.slice(1) + ".")),
-    p.diary.length ? el("h3", {}, "Lately") : null,
-    p.diary.map(d => el("div", { className: "line" }, el("time", {}, d.when), d.text)));
+    lastDay(p), memoriesOf(p), latelyOf(p));
 }
 
 /* Three ways to interfere, once a day. */
@@ -860,7 +849,7 @@ function showPlace(p) {
   followed = null; chosen = null; tab = "place"; lastPlace = p; fromTheBoard = false; backWay = null;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", false);
   content.scrollTop = 0;
-  fill(el("h2", {}, cap1(p.name)), p.outdoors ? outsideAt(p) : [lookInside(p), livesHere(p), el("button", { className: "action plain gap", onclick: () => goDownThere("", p.id).catch(() => {}) }, "Go in, in 3D"), p.id.startsWith("home") ? el("button", { className: "action plain gap", onclick: () => { fromModel = false; drawHouse(p.id).catch(() => {}); } }, "Take the front off") : null], aroundHere(p));
+  fill(el("h2", {}, cap1(p.name)), p.outdoors ? outsideAt(p) : [lookInside(p), livesHere(p), el("button", { className: "action plain gap", onclick: () => goDownThere("", p.id).catch(() => {}) }, "Go in, in 3D"), p.id.startsWith("home") ? el("button", { className: "action plain gap", onclick: () => { houseBack = null; drawHouse(p.id).catch(() => {}); } }, "Take the front off") : null], aroundHere(p));
 }
 
 /* ---- keeping up with the village ------------------------------------------------------ */

@@ -60,7 +60,7 @@ async function drawRegister() {
   const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish register"), choose("view", [["ledger", "What has happened"], ["houses", "House by house"], ["trees", "Family trees"]])];
   if (registerAt.view === "trees") { await Promise.all(["27px Alegreya", "italic 22px Alegreya", "62px Fell"].map(f => document.fonts.load(f))).catch(() => {}); if (tab !== "register" || registerAt.view !== "trees") return; return familyTrees(head, d); }
   if (houses) return fill(head, el("p", { className: "quiet" }, "Everybody has been asked to stand outside for a moment."),
-    d.map(h => el("section", { className: "household" }, el("h3", {}, h.name), outsideTheHouse(h), el("button", { className: "link", onclick: () => { fromModel = false; drawHouse(h.id).catch(() => {}); } }, "Take the front off"),
+    d.map(h => el("section", { className: "household" }, el("h3", {}, h.name), outsideTheHouse(h), el("button", { className: "link", onclick: () => { houseBack = null; drawHouse(h.id).catch(() => {}); } }, "Take the front off"),
       h.people.length ? h.people.map(q => el("div", {}, link(q), `, ${q.title}${q.age ? `, ${q.age}` : ""}`)) : el("p", {}, "Empty. There is a card in the shop window about it, which mentions the character and not the damp."),
       h.before.length ? el("p", { className: "quiet" }, h.before.map(wentWhere)) : null)));
   const lines = d.map(l => ({ ...l, chapter: CHAPTER_OF[l.kind] || "days" })), shown = lines.filter(l => registerAt.chapter === "all" || l.chapter === registerAt.chapter); let year = null;

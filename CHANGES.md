@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.60 (1 January 2027)
+
+- **Everybody’s own page is tidier.** What you can do is now a set of picture buttons, instead of a pile of different ones. You can look inside their house from there as well. The post, the comic, the diaries and the family trees now go back to the person you came from.
+- **The last day and night.** There’s a ribbon on everybody’s page that shows where they’ve been since this time yesterday, and for how long.
+- **What people haven’t forgotten** now shows who it was, with a heart or a small cloud. There’s only a little of their old news, unless you ask for the rest.
+
 ## 2.59 (1 January 2027)
 
 - **Somebody’s sitting there.** There’s a new puzzle on the noticeboard. It’s a tea party, and most of the guests are imaginary friends, so you can’t see them. You’ll be told who’s next to whom. Work out which chair is really empty, and try not to sit on anybody.
