@@ -238,6 +238,7 @@ There are [pictures](PICTURES.md) as well.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **The wrong coats.** Everybody has gone home from the hall in somebody else’s coat. Click on two people to swap what they’re wearing. They’ll only do it if they get on well enough to knock at each other’s doors, and that depends on your village.
 - **Somebody’s sitting there.** A tea party, with everybody’s imaginary friends. You can’t see them, but you’ll be told who’s next to whom, and there’s only one chair that’s really empty. Once you’ve met somebody’s imaginary friend, it’s on their own page.
 - **The doll’s house.** Somebody’s made a model of one of the cottages, with no names on it. Work out whose it is.
 - **Pass it on.** A message was whispered along a row, and something else came out. Everybody alters a message in their own way, so work out who was sitting where, and then hear it go along again.

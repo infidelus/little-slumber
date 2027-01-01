@@ -70,6 +70,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
 | `slumber/web/persons.js` | The parts of somebody’s own page: where they’ve been, what you can do, and what they haven’t forgotten |
+| `slumber/wrongcoats.py` | Who went home in whose coat, who won’t go round to whom, and the fewest swaps that would put it right |
 | `slumber/imaginary.py` | Everybody’s imaginary friend, and the tea party |
 | `slumber/dollshouse.py` | What’s inside every cottage, and the model of one of them |
 | `slumber/passiton.py` | The whispers: what each sort of person does to a message, and rows that could only have sat in one order or two |

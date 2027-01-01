@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.61 (1 January 2027)
+
+- **The wrong coats.** There’s a new puzzle on the noticeboard. The lights went out at the hall, and everybody has gone home in somebody else’s coat. Two people can swap, as long as they get on well enough to knock at each other’s doors. Who won’t go round to whom comes from your own village, and so do the reasons. There’s something in all of the pockets.
+
 ## 2.60 (1 January 2027)
 
 - **Everybody’s own page is tidier.** What you can do is now a set of picture buttons, instead of a pile of different ones. You can look inside their house from there as well. The post, the comic, the diaries and the family trees now go back to the person you came from.
