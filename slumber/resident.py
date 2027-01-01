@@ -68,6 +68,7 @@ def move_in(village, form):
     empty = village.empty_homes()
     home = rng.choice(empty) if empty else min(crowd, key=lambda h: (len(crowd[h]), h))
     person = maker.person(today, age, last, home, form["pronoun"] == "she")
+    person.turn(age, today)
     person.first, person.traits, person.plural, person.you = first, traits, form["pronoun"] == "they", True
     for key in ("hobby", "coat", "hat", "height"):
         setattr(person, key, form[key])

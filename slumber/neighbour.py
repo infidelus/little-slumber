@@ -172,6 +172,7 @@ def bring(village, form):
         village.tell(f"{_names(going)} moved away from {village.place_name(home)}, {off}. It was all very sudden.", "departure", 8, going)
     maker = village._maker()
     person = maker.person(today, age, last, home, form["pronoun"] == "she")
+    person.turn(age, today)
     person.first, person.traits, person.plural, person.dog = first, traits, form["pronoun"] == "they", dog
     for key in ("hobby", "coat", "hat", "height"):
         setattr(person, key, form[key])

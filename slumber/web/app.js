@@ -273,7 +273,7 @@ function drawMoveIn(y, back) {
     const r = f.one === f.two ? { problem: "choose two different things about yourself" } : await post("movein", f).catch(() => ({ problem: "that did not make sense" }));
     if (r.problem) { trouble.hidden = false; trouble.textContent = r.problem[0].toUpperCase() + r.problem.slice(1) + "."; } else { await update(); drawYou("The boxes are in. Somebody across the road is pretending to water a plant.").catch(() => {}); }
   } }, formRow("First name", text("first", 20)), formRow("Surname", text("last", 20)), formRow("Age", el("input", { type: "number", name: "age", min: 18, max: 100, value: 45, required: true })), formRow("People should say", pickFrom("pronoun", [["they", "They"], ["she", "She"], ["he", "He"]])),
-    formRow("One thing about you", pickFrom("one", traits)), formRow("And another", two), formRow("Hobby", pickFrom("hobby", y.hobbies)), ownColours(), formRow("Coat", pickFrom("coat", y.coats)), formRow("Hat", pickFrom("hat", y.hats)), formRow("Height", pickFrom("height", y.heights)), trouble,
+    formRow("One thing about you", pickFrom("one", traits)), formRow("And another", two), formRow("Hobby", pickFrom("hobby", y.hobbies)), ownColours(), clothesFor(y), trouble,
     el("div", { className: "row" }, el("button", { className: "action", type: "submit" }, "Move in"), el("button", { className: "action plain", type: "button", onclick: () => anyOldHow(form) }, "Choose for me")));
   fill(back, el("h2", { className: "gap" }, "Move in yourself"), el("p", { className: "quiet" }, "You will live here like anybody else. People will like you or they won't, and either way they will talk about you."), onTheStep(form, "You, as you will look"), form);
 }

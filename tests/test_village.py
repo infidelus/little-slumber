@@ -470,7 +470,7 @@ class MovingIn(unittest.TestCase):
     def test_a_year_in_the_village(self):
         village = Village(21, date(2026, 5, 1), warm_up=5)
         me = resident.move_in(village, self.FORM)
-        self.assertEqual((me.name, me.their), ("Mary-Lou O'Dowd", "their"))
+        self.assertEqual((me.name, me.their, me.age(village.today())), ("Mary-Lou O'Dowd", "their", 52))
         with self.assertRaises(ValueError):
             resident.move_in(village, self.FORM)
         village = Village.from_dict(json.loads(village.dumps()))
@@ -2407,6 +2407,13 @@ class SomebodyYouKnow(unittest.TestCase):
     def bring(self, **what):
         neighbour.bring(self.v, dict(self.FORM, **what))
         return self.v.people[self.v.brought["who"][-1]]
+
+    def test_they_are_as_old_as_you_say(self):
+        for n, age in enumerate((0, 1, 7, 17, 18, 19, 45, 72, 105)):
+            home = next(k for k in neighbour.homes(self.v) if k.startswith("lodge ") or k.startswith("friend "))
+            p = self.bring(first=f"Abcdefghi"[n] + "bby", age=str(age), home=home)
+            self.assertEqual(p.age(self.v.today()), age)
+            self.assertLessEqual(p.born, self.v.today().isoformat())
 
     def test_a_family(self):
         before = self.v.dumps()

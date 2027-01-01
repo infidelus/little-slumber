@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.66 (1 January 2027)
+
+- **Somebody you know,** and moving in yourself, are easier to fill in. Whoever it is stands on the doorstep, much bigger than before, and stays there while you choose. You can see every coat and try on every hat, and their dog comes too. There’s a banner with their name on it.
+- **Put right:** people sometimes turned out a year younger than you’d said, if their birthday hadn’t come round yet. Somebody of eighteen could even arrive as a child. New people will be as old as you say. Anybody who’s here already will stay as they are.
+
 ## 2.65 (1 January 2027)
 
 - **One torch.** Everybody’s been out to look at the bats, and now there’s a stream to get back over in the dark. The plank holds two, nobody will go over it without the torch, and the battery won’t last. Some people are quicker than others, some of them will stop and talk, and some of them aren’t speaking at all.

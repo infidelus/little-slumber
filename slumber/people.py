@@ -94,6 +94,11 @@ class Person:
         born = date.fromisoformat(self.born)
         return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
+    def turn(self, age, today):
+        """Be exactly this old today. Anybody made up by the village may be a year younger, if their birthday hasn't come round."""
+        born = date.fromisoformat(self.born)                   # never the 29th of February, so it can be moved to any year
+        self.born = born.replace(year=born.year + self.age(today) - age).isoformat()
+
     def title(self, today):
         age = self.age(today)
         if self.visiting:
