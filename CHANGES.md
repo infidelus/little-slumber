@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.57 (1 January 2027)
+
+- **You can take the front off a cottage.** Click on any of them, and look inside every room at once. There’s a bed for everybody, whatever they do with themselves in the front room, and two things over each bed that say what they’re like. Anybody who’s in really is in, and asleep if they’re asleep.
+- **The doll’s house.** Somebody’s made a model of one of the cottages, right down to what’s on the shelves, and hasn’t put a name on it. Work out whose it is.
+
 ## 2.56 (1 January 2027)
 
 - **Pass it on.** A message was whispered along a row of your neighbours, and something else came out at the other end. Chatty people double it, proud people say that they did it, and dreamy people weren’t listening. Work out who was sitting where, and then hear it go along again.

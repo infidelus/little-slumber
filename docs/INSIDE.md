@@ -69,6 +69,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/swaps.py` | Swaps: who has what, what they would take for it, and making sure that it can be done |
 | `slumber/pottery.py` | The potter’s wheel: what a pot turns out to be, and who has it now |
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
+| `slumber/dollshouse.py` | What’s inside every cottage, and the model of one of them |
 | `slumber/passiton.py` | The whispers: what each sort of person does to a message, and rows that could only have sat in one order or two |
 | `slumber/captions.py` | The caption competition: ten cartoons, what other people send in, and what makes each sort of judge laugh |
 | `slumber/winking.py` | Wink murder: who’s winking, who goes, and which way they were looking, so that it can be worked out |

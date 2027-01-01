@@ -236,6 +236,8 @@ There are [pictures](PICTURES.md) as well.
 - **Look round the hall.** The parish council’s page shows who’s in favour, who’s against, and who can’t decide, with a drawing of whatever it is. Click on somebody to have a word with them.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
+- **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **The doll’s house.** Somebody’s made a model of one of the cottages, with no names on it. Work out whose it is.
 - **Pass it on.** A message was whispered along a row, and something else came out. Everybody alters a message in their own way, so work out who was sitting where, and then hear it go along again.
 - **Write a caption.** There’s a new cartoon every day, and a different neighbour to judge what people send in. What they find funny depends on what they’re like, and they’ll drop you a hint. The week’s best goes in the Gazette.
 - **Catch somebody winking.** Eight people sit round a table, and anybody who’s winked at has to fall down dead. Watch their eyes and say who’s doing it, or tick the box and work it out from who was looking where, without any hurry.
