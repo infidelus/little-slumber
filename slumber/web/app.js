@@ -405,28 +405,6 @@ function owedHint({ heard = [], owed = [] }) {
   return el("div", { className: "gap" }, heard.map(t => el("p", {}, t)), owed.length ? el("p", { className: "quiet" }, `${owed.length === 1 ? `${owed[0]} owes` : owed.length === 2 ? `${owed[0]} and ${owed[1]} owe` : `${owed[0]}, ${owed[1]} and ${owed.length === 3 ? owed[2] : "others"} owe`} you a favour. `, el("button", { className: "link", onclick: () => drawFavours().catch(() => {}) }, "Ask for some help")) : null);
 }
 
-/* Whoever has taken the room above the pub, and what everybody makes of it. */
-function strangerCard(v) {
-  if (!v) return null;
-  if (v.here) seenClue = Math.max(seenClue, (state.stranger || [0, 0])[1]);
-  badges();
-  const name = (k) => (v.choices.find(c => c[0] === k) || ["", ""])[1], most = Math.max(1, ...v.theories.map(t => t[1]));
-  const box = el("section", { className: "stranger" }), add = (...n) => box.append(...n.flat().filter(Boolean));
-  add(el("h2", {}, v.here ? "The stranger at the pub" : "The last stranger"));
-  if (v.here) {
-    const pick = el("select", {}, el("option", { value: "", disabled: true, selected: !v.guess }, "I haven't decided"), v.choices.map(([k, t]) => el("option", { value: k, selected: k === v.guess }, t)));
-    pick.setAttribute("aria-label", "Who you think the stranger is");
-    pick.onchange = async () => { await post("theory", { key: pick.value }); v.guess = pick.value; pick.blur(); };
-    add(el("p", {}, link(v), ` took the room above ${world.names.pub} (${v.since}). ${v.leaving ? "All will be explained at eleven o'clock." : "Nobody knows why."}`), v.person ? likenessOf(v.person) : null,
-      el("h3", {}, "What has been seen"), v.clues.length ? v.clues.map(c => el("div", { className: "line withface" }, facesIn({ who: [c.who] }), el("div", {}, `${c.by} saw ${c.text}, ${c.when}.`))) : el("p", { className: "quiet" }, "Nothing odd yet. Give it a day or two."),
-      owedHint(v), el("h3", {}, "I think the stranger is..."), pick, el("p", { className: "quiet" }, "You can change your mind until it all comes out. Only one answer fits everything."));
-  } else add(el("div", { className: "verdict" }, el("p", {}, v.answer)),
-    v.guess ? el("p", { className: "gap" }, v.guess === v.truth ? "You had it right." : `You thought it was ${name(v.guess)}.`, ` You have been right about ${v.right} of ${v.guessed}.`) : null);
-  if (v.theories.length) add(el("h3", {}, v.here ? "What the village thinks" : "What the village thought"), v.theories.map(([t, n]) => {
-    const bar = el("i"); bar.style.width = n / most * 100 + "%"; return el("div", { className: "poll" }, el("span", {}, t[0].toUpperCase() + t.slice(1)), el("b", {}, String(n)), bar); }));
-  return box;
-}
-
 /* The stranger is on the same page as the theft, some way down. */
 async function toTheStranger() { await openTab("case"); const card = $(".stranger"); if (card) card.scrollIntoView({ block: "start" }); }
 

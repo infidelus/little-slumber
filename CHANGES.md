@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.62 (1 January 2027)
+
+- **The stranger at the pub** has been redrawn. There’s a picture of everything that they’ve been seen doing, and of all nine things that they might be. You can cross them off as you go along.
+- **What the village thinks** now shows who thinks it.
+- **Afterwards,** it shows what you could have worked out from each thing that was seen. There’s a row of everybody who’s stayed there before, and what they turned out to be.
+
 ## 2.61 (1 January 2027)
 
 - **The wrong coats.** There’s a new puzzle on the noticeboard. The lights went out at the hall, and everybody has gone home in somebody else’s coat. Two people can swap, as long as they get on well enough to knock at each other’s doors. Who won’t go round to whom comes from your own village, and so do the reasons. There’s something in all of the pockets.

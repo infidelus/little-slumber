@@ -1971,14 +1971,26 @@ def visitor(keeper, query):
         return None
     visit = v.visits[-1]
     here, guest = visit["status"] == "here", v.people[visit["who"]]
-    past = [x for x in v.visits if x["status"] == "known" and x["guess"]]
+    known = [x for x in v.visits if x["status"] == "known"]
+    past = [x for x in known if x["guess"]]
+    believers, left, clues = {}, set(words.SECRETS), []
+    for who, key in visit["beliefs"].items():
+        if v.people[who].alive:
+            believers.setdefault(stranger.theory_name(key), []).append(dict(id=who, name=v.people[who].name))
+    for c in visit["clues"]:
+        # What each clue ruled out would be giving it away, so that's only for afterwards.
+        after = left & stranger.fitting([c["number"]])
+        clues.append(dict(dict(number=c["number"], text=c["text"], who=c["by"], by=v.people[c["by"]].name, when=when(v, c["t"])), **({} if here else dict({"not": sorted(left - after)}))))
+        left = after
+    looks = lambda p: dict(coat=p.coat, hat=p.hat)
     # The secret stays on the server until the stranger owns up.
-    return dict(here=here, id=guest.id, name=guest.name, since=when(v, visit["t"]).split(",")[0], leaving=visit["due"] is not None,
-                clues=[dict(text=c["text"], who=c["by"], by=v.people[c["by"]].name, when=when(v, c["t"])) for c in visit["clues"]],
-                theories=stranger.theories(v, visit), guess=visit["guess"], heard=favours.heard(v, "stranger", visit["id"]), owed=[p.first for p in favours.owing(v)] if here else [],
+    return dict(here=here, visit=visit["id"], id=guest.id, name=guest.name, looks=looks(guest), since=when(v, visit["t"]).split(",")[0], leaving=visit["due"] is not None, clues=clues,
+                theories=[[t, n, believers.get(t, [])] for t, n in stranger.theories(v, visit)], guess=visit["guess"], heard=favours.heard(v, "stranger", visit["id"]), owed=[p.first for p in favours.owing(v)] if here else [],
                 choices=[[k, s["guess"]] for k, s in sorted(words.SECRETS.items(), key=lambda s: s[1]["guess"])],
                 answer=visit.get("answer", ""), truth="" if here else visit["secret"],
-                right=sum(x["guess"] == x["secret"] for x in past), guessed=len(past))
+                right=sum(x["guess"] == x["secret"] for x in past), guessed=len(past),
+                past=[dict(visit=x["id"], id=x["who"], name=v.people[x["who"]].name, looks=looks(v.people[x["who"]]), truth=x["secret"], guess=x["guess"], answer=x.get("answer", ""),
+                           date=f"{v.date_of(x['t']):%B %Y}") for x in known[::-1] if x is not visit and x["who"] in v.people])
 
 
 def theorise(keeper, body):

@@ -875,6 +875,37 @@ class Stranger(unittest.TestCase):
         for text in [visit["answer"]] + [c["text"] for c in visit["clues"]]:
             self.assertNotIn("{", text)
 
+    def test_everything_has_a_drawing(self):
+        drawn = (Path(__file__).parent.parent / "slumber/web/stranger.js").read_text(encoding="utf-8")
+        for number in range(len(words.SIGHTINGS)):
+            self.assertIn(f"\n  /* {number} */ (c, k) => {{", drawn)
+        self.assertNotIn(f"/* {len(words.SIGHTINGS)} */", drawn)
+        for key in words.SECRETS:
+            self.assertIn(f"\n  {key}(c, k, f) {{", drawn)
+
+    def test_what_the_page_gives_away(self):
+        village = Village(5, date(2027, 4, 1), warm_up=2)
+        keeper = type("Keeper", (), dict(village=village))
+        self.assertIsNone(server.visitor(keeper, {}))
+        stranger.arrive(village, "critic")
+        village.run(9 * DAY)
+        page = server.visitor(keeper, {})
+        self.assertTrue(page["here"] and page["clues"] and page["theories"])
+        self.assertEqual((page["truth"], page["answer"], page["past"]), ("", "", []))
+        self.assertFalse(any("not" in c for c in page["clues"]))
+        self.assertTrue(all(len(who) == n for _, n, who in page["theories"]))
+        village.run(16 * DAY)
+        page = server.visitor(keeper, {})
+        self.assertEqual((page["here"], page["truth"], page["past"]), (False, "critic", []))
+        gone = [k for c in page["clues"] for k in c["not"]]
+        self.assertEqual(len(gone), len(set(gone)))                                          # each of them is only ruled out once
+        self.assertEqual(set(words.SECRETS) - set(gone), stranger.fitting(c["number"] for c in page["clues"]))
+        self.assertNotIn("critic", gone)
+        stranger.arrive(village, "actor")
+        page = server.visitor(keeper, {})
+        self.assertEqual([p["truth"] for p in page["past"]], ["critic"])
+        self.assertNotIn("actor", json.dumps({k: x for k, x in page.items() if k != "choices"}))
+
     def test_a_critic_comes_and_goes(self):
         self.stay("critic")
 
