@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.67 (1 January 2027)
+
+- **Musical chairs.** It’s somebody’s birthday party, and you’re in charge of the gramophone. They ought to win, because it’s their birthday, and all you can do is choose when to lift the needle. Dreamy people are late to notice, daring ones dive, proud ones won’t run and won’t be told, and kind ones would give up a chair.
+
 ## 2.66 (1 January 2027)
 
 - **Somebody you know,** and moving in yourself, are easier to fill in. Whoever it is stands on the doorstep, much bigger than before, and stays there while you choose. You can see every coat and try on every hat, and their dog comes too. There’s a banner with their name on it.
