@@ -4168,6 +4168,24 @@ class TheJarInThePorch(unittest.TestCase):
         self.assertEqual(len(clues), 3)
         self.assertNotIn("wool has caught", clues[2])
 
+    def test_what_has_got_onto_the_paper(self):
+        art = (Path(__file__).parent.parent / "slumber/web/hopes.js").read_text(encoding="utf-8")
+        for hobby in words.HOBBIES:
+            self.assertRegex(art, rf"(?m)^  \"?{hobby}\"?\(c")
+        for trait in words.TRAITS:
+            self.assertRegex(art, rf'hand === "{trait}"|\b{trait}: \d')
+        v = self.copy()
+        for kind in ("coat", "hat"):
+            slip, p = self.slip(v, kind)
+            self.assertEqual(hopes._marks(v, slip), dict(crumb=p.hobby, hand="", wool=""))          # nobody has looked very hard yet
+            slip["since"] -= 9
+            marks = hopes._marks(v, slip)
+            self.assertIn(marks["hand"], p.traits)
+            self.assertEqual(marks["wool"], "" if kind == "coat" else p.coat)
+        for one in hopes.page(v)["people"]:
+            p = v.people[one["id"]]
+            self.assertEqual((one["hobby"], one["coat"], int(one["born"].split()[0])), (p.hobby, p.coat, int(p.born[8:10])))
+
     def test_words(self):
         self.assertEqual(set(words.HAND), set(words.TRAITS))
         for hope in words.HOPES.values():

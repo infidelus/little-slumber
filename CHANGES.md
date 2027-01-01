@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.50 (1 January 2027)
+
+- **The jar in the porch.** You can see the slips now, with the handwriting, and whatever’s been spilt on them. Everybody who might have written one is on the same page, with what’s known about them, and you can cross them off as you go.
+
 ## 2.49 (31 December 2026)
 
 - **The dream book** has everybody else’s dreams in it as well. Ask in the morning, and three of them will tell you, but they won’t say who it was about. Work out whose is whose from where they were yesterday, and who’s on their mind.

@@ -12,7 +12,7 @@ so that nothing else depends on it.
 import random
 from datetime import timedelta
 
-from . import words
+from . import council, words
 
 DAY = 1440
 SLIPS = 3                      # in the jar at once
@@ -111,13 +111,31 @@ def watch(village):
             _write(village, jar, day)
 
 
+def _noticed(village, slip):
+    """How much anybody's spotted so far. There's something new every other day, up to three."""
+    return min(3, 1 + (village.minute // DAY - slip["since"]) // 2)
+
+
+def _marks(village, slip):
+    """The same as the clues, but for whoever's drawing it: what fell on it, whose sort of writing it is, and the wool."""
+    person, many = village.people[slip["who"]], _noticed(village, slip)
+    return dict(crumb=person.hobby, hand=person.traits[slip["n"] % len(person.traits)] if many > 1 else "", wool=person.coat if many > 2 and slip["kind"] != "coat" else "")
+
+
+def _known(village, person):
+    """What everybody knows about them. None of it's a secret, or you could find it on the page about them."""
+    born = village.today().replace(month=int(person.born[5:7]), day=min(28, int(person.born[8:10])))
+    return dict(id=person.id, name=person.name, first=person.first, hobby=person.hobby, coat=person.coat, traits=[council.KINDS[t] for t in person.traits], born=f"{int(person.born[8:10])} {born:%B}",
+                height=person.height, dog=person.dog or "")
+
+
 def _clues(village, slip):
     """What can be seen on the slip, and more of it every other day."""
     person = village.people[slip["who"]]
     seen = [f"There is {words.HOBBIES[person.hobby][2]} on it.", words.HAND[person.traits[slip["n"] % len(person.traits)]], f"A thread of {person.coat} wool has caught on the lid."]
     if slip["kind"] == "coat":
         seen[2] = "It was " + ("pushed in by somebody who had to reach up." if person.height == "short" else "put in without anybody needing the step.")
-    return seen[:1 + (village.minute // DAY - slip["since"]) // 2]
+    return seen[:_noticed(village, slip)]
 
 
 def _slip(village, n):
@@ -186,9 +204,9 @@ def page(village):
     slips = []
     for s in jar["slips"]:
         if _still(village, s):
-            slips.append(dict(n=s["n"], text=_fill(village, s, words.HOPES[s["kind"]]["slips"][s["line"]]), clues=_clues(village, s), more=day - s["since"] < 4, asked=s["asked"] == day, found=s["found"],
-                              wrong=[people[w].first for w in s["wrong"]], who=dict(id=s["who"], name=people[s["who"]].name) if s["found"] else None,
+            slips.append(dict(n=s["n"], text=_fill(village, s, words.HOPES[s["kind"]]["slips"][s["line"]]), clues=_clues(village, s), marks=_marks(village, s), more=day - s["since"] < 4, asked=s["asked"] == day, found=s["found"],
+                              wrong=[people[w].first for w in s["wrong"]], ruled=s["wrong"], who=dict(id=s["who"], name=people[s["who"]].name) if s["found"] else None,
                               favour=_fill(village, s, words.HOPES[s["kind"]]["favour"]) if s["found"] else ""))
     able = sorted((p for p in village.living() if p.age(village.today()) >= 8 and not (p.you or p.guest or p.visiting)), key=lambda p: (p.first, p.id))
-    return dict(slips=slips, many=jar["many"], people=[[p.id, p.name] for p in able],
+    return dict(slips=slips, many=jar["many"], people=[_known(village, p) for p in able],
                 granted=[dict(id=g["who"], name=people[g["who"]].name, text=g["text"], after=g["after"]) for g in jar["granted"][::-1][:12]])
