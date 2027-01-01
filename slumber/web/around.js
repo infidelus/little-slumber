@@ -12,7 +12,7 @@ const AROUND = {
   bakery: ["lardycake", "breakfast", "milk", "nicknames", "gobetween"],
   surgery: ["waitingroom", "problems", "clocks", "horoscope", "forecast", "dreams"],
   farm: ["sheep", "pig", "walling", "carpark", "snails", "mole"],
-  home: ["charades", "babysitting", "haircut", "nextdoor", "bedtime", "crossed", "shoes", "birthdays", "snakes", "neighbour", "roast", "surprise", "snowglobe", "washing", "gobetween", "dresser", "diaries", "cats", "knitting", "sampler", "ancestors", "wireless"],
+  home: ["doorframe", "charades", "babysitting", "haircut", "nextdoor", "bedtime", "crossed", "shoes", "birthdays", "snakes", "neighbour", "roast", "surprise", "snowglobe", "washing", "gobetween", "dresser", "diaries", "cats", "knitting", "sampler", "ancestors", "wireless"],
   mine: ["cottage", "snowglobe", "garden", "company", "favours", "letters", "training", "roast", "wireless", "dreams", "nap"],
   green: ["tug", "stroll", "teamsheet", "kite", "bowls", "golf", "batting", "hideseek", "balloon", "tin", "modelvillage", "benches", "villagesign", "detector", "bicycle", "sweeping", "snowballs"],
   pond: ["ferry", "camera", "notebook", "snowballs", "listening"],

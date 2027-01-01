@@ -1,0 +1,62 @@
+/* The pencil marks: how tall everybody was on every birthday, up the side of the kitchen door. */
+"use strict";
+
+const DOORCM = 3.300, DOORFLOOR = 716; let doorHome = "", doorFor = -1, doorBook = 190;
+const doorY = (cm) => DOORFLOOR - cm * DOORCM;
+/* The kitchen, and the side of the door with a ruler on it. The frame goes from x = left to x = right. */
+function doorRoom(c, left, right) {
+  c.fillStyle = "#e6d3a4"; c.fillRect(0, 0, 744, 760); c.fillStyle = "#dcc692"; for (let x = 0; x < 744; x += 62) c.fillRect(x, 0, 31, 716); c.fillStyle = "#a9764a"; c.fillRect(0, 716, 744, 44); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 716); c.lineTo(744, 716); c.stroke();
+  c.fillStyle = "#fbf5e6"; c.fillRect(left, -6, right - left, 722); c.strokeRect(left, -6, right - left, 722); c.textBaseline = "middle"; c.fillStyle = INK; c.strokeStyle = "#9b8f78"; c.font = "19px Alegreya"; c.textAlign = "left";
+  for (let cm = 5; cm <= 210; cm += 5) { const y = doorY(cm), big = cm % 10 === 0; c.lineWidth = big ? 2 : 1.300; c.beginPath(); c.moveTo(left + 2, y); c.lineTo(left + (big ? 18 : 10), y); c.stroke(); if (cm % 20 === 0) c.fillText(String(cm), left + 23, y); }
+}
+/* All of a family's marks. Everybody has a strip of the frame to themselves. */
+function doorMarks(pic, kids, fresh) {
+  const c = pic.getContext("2d"), left = 96, right = 716, wide = (right - left - 74) / kids.length; c.setTransform(2, 0, 0, 2, 0, 0); c.lineCap = c.lineJoin = "round"; doorRoom(c, left, right); c.fillStyle = "#8a5a34"; c.fillRect(0, 0, left, 716); c.strokeRect(-4, -4, left + 4, 720); c.fillStyle = "#e0b64c"; c.beginPath(); c.arc(70, 400, 10, 0, 7); c.fill(); c.stroke();
+  kids.forEach((p, i) => { const x = left + 66 + i * wide, w = Math.min(wide - 16, 250), last = p.marks.length - 1; let said = -99; c.save(); c.translate(x + w / 2, 672); c.scale(.62, .62); winkFace(c, { ...(figures.get(p.id) || faceOf(Number(p.id.slice(1)))) }, 0, 0, [0, -.6], 0, 0); c.restore();
+    [...p.marks.entries()].reverse().forEach(([j, m]) => { const y = doorY(m.cm), new1 = j === last && p.id === fresh; c.strokeStyle = m.yours ? "#b8412f" : "#4b4a46"; c.lineWidth = new1 ? 5 : 2.500; c.beginPath(); const tilt = (scatter(j, i, 4) - .5) * 3; c.moveTo(x, y + tilt); c.lineTo(x + w, y - tilt); c.stroke(); if (y - said < 23) return; said = y; c.fillStyle = m.yours ? "#b8412f" : INK; c.textAlign = "left"; c.font = "italic 19px Alegreya"; const words = w > 150 ? `${m.age}, ${m.yours ? "by you" : new Date(m.on + "T12:00").getFullYear()}` : String(m.age); c.fillText(words, x + 4, y - 10); if (w > 110) { c.textAlign = "right"; c.fillText(String(m.cm), x + w - 2, y - 10); } });
+    c.fillStyle = INK; c.textAlign = "center"; c.font = "700 23px Alegreya"; c.fillText(p.first, x + w / 2, Math.max(20, doorY(p.marks[last].cm) - 36)); });
+}
+/* One of them, up against the frame, doing whatever they're doing. It gives back where to click on them. */
+function doorChild(c, p, now) {
+  const has = (k) => now.tricks.includes(k), cm = now.cm, H = cm * DOORCM, f = figures.get(p.who) || faceOf(Number(p.who.slice(1))), x = 430, s = (22 + H * .036) / 35, k = capKit(c), lift = (has("toes") ? 7 : 0) * DOORCM + (has("books") ? 6 : 0) * DOORCM + (has("boots") ? 5 : 0) * DOORCM, down = has("slouch") ? 9 * DOORCM : 0, shrug = has("jumper") ? 4 * DOORCM : 0;
+  const top = DOORFLOOR - H - lift + down + shrug, head = top + 35 * s, neck = head + 29 * s - (has("jumper") ? 16 * s : 0), sole = DOORFLOOR - lift, hip = top - shrug + H * .6, w = 17 + H * .05, coat = world.coats[f.coat], ankle = sole - 12, leg = 9 + H * .018;
+  c.fillStyle = "#3a2a1c33"; c.beginPath(); c.ellipse(x, DOORFLOOR + 6, w * 1.700, 9, 0, 0, 7); c.fill();
+  if (has("books")) for (const [i, t] of ["#3d6690", "#b8412f"].entries()) k.box(t, x - w - 14 + i * 5, DOORFLOOR - 10 - i * 10, w * 2 + 26 - i * 8, 10, 2, 2.500);
+  for (const d of [-1, 1]) { const fx = x + d * w * .5, knee = has("slouch") ? d * 20 : 0; k.limb("#4d5263", [[x + d * w * .42, hip], [fx + knee, (hip + ankle) / 2], [fx, ankle]], leg);
+    if (has("boots")) { k.box("#4d8a5a", fx - 13, sole - 26, 26, 28, 4, 2.500); k.box("#2b2a28", fx - 17, sole, 34 + 4, 5 * DOORCM, 3, 2.500); } else if (has("toes")) { k.oval("#33302c", fx + d * 4, sole + 2, 8, 17, d * -.5, 2.500); k.box("#33302c", fx + d * 12 - 9, DOORFLOOR - 9, 18, 9, 4, 2.500); for (const r of [0, 8]) k.line([[fx - d * (9 + r / 2), DOORFLOOR - 3 - r], [fx - d * (17 + r / 2), DOORFLOOR - 3 - r]], 2); } else k.box("#33302c", fx - 12 + d * 4, sole - 13, 27, 13, 6, 2.500); }
+  c.beginPath(); c.moveTo(x - w * .62, neck); c.quadraticCurveTo(x - w * 1.050, neck + 4, x - w * 1.050, neck + 26); c.lineTo(x - w * 1.050, hip + 12); c.lineTo(x + w * 1.050, hip + 12); c.lineTo(x + w * 1.050, neck + 26); c.quadraticCurveTo(x + w * 1.050, neck + 4, x + w * .62, neck); c.closePath(); c.fillStyle = coat; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.500; c.stroke();
+  const arm = H * .27; for (const d of [-1, 1]) { const a = [x + d * w, neck + 18], b = has("jumper") ? [x + d * (w + 10), neck + arm + 20] : [x + d * (w + 8), neck + arm]; k.limb(coat, [a, b], leg - 1); if (!has("jumper")) k.oval(f.skin, b[0], b[1] + 6, 7, 7, 0, 2.500); }
+  c.save(); c.translate(x, head); c.scale(s, s); if (has("chin")) c.rotate(-.32); winkFace(c, { ...f, bare: true, hat: has("hat") ? (f.hat === "no hat at all" ? "a bobble hat" : f.hat) : "no hat at all" }, 0, 0, has("chin") ? [-.3, -1] : has("cheeks") ? [0, 0] : [.5, -.5], 0, 0);
+  if (has("cheeks")) { for (const d of [-1, 1]) k.oval("#eb9a86", d * 27, 15, 13, 12, 0, 2.500); k.oval(f.skin, 0, 19, 11, 8, 0, 0); k.line([[-4, 20], [4, 20]], 3); }
+  if (has("hair")) { const t = hairOf(f), up = 11 * DOORCM / s; k.go(t, () => { c.moveTo(-30, -16); c.quadraticCurveTo(-26, -30 - up * .6, -14, -35 - up * .7); c.lineTo(-9, -37 - up * .55); c.lineTo(0, -35 - up); c.lineTo(8, -37 - up * .55); c.lineTo(15, -35 - up * .75); c.quadraticCurveTo(26, -30 - up * .5, 30, -16); c.quadraticCurveTo(0, -30, -30, -16); }); }
+  c.restore();
+  if (has("jumper")) { c.beginPath(); c.roundRect(x - 27 * s, neck - 8 * s, 54 * s, 24 * s, 8); c.fillStyle = coat; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.500; c.stroke(); }
+  const crown = top - (has("hair") ? 11 * DOORCM : has("hat") ? 9 * DOORCM : 0);
+  return { top: [x, top - 14, 130, 62], face: [x, head + 12 * s, 130, 46 * s], middle: [x, (neck + hip) / 2 + 30, 150, Math.max(60, hip - neck)], feet: [x, DOORFLOOR - 24, 150, 64], crown };
+}
+function doorScene(pic, now) {
+  const c = pic.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.lineCap = c.lineJoin = "round"; doorRoom(c, 300, 640); const spots = doorChild(c, now, now), y = doorY(doorBook);
+  c.fillStyle = "#b8412f"; c.strokeStyle = INK; c.lineWidth = 2.500; c.beginPath(); c.roundRect(322, y - 20, 236, 20, 3); c.fill(); c.stroke(); c.fillStyle = "#fffaf0"; c.fillRect(326, y - 15, 226, 10); c.strokeRect(326, y - 15, 226, 10); c.setLineDash([5, 6]); c.strokeStyle = "#b8412f"; c.beginPath(); c.moveTo(302, y); c.lineTo(638, y); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#fffaf0"; c.strokeStyle = INK; c.beginPath(); c.roundRect(566, y - 30, 70, 30, 6); c.fill(); c.stroke(); c.fillStyle = INK; c.font = "700 22px Alegreya"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(doorBook), 601, y - 14); return spots;
+}
+async function drawDoorframe(said = "") {
+  const d = await get("doorframe"), entering = tab !== "doorframe"; tab = "doorframe"; chosen = null; if (entering) content.scrollTop = 0; for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news"); await Promise.all(["700 23px Alegreya", "19px Alegreya", "italic 19px Alegreya"].map(f => document.fonts.load(f))).catch(() => {}); if (tab !== "doorframe") return;
+  const n = d.now, word = (k) => NUMBERED[k] || String(k), head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The pencil marks")]; let busy = false;
+  const act = (body, top, find) => (async () => { if (busy) return; busy = true; const got = await post("doorframe", body).catch(() => ({ ok: false, said: "The pencil’s broken. Try that again." })); busy = false; if (tab !== "doorframe") return; const at = content.scrollTop; await drawDoorframe(got.ok ? "" : got.said); content.scrollTop = top ? 0 : at; const b = find && content.querySelector(find); if (b) b.focus({ preventScroll: true }); })().catch(() => { busy = false; });
+  const record = el("p", { className: "quiet gap" }, d.good ? `You’ve measured ${d.good === 1 ? "one child" : `${word(d.good)} children`}${d.first ? `, and ${d.first === d.good ? "haven’t been fooled yet" : `got ${word(d.first)} right first time`}` : ""}. ` : "", d.star ? "There’s a gold star for it." : `There’s a gold star for getting ${word(d.need)} right first time.`);
+  if (n && !n.done) {
+    if (doorFor !== n.number) { doorFor = n.number; doorBook = Math.min(d.highest, n.cm + 24); } doorHome = n.home;
+    const pic = el("canvas", { width: 1488, height: 1520, className: "doorpic", role: "img", "aria-label": `${n.first}, standing against the door frame, with a book held over them to measure by.` }), box = el("div", { className: "doorbox" }, pic), spots = doorScene(pic, n);
+    for (const [key, words] of Object.entries(n.where)) { const [x, y, w, h] = spots[key], b = el("button", { className: "doorspot", title: `Look at ${words}`, "aria-label": `Look at ${words}`, onclick: () => act({ do: "look", number: n.number, where: key }, false, `[data-spot="${key}"]`) }); b.dataset.spot = key; b.style.left = `${x / 7.440}%`; b.style.top = `${y / 7.600}%`; b.style.width = `${w / 7.440}%`; b.style.height = `${h / 7.600}%`; box.append(b); }
+    const slide = el("input", { type: "range", min: d.lowest, max: d.highest, step: 1, "aria-label": "How high the book is, in centimetres", oninput: () => { doorBook = Number(slide.value); doorScene(pic, n); } }); slide.value = doorBook;
+    return fill(head, el("p", {}, link({ id: n.who, name: n.name }), " is ready. Or so you’ve been told."), box, el("div", { className: "tuning" }, el("span", {}, "The book"), slide), el("div", { className: "row" }, el("button", { className: "action", onclick: () => act({ do: "mark", number: n.number, cm: doorBook }) }, "Make the mark"), el("button", { className: "action plain", onclick: () => act({ do: "leave" }, true) }, "Not now")),
+      el("p", { className: "answer", role: "status" }, said || n.said || `If there’s anything funny about ${n.first}, click on it. Then bring the book down until it’s just resting on top of their head, and make the mark.`), record);
+  }
+  const done = n && n.done ? n : null, door = d.doors.find(h => h.id === doorHome) || d.doors[0];
+  if (!door) return fill(head, el("p", {}, "There’s nobody of the right size at the moment. Babies have to be able to stand up first."), record);
+  doorHome = door.id; const pic = el("canvas", { width: 1488, height: 1520, className: "doorpic", role: "img", "aria-label": `The door frame at ${door.name}. ${door.kids.map(p => `${p.first}: ${p.marks.map(m => `${m.cm} centimetres at ${m.age}`).join(", ")}`).join(". ")}.` }); doorMarks(pic, door.kids, done && door.kids.some(p => p.id === done.who) ? done.who : "");
+  const ready = door.kids.filter(p => p.due);
+  fill(head, done ? el("p", { className: "answer", role: "status" }, el("b", {}, done.fuss ? "That’s it! " : "Right first time! "), done.said) : said ? el("p", { className: "answer", role: "status" }, said) : el("p", {}, "Every family with children has got these. There’s one for each birthday, and then there are the ones that you’ve done yourself."),
+    el("h3", { className: "gap" }, cap1(door.name)), pic, ready.length ? el("div", { className: "row" }, ready.map(p => el("button", { className: "action", onclick: () => act({ do: "start", who: p.id }, true) }, `Measure ${p.first}`))) : el("p", { className: "quiet" }, "They’ve all been done. Come back when they’ve had a couple of months to grow."),
+    el("h3", { className: "gap" }, "Other people’s kitchens"), el("div", { className: "doorhomes" }, d.doors.map(h => { const b = el("button", { "aria-pressed": String(h.id === door.id), onclick: () => { doorHome = h.id; act({ do: "leave" }, true, `[data-door="${h.id}"]`); } }, el("span", {}, h.kids.map(p => smallFace(p))), el("span", {}, cap1(h.name), h.kids.some(p => p.due) ? null : el("small", {}, "All done for now"))); b.dataset.door = h.id; return b; })), record);
+}

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.63 (1 January 2027)
+
+- **The pencil marks.** Every family with children has pencil marks up the side of the kitchen door, one for each birthday, and you can go and look at them all. Now and then somebody needs measuring again, and you can hold the pencil. They’ll be on tiptoe, or standing on a book, or something worse, so look at them carefully first.
+- **They really are growing.** Your own marks stay on the door frame. If you have a nap, and a year goes by, you can measure everybody again and see.
+
 ## 2.62 (1 January 2027)
 
 - **The stranger at the pub** has been redrawn. There’s a picture of everything that they’ve been seen doing, and of all nine things that they might be. You can cross them off as you go along.
