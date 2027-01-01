@@ -111,6 +111,7 @@
 | ![Hopscotch, by everybody’s rules](hopscotch.jpg) | ![What everybody dreamt last night](lastnight.jpg) |
 | ![A slip from the jar in the porch, and everybody who might have written it](jar.jpg) | ![Charades, with somebody on the rug](charades.jpg) |
 | ![The family tree of a rumour](rumour.jpg) | ![Somebody’s winking](winking.jpg) |
+| ![The caption competition](captions.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

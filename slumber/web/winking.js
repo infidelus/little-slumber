@@ -8,7 +8,7 @@ const winkByHand = () => { if (winkSlow === null) { let kept = null; try { kept 
 function winkFace(c, f, x, y, look, shut, gone) {
   const side = x < WINKTABLE.x ? -1 : 1, go = (tint, draw, w = 2.500) => { c.beginPath(); draw(); if (tint) { c.fillStyle = tint; c.fill(); } if (w) { c.strokeStyle = INK; c.lineWidth = w; c.stroke(); } };
   c.save(); c.translate(x, y + gone * 22); c.rotate(side * gone * 1.15); if (gone) c.globalAlpha = 1 - gone * .25;
-  go(world.coats[f.coat], () => { c.moveTo(-42, 66); c.quadraticCurveTo(-40, 32, -16, 29); c.lineTo(16, 29); c.quadraticCurveTo(40, 32, 42, 66); c.closePath(); }); for (const s of [-1, 1]) go(f.skin, () => c.arc(s * 34, 3, 6, 0, 7)); go(f.skin, () => c.arc(0, 0, 34, 0, 7));
+  if (!f.bare) go(world.coats[f.coat], () => { c.moveTo(-42, 66); c.quadraticCurveTo(-40, 32, -16, 29); c.lineTo(16, 29); c.quadraticCurveTo(40, 32, 42, 66); c.closePath(); }); for (const s of [-1, 1]) go(f.skin, () => c.arc(s * 34, 3, 6, 0, 7)); go(f.skin, () => c.arc(0, 0, 34, 0, 7));
   if (f.hat === "no hat at all") go(hairOf(f), () => { c.moveTo(-35, 0); c.bezierCurveTo(-42, -47, 42, -47, 35, 0); c.bezierCurveTo(27, -21, 9, -22, 2, -17); c.bezierCurveTo(-11, -23, -29, -18, -35, 0); });
   else if (f.hat === "a bobble hat") { go("#c4553f", () => { c.moveTo(-35, -10); c.bezierCurveTo(-32, -50, 32, -50, 35, -10); c.closePath(); }); go("#fffaf0", () => c.roundRect(-37, -18, 74, 10, 5)); go("#fffaf0", () => c.arc(0, -46, 9, 0, 7)); }
   else if (f.hat === "a flat cap") { go("#5c5548", () => { c.moveTo(-36, -12); c.bezierCurveTo(-38, -42, 30, -48, 36, -14); c.closePath(); }); go("#4c463c", () => c.roundRect(-4, -18, 46, 8, 4)); }

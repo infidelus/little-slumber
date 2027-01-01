@@ -1,7 +1,7 @@
 """
 The Gazette: a weekly newspaper, written by the village about itself.
 """
-from . import almanac, desk, gossip, problems, sport, stranger, wildlife, words
+from . import almanac, captions, desk, gossip, problems, sport, stranger, wildlife, words
 
 DAY = 1440
 
@@ -130,7 +130,7 @@ def make_issue(village):
                 f"Tomorrow: {SKY_WORDS[village.tomorrow['am']]}, {village.tomorrow['temp']}\u00b0. "
                 f"The Gazette accepts no responsibility.",
         stranger=_opinion_poll(village),
-        nature=wildlife.notes(village, since), problems=problems.in_the_paper(village, since),
+        nature=wildlife.notes(village, since), problems=problems.in_the_paper(village, since), captions=captions.in_the_paper(village, since),
         photo=photo, sales=desk.on_sale(village, chosen) if chosen else None,
         thought=[rng.choice(words.THOUGHTS), vicar])
 

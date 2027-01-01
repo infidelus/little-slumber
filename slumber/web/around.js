@@ -7,7 +7,7 @@ const AROUND = {
   pub: ["darts", "draughts", "limericks", "dominoes", "crib", "hapenny", "skittles", "quiz", "patience", "jigsaw", "passage", "treasure", "conjuror", "listening", "introduce"],
   hall: ["winking", "napkins", "pinball", "above", "comic", "snakes", "introduce", "alike", "beetle", "topiary", "surprise", "museum", "supper", "bingo", "auction", "barndance", "handbells", "band", "drawing", "pottery", "marbles", "leaks", "council", "quilt", "guessing"],
   church: ["lives", "bells", "window", "flags", "pulpit", "hopes", "aeroplane", "morris", "register"],
-  shop: ["lostproperty", "counter", "exchange", "paperround", "letters", "swaps", "forecast", "crossword", "poster"],
+  shop: ["captions", "lostproperty", "counter", "exchange", "paperround", "letters", "swaps", "forecast", "crossword", "poster"],
   school: ["hopscotch", "marking", "schoolphoto", "adventure", "basic", "robot", "flickbook", "foldedpaper", "fences", "conkers", "kaleidoscope"],
   bakery: ["lardycake", "breakfast", "milk", "nicknames", "gobetween"],
   surgery: ["waitingroom", "problems", "clocks", "horoscope", "forecast", "dreams"],
