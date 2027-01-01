@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.51 (1 January 2027)
+
+- **Charades.** One of the neighbours gets up on the rug and acts out another one, and the rest of the room shouts out what it might be. Work out who it’s meant to be. Then it’s your turn, and they have to guess.
+
 ## 2.50 (1 January 2027)
 
 - **The jar in the porch.** You can see the slips now, with the handwriting, and whatever’s been spilt on them. Everybody who might have written one is on the same page, with what’s known about them, and you can cross them off as you go.

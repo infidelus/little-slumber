@@ -234,6 +234,7 @@ There are [pictures](PICTURES.md) as well.
 - **Look round the hall.** The parish council’s page shows who’s in favour, who’s against, and who can’t decide, with a drawing of whatever it is. Click on somebody to have a word with them.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
+- **Play charades.** One of the neighbours gets up and acts out another one, without a word, and everybody shouts out what they think it is. Work out who it’s meant to be. Then it’s your turn: you’re given somebody, and the room has to get it in three.
 - **Play hopscotch.** Every child has made up a rule, and you’ve got to get home without breaking any. Later on, one of them has a rule and won’t tell you what it is, so you have to work it out from the shouting.
 - **Shout for a tug of war.** It’s the pub against the church. Choose five people who are on speaking terms, then watch the other captain’s face, and shout for them to heave, dig in or breathe.
 - **Mind somebody’s baby.** It has six noises, and each of them means something different. Find out what they are before the parents come home. Every baby has its own ideas, and it changes some of them as it gets older.
