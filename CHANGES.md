@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.53 (1 January 2027)
+
+- **Somebody’s winking.** Eight of the neighbours sit round a table, and anybody who’s winked at has to fall down dead. Watch their eyes, and catch whoever it is before five of them have gone. There’s a box to tick if you’d rather work it out without any hurry.
+
 ## 2.52 (1 January 2027)
 
 - **The family tree of a rumour.** Open anything on the Gossip page, and you can see the whole tree now: what really happened at the bottom, and a branch for everybody who got it wrong. Click on a face to see what they changed and who believes them.
