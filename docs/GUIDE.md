@@ -236,6 +236,7 @@ There are [pictures](PICTURES.md) as well.
 - **Look round the hall.** The parish council’s page shows who’s in favour, who’s against, and who can’t decide, with a drawing of whatever it is. Click on somebody to have a word with them.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
+- **Pass it on.** A message was whispered along a row, and something else came out. Everybody alters a message in their own way, so work out who was sitting where, and then hear it go along again.
 - **Write a caption.** There’s a new cartoon every day, and a different neighbour to judge what people send in. What they find funny depends on what they’re like, and they’ll drop you a hint. The week’s best goes in the Gazette.
 - **Catch somebody winking.** Eight people sit round a table, and anybody who’s winked at has to fall down dead. Watch their eyes and say who’s doing it, or tick the box and work it out from who was looking where, without any hurry.
 - **Play charades.** One of the neighbours gets up and acts out another one, without a word, and everybody shouts out what they think it is. Work out who it’s meant to be. Then it’s your turn: you’re given somebody, and the room has to get it in three.

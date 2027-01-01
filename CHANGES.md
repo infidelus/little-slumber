@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.56 (1 January 2027)
+
+- **Pass it on.** A message was whispered along a row of your neighbours, and something else came out at the other end. Chatty people double it, proud people say that they did it, and dreamy people weren’t listening. Work out who was sitting where, and then hear it go along again.
+
 ## 2.55 (1 January 2027)
 
 - **The family trees are trees.** The ones in the parish register used to be lists. Now the eldest are at the foot of a real one, with everybody else up in the branches, and it has whatever leaves it ought to have for the time of year. Click on anybody to see their page, or print one to put on the wall.
