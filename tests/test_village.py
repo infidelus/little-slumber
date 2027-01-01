@@ -2521,6 +2521,14 @@ class APennyForThem(unittest.TestCase):
             self.assertEqual(self.v.people[b].relations.get(a, 0) + self.v.people[a].relations.get(b, 0) > before, bool(game["thoughts"][0]["who"]))
 
 
+class TheOakTrees(unittest.TestCase):
+    def test_every_season_has_a_tree(self):
+        from slumber import almanac
+        drawn = (Path(__file__).parent.parent / "slumber/web/familytree.js").read_text(encoding="utf-8")
+        for season in {almanac.season_of(date(2027, month, 1)) for month in range(1, 13)}:
+            self.assertIn(f"{season}: {{ sky:", drawn)
+
+
 class TheCaptionCompetition(unittest.TestCase):
     LIKED = dict(chatty="One two three four five six seven eight nine ten eleven twelve.", nosy="Ask NED’S aunt.", kind="Thank you so much, everybody.", grumpy="I won't.", shy="Hello there.", proud="My turn.", dreamy="Is it?", tidy="“That’s neat.”", daring="Help!",
                  early="It’s nearly lunch.", nightowl="I was asleep.", honest="That’s a cow.")

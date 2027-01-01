@@ -6,6 +6,10 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.55 (1 January 2027)
+
+- **The family trees are trees.** The ones in the parish register used to be lists. Now the eldest are at the foot of a real one, with everybody else up in the branches, and it has whatever leaves it ought to have for the time of year. Click on anybody to see their page, or print one to put on the wall.
+
 ## 2.54 (1 January 2027)
 
 - **The caption competition.** There’s a cartoon in the Gazette’s window every day, with one of the neighbours in it, and nothing written underneath. Send in a caption, and see what the judge makes of it. It’s a different judge each time, and they all laugh at different things. The week’s best goes in Saturday’s Gazette.

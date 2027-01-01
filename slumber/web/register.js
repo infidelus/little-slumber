@@ -37,11 +37,14 @@ function onTheBranch(q) {
   return el("div", { className: `relation${q.here ? "" : " away"}${q.id === registerAt.who ? " sought" : ""}` }, face, el("div", {}, link(q), q.here ? `, ${q.age}` : "", el("small", {}, q.text)));
 }
 const branchOf = (b) => el("li", {}, onTheBranch(b.who), b.unions.map(u => [u.who ? el("div", { className: "joined" }, onTheBranch(u.who)) : null, u.children.length ? el("ul", {}, u.children.map(branchOf)) : null]));
+/* The same thing as a list, for where they all went. It's still open when you come back to it. */
+const treesOpen = new Set();
+function listOf(t) { const d = el("details", { className: "oaklist", open: treesOpen.has(t.tree.who.id), ontoggle: () => { treesOpen[d.open ? "add" : "delete"](t.tree.who.id); } }, el("summary", {}, el("span", { className: "trace" }, "Where they all are")), el("ul", { className: "familytree" }, branchOf(t.tree))); return d; }
 function familyTrees(head, trees) {
   const holds = (b) => b.who.id === registerAt.who || b.unions.some(u => (u.who && u.who.id === registerAt.who) || u.children.some(holds)), mine = trees.filter(t => registerAt.who && holds(t.tree)), shown = mine.length ? mine : trees, longest = Math.max(0, ...trees.map(t => t.depth));
-  fill(head, mine.length ? null : el("p", { className: "quiet" }, trees.length ? `${longest > 2 ? `The longest goes back ${NUMBERED[longest] || longest} generations. ` : ""}Anybody pale has gone away, or is in the churchyard.` : "There are no families here at the moment, only people."),
+  fill(head, mine.length ? null : el("p", { className: "quiet" }, trees.length ? `${longest > 2 ? `The longest goes back ${NUMBERED[longest] || longest} generations. ` : ""}The eldest are at the bottom. Anybody with a suitcase has gone away, and anybody with a daisy is in the churchyard.` : "There are no families here at the moment, only people."),
     mine.length ? el("button", { className: "action plain small", onclick: () => { registerAt.who = ""; drawRegister().catch(() => {}); } }, "See all the families") : null,
-    shown.map(t => el("section", { className: "family" }, el("h3", {}, `The ${t.name} family`), el("p", { className: "quiet" }, `${t.people} people in ${NUMBERED[t.depth] || t.depth} generations. ${t.here === t.people ? "They are all still here." : t.here === 1 ? "One of them is still here." : `${t.here} are still here.`}`), el("ul", { className: "familytree" }, branchOf(t.tree)))));
+    shown.map(t => el("section", { className: "family" }, el("h3", {}, `The ${t.name} family`), el("p", { className: "quiet" }, `${t.people} people in ${NUMBERED[t.depth] || t.depth} generations. ${t.here === t.people ? "They are all still here." : t.here === 1 ? "One of them is still here." : `${t.here} are still here.`}`), climbable(t), el("div", { className: "row" }, el("button", { className: "action plain small", onclick: () => printOak(t) }, "A copy to print")), listOf(t))));
   const sought = content.querySelector(".sought"); if (sought) sought.scrollIntoView({ block: "center" });
 }
 
@@ -55,7 +58,7 @@ async function drawRegister() {
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const choose = (key, list) => el("div", { className: "row chapters" }, list.map(([value, label]) => el("button", { className: "action plain small", "aria-pressed": String(registerAt[key] === value), onclick: () => { registerAt[key] = value; registerAt.who = ""; drawRegister().catch(() => {}); } }, label)));
   const head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The parish register"), choose("view", [["ledger", "What has happened"], ["houses", "House by house"], ["trees", "Family trees"]])];
-  if (registerAt.view === "trees") return familyTrees(head, d);
+  if (registerAt.view === "trees") { await Promise.all(["27px Alegreya", "italic 22px Alegreya", "62px Fell"].map(f => document.fonts.load(f))).catch(() => {}); if (tab !== "register" || registerAt.view !== "trees") return; return familyTrees(head, d); }
   if (houses) return fill(head, el("p", { className: "quiet" }, "Everybody has been asked to stand outside for a moment."),
     d.map(h => el("section", { className: "household" }, el("h3", {}, h.name), outsideTheHouse(h),
       h.people.length ? h.people.map(q => el("div", {}, link(q), `, ${q.title}${q.age ? `, ${q.age}` : ""}`)) : el("p", {}, "Empty. There is a card in the shop window about it, which mentions the character and not the damp."),

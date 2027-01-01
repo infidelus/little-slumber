@@ -102,7 +102,7 @@ There are [pictures](PICTURES.md) as well.
 
 - **Look somebody up.** The parish register has everything that has happened, and a page for every cottage, with whoever
   lives there stood outside it, and a note of whoever lived there before them. The family
-  trees are at the back, and get longer as the years go by.
+  trees are at the back, and get taller as the years go by. You can print one.
 - **Write to people.** Anybody will answer by the next post, and what they tell you is true. It
   is best not to complain to a child about the ducks.
 - **Ring the bells.** There is a spare rope in the church tower. Try rounds first, and then a plain

@@ -169,7 +169,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/marking.py` | What the children wrote about their weekend, and how they spelt it |
 | `slumber/hapenny.py` | Shove ha’penny: the sliding, the knocking together, and the chalks |
 | `slumber/tin.py` | What is buried on the green, and what has become of everybody by the time it comes up |
-| `slumber/families.py` | The family trees, worked out from who everybody’s parents are |
+| `slumber/families.py` | The family trees, worked out from who everybody’s parents are. `web/familytree.js` grows them |
 | `slumber/mole.py` | Which way he is going, and how much of it you can hear |
 | `slumber/dreams.py` | What you dream about when you have a nap |
 | `slumber/lambs.py` | Who has had a lamb, and a way of muddling them up that has only one answer |
