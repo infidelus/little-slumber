@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.58 (1 January 2027)
+
+- **The Mystery page is much shorter.** All the suspects are on one board of faces, instead of a very long list. Click on somebody to question them, accuse them or rule them out.
+- **It remembers what you’ve been told.** Everything that people say is written down underneath, and it’s still there if you close the game and come back.
+- **You can see how it fitted together.** When a mystery’s over, the page shows what each clue meant, who saw something, and which of the things you were told wasn’t true.
+- **The case book.** Everything that’s ever gone missing is on a shelf at the bottom of the page. Click on any of it to read about that case.
+
 ## 2.57 (1 January 2027)
 
 - **You can take the front off a cottage.** Click on any of them, and look inside every room at once. There’s a bed for everybody, whatever they do with themselves in the front room, and two things over each bed that say what they’re like. Anybody who’s in really is in, and asleep if they’re asleep.

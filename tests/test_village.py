@@ -222,6 +222,56 @@ class Mysteries(unittest.TestCase):
         self.assertIs(mystery.accuse(village, village.people[case["culprit"]]), True)
         self.assertEqual(case["status"], "solved")
 
+    def test_what_you_were_told_is_written_down(self):
+        village = Village(11, WINTER)
+        while not mystery.open_case(village):
+            village.run(DAY)
+        case = mystery.open_case(village)
+        culprit, witness = village.people[case["culprit"]], village.people[case["witnesses"][0]]
+        first = [mystery.interview(village, culprit), mystery.interview(village, witness)]
+        village = Village.from_dict(json.loads(village.dumps()))
+        case = mystery.open_case(village)
+        for p in village.living():
+            p.relations = {}                                                          # whatever they think now, they can't change their story
+        before = village.dumps()
+        told = mystery.told(village, case)
+        self.assertEqual([t["said"] for t in told], first)
+        self.assertFalse(any(t["fib"] for t in told))                                 # the page doesn't give it away
+        self.assertEqual([t["id"] for t in told], case["asked"])
+        self.assertEqual(village.dumps(), before)
+        del case["said"]                                                              # somebody who was asked before any of it was written down
+        self.assertEqual(len(mystery.told(village, case)), 2)
+        self.assertNotIn("said", case)
+
+    def test_how_it_fitted_together(self):
+        village, seen = Village(11, WINTER), 0
+        for _ in range(120):
+            village.run(DAY)
+            case = mystery.open_case(village)
+            if not case:
+                continue
+            culprit = village.people[case["culprit"]]
+            mystery.interview(village, culprit)
+            self.assertNotIn(case["id"], [c["id"] for c in mystery.casebook(village)])
+            if seen % 2:
+                mystery.accuse(village, culprit)
+            else:
+                mystery.give_up(village, "It got late.")
+            how, means = mystery.explained(village, case), {culprit.hobby, culprit.coat}
+            self.assertEqual(len(how["clues"]), 2)
+            for k in how["clues"]:
+                self.assertIn(k["clue"], case["clues"])
+            said = " ".join([k["means"] for k in how["clues"]] + [how["seen"]])
+            self.assertTrue(all(word in said for word in means), said)
+            self.assertIn({"middling": "neither tall nor short"}.get(culprit.height, culprit.height), said)
+            self.assertEqual([p["id"] for p in how["saw"]], case["witnesses"])
+            self.assertEqual([t["fib"] for t in mystery.told(village, case)], [True])
+            seen += 1
+        self.assertGreater(seen, 4)
+        past = mystery.casebook(village)
+        self.assertEqual([c["id"] for c in past], sorted((c["id"] for c in past), reverse=True))
+        self.assertEqual({c["solved"] for c in past}, {True, False})
+
 
 class Meddling(unittest.TestCase):
     def setUp(self):

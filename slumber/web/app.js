@@ -6,7 +6,7 @@ const canvas = $("#map"), content = $("#content");
 let pen = canvas.getContext("2d");      // only the rink borrows it (see skating.js)
 const sound = new Soundscape();
 let world, state, painter, tab = "news", chosen = null, followed = null;
-let news = [], lastLine = 0, seenPaper = 0, seenCase = 0, seenClue = 0, statements = {}, crossed = new Set(), wetness = [];
+let news = [], lastLine = 0, seenPaper = 0, seenCase = 0, seenClue = 0, wetness = [];
 const view = { x: 0, y: 0, zoom: 1 }, figures = new Map(), creatures = new Map();
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -442,42 +442,6 @@ function strangerCard(v) {
 async function toTheStranger() { await openTab("case"); const card = $(".stranger"); if (card) card.scrollIntoView({ block: "start" }); }
 
 /* Which of the suspects to show. It starts again with every case. */
-const sieve = { id: null };
-function drawCase(data, people, visit) {
-  const c = data.case;
-  const record = el("p", { className: "quiet" }, `Your record: ${data.solved} solved out of ${data.total}.`);
-  if (!c) return fill(el("h2", {}, "Nothing is missing"), CASEBOOK.scene({ id: "", item: "the big jar of humbugs", kind: "shop", status: "solved" }), el("p", {}, "Everything is where it should be. It won't last."), strangerCard(visit));
-  seenCase = Math.max(seenCase, c.id); badges();
-  const title = el("h2", {}, `The case of ${c.item}`);
-  if (c.status !== "open") return fill(title, CASEBOOK.scene(c), el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
-    el("p", { className: "gap" }, "Something else will go missing before long."), strangerCard(visit));
-  const adults = people.filter(p => p.adult); if (sieve.id !== c.id) Object.assign(sieve, { id: c.id, height: "", coat: "", hobby: "" });
-  const sift = (what, name) => { const box = el("select", { "aria-label": `Suspects by ${what}`, "data-sift": what, onchange: () => { sieve[what] = box.value; box.blur(); drawCase(data, people, visit); $(`[data-sift="${what}"]`).focus({ preventScroll: true }); $(`[data-sift="${what}"]`).blur(); } }, el("option", { value: "" }, name), [...new Set(adults.map(p => p[what]))].sort().map(v => el("option", { value: v, selected: v === sieve[what] }, cap1(v)))); return box; };
-  const fits = adults.filter(p => ["height", "coat", "hobby"].every(what => !sieve[what] || p[what] === sieve[what]));
-  fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, CASEBOOK.scene(c), el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
-    el("h3", {}, "Clues"), c.clues.map(x => el("div", { className: "line withface clue" }, el("div", { className: "whoin" }, CASEBOOK.clue(x)), el("div", {}, x))),
-    el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} day${c.days_left === 1 ? "" : "s"} left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
-    owedHint(c), el("h3", {}, "Suspects"), el("div", { className: "sifting" }, sift("height", "Any height"), sift("coat", "Any coat"), sift("hobby", "Any hobby")), el("p", { className: "quiet" }, fits.length === adults.length ? `All ${adults.length} of them.` : fits.length ? `${fits.length} of ${adults.length}.` : "Nobody here is like that."),
-    fits.map(p => {
-      const out = crossed.has(p.id) || c.accused.includes(p.id);
-      return el("div", { className: "suspect" + (out ? " out" : "") },
-        el("div", { className: "top" }, smallFace(p), el("span", {}, p.name, el("br"), el("small", {}, `${p.height}, ${p.coat} coat, ${p.hobby}`)),
-          el("button", { className: "link", onclick: () => { crossed.has(p.id) ? crossed.delete(p.id) : crossed.add(p.id); drawCase(data, people, visit); } }, out ? "Put back" : "Rule out")),
-        statements[c.id + p.id] ? el("blockquote", {}, statements[c.id + p.id].join(" ")) : null,
-        out ? null : el("div", { className: "row" },
-          statements[c.id + p.id] ? null : el("button", { className: "action plain", onclick: async () => { statements[c.id + p.id] = (await post("ask", { id: p.id })).said; drawCase(data, people, visit); } }, "Question"),
-          el("button", { className: "action plain", onclick: () => accuse(p, c) }, "Accuse")));
-    }), record, strangerCard(visit));
-}
-
-async function accuse(p, c) {
-  if (!confirm(`Accuse ${p.name} of taking ${c.item}?`)) return;
-  const { right } = await post("accuse", { id: p.id });
-  crossed.add(p.id); if (right) crossed.clear();
-  await render(); content.scrollTop = 0;
-  if (!right) content.prepend(el("div", { className: "verdict" }, `It wasn't ${p.name}, who is now telling everybody about you.`));
-}
-
 function badges() {
   const mark = (name, on) => $(`nav [data-tab=${name}]`).classList.toggle("fresh", on);
   mark("paper", state.papers > seenPaper); mark("case", state.case > seenCase || (state.stranger && state.stranger[1] > seenClue));

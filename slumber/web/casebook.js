@@ -1,4 +1,4 @@
-/* Pictures for the Mystery page: where it happened, what has gone, and what was left behind. */
+/* The Mystery page, and the pictures for it: where it happened, what has gone, and what was left behind. */
 "use strict";
 
 const CASEBOOK = (() => {
@@ -57,5 +57,60 @@ const CASEBOOK = (() => {
     if (d.status === "open") { for (const [x, y, a] of [[-20, 250, .035]]) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = "#e0ae4d"; c.fillRect(0, 0, 800, 26); c.strokeStyle = INK; c.lineWidth = 2.4; c.strokeRect(0, 0, 800, 26); for (let i = 0; i < 2; i++) say("PLEASE DON’T TOUCH ANYTHING", 200 + i * 380, 19, 16); c.restore(); } }
     last = { key, pic }; return pic;
   };
-  return { scene, clue, knows: (item) => loot.some(([word]) => item.includes(word)), keeps: (token) => left.some(([word]) => token.includes(word)) };
+  /* One of the things in the case book. It's only an outline if nobody found it. */
+  const shelved = (one) => { const it = loot.find(([word]) => one.item.includes(word)), pic = el("canvas", { width: 176, height: 176, "aria-hidden": "true" }); c = pic.getContext("2d"); c.scale(1.100, 1.100); c.translate(80, 150); c.lineJoin = c.lineCap = "round"; c.fillStyle = "#0000002e"; c.beginPath(); c.ellipse(4, 0, 60, 7, 0, 0, 7); c.fill(); thick = 3; ghost = !one.solved; if (ghost) { c.globalAlpha = .8; c.setLineDash([9, 8]); } if (it) it[1](); ghost = false; return pic; };
+  return { shelved, scene, clue, knows: (item) => loot.some(([word]) => item.includes(word)), keeps: (token) => left.some(([word]) => token.includes(word)) };
 })();
+
+/* ---- the page ---------------------------------------------------------------- */
+let caseWho = "", caseOpen = 0;                      // whose face you've clicked on, and which of the old ones you're reading
+/* Who you've ruled out. It's only a note to yourself, so it stays in the browser. */
+function ruledOut(id, now) {
+  const key = `slumber ruled out ${world.seed}`; let kept = {}; try { kept = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* never mind */ }
+  if (now) { kept = { id, who: now }; try { localStorage.setItem(key, JSON.stringify(kept)); } catch { /* never mind */ } } return kept.id === id && Array.isArray(kept.who) ? kept.who : [];
+}
+/* What people have told you. Once it's over, you can see who wasn't telling the truth. */
+const toldYou = (c) => c.told.length ? [el("h3", { className: "gap" }, c.status === "open" ? "What you’ve been told" : "What you were told"), ...[...c.told].reverse().map(t => el("div", { className: "line withface" + (t.fib ? " fibbed" : "") }, el("div", { className: "whoin" }, smallFace(t)), el("div", {}, figures.has(t.id) ? link(t) : t.name, el("br"), el("i", {}, `“${t.said.join(" ")}”`), t.fib ? [el("br"), el("b", {}, "That wasn’t true.")] : null)))] : [];
+function howYouKnew(c) {
+  const h = c.how, names = (list) => list.map((p, i) => [i ? i === list.length - 1 ? " and " : ", " : "", figures.has(p.id) ? link(p) : p.name, p.asked ? "" : " (not asked)"]), step = (pic, ...words) => el("div", { className: "line withface clue" }, el("div", { className: "whoin" }, pic), el("div", {}, words));
+  return [el("h3", { className: "gap" }, c.status === "solved" ? "How it fitted together" : "How you could have known"), h.clues.map(k => step(CASEBOOK.clue(k.clue), k.clue, el("br"), el("b", {}, `${k.means}.`))),
+    h.saw.length ? step(smallFace(h.saw[0]), names(h.saw), " saw somebody hurrying along in the dark.", el("br"), el("b", {}, `${h.seen}.`)) : null,
+    h.heard.length ? step(smallFace(h.heard[0]), names(h.heard), " heard the front door go, late on.", el("br"), el("b", {}, "Somebody from the same house.")) : null,
+    el("p", { className: "gap" }, "Put the three together, and there’s only one grown-up in the village that it could have been.")];
+}
+/* Everything that's ever gone missing, on a shelf. */
+function caseShelf(past, redraw) {
+  if (!past.length) return null; const one = past.find(p => p.id === caseOpen), got = past.filter(p => p.solved).length;
+  return el("section", {}, el("h2", { className: "gap" }, "The case book"), el("p", { className: "quiet" }, got === past.length ? "Everything you found is on the shelf." : got ? "What you found is on the shelf. There’s only an outline of anything that you didn’t." : "There’s only an outline of anything that you didn’t find, and so far that’s all of it."),
+    el("div", { className: "caseshelf" }, past.map(p => { const b = el("button", { title: p.item, "aria-label": `${cap1(p.item)}, ${p.solved ? "solved" : "unsolved"}`, "aria-pressed": String(p.id === caseOpen), onclick: () => { caseOpen = caseOpen === p.id ? 0 : p.id; redraw(`[data-past="${p.id}"]`); } }, CASEBOOK.shelved(p)); b.dataset.past = p.id; return b; })),
+    one ? el("div", { className: "verdict", role: "status" }, el("p", {}, el("b", {}, `The case of ${one.item}. `), `It went from ${one.place}, and that came to light on ${one.date}.`), el("p", {}, one.clues.join(" ")), el("p", {}, one.solved ? "Solved. It was " : "Unsolved. It was ", one.here ? link({ id: one.culprit_id, name: one.culprit }) : one.culprit, `. ${one.motive}`)) : null);
+}
+const sieve = { id: 0, height: "", coat: "", hobby: "" };
+function drawCase(data, people, visit) {
+  const c = data.case, redraw = (find) => { const at = content.scrollTop; drawCase(data, people, visit); content.scrollTop = at; const b = find && content.querySelector(find); if (b) b.focus({ preventScroll: true }); };
+  const record = el("p", { className: "quiet" }, `Your record: ${data.solved} solved out of ${data.total}.`), shelf = caseShelf(data.past, redraw);
+  if (!c) return fill(el("h2", {}, "Nothing is missing"), CASEBOOK.scene({ id: "", item: "the big jar of humbugs", kind: "shop", status: "solved" }), el("p", {}, "Everything is where it should be. It won't last."), strangerCard(visit));
+  seenCase = Math.max(seenCase, c.id); badges();
+  const title = el("h2", {}, `The case of ${c.item}`);
+  if (c.status !== "open") return fill(title, CASEBOOK.scene(c), el("div", { className: "verdict" }, el("p", {}, `${c.status === "solved" ? "Solved." : "Unsolved."} It was ${c.culprit}. ${c.motive}`)), record,
+    el("p", { className: "gap" }, "Something else will go missing before long."), howYouKnew(c), toldYou(c), strangerCard(visit), shelf);
+  const adults = people.filter(p => p.adult), out = new Set([...ruledOut(c.id), ...c.accused]), spoken = new Map(c.told.map(t => [t.id, t.said])); if (sieve.id !== c.id) { Object.assign(sieve, { id: c.id, height: "", coat: "", hobby: "" }); caseWho = ""; }
+  const sift = (what, name) => { const box = el("select", { "aria-label": `Suspects by ${what}`, "data-sift": what, onchange: () => { sieve[what] = box.value; box.blur(); redraw(`[data-sift="${what}"]`); $(`[data-sift="${what}"]`).blur(); } }, el("option", { value: "" }, name), [...new Set(adults.map(p => p[what]))].sort().map(v => el("option", { value: v, selected: v === sieve[what] }, cap1(v)))); return box; };
+  const fits = adults.filter(p => ["height", "coat", "hobby"].every(what => !sieve[what] || p[what] === sieve[what])), left = fits.filter(p => !out.has(p.id)).length, who = fits.find(p => p.id === caseWho);
+  const face = (p) => { const b = el("button", { className: out.has(p.id) ? "jarout" : "", title: p.name, "aria-label": `${p.name}${out.has(p.id) ? ", ruled out" : ""}${spoken.has(p.id) ? ", questioned" : ""}`, "aria-pressed": String(p.id === caseWho), onclick: () => { caseWho = caseWho === p.id ? "" : p.id; redraw(`[data-suspect="${p.id}"]`); } }, smallFace(p), el("span", {}, p.first), spoken.has(p.id) ? el("i", { className: "saidalready", "aria-hidden": "true" }, "“") : null); b.dataset.suspect = p.id; return b; };
+  const ask = async (e) => { e.target.disabled = true; const said = (await post("ask", { id: who.id })).said; if (tab !== "case") return; if (!spoken.has(who.id)) c.told.push({ id: who.id, name: who.name, said, fib: false }); redraw(`[data-suspect="${who.id}"]`); };
+  const card = el("div", { className: "jarsuspect casecard" }, who ? [el("p", {}, link(who), ` is ${who.height === "middling" ? "neither tall nor short" : who.height}, has a ${who.coat} coat, and goes in for ${who.hobby}.`), spoken.has(who.id) ? el("p", {}, el("i", {}, `“${spoken.get(who.id).join(" ")}”`)) : null,
+    c.accused.includes(who.id) ? el("p", { className: "small" }, "You’ve accused them already, and it wasn’t.") : el("div", { className: "row" }, spoken.has(who.id) ? null : el("button", { className: "action", onclick: (e) => ask(e).catch(() => { e.target.disabled = false; }) }, `Question ${who.first}`), el("button", { className: "action plain", onclick: () => accuse(who, c).catch(() => {}) }, "Accuse"), el("button", { className: "action plain", onclick: () => { const was = ruledOut(c.id); ruledOut(c.id, out.has(who.id) ? was.filter(i => i !== who.id) : [...was, who.id]); redraw(`[data-suspect="${who.id}"]`); } }, out.has(who.id) ? "Put back" : "Rule out"))]
+    : el("p", { className: "small" }, !fits.length ? "Nobody here is like that." : `Click on anybody to question them. It could be any of these ${left}.`));
+  fill(title, visit && visit.here ? el("p", { className: "quiet" }, "There is a stranger at the pub as well. ", el("button", { className: "link", onclick: () => $(".stranger").scrollIntoView({ block: "start" }) }, "What has been seen")) : null, CASEBOOK.scene(c), el("p", {}, `Taken from ${c.place} at about ${c.taken}. ${c.finder} noticed, ${c.found}.`),
+    el("h3", {}, "Clues"), c.clues.map(x => el("div", { className: "line withface clue" }, el("div", { className: "whoin" }, CASEBOOK.clue(x)), el("div", {}, x))),
+    el("p", { className: "quiet" }, `${c.guesses} guess${c.guesses > 1 ? "es" : ""} and ${c.days_left} day${c.days_left === 1 ? "" : "s"} left. Hobbies, coats and heights matter. Somebody saw something, and somebody is fibbing.`),
+    owedHint(c), el("h3", {}, "Suspects"), el("div", { className: "sifting" }, sift("height", "Any height"), sift("coat", "Any coat"), sift("hobby", "Any hobby")), card, el("div", { className: "jarfaces suspects", role: "group", "aria-label": "Suspects" }, fits.map(face)), toldYou(c), record, strangerCard(visit), shelf);
+}
+
+async function accuse(p, c) {
+  if (!confirm(`Accuse ${p.name} of taking ${c.item}?`)) return;
+  const { right } = await post("accuse", { id: p.id }); caseWho = "";
+  await render(); content.scrollTop = 0;
+  if (!right) content.prepend(el("div", { className: "verdict" }, `It wasn't ${p.name}, who is now telling everybody about you.`));
+}

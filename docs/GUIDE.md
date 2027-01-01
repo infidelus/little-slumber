@@ -35,7 +35,8 @@ There are [pictures](PICTURES.md) as well.
   they’ll listen.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really did get up in the
   night and take it. Question people, rule them out, and accuse somebody. Everyone tells the
-  truth about where they were, except one.
+  truth about where they were, except one. What you’ve been told is written down, and when it’s over
+  you can see how it all fitted together. Everything that’s ever gone missing is in the case book.
 - **Work out the stranger.** Once or twice a year somebody takes the room above the pub and
   won't say why. Every clue fits several explanations, but only one fits them all.
 - **See who likes whom.** It's under *People*: friends, sweethearts and feuds, with the reason

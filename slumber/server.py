@@ -1756,16 +1756,16 @@ def paper(keeper, query):
 
 def case(keeper, query):
     v = keeper.village
-    answer = dict(solved=v.solved, total=len([c for c in v.cases if c["status"] != "open"]), case=None)
+    answer = dict(solved=v.solved, total=len([c for c in v.cases if c["status"] != "open"]), case=None, past=mystery.casebook(v))
     if v.cases:
         c = v.cases[-1]
         # The culprit's name stays on the server until the case is closed.
         answer["case"] = dict(id=c["id"], item=c["item"], place=v.place_name(c["place"]), kind=v.map.places[c["place"]]["kind"], finder_id=c["finder"], taken=v.clock(c["taken"]),
                               found=when(v, c["found"]), finder=v.people[c["finder"]].name, clues=c["clues"],
                               status=c["status"], guesses=c["guesses"], asked=c["asked"], accused=c["accused"],
-                              days_left=max(0, 7 - (v.minute - c["found"]) // DAY), heard=favours.heard(v, "case", c["id"]), owed=[p.first for p in favours.owing(v)])
+                              days_left=max(0, 7 - (v.minute - c["found"]) // DAY), heard=favours.heard(v, "case", c["id"]), owed=[p.first for p in favours.owing(v)], told=mystery.told(v, c))
         if c["status"] != "open":
-            answer["case"].update(culprit_id=c["culprit"], culprit=v.people[c["culprit"]].name, motive=c["motive"])
+            answer["case"].update(culprit_id=c["culprit"], culprit=v.people[c["culprit"]].name, motive=c["motive"], how=mystery.explained(v, c))
     return answer
 
 

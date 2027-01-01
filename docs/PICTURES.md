@@ -92,7 +92,7 @@
 | ![Choosing what somebody that you know looks like, before they move in](neighbour.jpg) | ![A beetle drive, with four beetles half finished](beetle.jpg) |
 | ![The nurse, showing somebody round a snowy village](tour.jpg) | ![A postcard from somebody who lives there](theircard.jpg) |
 | ![A card that says which of the villagers you are](alike.jpg) | ![Your own page, with a picture of you, your dog, and what you’re thinking about](you.jpg) |
-| ![A mystery, with an outline of what’s missing and pictures of the clues](mystery.jpg) | ![Twelve of the pictures of things that happen once a year](yearly.jpg) |
+| ![A mystery, with all the suspects, and what they’ve said](mystery.jpg) | ![Twelve of the pictures of things that happen once a year](yearly.jpg) |
 | ![Two people on a bench, who’ve only just met](introduce.jpg) | ![Everybody in the village, sorted by where they are](people.jpg) |
 | ![A snakes and ladders board, with a list of what each of them is for](snakes.jpg) | ![Who likes whom, and what two people think of each other](feelings.jpg) |
 | ![The parish council, with everybody who has a vote and which way they are leaning](voting.jpg) | ![Choosing somebody from a page of faces](choosing.jpg) |

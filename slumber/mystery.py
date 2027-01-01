@@ -108,6 +108,7 @@ def discover(village):
     village.cases.append(case)
     for old in village.cases[:-3]:             # nobody will ever be asked about those nights again
         old.pop("where", None)
+        old.pop("said", None)
     village.heist = None
     village.tell(f"{finder.name} arrived at {place['name']} to find that {heist['item']} had gone.",
                  "mystery", 9, [finder])
@@ -124,6 +125,13 @@ def interview(village, person):
         return []
     if person.id not in case["asked"]:
         case["asked"].append(person.id)
+    kept = case.setdefault("said", {})             # written down, so that nobody can change their story
+    if person.id not in kept:
+        kept[person.id] = _answers(village, case, person)
+    return list(kept[person.id])
+
+
+def _answers(village, case, person):
     culprit = village.people[case["culprit"]]
     clock = village.clock(case["taken"])
     said = []
@@ -166,6 +174,39 @@ def interview(village, person):
         if foes and person.relations.get(foes[0].id, 0) < -8:
             said.append(f"If you ask me, it was {foes[0].name}. No evidence. I just don't like {foes[0].them}.")
     return said
+
+
+def told(village, case):
+    """Everything that you've been told about the latest one, in the order that you asked."""
+    kept, people = case.get("said", {}), [village.people[i] for i in case["asked"] if i in village.people]
+    return [dict(id=p.id, name=p.name, said=kept[p.id] if p.id in kept else _answers(village, case, p), fib=case["status"] != "open" and p.id == case["culprit"])
+            for p in people if p.id in kept or "where" in case]
+
+
+def explained(village, case):
+    """How you could have known, once it's all over: what each clue told you, and who could have told you the rest."""
+    culprit, found = village.people[case["culprit"]], []
+    meant = {"hobby": f"Somebody who goes in for {culprit.hobby}", "coat": f"Somebody in a {culprit.coat} coat",
+             "height": {"tall": "Somebody tall", "middling": "Somebody neither tall nor short", "short": "Somebody short"}[culprit.height]}
+    for kind, sign in (("hobby", "Found at the scene"), ("coat", "A thread of"), ("height", "")):
+        if kind == case["held_back"]:
+            continue
+        clue = next((c for c in case["clues"] if (c.startswith(sign) if sign else any(w in c for w in ("top shelf", "handprint", "stool")))), "")
+        found.append(dict(clue=clue, means=meant[kind]))
+    saw = [dict(id=i, name=village.people[i].name, asked=i in case["asked"]) for i in case["witnesses"] if i in village.people]
+    heard = [dict(id=p.id, name=p.name, asked=p.id in case["asked"]) for p in village.living()
+             if p.home == culprit.home and p is not culprit and village.is_adult(p) and p.id in case.get("where", {})]
+    return dict(clues=found, saw=saw, seen=meant[case["held_back"]], heard=heard)
+
+
+def casebook(village):
+    """All the ones that are over, newest first, but not the one that's on the page already."""
+    def one(c):
+        day = village.date_of(c["found"])
+        who = village.people[c["culprit"]]
+        return dict(id=c["id"], item=c["item"], place=village.place_name(c["place"]), kind=village.map.places[c["place"]]["kind"], date=f"{day.day} {day:%B} {day.year}", culprit_id=who.id, culprit=who.name,
+                    here=bool(who.alive and not who.left), solved=c["status"] == "solved", motive=c["motive"], clues=c["clues"])
+    return [one(c) for c in village.cases[:-1][::-1] if c["status"] != "open"][:60]
 
 
 def accuse(village, person):

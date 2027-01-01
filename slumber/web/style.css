@@ -97,7 +97,7 @@ input[type=search] {
 }
 input::placeholder { color: var(--quiet); }
 .villager { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 4px 0; }
-.villager canvas, .suspect canvas { width: 40px; height: 40px; }
+.villager canvas { width: 40px; height: 40px; }
 .villager:hover b { color: var(--brass); }
 .villager b { font-weight: 400; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 14px 0 0; }
@@ -114,14 +114,6 @@ summary:hover .say { color: var(--brass); }
 .chain li:last-child { margin: 0; }
 
 .clues { padding-left: 20px; margin: 8px 0; }
-.suspect { border-bottom: 1px solid var(--enamel-light); padding: 9px 0; }
-.suspect .top { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; }
-.suspect.out canvas { opacity: .35; }
-.suspect.out .top > span { opacity: .45; text-decoration: line-through; }
-.suspect small { color: var(--quiet); font-size: 14.5px; }
-.suspect blockquote { margin: 8px 0 4px 52px; font-style: italic; }
-.suspect .row { margin-left: 52px; margin-top: 8px; }
-.suspect .link { min-height: 28px; }
 .verdict { background: var(--enamel-deep); border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
 
 /* The Gazette is printed on newsprint, so it breaks out of the enamel. */
@@ -1738,3 +1730,7 @@ canvas.portrait { margin: 10px 0 4px; }
 /* The doll's house, and the front off a real one. */
 #content .frontless { display: block; width: 100%; height: auto; border-radius: 6px; } .housebox { position: relative; margin: 10px 0; } .nextalong { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 14px; } .indoorsat { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--enamel-light); } #content .indoorsat canvas { width: 46px; height: 46px; } #content .indoorsat p { margin: 0; }
 .whosehouse { margin: 10px 0; } .whosehouse > div { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--enamel-light); } .whosehouse .notthem { opacity: .5; } .whosehouse .them { background: #ffd34d22; } .whosefaces { display: flex; flex-wrap: wrap; gap: 2px; } #content .whosefaces button { margin: 0; padding: 0; border: 0; line-height: 0; } #content .whosefaces canvas { width: 30px; height: 30px; } #content .whosehouse p { margin: 0; font-size: 15px; } #content .whosehouse .action { margin: 0; } .whatitmeans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; background: #f3ead2; border-radius: 6px; } .whatitmeans div { display: grid; justify-items: center; color: #26302e; font-size: 15px; } #content .whatitmeans canvas { width: 52px; height: 52px; }
+/* The case board, and the shelf of old ones. */
+#content .suspects [aria-pressed="true"] { border-color: var(--brass); background: var(--enamel-light); }
+.jarsuspect.casecard { min-height: 6.2em; } #content .jarfaces .saidalready { position: absolute; top: -5px; right: 3px; font: 700 30px/1.2 Fell, Georgia, serif; color: var(--brass); } .fibbed { background: #b8412f33; }
+.caseshelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 4px; margin: 10px 0; } #content .caseshelf button { margin: 0; padding: 0; border: 0; border-bottom: 7px solid #8a5a36; background: #f3ead2; border-radius: 4px 4px 0 0; cursor: pointer; line-height: 0; } #content .caseshelf button[aria-pressed=true] { border-bottom-color: var(--brass); background: #ffe9a8; } #content .caseshelf canvas { width: 100%; height: auto; }
