@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.64 (1 January 2027)
+
+- **The drawing class** is easier to work out. The people who were there stay at the top, so you can see what each of them is like while you look at the pictures. Click on somebody, and then on the picture that they drew. There aren’t any lists to choose from, and you don’t have to scroll up and down.
+- **When the names go up,** it reminds you what each of them is like, so you can see why they drew it that way.
+- **The Best Kept Village** shows the faces of everybody who’s offered to help.
+
 ## 2.63 (1 January 2027)
 
 - **The pencil marks.** Every family with children has pencil marks up the side of the kitchen door, one for each birthday, and you can go and look at them all. Now and then somebody needs measuring again, and you can hold the pencil. They’ll be on tiptoe, or standing on a book, or something worse, so look at them carefully first.
