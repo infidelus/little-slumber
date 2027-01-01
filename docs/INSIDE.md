@@ -71,6 +71,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
 | `slumber/web/persons.js` | The parts of somebody’s own page: where they’ve been, what you can do, and what they haven’t forgotten |
 | `slumber/web/stranger.js` | The stranger’s half of the Mystery page: a picture of everything that they’ve been seen doing, and everything that they might be |
+| `slumber/lunchbox.py` | Packed lunches: awkward shapes, a full box, and a child with opinions |
 | `slumber/threelegged.py` | The three-legged relay: how long two people take, when they’re tied together by the leg |
 | `slumber/tooth.py` | The tooth fairy: a floor that creaks, and can always be crossed without guessing |
 | `slumber/chairs.py` | Musical chairs: where everybody is when the music stops, and who gets to which chair |

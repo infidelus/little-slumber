@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.70 (1 January 2027)
+
+- **Packed lunches.** The school’s going on a trip, and one of the children needs a lunch. Everything has got to go in the box, there’s no room to spare, and they’ve got opinions about what mustn’t touch what. It’s on the noticeboard, under “Puzzles, for a wet afternoon”.
+- **The Pancake Race and the Boxing Day football** show you the faces of everybody who’s in them.
+- **The marble run** has moved on the noticeboard, and is now under “Sports and races”.
+
 ## 2.69 (1 January 2027)
 
 - **The three-legged relay.** Upper Muttering have sent a challenge. You’ve got eight villagers and four scarves, and you do the tying. It matters how long their legs are, how old they are, whether they’re speaking, and which foot they set off with, and there’s only time for three practices. It’s on the noticeboard, under “Sports and races”.
