@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.68 (1 January 2027)
+
+- **The tooth fairy.** One of the children has lost a tooth, and it’s under the pillow. It’s dark, and some of the floorboards creak. Every board that you stand on gives a bit for each loose one next to it, so you can work out where they are, and you never have to guess. It’s on the noticeboard, under “At home”.
+- **The tune** is easier to follow back, when somebody starts one in March. Everybody who’s humming it has a face to press, two versions are shown one above the other, and whoever might have passed it on is put at the top.
+- **The dream book** has moved on the noticeboard, and is now under “Things to look up”.
+- A small mistake has been put right, which could happen if the page took a long time to load.
+
 ## 2.67 (1 January 2027)
 
 - **Musical chairs.** It’s somebody’s birthday party, and you’re in charge of the gramophone. They ought to win, because it’s their birthday, and all you can do is choose when to lift the needle. Dreamy people are late to notice, daring ones dive, proud ones won’t run and won’t be told, and kind ones would give up a chair.

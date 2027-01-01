@@ -42,7 +42,7 @@
 | ![A postcard from Upper Nodding, in the snow](postcard.jpg) | ![One on two, and two on one, at Far Field](walling.jpg) |
 | ![Choosing the front page of the Gazette](desk.jpg) | ![Four in, three to go, and a dog](sheepdog.jpg) |
 | ![Two darts in, and one to throw](darts.jpg) | ![The Beast, when it was the size of the mobile library](beast.jpg) |
-| ![Nearly at the bridge, in the raft race](raft.jpg) | ![How the tune got about, once you know who started it](tune.jpg) |
+| ![Nearly at the bridge, in the raft race](raft.jpg) | ![Following a tune back to whoever started it](tune.jpg) |
 | ![The beach, with some of the village on it somewhere](seaside.jpg) | ![Somebody has brought a cake, and wants to know what you know](favours.jpg) |
 | ![Pulling, on a windy day in April](kite.jpg) | ![A tin bath and a milk jug, under the hall roof](leaks.jpg) |
 | ![Out in the fog, at what might be the bakery](fog.jpg) | ![Three households, asked to stand outside for a moment](houses.jpg) |
@@ -117,7 +117,7 @@
 | ![Everybody in the wrong coats](wrongcoats.jpg) | ![What the stranger at the pub might be](stranger.jpg) |
 | ![Measuring somebody against the door frame](doorframe.jpg) | ![All of a family’s pencil marks](pencilmarks.jpg) |
 | ![Who drew what at the drawing class?](drawingclass.jpg) | ![Getting everybody home with one torch](onetorch.jpg) |
-| ![Musical chairs, at somebody’s birthday party](chairs.jpg) | |
+| ![Musical chairs, at somebody’s birthday party](chairs.jpg) | ![The tooth fairy, half way to the pillow](tooth.jpg) |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

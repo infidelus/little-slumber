@@ -12,12 +12,12 @@ const thoughtPic = (pic) => !pic ? null : pic.face ? smallFace({ id: pic.face })
 
 /* ---- on the map: one of them at a time, every so often ------------------------------------------------------------ */
 let overHead = null;            // whose it is, the picture, what it says, and when it goes
-setInterval(async () => {
+addEventListener("load", () => setInterval(async () => {                     // not before app.js has arrived
   if (!state || state.nap || state.speed === 0 || state.speed > 12 || document.hidden || footLoose || overHead && performance.now() < overHead.until + 5000) return;
   const chatting = new Set(state.chats.flatMap(([, a, b]) => [a, b])), left = view.x + 30, top = view.y + 60, right = view.x + canvas.clientWidth / view.zoom - 30, bottom = view.y + canvas.clientHeight / view.zoom - 10;
   const about = [...figures.values()].filter(f => !f.inside && f.id !== state.you && !chatting.has(f.id) && !hidingNow(f.id) && f.x > left && f.x < right && f.y > top && f.y < bottom); if (!about.length) return;
   const f = about[Math.floor(Math.random() * about.length)], t = await get("thought?id=" + f.id).catch(() => null), pic = t && !t.dreaming && thoughtPic(t.pic); if (pic) overHead = { id: f.id, pic, text: t.text, until: performance.now() + 9000 };
-}, 2500);
+}, 2500));
 const thoughtSpot = () => { const f = overHead && performance.now() < overHead.until && figures.get(overHead.id); return f && !f.inside && !hidingNow(f.id) ? [f.x + 13, f.y - 39, f] : null; };
 function thinkingAbout(c) { const at = thoughtSpot(); if (at) thoughtBubble(c, at[0], at[1], 27, 23, at[2].x + 2, at[2].y - 17, overHead.pic); }
 function thoughtUnder(x, y) { const at = thoughtSpot(); return at && Math.hypot(at[0] - x, at[1] - y) < 15 ? { person: at[2], thought: overHead.text } : null; }
