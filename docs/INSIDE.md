@@ -9,6 +9,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/people.py` | What a villager is, the jobs, and who gets on with whom |
 | `slumber/sim.py` | The clock, and what everybody decides to do next |
 | `slumber/gossip.py` | How stories spread and go wrong |
+| `slumber/hearsay.py` | The whole family tree of a rumour, and putting people right about it |
 | `slumber/mystery.py` | Thefts, clues, alibis and lies |
 | `slumber/christmas.py` | Secret Santa |
 | `slumber/resident.py` | Moving in yourself |

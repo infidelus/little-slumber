@@ -30,7 +30,9 @@ There are [pictures](PICTURES.md) as well.
 ## Find things out
 
 - **Read the gossip.** Every rumour starts with something that really happened. Each time it is
-  retold it may slip a little. Open one to see exactly who changed what.
+  retold it may slip a little. Open one to see exactly who changed what. The whole family tree has
+  everybody who got it wrong, and who believes them. You can put three people right in a day, if
+  they’ll listen.
 - **Solve the mystery.** Every week or so something is stolen. Somebody really did get up in the
   night and take it. Question people, rule them out, and accuse somebody. Everyone tells the
   truth about where they were, except one.

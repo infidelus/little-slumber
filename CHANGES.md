@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.52 (1 January 2027)
+
+- **The family tree of a rumour.** Open anything on the Gossip page, and you can see the whole tree now: what really happened at the bottom, and a branch for everybody who got it wrong. Click on a face to see what they changed and who believes them.
+- **Putting people right.** You can tell up to three people a day what really happened. They don’t always want to know.
+
 ## 2.51 (1 January 2027)
 
 - **Charades.** One of the neighbours gets up on the rug and acts out another one, and the rest of the room shouts out what it might be. Work out who it’s meant to be. Then it’s your turn, and they have to guess.
