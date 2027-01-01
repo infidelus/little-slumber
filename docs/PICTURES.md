@@ -118,6 +118,7 @@
 | ![Measuring somebody against the door frame](doorframe.jpg) | ![All of a family’s pencil marks](pencilmarks.jpg) |
 | ![Who drew what at the drawing class?](drawingclass.jpg) | ![Getting everybody home with one torch](onetorch.jpg) |
 | ![Musical chairs, at somebody’s birthday party](chairs.jpg) | ![The tooth fairy, half way to the pillow](tooth.jpg) |
+| ![The three-legged relay, and how they all did](threelegged.jpg) | |
 | ![The village, in a snow globe](snowglobe.jpg) | ![The prize pig, whose itch has been found](sty.jpg) |
 | ![Passing on a message, with some of it left out](gobetween.jpg) | ![What there is to do on the green](around.jpg) |
 | ![Finding out what’s in the lardy cake](lardycake.jpg) | ![Lost property, and where everybody was](lostproperty.jpg) |

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.69 (1 January 2027)
+
+- **The three-legged relay.** Upper Muttering have sent a challenge. You’ve got eight villagers and four scarves, and you do the tying. It matters how long their legs are, how old they are, whether they’re speaking, and which foot they set off with, and there’s only time for three practices. It’s on the noticeboard, under “Sports and races”.
+- **First footing**, on New Year’s Eve, all fits on one page now. The six people stay at the top, and you press somebody and then a door, in place of a menu on every one.
+
 ## 2.68 (1 January 2027)
 
 - **The tooth fairy.** One of the children has lost a tooth, and it’s under the pillow. It’s dark, and some of the floorboards creak. Every board that you stand on gives a bit for each loose one next to it, so you can work out where they are, and you never have to guess. It’s on the noticeboard, under “At home”.
