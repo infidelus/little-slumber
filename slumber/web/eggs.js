@@ -16,6 +16,9 @@ function paintEgg(c, style, tall) {
   c.restore(); c.strokeStyle = INK; c.lineWidth = Math.min(.07, 1.1 / tall); shell(); c.stroke(); c.fillStyle = "#ffffff88"; c.beginPath(); c.ellipse(-.13, -.7, .05, .11, .3, 0, 7); c.fill(); c.restore();
 }
 
+/* An egg for the page, or only the place where one ought to be. */
+function eggPic(style, name = "") { const pic = el("canvas", { width: 108, height: 132, className: name, "aria-hidden": "true" }), c = pic.getContext("2d"); c.scale(2, 2); c.translate(27, 62); if (style >= 0) { paintEgg(c, style, 58); return pic; } c.strokeStyle = name ? "#9db5a6" : "#6d5f48"; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(0, -56); c.bezierCurveTo(18, -56, 28, -1, 0, -1); c.bezierCurveTo(-28, -1, -18, -56, 0, -56); c.stroke(); c.setLineDash([]); c.fillStyle = c.strokeStyle; c.font = "26px Fell, Georgia, serif"; c.textAlign = "center"; c.fillText("?", 0, -17); return pic; }
+
 /* On the map, tucked down into a tuft of grass. */
 function hiddenEggs(c) {
   for (const [, x, y, style] of state.eggs) {
@@ -40,7 +43,8 @@ async function drawEggs() {
   const mine = d.eggs.filter(e => e.found === "you").length, all = d.eggs.length;
   fill(back, title, el("p", {}, "Twelve eggs were hidden about the village", d.by ? [" by ", link(d.by), ", who has left a clue to each."] : ".", " Look for them on the map, and click on any that you see. Zooming in helps. Or go and look for them on foot."), d.left ? el("div", { className: "row" }, el("button", { className: "action plain", onclick: () => goDownThere() }, "Go and look on foot")) : null,
     el("p", { className: "quiet" }, d.left ? `${d.before ? "The children start at two o'clock, and they are quick. " : ""}You have ${mine || "none"}, and there ${d.left === 1 ? "is one" : `are ${d.left}`} still out there.` : mine === all ? "You found every one of them." : `All found. You had ${mine} of them.`),
-    d.eggs.filter(e => !e.found).map(e => el("div", { className: "catch" }, el("div", { className: "no-egg", "aria-hidden": "true" }, "?"), el("div", {}, `\u201c${e.clue}\u201d`))),
+    el("div", { className: "eggbox", role: "img", "aria-label": `An egg box for ${all}, with ${all - d.left || "none"} in it` }, [...d.eggs.filter(e => e.found), ...d.eggs.filter(e => !e.found)].map(e => el("div", {}, eggPic(e.found ? e.style : -1)))),
+    d.left ? el("h3", { className: "gap" }, "The clues") : null, d.eggs.filter(e => !e.found).map(e => el("div", { className: "catch" }, eggPic(-1, "eggclue"), el("div", {}, `\u201c${e.clue}\u201d`))),
     d.left < all ? el("h3", { className: "gap" }, "Found") : null,
-    d.eggs.filter(e => e.found).map(e => { const p = el("canvas", { width: 108, height: 132, className: "egg", role: "img", "aria-label": "A painted egg" }), c = p.getContext("2d"); c.scale(2, 2); c.translate(27, 62); paintEgg(c, e.style, 58); return el("div", { className: "catch" }, p, el("div", {}, e.note, el("div", { className: "quiet" }, "Found by ", e.found === "you" ? "you" : link(e.found), "."))); }));
+    d.eggs.filter(e => e.found).map(e => { return el("div", { className: "catch" }, eggPic(e.style, "egg"), el("div", {}, e.note, el("div", { className: "quiet" }, "Found by ", e.found === "you" ? "you" : link(e.found), "."))); }));
 }

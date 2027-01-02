@@ -6,6 +6,13 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.71 (2 January 2027)
+
+- **Borrowed, and never given back.** Everybody has got something in the shed that belongs to somebody else. You’ve got a wheelbarrow that only holds so much, a map of the lanes, and a cup of tea that’s going cold. It’s on the noticeboard, under “Lending a hand”.
+- **The wedding breakfast** has a small picture of the cake on every choice that you can make about it.
+- **The Easter egg hunt** has an egg box, so that you can see how many have turned up.
+- **The leaves** have moved on the noticeboard, and are now under “Sports and races”.
+
 ## 2.70 (1 January 2027)
 
 - **Packed lunches.** The school’s going on a trip, and one of the children needs a lunch. Everything has got to go in the box, there’s no room to spare, and they’ve got opinions about what mustn’t touch what. It’s on the noticeboard, under “Puzzles, for a wet afternoon”.
