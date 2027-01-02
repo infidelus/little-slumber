@@ -140,3 +140,4 @@
 | ![Borrowed, and never given back](givingback.jpg) | ![Pass the parcel, with two layers off](parcel.jpg) |
 | ![The tea leaves](tealeaves.jpg) | ![The joke that’s going round](jokes.jpg) |
 | ![Balloon Day, out of the suggestion box](sillydays.jpg) | ![Penny sweets](sweets.jpg) |
+| ![The sleepover](sleepover.jpg) | |

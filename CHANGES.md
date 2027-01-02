@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.77 (2 January 2027)
+
+- **The sleepover.** Six children are in sleeping bags on the floor of the hall, and every time you open the door, they’re all asleep. Some of them are pretending. Watch for a while, and say who. It’s on the noticeboard, under “With the children”.
+- **Have a nap** has a little picture beside each of the days that you could sleep until, so that it’s easier to find the one that you want.
+
 ## 2.76 (2 January 2027)
 
 - **Penny sweets.** It’s pocket money day, and the children come in one at a time. They want to spend every penny that they’ve got, and they’ve each got rules. Somebody won’t have anything crunchy, and somebody else has to share with their sister. It’s on the noticeboard, under “With the children”.

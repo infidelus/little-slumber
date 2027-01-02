@@ -10,11 +10,11 @@ async function drawNap() {
   const d = await get("nap"), entering = tab !== "nap"; tab = "nap"; chosen = null; if (entering) content.scrollTop = 0;
   for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-selected", b.dataset.tab === "news");
   const row = ({ key, days, at, date }) => { const card = anyNotice(key), when = NAPS[key] ? `${at}${days ? ", tomorrow" : ", today"}` : days === null ? date : days === 0 ? `Later today, at ${at}` : days < 2 ? `Tomorrow, at ${at}` : `In ${days} days`;
-    return el("div", { className: "line dated" }, el("button", { className: "link", onclick: () => lieDown(key) }, NAPS[key] || card[1]), el("span", { className: "quiet" }, when)); };
+    return el("div", { className: NAPS[key] ? "line dated" : "line napday" }, NAPS[key] ? null : EMBLEMS.has(key) ? EMBLEMS.draw(key) : el("i"), el("button", { className: "link", onclick: () => lieDown(key) }, NAPS[key] || card[1]), el("span", { className: "quiet" }, when)); };
   const soon = d.choices.filter(c => NAPS[c.key]), rest = d.choices.filter(c => !NAPS[c.key] && c.days !== null), secret = d.choices.filter(c => c.days === null);
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Have a nap"), el("p", {}, "Nobody expects you to sit up for the fete. Say when you would like to be woken, and somebody will see to it. The village will carry on without you, and you can get up early if you like."),
     el("h3", { className: "gap" }, "Wake me"), soon.map(row), el("h3", { className: "gap" }, "Wake me in time for"), rest.map(row), secret.length ? [el("h3", { className: "gap" }, "Wake me when it happens"), el("p", { className: "quiet" }, "Nobody knows what day these will be."), secret.map(row)] : null,
-    d.shut.length ? [el("h3", { className: "gap" }, "Wake me when I can have a go at"), el("p", { className: "quiet" }, "These aren’t open at the moment. It says on the right when they might be."), d.shut.map(({ key, when }) => el("div", { className: "line dated" }, el("button", { className: "link", onclick: () => lieDown(key) }, anyNotice(key)[1]), el("span", { className: "quiet" }, when)))] : null);
+    d.shut.length ? [el("h3", { className: "gap" }, "Wake me when I can have a go at"), el("p", { className: "quiet" }, "These aren’t open at the moment. It says on the right when they might be."), d.shut.map(({ key, when }) => el("div", { className: "line napday" }, EMBLEMS.has(key) ? EMBLEMS.draw(key) : el("i"), el("button", { className: "link", onclick: () => lieDown(key) }, anyNotice(key)[1]), el("span", { className: "quiet" }, when)))] : null);
 }
 
 /* Some pages are about something that is months away, or shut until the morning. Offer to sleep until then. */
