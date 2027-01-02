@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.72 (2 January 2027)
+
+- **Pass the parcel.** There’s a party, and you work the music. Everybody hangs on to the parcel for a different time, and each record stops after so many beats. Play them in the right order, so that everybody gets one go, and the last layer comes off for whoever’s birthday it is. It’s on the noticeboard, under “Sports and races”.
+- **School sports day** shows you the faces of everybody who’s running.
+
 ## 2.71 (2 January 2027)
 
 - **Borrowed, and never given back.** Everybody has got something in the shed that belongs to somebody else. You’ve got a wheelbarrow that only holds so much, a map of the lanes, and a cup of tea that’s going cold. It’s on the noticeboard, under “Lending a hand”.

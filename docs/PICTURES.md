@@ -137,4 +137,4 @@
 | ![The sampler](sampler.jpg) | ![The locks](locks.jpg) |
 | ![The camera club’s album](camera.jpg) | ![The exhibition in the village hall](hall3d.jpg) |
 | ![The real stars, over somebody’s chimney, in January](night3d.jpg) | ![The raft race, from the bank](raft3d.jpg) |
-| ![Borrowed, and never given back](givingback.jpg) | |
+| ![Borrowed, and never given back](givingback.jpg) | ![Pass the parcel, with two layers off](parcel.jpg) |
