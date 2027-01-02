@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.74 (2 January 2027)
+
+- **Have you heard this one?** Tell somebody a joke. If they laugh, they’ll tell it to whoever they meet, and so will anybody who laughs at theirs. Some jokes get round the whole village, and some never leave the bench. You can watch who told whom. It’s on the noticeboard, under “In the pub, or against somebody”.
+- **The noticeboard** has a new heading, “With the children”. The tooth fairy, pass the parcel, hide and seek, packed lunches and eleven others have moved there from all over the board.
+- **The washing** is much easier to do. Press a line, and then press the door that it belongs to, and both of them stay where you can see them.
+
 ## 2.73 (2 January 2027)
 
 - **The tea leaves.** Somebody has finished their tea, and would like to know what’s in the cup. Turn it round until it looks like something, and say what it means. They’ll go home, and by teatime tomorrow they’ll have made it come true. It’s on the noticeboard, under “Looking for something”.

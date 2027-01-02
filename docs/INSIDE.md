@@ -71,6 +71,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
 | `slumber/web/persons.js` | The parts of somebody’s own page: where they’ve been, what you can do, and what they haven’t forgotten |
 | `slumber/web/stranger.js` | The stranger’s half of the Mystery page: a picture of everything that they’ve been seen doing, and everything that they might be |
+| `slumber/jokes.py` | The joke that’s going round: sixteen of them, in four sorts, and who tells them to whom |
 | `slumber/tealeaves.py` | The tea leaves: twelve shapes, two meanings each, and what people do about them |
 | `slumber/parcel.py` | Pass the parcel: a ring of people, a few records, and one order that works |
 | `slumber/givingback.py` | Borrowed, and never given back: a map of lanes, a small barrow, and the quickest way round |
