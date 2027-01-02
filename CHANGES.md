@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.80 (2 January 2027)
+
+- **Saying goodbye.** You’ve been round to see somebody, and now you’d like to go home. It’s five steps from the sofa to the gate, and they’ve got a story, and another cup in the pot, and a marrow for you. It’s on the noticeboard, under “At home”.
+- **More faces.** The jigsaw, cribbage, dominoes, the prize pig and introductions all show you who they’re talking about, where there used to be only names.
+
 ## 2.79 (2 January 2027)
 
 - **Odd one out.** Here are four people who live in your village. Three of them have something in common, and the other one hasn’t. The first two of the day are easy if you look, and after that you’ll have to know them. It’s on the noticeboard, under “Puzzles, for a wet afternoon”.

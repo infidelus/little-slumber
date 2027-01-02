@@ -141,4 +141,4 @@
 | ![The tea leaves](tealeaves.jpg) | ![The joke that’s going round](jokes.jpg) |
 | ![Balloon Day, out of the suggestion box](sillydays.jpg) | ![Penny sweets](sweets.jpg) |
 | ![The sleepover](sleepover.jpg) | ![Who was in front?](busqueue.jpg) |
-| ![Odd one out](oddone.jpg) | |
+| ![Odd one out](oddone.jpg) | ![Saying goodbye](goodbye.jpg) |

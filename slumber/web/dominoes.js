@@ -128,7 +128,7 @@ async function drawDominoes(said = "", again = false) {
     el("p", { className: "gap" }, `If you can't go, you knock. Going out is worth one more hole, and the first to ${d.target} wins. You can leave it whenever you like, and the landlord will put a tea towel over it.`),
     el("div", { className: "beermat", role: "group", "aria-label": "What each total is worth" }, d.worth.map(([n, p]) => el("span", {}, el("b", {}, String(n)), ` is ${p}`))),
     el("p", {}, "Not everybody pegs what they should. If you don't believe it, ask them to count that again. If they were right, it costs you a hole."),
-    el("h3", { className: "gap" }, "The slate behind the bar"), el("p", {}, d.rank, d.beaten ? ` You have beaten ${d.beaten} of the ${d.players} people who play.` : ""), d.slate.map(s => el("div", { className: "line" }, link(s), `. ${tally(s.won, s.lost, s.first)} `, el("span", { className: "quiet" }, s.ways.map(w => `${cap(w)}.`).join(" ")))));
+    el("h3", { className: "gap" }, "The slate behind the bar"), el("p", {}, d.rank, d.beaten ? ` You have beaten ${d.beaten} of the ${d.players} people who play.` : ""), d.slate.map(s => el("div", { className: "line withface" }, facesIn({ who: [s.id] }), el("div", {}, link(s), `. ${tally(s.won, s.lost, s.first)} `, el("span", { className: "quiet" }, s.ways.map(w => `${cap(w)}.`).join(" "))))));
   // If it does not all fit in the window, go straight to the table.
   if (on && fromHere !== g.number && says.offsetTop + says.offsetHeight - content.offsetTop > content.clientHeight) content.scrollTop = T.pic.offsetTop - content.offsetTop - 8; fromHere = on ? g.number : 0;
   // People come and go. If you are only choosing, the list keeps up with them.

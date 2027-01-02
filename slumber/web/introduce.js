@@ -28,7 +28,7 @@ async function drawIntroduce(said = "") {
   const now = d.now, head = [el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "Introductions")], told = said ? el("p", { className: "answer", role: "status" }, said) : null, num = (n) => NUMBERED[n] || String(n);
   const act = (body, find) => (async () => { const got = await post("introduce", body).catch(() => ({ ok: false, said: "Somebody walked in front of you. Try that again." })); if (tab !== "introduce") return; if (got.ok && body.do === "start") introducing.who = introducing.other = ""; if (got.ok && sound.on && sound.audio) sound.clack(); await drawIntroduce(got.said); content.scrollTop = 0; const first = content.querySelector(find); if (first) first.focus({ preventScroll: true }); })().catch(() => {});
   const like = (p) => el("span", { className: "quiet" }, `${cap1(p.ways.join(", and "))}. Likes ${p.hobby}.`);
-  const met = d.met.length ? [el("h3", { className: "gap" }, "What became of them"), d.met.map(m => el("div", { className: "line" }, link(m.a), " and ", link(m.b), ". ", el("span", { className: "quiet" }, m.became)))] : null;
+  const met = d.met.length ? [el("h3", { className: "gap" }, "What became of them"), d.met.map(m => el("div", { className: "line withface" }, facesIn({ who: [m.a.id, m.b.id] }), el("div", {}, link(m.a), " and ", link(m.b), ". ", el("span", { className: "quiet" }, m.became))))] : null;
   const star = el("p", { className: "quiet gap" }, d.made >= d.enough ? `You’ve made ${num(d.made)} pairs of friends.` : `There’s a gold star for making four pairs of friends.${d.made ? ` You’ve made ${num(d.made)}.` : ""}`);
 
   if (!now) {
