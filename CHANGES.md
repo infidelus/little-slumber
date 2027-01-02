@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.76 (2 January 2027)
+
+- **Penny sweets.** It’s pocket money day, and the children come in one at a time. They want to spend every penny that they’ve got, and they’ve each got rules. Somebody won’t have anything crunchy, and somebody else has to share with their sister. It’s on the noticeboard, under “With the children”.
+- **Your scrapbook** was getting very long. The blank pages are now in bundles, under the same headings as on the noticeboard, with four at the top to be going on with.
+
 ## 2.75 (2 January 2027)
 
 - **The suggestion box.** People have put slips in it, and every one of them wants a day: a day for moustaches, or balloons, or wizards’ hats. Choose one, and that’s what today is. Nobody will go first, so you have to work out who’s waiting for whom. Everybody who joins in wears it on the map until midnight. It’s on the noticeboard, under “Lending a hand”.

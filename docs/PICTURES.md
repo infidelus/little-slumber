@@ -139,4 +139,4 @@
 | ![The real stars, over somebody’s chimney, in January](night3d.jpg) | ![The raft race, from the bank](raft3d.jpg) |
 | ![Borrowed, and never given back](givingback.jpg) | ![Pass the parcel, with two layers off](parcel.jpg) |
 | ![The tea leaves](tealeaves.jpg) | ![The joke that’s going round](jokes.jpg) |
-| ![The suggestion box](sillydays.jpg) | |
+| ![Balloon Day, out of the suggestion box](sillydays.jpg) | ![Penny sweets](sweets.jpg) |
