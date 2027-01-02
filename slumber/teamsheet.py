@@ -192,7 +192,7 @@ def page(village):
     return dict(sport=kind, sheet=[dict(role=role, x=x, y=y) for role, x, y in SHEETS[kind]], roles={k: dict(name=ROLES[k][0], about=ROLES[k][1]) for k in {role for role, _, _ in SHEETS[kind]}},
                 opponent=sport.next_opponent(village) if village.league and league.get("sport") == kind else "", today=bool(match), started=start, about=sport.ABOUT.get(sport.next_opponent(village), "") if village.league and league.get("sport") == kind else "",
                 side=here(book["side"]) if book["side"] and book["sport"] == kind else None, last=here(book["last"]), report=book["report"], won=book["won"], drawn=book["drawn"], lost=book["lost"],
-                cross=not_speaking(village, ids),
+                cross=not_speaking(village, ids), out=[i for i in match.get("going", []) if start and i in ids and village.people[i].place == "green"][:11] if match else [],
                 people=[dict(id=p.id, name=p.name, first=p.first, age=p.age(village.today()), like=[council.KINDS[t] for t in p.traits], height=p.height, says="I’ll play if I pick me." if p.you else SAYS[p.traits[0]] if p.traits else "", score=tally.get(p.id, 0), you=bool(p.you)) for p in folk])
 
 

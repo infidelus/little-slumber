@@ -14,7 +14,7 @@ const AROUND = {
   farm: ["sheep", "pig", "walling", "carpark", "snails", "mole"],
   home: ["goodbye", "tealeaves", "givingback", "tooth", "doorframe", "charades", "babysitting", "haircut", "nextdoor", "bedtime", "crossed", "shoes", "birthdays", "snakes", "neighbour", "roast", "surprise", "snowglobe", "washing", "gobetween", "dresser", "diaries", "cats", "knitting", "sampler", "ancestors", "wireless"],
   mine: ["cottage", "snowglobe", "garden", "company", "favours", "letters", "training", "roast", "wireless", "dreams", "nap"],
-  green: ["oddone", "threelegged", "tug", "stroll", "teamsheet", "kite", "bowls", "golf", "batting", "hideseek", "balloon", "tin", "modelvillage", "benches", "villagesign", "detector", "bicycle", "sweeping", "snowballs"],
+  green: ["welly", "oddone", "threelegged", "tug", "stroll", "teamsheet", "kite", "bowls", "golf", "batting", "hideseek", "balloon", "tin", "modelvillage", "benches", "villagesign", "detector", "bicycle", "sweeping", "snowballs"],
   pond: ["ferry", "camera", "notebook", "snowballs", "listening"],
   bridge: ["busqueue", "onetorch", "fishing", "sticks", "ferry", "locks", "asking", "ride", "traffic"],
   wood: ["onetorch", "footprints", "stroll", "birdtable", "chorus", "owls", "maze", "tangram", "conkers"],

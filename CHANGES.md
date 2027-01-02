@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.81 (2 January 2027)
+
+- **Welly wanging.** Throw a wellington boot as far as you can, against five of the village. You choose how hard, and when to let go. It’s a different welly every day, and the wind has views. It’s on the noticeboard, under “Sports and races”.
+- **The team sheet.** If a match has started and nobody handed in a sheet, it shows you who’s on the green, where there used to be eleven question marks.
+
 ## 2.80 (2 January 2027)
 
 - **Saying goodbye.** You’ve been round to see somebody, and now you’d like to go home. It’s five steps from the sofa to the gate, and they’ve got a story, and another cup in the pot, and a marrow for you. It’s on the noticeboard, under “At home”.

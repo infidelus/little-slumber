@@ -238,6 +238,7 @@ There are [pictures](PICTURES.md) as well.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **Throw a welly.** It’s done on the green. You choose how hard, and when to let go, and there’s a different welly every day. It’s all in the practice throws, and there’s no luck in it.
 - **Say goodbye.** You’ve been round for a cup of tea, and it’s five steps from the sofa to the gate. Nobody can leave in the middle of a story, and it takes the right word at the right moment.
 - **Find the odd one out.** Four people who live here, and three of them have something in common. It gets harder, and after the first two you’ll have to know them, or go and look them up.
 - **Put a bus queue back in order.** It rained, and now nobody’s standing where they were. They’ve each got something to say about it, and one of them is fibbing.
