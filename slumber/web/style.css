@@ -921,7 +921,6 @@ details[open] > summary .trace::before { content: "\2304\00A0"; }
 .fares input { accent-color: var(--brass); margin: 0 6px 0 0; }
 
 /* The dawn chorus */
-.birds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tape { margin: 6px 0 8px; }
 .lot.gap { margin-top: 18px; }
 
@@ -1808,3 +1807,6 @@ canvas.portrait { margin: 10px 0 4px; }
 /* Who was in front? */
 #content .busstop { display: block; width: 100%; height: auto; border-radius: 6px; cursor: pointer; } .busends { display: flex; justify-content: space-between; margin: 4px 0 2px; font: italic 15px Fell, Georgia, serif; opacity: .75; } .busrow { display: flex; gap: 4px; } #content .busrow button { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 0; background: #2f5a50; color: inherit; border: 2px solid transparent; border-radius: 5px; font: inherit; font-size: 14px; letter-spacing: -.2px; text-align: center; overflow: hidden; cursor: pointer; } #content .busrow [aria-pressed=true] { background: #ffe7a3; color: #33241a; border-color: var(--brass); } .bushint { min-height: 1.5em; margin: 8px 0; }
 #content .buswords { display: block; width: 100%; margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; } #content .buswords[aria-pressed=true] { text-decoration: line-through; opacity: .55; } .line.doubted, .line.fibbed { box-shadow: -4px 0 0 var(--brass); } .withface > div > small { display: block; }
+/* Odd one out, and birds that you can see as well as hear. */
+#content .oddpic { display: block; width: 100%; height: auto; margin-bottom: 5px; border-radius: 6px; } .oddhint { min-height: 1.6em; margin-top: 10px; } #content .songster { display: block; width: 84px; height: 66px; } .birds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; } #content .birds button { display: grid; justify-items: center; align-content: start; min-width: 0; margin: 0; padding: 4px 2px 7px; background: #e3ecdf; color: #26352f; border: 0; border-radius: 6px; font: inherit; font-size: 15px; line-height: 1.15; text-align: center; cursor: pointer; } #content .birds button:hover { background: #fff8dd; }
+.guidebird { display: flow-root; } .guidebird > p { margin-left: 96px; } #content .guidebird .songster { float: left; margin: 2px 12px 4px 0; background: #e3ecdf; border-radius: 6px; } .guidebird .tape, .guidebird > button { clear: left; }

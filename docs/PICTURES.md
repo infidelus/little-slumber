@@ -51,7 +51,7 @@
 | ![Five lines of washing, and nobody’s name in any of it](washing.jpg) | ![The bus, fourteen minutes late, on a night in December](bus.jpg) |
 | ![The queue for the ice-cream van, on a warm afternoon in June](ices.jpg) | ![Chasing the end of the rainbow, during the football](rainbow.jpg) |
 | ![Somebody getting on the number 12 with a tuba](number12.jpg) | ![A good heap, and a hedgehog leaving it](leaves.jpg) |
-| ![A blackbird, drawn as well as sung](chorus.jpg) | ![Asleep, with the days going by on the calendar](nap.jpg) |
+| ![The dawn chorus, and who it might be](chorus.jpg) | ![Asleep, with the days going by on the calendar](nap.jpg) |
 | ![Seven sheep, six lambs and a hole in the fence](lambs.jpg) | ![A valentine with no name on it, and eight people it might be for](valentines.jpg) |
 | ![Sixteen things that you might dream about](dreams.jpg) | ![Listening for a mole with a stick](mole.jpg) |
 | ![Three generations of one family, in the parish register](families.jpg) | ![An old photograph, and what became of everybody in it](tin.jpg) |
@@ -141,3 +141,4 @@
 | ![The tea leaves](tealeaves.jpg) | ![The joke that’s going round](jokes.jpg) |
 | ![Balloon Day, out of the suggestion box](sillydays.jpg) | ![Penny sweets](sweets.jpg) |
 | ![The sleepover](sleepover.jpg) | ![Who was in front?](busqueue.jpg) |
+| ![Odd one out](oddone.jpg) | |

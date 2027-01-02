@@ -28,7 +28,7 @@ const PLUMAGE = {
 };
 /* wing: 0 is folded, and anything else is how far up it is, from -1 to 1. */
 function birdOn(c, key, wing = 0) {
-  const p = PLUMAGE[key], r = p.round || 1, h = p.small || 1, long = p.long || 0; c.save(); c.scale(p.k, p.k); c.lineJoin = c.lineCap = "round";
+  const p = PLUMAGE[key] || SONGSTERS[key], r = p.round || 1, h = p.small || 1, long = p.long || 0; c.save(); c.scale(p.k, p.k); c.lineJoin = c.lineCap = "round";
   const shape = new Path2D(), head = new Path2D(), tail = new Path2D(); shape.ellipse(-2, -12, 12.4 * r, 8.6 * r, -.42, 0, 7); head.arc(8.6, -21.5, 7 * h * (r > 1 ? 1.04 : 1), 0, 7);
   if (p.up) { tail.moveTo(-9, -15); tail.lineTo(-17, -29); tail.lineTo(-11.5, -30.5); tail.lineTo(-4, -17); } else { tail.moveTo(-9, -12); tail.lineTo(-25 - long, -3.5 + long * .16); tail.lineTo(-24.5 - long, 1.4 + long * .16); tail.lineTo(-7, -4); } tail.closePath();
   if (!wing) { c.strokeStyle = p.legs || "#6b4a3a"; c.lineWidth = 1.5; for (const x of [-2, 3]) { c.beginPath(); c.moveTo(x, -5); c.lineTo(x + .8, 0); c.lineTo(x + 3.4, 0); c.moveTo(x + .8, 0); c.lineTo(x - 1.4, .3); c.stroke(); } }

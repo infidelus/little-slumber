@@ -238,6 +238,7 @@ There are [pictures](PICTURES.md) as well.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **Find the odd one out.** Four people who live here, and three of them have something in common. It gets harder, and after the first two you’ll have to know them, or go and look them up.
 - **Put a bus queue back in order.** It rained, and now nobody’s standing where they were. They’ve each got something to say about it, and one of them is fibbing.
 - **Look after a sleepover.** Six children are in sleeping bags on the floor of the hall, and some of them are only pretending. How they pretend depends on what they’re like, so you’ll get to know them.
 - **Sell some penny sweets.** The children have got their pocket money, and they want to spend every penny of it. They’ve each got rules, and some of them are very particular about liquorice.

@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.79 (2 January 2027)
+
+- **Odd one out.** Here are four people who live in your village. Three of them have something in common, and the other one hasn’t. The first two of the day are easy if you look, and after that you’ll have to know them. It’s on the noticeboard, under “Puzzles, for a wet afternoon”.
+- **The dawn chorus** was a page about birds with no birds on it. All twelve are painted now, on the answers and in the field guide.
+
 ## 2.78 (2 January 2027)
 
 - **Who was in front?** It rained on the queue for the number 12, and now nobody’s standing where they were. Everybody tells you something, and one of them is pushing in. It’s on the noticeboard, under “Looking for something”.

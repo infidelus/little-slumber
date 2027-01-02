@@ -71,6 +71,7 @@ It is all plain Python and plain JavaScript, with nothing to install and nothing
 | `slumber/web/marrow.js` | The same balloon from straight above, for anybody who gets giddy |
 | `slumber/web/persons.js` | The parts of somebody’s own page: where they’ve been, what you can do, and what they haven’t forgotten |
 | `slumber/web/stranger.js` | The stranger’s half of the Mystery page: a picture of everything that they’ve been seen doing, and everything that they might be |
+| `slumber/oddone.py` | Odd one out: sets of four villagers, checked so that only one of them can be the answer |
 | `slumber/busqueue.py` | Who was in front: bus queues where exactly one person is fibbing, and only one order that fits |
 | `slumber/sleepover.py` | The sleepover: twelve ways of pretending to be asleep, and five of really doing it |
 | `slumber/sweets.py` | Penny sweets: twelve jars, a rule for each sort of child, and bags that come to exactly the right money |
