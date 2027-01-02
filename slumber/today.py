@@ -25,6 +25,7 @@ ANY_DAY = [                    # what it says, what the button says, and the pag
     ("About one person in three here keeps a diary, and they don't hide them very well.", "Be ashamed of yourself", "diaries"), ("The museum is open. It is a cabinet.", "Go round it", "museum"),
     ("Every cat in the village has more than one name.", "Find out where they go", "cats"), ("Somebody here can see the future, although only as far as Sunday.", "Read your stars", "horoscope"),
     ("Everybody here has a past, and most of them have got a different version of somebody else’s.", "Read about somebody’s life", "lives"),
+    ("Somebody has finished their tea, and would like to know what’s in the cup.", "Read the leaves", "tealeaves"),
     ("There’s a parcel, and a ring of people on the floor, and somebody has to work the music.", "Sit everybody down", "parcel"),
     ("Everybody on the lane has got something that was only borrowed. You’ve got a wheelbarrow.", "Put the kettle on", "givingback"),
     ("The school’s going on a trip, and somebody’s lunch won’t go in the box.", "Find the lid", "lunchbox"),

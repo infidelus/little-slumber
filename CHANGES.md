@@ -6,6 +6,12 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.73 (2 January 2027)
+
+- **The tea leaves.** Somebody has finished their tea, and would like to know what’s in the cup. Turn it round until it looks like something, and say what it means. They’ll go home, and by teatime tomorrow they’ll have made it come true. It’s on the noticeboard, under “Looking for something”.
+- **When the river comes up**, you can see the faces of the people whose cottages you’re looking after.
+- **Hide and seek** has moved on the noticeboard, and is now under “Sports and races”.
+
 ## 2.72 (2 January 2027)
 
 - **Pass the parcel.** There’s a party, and you work the music. Everybody hangs on to the parcel for a different time, and each record stops after so many beats. Play them in the right order, so that everybody gets one go, and the last layer comes off for whoever’s birthday it is. It’s on the noticeboard, under “Sports and races”.

@@ -238,6 +238,7 @@ There are [pictures](PICTURES.md) as well.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **Read the tea leaves.** Turn somebody’s cup round until you can see what’s in it, and tell them what it means. By teatime tomorrow it’ll have come true, because they’ll have made sure of it.
 - **Pass the parcel.** You work the music. Everybody has got to have one go each, and the last layer has to come off for whoever’s birthday it is.
 - **Take things back.** Everybody has got something that was only borrowed. Load up the wheelbarrow, which only holds so much, and get it all home before your tea goes cold.
 - **Pack a lunch.** The school’s going on a trip. Everything has got to go in the box, there’s no room to spare, and whoever’s going to eat it knows what mustn’t touch what.
