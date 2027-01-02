@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.75 (2 January 2027)
+
+- **The suggestion box.** People have put slips in it, and every one of them wants a day: a day for moustaches, or balloons, or wizards’ hats. Choose one, and that’s what today is. Nobody will go first, so you have to work out who’s waiting for whom. Everybody who joins in wears it on the map until midnight. It’s on the noticeboard, under “Lending a hand”.
+- **The paper round** has the faces of the people who live behind the eight front doors.
+
 ## 2.74 (2 January 2027)
 
 - **Have you heard this one?** Tell somebody a joke. If they laugh, they’ll tell it to whoever they meet, and so will anybody who laughs at theirs. Some jokes get round the whole village, and some never leave the bench. You can watch who told whom. It’s on the noticeboard, under “In the pub, or against somebody”.

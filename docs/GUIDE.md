@@ -238,6 +238,7 @@ There are [pictures](PICTURES.md) as well.
 - **See the highlights.** The league page shows how every goal went in on Saturday, or how everybody was out.
 - **Read the footprints.** Three or four of them have been through the mud by the gate. Say who they were from their feet, and what order they came in from who’s trodden on whom.
 - **Take the front off a cottage.** Click on any cottage and look inside, upstairs and down. Everybody’s got a bed, two things on a shelf that say what they’re like, and whatever they do with themselves on the floor of the front room. Anybody who’s in really is in.
+- **Empty the suggestion box.** Somebody wants a Moustache Day, or a day for balloons. Nobody will go first, so work out who’s waiting for whom, and see how many of them you can get to join in. You’ll see it on the map.
 - **Tell somebody a joke.** If they laugh, they’ll tell it to whoever they meet, and you can watch it go round the village. What people laugh at depends on what they’re like.
 - **Read the tea leaves.** Turn somebody’s cup round until you can see what’s in it, and tell them what it means. By teatime tomorrow it’ll have come true, because they’ll have made sure of it.
 - **Pass the parcel.** You work the music. Everybody has got to have one go each, and the last layer has to come off for whoever’s birthday it is.
