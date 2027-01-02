@@ -116,7 +116,7 @@ async function drawBand() {
   fill(el("button", { className: "link", onclick: goBack }, "Back"), el("h2", { className: "gap" }, "The village band"), el("p", { className: "quiet" }, "Click on the music to put a note in, and again to take it out. They will play whatever you write, over and over, until somebody stops them."),
     bandPic, pic, live, el("div", { className: "row" }, go, button("Make one up", invent), button("Rub it out", () => load(".".repeat(32)))), quiet, paces, says, mine,
     el("div", { className: "row naming" }, called, button("Make it the village tune", choose)),
-    el("h3", {}, "Who is in it"), d.players.map(p => el("div", { className: "line" }, link(p), `, ${p.part}. ${p.says}`)),
+    el("h3", {}, "Who is in it"), d.players.map(p => el("div", { className: "line withface" }, facesIn({ who: [p.id] }), el("div", {}, link(p), `, ${p.part}. ${p.says}`))),
     el("h3", {}, "Some to start with"), el("div", { className: "row" }, d.tunes.map(t => button(t.name, () => load(t.tune)))),
     el("h3", {}, "To send to somebody else"), el("p", {}, "This is the same tune, in letters. Copy it out for a friend, or put one of theirs in here."), written);
   (function paint(now) { if (!pic.isConnected && now - began > 1000) { if (going) stop(); return; } quiet.hidden = sound.on; if (going) conduct(now); drawStaff(now); drawStanding(bc, d, blows, puffs, now); requestAnimationFrame(paint); })(began);

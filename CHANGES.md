@@ -6,6 +6,11 @@ The newest version is first. To see which one you have, look at the News page in
 python3 village.py --version
 ```
 
+## 2.78 (2 January 2027)
+
+- **Who was in front?** It rained on the queue for the number 12, and now nobody’s standing where they were. Everybody tells you something, and one of them is pushing in. It’s on the noticeboard, under “Looking for something”.
+- **The village band** and **the bell tower** show you the faces of the people who are playing.
+
 ## 2.77 (2 January 2027)
 
 - **The sleepover.** Six children are in sleeping bags on the floor of the hall, and every time you open the door, they’re all asleep. Some of them are pretending. Watch for a while, and say who. It’s on the noticeboard, under “With the children”.
